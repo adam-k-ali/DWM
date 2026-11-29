@@ -60,6 +60,47 @@ class EntityModelJsonTest {
     }
 
     @Test
+    void emissiveCubesDefaultOffAndBakeIntoSiblingMesh() {
+        EntityModelFile file = EntityModelJson.parse("""
+                {
+                  "texture_width": 16,
+                  "texture_height": 16,
+                  "parts": [
+                    {
+                      "name": "head",
+                      "cubes": [{"uv": [0, 0], "origin": [0, 0, 0], "size": [2, 2, 2]}],
+                      "children": [
+                        {"name": "lamp", "cubes": [
+                          {"uv": [8, 0], "origin": [0, 0, 0], "size": [1, 1, 1], "emissive": true}
+                        ]}
+                      ]
+                    }
+                  ]
+                }
+                """);
+        EntityModelCube plain = file.parts().getFirst().cubes().getFirst();
+        assertFalse(plain.emissive());
+        assertTrue(file.parts().getFirst().children().getFirst().cubes().getFirst().emissive());
+        assertTrue(EntityModelJson.hasEmissiveCubes(file));
+
+        ModelPart full = EntityModelJson.toLayerDefinition(file).bakeRoot();
+        assertFalse(full.getChild("head").isEmpty());
+        ModelPart glow = EntityModelJson.toEmissiveLayerDefinition(file).bakeRoot();
+        assertTrue(glow.getChild("head").isEmpty(), "non-emissive cubes are dropped");
+        assertFalse(glow.getChild("head").getChild("lamp").isEmpty(), "emissive cubes are kept");
+    }
+
+    @Test
+    void fileWithoutEmissiveCubesReportsNone() {
+        EntityModelFile file = EntityModelJson.loadClasspathFile(Identifier.fromNamespaceAndPath("dwm", "dalek"));
+        assertFalse(EntityModelJson.hasEmissiveCubes(file));
+        assertTrue(EntityModelJson.hasEmissiveCubes(
+                EntityModelJson.loadClasspathFile(Identifier.fromNamespaceAndPath("dwm", "paradigm_dalek"))));
+        assertTrue(EntityModelJson.hasEmissiveCubes(
+                EntityModelJson.loadClasspathFile(Identifier.fromNamespaceAndPath("dwm", "time_war_dalek"))));
+    }
+
+    @Test
     void invalidUvLengthFailsParse() {
         var json = JsonParser.parseString("""
                 {
