@@ -26,6 +26,7 @@ import java.util.List;
  * (no ARS logic). Every template is a closed box, so the interior shots ({@code ars_<name>[_n]}) are lit only by the
  * room's own blocks; then the ceiling is lifted off for a daylight overview ({@code ars_<name>_overview}).
  */
+@ClientGameTestCategory(GameTestCategory.WORLDGEN)
 public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
     private static final BlockPos ORIGIN = new BlockPos(40, 90, 40);
     /** Cleared box around the origin, larger than the biggest template (24×14×24). */
