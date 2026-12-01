@@ -121,7 +121,7 @@ class EntityModelTexturesTest {
 
     @Test
     void jsonLayersMatchClientRegistrations() throws IOException {
-        Pattern register = Pattern.compile("JsonEntityModelLayers\\.register\\((\\w+)\\.LAYER_LOCATION\\)");
+        Pattern register = Pattern.compile("JsonEntityModelLayers\\.register(?:WithEmissive)?\\((\\w+)\\.LAYER_LOCATION\\)");
         Set<String> registered = new HashSet<>();
         try (Stream<Path> files = Files.walk(Path.of("src/client/java"))) {
             for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
