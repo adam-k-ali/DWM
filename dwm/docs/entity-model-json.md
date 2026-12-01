@@ -56,6 +56,7 @@ The layer id (`ModelLayerLocation`) is defined in Java. New meshes still need on
 | `origin` + `size` | `addBox(x, y, z, w, h, d)` |
 | `inflate` | `CubeDeformation` (negative allowed) |
 | `mirror` | `CubeListBuilder.mirror()` |
+| `emissive` | Optional, default `false`. The cube is also drawn full-bright (glows in the dark) with the entity's own skin, by renderers that register the model with `JsonEntityModelLayers.registerWithEmissive` and add an `EmissiveModelLayer`. Only the cube's own skin texels glow, so give glowing cubes a UV swatch no other cube shares. |
 | `parent` | Copy parent, then overlay `texture` / texture size; child `parts` replace same-named parent parts and append new names (an empty or absent `parts` inherits the parent tree) |
 | `animation.bindings` | Per-frame pose changes, see [Animation](#animation). Merged through `parent` by part + channel |
 
