@@ -33,6 +33,14 @@ public class DalekModel extends JsonEntityModel<DalekRenderState> {
         super(root, EntityModelAnimations.get(layer), VARIABLES);
     }
 
+    /**
+     * Model over {@code root} animated with {@code animationLayer}'s bindings; used for the emissive
+     * mesh, which keeps every part name of its chassis.
+     */
+    public static DalekModel withAnimationOf(ModelPart root, ModelLayerLocation animationLayer) {
+        return new DalekModel(root, animationLayer);
+    }
+
     public static float bobOffset(float ageInTicks, boolean flying) {
         return DalekFlightFx.bobOffset(ageInTicks, flying);
     }

@@ -1,6 +1,7 @@
 package com.adamkali.dwm;
 
 import com.adamkali.dwm.entity.DalekPatrolLogic;
+import com.adamkali.dwm.entity.DalekChassis;
 import com.adamkali.dwm.entity.DalekVariant;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -1245,81 +1246,90 @@ public class ResourceValidationTests {
     }
 
     /**
-     * The Paradigm glow overlay renders full-bright, so it may only light the eye and dome-light
-     * cubes (UV swatches {@code [104, 8]} and {@code [112, 8]} in {@code paradigm_dalek.json}).
+     * Glow is declared per cube with {@code "emissive": true} and drawn full-bright with the variant's
+     * own skin, so the emissive cubes' UV swatches must be painted in every skin of the chassis and
+     * shared with no non-emissive cube. Paradigm: eye {@code [104, 8]} and dome lights {@code [112, 8]}.
      */
     @Test
-    public void paradigmGlowTextureCoversOnlyEyeAndLights() throws Exception {
-        assertGlowCoversOnly("paradigm_dalek", "paradigm_glow", List.of(List.of(104, 8), List.of(112, 8)));
+    public void paradigmEmissiveCubesAreEyeAndLights() throws Exception {
+        assertEmissiveCubes("paradigm_dalek", DalekChassis.PARADIGM, List.of(List.of(104, 8), List.of(112, 8)));
     }
 
-    /**
-     * Same rule for the Time War casing: only the lens ({@code [58, 55]}) and the dome lights
-     * ({@code [64, 55]}) of {@code time_war_dalek.json} may glow.
-     */
+    /** Time War: the lens ({@code [58, 55]}) and the dome lights ({@code [64, 55]}). */
     @Test
-    public void timeWarGlowTextureCoversOnlyLensAndLights() throws Exception {
-        assertGlowCoversOnly("time_war_dalek", "time_war_glow", List.of(List.of(58, 55), List.of(64, 55)));
+    public void timeWarEmissiveCubesAreLensAndLights() throws Exception {
+        assertEmissiveCubes("time_war_dalek", DalekChassis.TIME_WAR, List.of(List.of(58, 55), List.of(64, 55)));
     }
 
-    private static void assertGlowCoversOnly(String modelName, String textureName, List<List<Integer>> glowUvs)
-            throws Exception {
-        Path model = Path.of("src/client/resources/assets/dwm/models/entity/" + modelName + ".json");
-        List<int[]> glowRects = new java.util.ArrayList<>();
+    /** The 1963 casing declares no emissive cube, so it stays unlit. */
+    @Test
+    public void classicDalekHasNoEmissiveCubes() throws Exception {
+        List<int[]> rects = new java.util.ArrayList<>();
+        List<List<Integer>> others = new java.util.ArrayList<>();
+        Path model = Path.of("src/client/resources/assets/dwm/models/entity/dalek.json");
         var parts = new JSONObject(new JSONTokener(Files.newBufferedReader(model))).getJSONArray("parts");
         for (int i = 0; i < parts.length(); i++) {
-            collectGlowRects(parts.getJSONObject(i), glowUvs, glowRects);
+            collectCubes(parts.getJSONObject(i), rects, others);
         }
-        assertEquals(3, glowRects.size(), "expected one eye cube and two dome-light cubes in " + model);
+        assertTrue(rects.isEmpty(), "dalek.json should have no emissive cubes");
+    }
 
-        Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/dalek/" + textureName + ".png");
-        assertTrue(Files.isRegularFile(texture), "Missing " + texture);
-        BufferedImage image = ImageIO.read(texture.toFile());
-        assertEquals(128, image.getWidth(), texture + " width");
-        assertEquals(64, image.getHeight(), texture + " height");
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                if ((image.getRGB(x, y) >>> 24) == 0) {
-                    continue;
-                }
-                int px = x;
-                int py = y;
-                assertTrue(
-                        glowRects.stream().anyMatch(r -> px >= r[0] && px < r[2] && py >= r[1] && py < r[3]),
-                        "Glow texel outside the eye/light UVs at " + x + "," + y + " in " + texture
-                );
-            }
+    private static void assertEmissiveCubes(String modelName, DalekChassis chassis, List<List<Integer>> emissiveUvs)
+            throws Exception {
+        Path model = Path.of("src/client/resources/assets/dwm/models/entity/" + modelName + ".json");
+        List<int[]> rects = new java.util.ArrayList<>();
+        List<List<Integer>> others = new java.util.ArrayList<>();
+        var parts = new JSONObject(new JSONTokener(Files.newBufferedReader(model))).getJSONArray("parts");
+        for (int i = 0; i < parts.length(); i++) {
+            collectCubes(parts.getJSONObject(i), rects, others);
         }
-        for (int[] rect : glowRects) {
-            boolean lit = false;
-            for (int y = rect[1]; y < rect[3] && !lit; y++) {
-                for (int x = rect[0]; x < rect[2] && !lit; x++) {
-                    lit = (image.getRGB(x, y) >>> 24) != 0;
-                }
+        assertEquals(3, rects.size(), "expected one eye/lens cube and two dome-light cubes in " + model);
+        for (int[] rect : rects) {
+            assertTrue(emissiveUvs.contains(List.of(rect[0], rect[1])),
+                    "Unexpected emissive cube at uv " + rect[0] + "," + rect[1] + " in " + model);
+            assertFalse(others.contains(List.of(rect[0], rect[1])),
+                    "A non-emissive cube shares the emissive uv " + rect[0] + "," + rect[1] + " in " + model);
+        }
+        for (DalekVariant variant : DalekVariant.values()) {
+            if (variant.chassis() != chassis) {
+                continue;
             }
-            assertTrue(lit, "Glow texture leaves the cube at uv " + rect[0] + "," + rect[1] + " dark");
+            Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/dalek/"
+                    + variant.getSerializedName() + ".png");
+            BufferedImage image = ImageIO.read(texture.toFile());
+            for (int[] rect : rects) {
+                boolean painted = false;
+                for (int y = rect[1]; y < rect[3] && !painted; y++) {
+                    for (int x = rect[0]; x < rect[2] && !painted; x++) {
+                        painted = (image.getRGB(x, y) >>> 24) != 0;
+                    }
+                }
+                assertTrue(painted, texture + " leaves the emissive cube at uv " + rect[0] + "," + rect[1] + " blank");
+            }
         }
     }
 
-    private static void collectGlowRects(JSONObject part, List<List<Integer>> glowUvs, List<int[]> out) {
+    /** Collects the UV rect of every emissive cube into {@code emissive}, and the uv of the rest into {@code others}. */
+    private static void collectCubes(JSONObject part, List<int[]> emissive, List<List<Integer>> others) {
         var cubes = part.optJSONArray("cubes");
         for (int i = 0; cubes != null && i < cubes.length(); i++) {
             JSONObject cube = cubes.getJSONObject(i);
             var uv = cube.getJSONArray("uv");
             int u = uv.getInt(0);
             int v = uv.getInt(1);
-            if (!glowUvs.contains(List.of(u, v))) {
+            if (!cube.optBoolean("emissive", false)) {
+                others.add(List.of(u, v));
                 continue;
             }
             var size = cube.getJSONArray("size");
             int w = (int) Math.ceil(size.getDouble(0));
             int h = (int) Math.ceil(size.getDouble(1));
             int d = (int) Math.ceil(size.getDouble(2));
-            out.add(new int[]{u, v, u + 2 * (d + w), v + d + h});
+            emissive.add(new int[]{u, v, u + 2 * (d + w), v + d + h});
         }
         var children = part.optJSONArray("children");
         for (int i = 0; children != null && i < children.length(); i++) {
-            collectGlowRects(children.getJSONObject(i), glowUvs, out);
+            collectCubes(children.getJSONObject(i), emissive, others);
         }
     }
 
