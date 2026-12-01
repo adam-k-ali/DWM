@@ -39,6 +39,7 @@ import java.util.function.Predicate;
  * piece is grown by clicking the screen (real C2S path); the rest go through the same server handler on the
  * server thread.
  */
+@ClientGameTestCategory(GameTestCategory.TARDIS_EXTERIOR)
 public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
     private static final BlockPos SHELL_POS = new BlockPos(0, ClientGameTestSupport.PAD_Y, 6);
     private static final Identifier STRAIGHT = Identifier.fromNamespaceAndPath("dwm", "corridor_straight");

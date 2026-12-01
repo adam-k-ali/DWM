@@ -22,6 +22,16 @@ public final class JsonEntityModelLayers {
         ModelLayerRegistry.registerModelLayer(location, () -> load(location.model()));
     }
 
+    /**
+     * Like {@link #register}, plus a sibling {@link EntityModelEmissive#emissiveLayer emissive} layer
+     * holding only the cubes marked {@code "emissive": true}, for {@code EmissiveModelLayer}.
+     */
+    public static void registerWithEmissive(ModelLayerLocation location) {
+        register(location);
+        ModelLayerRegistry.registerModelLayer(
+                EntityModelEmissive.emissiveLayer(location), () -> loadEmissive(location.model()));
+    }
+
     /** Registers the four slot layers of an armor set; each loads like {@link #register}. */
     public static void registerArmor(ArmorModelSet<ModelLayerLocation> locations) {
         ModelLayerRegistry.registerArmorModelLayers(locations, () -> locations.map(location -> load(location.model())));
@@ -36,11 +46,21 @@ public final class JsonEntityModelLayers {
             EntityModelJson.LoadedModel loaded = EntityModelJson.loadWithTexture(minecraft.getResourceManager(), modelId);
             EntityModelTextures.put(modelId, loaded.texture());
             EntityModelAnimations.put(modelId, loaded.animation());
+            EntityModelEmissive.put(modelId, loaded.hasEmissive());
             return loaded.definition();
         } catch (RuntimeException e) {
             EntityModelTextures.remove(modelId);
             EntityModelAnimations.remove(modelId);
+            EntityModelEmissive.remove(modelId);
             throw e;
         }
+    }
+
+    static LayerDefinition loadEmissive(Identifier modelId) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || minecraft.getResourceManager() == null) {
+            throw new IllegalStateException("Cannot load entity model " + modelId + ": no resource manager");
+        }
+        return EntityModelJson.loadEmissive(minecraft.getResourceManager(), modelId);
     }
 }

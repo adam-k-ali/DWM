@@ -57,6 +57,28 @@ public final class EntityModelJson {
     }
 
     public static LayerDefinition toLayerDefinition(EntityModelFile file) {
+        return bake(file, false);
+    }
+
+    /**
+     * Same part hierarchy and poses as {@link #toLayerDefinition} but holding only the {@code emissive}
+     * cubes, so the file's animation bindings still resolve every part.
+     */
+    public static LayerDefinition toEmissiveLayerDefinition(EntityModelFile file) {
+        return bake(file, true);
+    }
+
+    /** Whether any cube of the (parent-resolved) file is {@code emissive}. */
+    public static boolean hasEmissiveCubes(EntityModelFile file) {
+        return file.parts().stream().anyMatch(EntityModelJson::hasEmissiveCubes);
+    }
+
+    private static boolean hasEmissiveCubes(EntityModelPart part) {
+        return part.cubes().stream().anyMatch(EntityModelCube::emissive)
+                || part.children().stream().anyMatch(EntityModelJson::hasEmissiveCubes);
+    }
+
+    private static LayerDefinition bake(EntityModelFile file, boolean emissiveOnly) {
         if (file.parent().isPresent()) {
             throw new IllegalArgumentException("parent must be resolved before baking");
         }
@@ -70,7 +92,7 @@ public final class EntityModelJson {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         for (EntityModelPart part : file.parts()) {
-            addPart(root, part);
+            addPart(root, part, emissiveOnly);
         }
         return LayerDefinition.create(mesh, width, height);
     }
@@ -102,6 +124,15 @@ public final class EntityModelJson {
         }
     }
 
+    /** Bakes only the {@code emissive} cubes of a pack-overridable model; see {@link #toEmissiveLayerDefinition}. */
+    public static LayerDefinition loadEmissive(ResourceManager resources, Identifier modelId) {
+        try {
+            return toEmissiveLayerDefinition(resolve(resources, modelId));
+        } catch (RuntimeException e) {
+            throw loadFailure(modelId, e);
+        }
+    }
+
     /**
      * Pack-overridable bake that also resolves the required {@code texture}; errors name the model
      * and resource. Prefer this over {@link #load} when the texture must be recorded.
@@ -110,14 +141,15 @@ public final class EntityModelJson {
         try {
             EntityModelFile file = resolve(resources, modelId);
             Identifier texture = EntityModelTextures.requireTexture(modelId, file);
-            return new LoadedModel(toLayerDefinition(file), texture, file.animation());
+            return new LoadedModel(toLayerDefinition(file), texture, file.animation(), hasEmissiveCubes(file));
         } catch (RuntimeException e) {
             throw loadFailure(modelId, e);
         }
     }
 
     /** A baked layer plus the atlas texture and animation its JSON declares. */
-    public record LoadedModel(LayerDefinition definition, Identifier texture, EntityAnimation animation) {
+    public record LoadedModel(
+            LayerDefinition definition, Identifier texture, EntityAnimation animation, boolean hasEmissive) {
     }
 
     static IllegalStateException loadFailure(Identifier modelId, RuntimeException cause) {
@@ -227,9 +259,12 @@ public final class EntityModelJson {
         }
     }
 
-    private static void addPart(PartDefinition parent, EntityModelPart part) {
+    private static void addPart(PartDefinition parent, EntityModelPart part, boolean emissiveOnly) {
         CubeListBuilder cubes = CubeListBuilder.create();
         for (EntityModelCube cube : part.cubes()) {
+            if (emissiveOnly && !cube.emissive()) {
+                continue;
+            }
             cubes.texOffs(cube.uv().u(), cube.uv().v());
             if (cube.mirror()) {
                 cubes.mirror();
@@ -254,7 +289,7 @@ public final class EntityModelJson {
         }
         PartDefinition child = parent.addOrReplaceChild(part.name(), cubes, toPartPose(part));
         for (EntityModelPart nested : part.children()) {
-            addPart(child, nested);
+            addPart(child, nested, emissiveOnly);
         }
     }
 
