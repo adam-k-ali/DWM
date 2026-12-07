@@ -7,16 +7,19 @@ See also: [Docs Index](./index.md), [TARDIS Exterior Block](./feature-tardis-blo
 ## Product Intent
 Give the TARDIS a second, visually distinct interior: the Series 7 console room ("Toyota" is the working name). A player should be able to tell the two rooms apart at a glance, while the console controls and gameplay stay identical to the First Doctor room.
 
-> **Assumption.** The repo has no reference material for this room. The visual brief below comes from recollection of the Series 7 set and is meant to be retuned. The Palette section and the roundel/trim rules in Geometry Spec are isolated so they can change without touching the rest of the design.
+> **Reference.** The set was used from 2012 to 2017. It was redressed for Series 8: bookshelves, chalkboards and a workshop area were added, and the lighting moved from cool neon to a darker red-orange. The brief below follows the redressed (Series 8+) look, checked against a production still of the console room. The Palette section and the roundel/trim rules in Geometry Spec are isolated so they can change without touching the rest of the design.
 
 ## Visual Brief
-- A darker, more industrial room than the First Doctor's white roundel hall.
+- A dark, industrial room. None of the First Doctor's white roundels: nothing in this room uses a white-centred roundel.
 - Octagonal footprint, so the room reads as round rather than as a box.
-- A raised central dais carrying the console.
-- A glass time-rotor shaft rising above the console to the ceiling.
-- Two raised side galleries with railings, reached by short staircases.
-- Warm copper trim against grey walls.
-- Roundels as the wall pattern, with a ring of big roundels in the ceiling.
+- A raised central dais carrying the hexagonal console.
+- A glass time-rotor shaft rising from below the console to the ceiling, glowing orange (Series 8+).
+- Raised galleries with metal railings, reached by staircases.
+- Walls of dark blue-grey panelling crossed by copper circuit-trace lines.
+- Cream polygon-framed roundels with a circular recessed dish, on the lower walls.
+- Circular ring lights higher up the walls: a blue outer ring with an orange centre.
+- Horizontal white dotted LED strips running along the walls.
+- A grey metal floor with perforated, lit grille panels set radially around the console.
 
 ## Geometry Spec
 All coordinates are **plot-local**, relative to the structure origin. The room must fit inside `TardisPlotAllocator.PLOT_SPACING` (64) on both horizontal axes. Conventions match `FirstDoctorConsoleRoomLayout`: the door bank is 3×2 and faces SOUTH, and the entrance is the standing position (feet) just in front of the door.
@@ -37,30 +40,50 @@ Let `dx = x − 11` and `dz = z − 11`.
 - **Dais.** Cells with `dx² + dz² ≤ 20` are raised one block at `y = 1`, so the console stands at `y = 2`.
 - **Side galleries** (west `x = 1..5`, east `x = 17..21`, both `z = 6..13`):
   - Floor blocks at `y = 3`, so the walking surface is `y = 4`.
-  - `iron_bars` rail on the inner edge (`x = 6` west, `x = 16` east) at `y = 4`.
+  - Railing on the gallery's own inner edge (`x = 5` west, `x = 17` east) at `y = 4`, so it stands on the gallery floor rather than overhanging it.
   - A three-step `quartz_stairs` run at `z = 16, 15, 14` (`y = 1, 2, 3`), ascending north into the gallery, with solid fill under each step.
   - The east side mirrors the west: `x → 22 − x`.
-- **Rotor shaft.** The 3×3 column `x = 10..12`, `z = 10..12`, `y = 6..10` is kept clear for the time rotor. A `glass_pane` ring surrounds it and `WHITE_BIG_ROUNDEL_A` cells sit around it in the ceiling (`y = 11`).
-- **Roundels and trim.** `WHITE_ROUNDEL_A` on wall cells at `y ∈ {3, 7}` where `(x + z) % 3 == 0`. Copper trim runs along the wall at `y = 1` and `y = 9`. These rules are deterministic and meant to be tuned in review.
+- **Rotor shaft.** The 3×3 column `x = 10..12`, `z = 10..12`, `y = 6..10` is kept clear for the time rotor. The rotor column block fills it, and the ceiling cells around it (`y = 11`) are plain ceiling until the ceiling detail is confirmed (see Constraints and Open Questions).
+- **Wall bands** (bottom to top; deterministic and meant to be tuned in review):
+  - `y = 1`: copper trim.
+  - `y = 2..4`: Toyota roundels on every second wall cell, circuit-trace panels between them.
+  - `y = 5`: LED strip.
+  - `y = 6..8`: circuit-trace panels, with a ring light on every third wall cell at `y = 7`.
+  - `y = 9`: copper trim.
+  - `y = 10`: plain dark wall panel.
+- **Floor.** Plain floor plate everywhere, with floor grille panels on the cells just outside the dais (`20 < dx² + dz² ≤ 30`) where `(dx + dz) % 2 == 0`, giving a radial ring of lit panels.
 - **Ceiling.** Every footprint cell has a ceiling block at `y = 11`.
 
 ## Palette
-Block fields below are in `DWMBlocks` unless marked vanilla. `WHITE_ROUNDEL_A`, `WHITE_BIG_ROUNDEL_A`, `WHITE_TARDIS_WALL` and `LIGHT_GRAY_TARDIS_WALL` are already used by the First Doctor room. `BLACK_TARDIS_WALL`, `GRAY_TARDIS_WALL` and `TEAL_ROUNDEL_A` also exist (each has a block definition JSON).
+No existing roundel or wall family fits this room. The existing roundels are square recesses with a flat two-tone look: every coloured roundel takes its `inner` texture from `white_tardis_wall` (the white roundels use `black_tardis_wall`). The `*_tardis_wall` families are flat colour with no panelling. The room is built almost entirely from the new blocks in [New Blocks](#new-blocks).
 
-| Role | Block |
-|---|---|
-| Floor | `BLACK_TARDIS_WALL` |
-| Dais | `LIGHT_GRAY_TARDIS_WALL` |
-| Walls | `GRAY_TARDIS_WALL` |
-| Wall roundels | `WHITE_ROUNDEL_A` |
-| Ceiling ring | `WHITE_BIG_ROUNDEL_A` |
-| Trim | vanilla `waxed_cut_copper` (until the trim block below exists) |
-| Stairs | vanilla `quartz_stairs` (as in the First Doctor room), later TARDIS stairs |
-| Rails | vanilla `iron_bars`, later the TARDIS railing |
-| Rotor shaft | vanilla `glass_pane`, later the time-rotor column |
-| Light | `minecraft:light` at the console light position |
+| Role | Block | Interim stand-in |
+|---|---|---|
+| Walls | dark wall panel (`dwm:toyota_wall_panel`) | `GRAY_TARDIS_WALL` |
+| Wall detail | circuit-trace panels (`dwm:toyota_circuit_panel_*`) | dark wall panel |
+| Lower-wall roundels | Toyota roundel (`dwm:toyota_roundel`) | none; leave the cell as wall panel |
+| Upper-wall lights | ring light (`dwm:toyota_ring_light`) | none |
+| Wall light bands | LED strip (`dwm:toyota_led_strip`) | none |
+| Floor | floor plate (`dwm:toyota_floor_plate`) | `GRAY_TARDIS_WALL` |
+| Floor lights | floor grille panel (`dwm:toyota_floor_grille`) | floor plate |
+| Dais | floor plate | `GRAY_TARDIS_WALL` |
+| Ceiling | dark wall panel | `GRAY_TARDIS_WALL` |
+| Trim | copper trim (`dwm:toyota_copper_trim`) | vanilla `waxed_cut_copper` |
+| Stairs | floor-plate stairs | vanilla `quartz_stairs` |
+| Rails | Toyota railing (`dwm:toyota_railing`) | vanilla `iron_bars` |
+| Rotor shaft | time-rotor column, orange | vanilla `glass_pane` |
+| Light | `minecraft:light` at the console light position | — |
 
-The only brass-like family in the mod today is Dalekanium, which is Skaro-themed, so vanilla copper is the stand-in for trim.
+Colours (all to be picked from reference stills with `dwm/tools/palette/`, not by eye):
+- Walls and ceiling: dark blue-grey metal.
+- Circuit traces and trim: copper / dull brass.
+- Roundel frames: cream / light beige.
+- Ring lights: blue outer ring, orange centre.
+- LED strips: white.
+- Floor: mid grey, with lit white-ish perforations in the grilles.
+- Rotor: orange (Series 8+).
+
+The only brass-like family in the mod today is Dalekanium, which is Skaro-themed, so it is not reused here.
 
 ## Series 7 Console
 ### Today
@@ -100,13 +123,23 @@ The only brass-like family in the mod today is Dalekanium, which is Skaro-themed
 ## New Blocks
 Every block below is absent today. Each lists its behaviour and the implementation route.
 
-- **Time-rotor column** (`dwm:time_rotor_column`). A glass-and-metal shaft that spans the room height and animates with the travel phase. The rotor only exists inside the console mesh today, so this is a block entity plus renderer, driven by the same travel-phase inputs as the console rotor. Java registration; not JSON-definable.
-- **Emissive lamp and glowing roundel.** A full-bright lamp, plus a roundel variant with an emissive overlay. Roundels emit light level 10 today but their textures are not emissive. Precedents: the globe's glow texture (`tardis_globe_glow.png`) and `DalekGlowLayer`. A plain JSON block cannot carry an emissive texture, so this needs a model-level or render-layer solution; decide that before ticketing.
-- **TARDIS stairs, slabs and railing.** Stairs and slabs for the wall families, plus an iron-grating railing. `stairs` and `slab` are supported block definition types with a `base`, so these are cheap JSON files plus models. The railing needs a fence-like block (Java, or a `wall` type if the shape fits).
-- **Copper trim.** A plain JSON block. Generate its palette with `dwm/tools/palette/`; the existing `bronze_dalekanium` palette is the nearest seed.
-- **Pipes and struts.** A decor prop in the `TardisDecorBlock` family for the ceiling and wall detail.
+Every Toyota block needs its own model. The existing `roundel_a` / `big_roundel_a` models (a square recess with a white inner box) are not reused.
 
-Not planned: organic or coral textures. A metal-and-glass Series 7 look does not need them.
+**Emissive faces.** Several blocks below have glowing parts. Before ticketing, check whether block model elements on the current `minecraft_version` accept `light_emission`. If they do, every glow below stays in JSON models. If not, use a render-layer overlay, as `tardis_globe_glow.png` and `DalekGlowLayer` do.
+
+- **Toyota roundel** (`dwm:toyota_roundel`). A cream polygon frame with a circular recessed dish in the middle, flush with the wall panels. Needs `FACING`. JSON element rotation is limited to fixed angle steps (22.5° on older versions), which cannot make a pentagon's 72° edges. So either cut the polygon out of the face texture over a recessed element, or build it in Blockbench and bake it to elements. Confirm the side count against reference stills first (see Constraints and Open Questions).
+- **Ring light** (`dwm:toyota_ring_light`). A shallow disc standing slightly proud of the wall, with `FACING`. Emissive blue outer ring, emissive orange centre. Light level around 10.
+- **Circuit-trace panels** (`dwm:toyota_circuit_panel_*`). Dark wall panels carrying copper trace lines. Vanilla has no connected textures, so the traces only join up across blocks if they come as a set of pieces: straight, corner, T-junction and end cap, each with `FACING` and an axis/rotation property. Traces must meet the block edge at the same offsets on every piece.
+- **Dark wall panel** (`dwm:toyota_wall_panel`). Plain dark blue-grey metal with panel seams. A plain JSON block (`tardis_wall_base` parent) plus texture.
+- **LED strip** (`dwm:toyota_led_strip`). A thin horizontal bar with `FACING` and a row of emissive white dots. Connects visually end to end, so the dot spacing must tile across blocks.
+- **Floor plate** (`dwm:toyota_floor_plate`). Mid-grey metal plate, plus `stairs` and `slab` definitions with it as `base` for the dais and gallery stairs.
+- **Floor grille panel** (`dwm:toyota_floor_grille`). A floor plate with a perforated insert whose holes are emissive.
+- **Toyota railing** (`dwm:toyota_railing`). A curved silver metal rail. Needs a fence-like block (Java, or a `wall` type if the shape fits).
+- **Copper trim** (`dwm:toyota_copper_trim`). A plain JSON block, with a ribbed or riveted face so long runs don't read as flat copper. Generate its palette with `dwm/tools/palette/`; the existing `bronze_dalekanium` palette is the nearest seed.
+- **Time-rotor column** (`dwm:time_rotor_column`). A glass shaft with glowing orange tubes, spanning the room height and animating with the travel phase. The rotor only exists inside the console mesh today, so this is a block entity plus renderer, driven by the same travel-phase inputs as the console rotor. Make the glow colour a property or variant, so the earlier cool-toned look can be added later. Java registration; not JSON-definable.
+- **Series 8 set dressing** (later). A chalkboard decor block in the `TardisDecorBlock` family. Vanilla bookshelves are fine for the bookshelves.
+
+Not planned: organic or coral textures (2005–2010 room), or white roundels.
 
 ### Wiring checklist per block
 1. Block definition JSON (`data/dwm/block/definition/`) or Java registration.
@@ -143,12 +176,16 @@ Suggested split, as backlog tickets (IDs not yet allocated):
 2. Layout class `ToyotaConsoleRoomLayout` plus unit tests (size, anchors, symmetry, door bank, BOTI visibility, console on dais), then the `dwm:toyota_console_room` structure. Authoring options: build it in-game, or write it as a `TemplateLayout` and register it in `StructureTemplateGeneratorTest.allTemplates()` so it gets a drift check.
 3. Console base-class extraction.
 4. Series 7 console block, block entity, controls and model.
-5. New blocks, one ticket per family: stairs, slabs and railing; rotor column; emissive lamp; copper trim; pipes and struts.
-6. Per-room BOTI/SOTO door geometry on the client.
-7. Interior selection UI or command.
+5. Emissive-face spike: confirm `light_emission` on model elements, or settle the render-layer route.
+6. New blocks, one ticket per family: Toyota roundel; ring light; circuit-trace panels; wall panel, floor plate (with stairs and slab) and floor grille; LED strip; copper trim; railing; rotor column.
+7. Per-room BOTI/SOTO door geometry on the client.
+8. Interior selection UI or command.
 
 ## Constraints and Open Questions
-- The reference look is unverified; confirm it before texturing.
+- **Roundel shape.** The Toyota roundel frame is believed to be pentagonal, but in a small production still it can read as octagonal. Confirm the side count from a close-up still before modelling.
+- **Gallery layout.** The production still shows a staircase behind the console leading to an upper level. Two side galleries are the current plan; confirm against wider reference shots before building the structure.
+- **Ceiling.** Fan art shows a large drum of Gallifreyan-script panels with yellow lights above the rotor. Not yet confirmed against production stills, so it is not in the palette.
+- **Colours.** All palette colours are approximate until sampled from reference stills.
 - Room size is capped by `PLOT_SPACING` (64). 23×12×23 leaves wide margin.
 - `BotiRelativePosCodec` packs 5 bits per axis (0..31), and 23 fits. Production sync uses relative VAR_INT coordinates instead.
 - BOTI sampling cost grows with room volume. Re-check `PortalStreamGameTests.botiStream_FullSampleStaysWithinBudget` with the new room, since 23×12×23 (6348 cells before the octagon cut) is nearly 5× the First Doctor's 11×7×17 (1309 cells).
