@@ -329,6 +329,7 @@ tasks.register("pruneDatagenItemModels") {
                     || f.name.contains("mewing_dog")
                     || f.name.contains("time_lord")
                     || f.name.contains("thal")
+                    || f.name.contains("weeping_angel")
                     || f.name.contains("dalek")
                     || f.name.contains("cyber")) {
                 return

@@ -1180,6 +1180,37 @@ public class ResourceValidationTests {
     }
 
     @Test
+    public void weepingAngelEntityTexturesExist() throws Exception {
+        for (String variant : new String[] {"limestone", "mossy", "slate"}) {
+            Path texture = Path.of(
+                    "src/client/resources/assets/dwm/textures/entity/weeping_angel/" + variant + ".png");
+            assertTrue(
+                    Files.isRegularFile(texture) && Files.size(texture) > 0,
+                    "WeepingAngelRenderer expects assets/dwm/textures/entity/weeping_angel/" + variant + ".png"
+            );
+        }
+    }
+
+    @Test
+    public void weepingAngelSpawnEggTextureExists() throws Exception {
+        Path texture = Path.of("src/client/resources/assets/dwm/textures/item/weeping_angel_spawn_egg.png");
+        assertTrue(
+                Files.isRegularFile(texture) && Files.size(texture) > 0,
+                "Spawn egg item model expects assets/dwm/textures/item/weeping_angel_spawn_egg.png"
+        );
+    }
+
+    /** Guards against {@code pruneDatagenItemModels} dropping the egg (allowlist needs {@code weeping_angel}). */
+    @Test
+    public void generatedWeepingAngelSpawnEggItemModelExists() throws Exception {
+        Path item = Path.of("src/main/generated/assets/dwm/items/weeping_angel_spawn_egg.json");
+        assertTrue(
+                Files.isRegularFile(item) && Files.size(item) > 0,
+                "Missing generated Weeping Angel spawn egg item model: " + item
+        );
+    }
+
+    @Test
     public void thalEntityTexturesExist() throws Exception {
         for (int i = 1; i <= 4; i++) {
             Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/thal/thal_" + i + ".png");

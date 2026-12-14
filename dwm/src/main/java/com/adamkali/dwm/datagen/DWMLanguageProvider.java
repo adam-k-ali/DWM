@@ -577,6 +577,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.TIME_LORD_SPAWN_EGG, "Time Lord Spawn Egg");
         t.add(DWMEntityTypes.THAL, "Thal");
         addItem(t, DWMItems.THAL_SPAWN_EGG, "Thal Spawn Egg");
+        t.add(DWMEntityTypes.WEEPING_ANGEL, "Weeping Angel");
+        addItem(t, DWMItems.WEEPING_ANGEL_SPAWN_EGG, "Weeping Angel Spawn Egg");
         t.add(DWMEntityTypes.DALEK, "Dalek");
         addItem(t, DWMItems.DALEK_SPAWN_EGG, "Dalek Spawn Egg");
         t.add(DWMEntityTypes.PARADIGM_DALEK, "Paradigm Dalek");
@@ -816,6 +818,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.tardis_materialise_loop.subtitle", "TARDIS materialising");
         t.add("dwm.tardis_flight_loop.subtitle", "TARDIS in flight");
         t.add("dwm.tardis_materialise_thud.subtitle", "TARDIS landing");
+        t.add("dwm.entity.weeping_angel.hurt.subtitle", "Stone statue cracks");
+        t.add("dwm.entity.weeping_angel.death.subtitle", "Stone statue crumbles");
+        t.add("dwm.entity.weeping_angel.move.subtitle", "Stone grinds");
+        t.add("dwm.entity.weeping_angel.displace.subtitle", "Someone is displaced");
         t.add("dwm.entity.broakir.ambient.subtitle", "Broakir squeals");
         t.add("dwm.entity.broakir.hurt.subtitle", "Broakir hurts");
         t.add("dwm.entity.broakir.death.subtitle", "Broakir dies");

@@ -48,6 +48,10 @@ public class DWMSounds {
     public static final SoundEvent CYBERMASTER_SHOOT = register("entity.cybermaster.shoot");
     public static final SoundEvent CYBERMASTER_REGENERATE = register("entity.cybermaster.regenerate");
     public static final SoundEvent WEAPONS_GRADE_CYBERMAN_UPGRADE = register("entity.weapons_grade_cyberman.upgrade");
+    public static final SoundEvent WEEPING_ANGEL_HURT = register("entity.weeping_angel.hurt");
+    public static final SoundEvent WEEPING_ANGEL_DEATH = register("entity.weeping_angel.death");
+    public static final SoundEvent WEEPING_ANGEL_MOVE = register("entity.weeping_angel.move");
+    public static final SoundEvent WEEPING_ANGEL_DISPLACE = register("entity.weeping_angel.displace");
 
     public static void initialize() {
     }

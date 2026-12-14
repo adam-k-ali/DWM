@@ -1,0 +1,47 @@
+# Weeping Angels
+
+See also: [Docs Index](./index.md), [Entity Definitions](./feature-entity-definitions.md)
+
+## Product Intent
+A stone statue hunter that turns ordinary cave exploration into tension: it only moves when nobody is looking. The entity id is `dwm:weeping_angel`.
+
+## Status
+Experimental. This page grows with each slice of the feature; sections marked *planned* are not in the game yet.
+
+## Appearance
+A hooded, veiled stone mourner with a long cloak. It has no legs, no wings and a blank carved mask. Three stone looks share one model and one texture layout:
+
+| Variant | Look |
+| --- | --- |
+| `limestone` | Pale calcite grey with rain streaks |
+| `mossy` | Moss on every upward face, creeping up the cloak, with lichen specks |
+| `slate` | Dark grey with hairline cracks |
+
+The variant is chosen at random when the statue spawns and is stored as the `Variant` string tag. To pick one:
+
+```
+/summon dwm:weeping_angel ~ ~ ~ {Variant:"slate"}
+```
+
+An unknown value falls back to `limestone`.
+
+## Pose
+The model blends between two poses with a `reach` value (0 to 1), exposed to `weeping_angel.json` as an animation variable:
+
+- **Rest (0):** hands clasped at the chest, head bowed.
+- **Reaching (1):** arms held out in front.
+
+`reach` eases toward 1 while the statue has a target and back to 0 otherwise (10 ticks for a full change). It never changes while the statue is frozen. Logic lives in `WeepingAngelPose`.
+
+## Stats
+Defined in `data/dwm/entity/definition/weeping_angel.json`: 60 health, 10 armor, full knockback resistance, speed 0.45 (about twice a zombie), 14 melee damage. It targets players without needing line of sight.
+
+## Spawn egg
+`dwm:weeping_angel_spawn_egg` in the Spawn Eggs creative tab.
+
+## Known Constraints
+- Freezing while observed, the touch effect and natural cave spawns are planned and not yet in the game.
+
+## Testing
+- JUnit: `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
+- Client GameTest: `entities_weeping_angels` screenshot in the `entities` category.

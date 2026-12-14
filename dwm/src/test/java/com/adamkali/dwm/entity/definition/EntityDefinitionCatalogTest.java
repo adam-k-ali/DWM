@@ -45,7 +45,7 @@ class EntityDefinitionCatalogTest {
 
     @Test
     void fileStemMatchesEntityId() {
-        assertEquals(12, definitions.size());
+        assertEquals(13, definitions.size());
         for (Map.Entry<Identifier, EntityDefinition> entry : definitions.entrySet()) {
             assertEquals(entry.getKey(), entry.getValue().entity());
         }
@@ -56,6 +56,19 @@ class EntityDefinitionCatalogTest {
         for (Identifier id : definitions.keySet()) {
             assertEquals(definitions.get(id), EntityDefinitions.get(id).orElseThrow());
         }
+    }
+
+    @Test
+    void weepingAngelIsFastAndHardHitting() {
+        EntityDefinition definition = definition("weeping_angel");
+        assertEquals(EntityAttributeBase.MONSTER, definition.attributeBase());
+        assertEquals(60.0, attribute(definition, "max_health"));
+        assertEquals(0.45, attribute(definition, "movement_speed"));
+        assertEquals(14.0, attribute(definition, "attack_damage"));
+        assertEquals(List.of(
+                EntityGoal.Kind.MELEE_ATTACK,
+                EntityGoal.Kind.WATER_AVOIDING_RANDOM_STROLL
+        ), kinds(definition.goals()));
     }
 
     @Test

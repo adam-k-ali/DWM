@@ -16,6 +16,8 @@ import com.adamkali.dwm.model.entity.FlutterwingModel;
 import com.adamkali.dwm.model.entity.ParadigmDalekModel;
 import com.adamkali.dwm.model.entity.TimeWarDalekModel;
 import com.adamkali.dwm.model.entity.ThalModel;
+import com.adamkali.dwm.model.entity.WeepingAngelModel;
+import com.adamkali.dwm.render.WeepingAngelRenderer;
 import com.adamkali.dwm.model.entity.TimeLordModel;
 import com.adamkali.dwm.model.entity.WeaponsGradeCybermanModel;
 import com.adamkali.dwm.model.json.JsonEntityModelLayers;
@@ -68,6 +70,8 @@ public final class DWMEntityRenderers {
         EntityRendererRegistry.register(DWMEntityTypes.TIME_LORD, TimeLordRenderer::new);
         JsonEntityModelLayers.register(ThalModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.THAL, ThalRenderer::new);
+        JsonEntityModelLayers.register(WeepingAngelModel.LAYER_LOCATION);
+        EntityRendererRegistry.register(DWMEntityTypes.WEEPING_ANGEL, WeepingAngelRenderer::new);
         JsonEntityModelLayers.registerWithEmissive(DalekModel.LAYER_LOCATION);
         JsonEntityModelLayers.registerWithEmissive(TimeWarDalekModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.DALEK, DalekRenderer::new);
