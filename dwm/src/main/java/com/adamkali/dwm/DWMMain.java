@@ -10,6 +10,7 @@ import com.adamkali.dwm.command.BattleCommands;
 import com.adamkali.dwm.command.TardisCommands;
 import com.adamkali.dwm.config.DWMConfig;
 import com.adamkali.dwm.entity.DWMEntityTypes;
+import com.adamkali.dwm.entity.WeepingAngelDisplacement;
 import com.adamkali.dwm.entity.definition.EntityDefinitions;
 import com.adamkali.dwm.guide.FieldGuideGrant;
 import com.adamkali.dwm.guide.FieldGuideRegistries;
@@ -72,6 +73,7 @@ public class DWMMain implements ModInitializer {
         RadiationExposureService.initialize();
         TardisCommands.initialize();
         DalekThalBattleService.initialize();
+        WeepingAngelDisplacement.initialize();
         BattleCommands.initialize();
         BiomeModifications.addFeature(
                 BiomeSelectors.tag(BiomeTags.IS_OVERWORLD),

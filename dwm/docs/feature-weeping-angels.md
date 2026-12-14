@@ -47,13 +47,25 @@ A statue is frozen whenever anything is looking at it. While frozen it cannot wa
 
 Logic lives in `WeepingAngelObservation` (pure decisions) and `WeepingAngelEntity`.
 
+## Touch
+When an unfrozen statue hits a player it rolls an even chance of one of two outcomes (anything that is not a player is simply hit):
+
+- **Hit:** the normal 14 melee damage.
+- **Displace:** the player is moved to a random safe spot between 64 and 1000 blocks away in the same dimension, then the statue's touch is on a 5-second cooldown.
+
+Displacement (`WeepingAngelDisplacement`, a server tick service):
+- Picks a random point in the ring, inside the world border, and pins its chunk with a loading ticket until it loads. The player gets brief Darkness and Slowness while this runs.
+- Looks for a safe standing place in that column: the surface, or the highest safe floor under the Nether roof. The floor must be solid, feet and head space free of blocks, no liquid, and no magma, cactus, campfire or fire.
+- Up to 6 columns are tried within 100 ticks. If none works the player takes the 14 damage instead.
+- A job is dropped if the player disconnects, dies or changes dimension.
+
 ## Spawn egg
 `dwm:weeping_angel_spawn_egg` in the Spawn Eggs creative tab.
 
 ## Known Constraints
-- Freezing while observed is in the game. The touch effect and natural cave spawns are planned and not yet in the game.
+- Freezing and the touch effect are in the game. Natural cave spawns are planned and not yet in the game.
 
 ## Testing
-- JUnit: `WeepingAngelObservationTest`, `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
+- JUnit: `WeepingAngelObservationTest`, `WeepingAngelTouchTest`, `WeepingAngelDisplacementTest`, `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
 - GameTests (`runGametest`): `WeepingAngelGameTests` (freeze and thaw with a mock player, mutual freezing, covered eyes).
 - Client GameTest: `entities_weeping_angels` screenshot in the `entities` category.
