@@ -46,20 +46,48 @@ public final class PortalDoorRenderer {
      * Flushes after the shell (blending flag) without mixing world color, and does not
      * depth-reject inward-swinging leaves.
      * <p>
-     * Uses vanilla {@code core/entity} shaders from {@link RenderPipelines#ENTITY_SNIPPET}.
+     * Uses the vanilla {@code core/entity} vertex shader from {@link RenderPipelines#ENTITY_SNIPPET}
+     * with DWM's unlit {@code core/portal_composite} fragment shader: the portal image is already
+     * lit by its own world, so per-face light and the viewer's lightmap must not darken it again.
      * Must be {@link RenderPipelines#register}ed before {@link RenderPipelines#getStaticPipelines()}
      * compiles GPU programs — see client mixin and {@link com.adamkali.dwm.DWMClient}.
      */
     public static final RenderPipeline PORTAL_COMPOSITE_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "pipeline/portal_composite"))
-                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-                    .withShaderDefine("PER_FACE_LIGHTING")
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "core/portal_composite"))
+                    .withShaderDefine("NO_CARDINAL_LIGHTING")
                     .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
                     .withCull(false)
                     .withColorTargetState(new ColorTargetState(PORTAL_COMPOSITE_BLEND))
                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                     .build()
+    );
+
+    /**
+     * Parallax composite: same vertex path and blend/depth state as {@link #PORTAL_COMPOSITE_PIPELINE},
+     * but the fragment shader copies the portal texel at the fragment's screen position, unlit.
+     */
+    public static final RenderPipeline PORTAL_SCREEN_COMPOSITE_PIPELINE = RenderPipelines.register(
+            RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                    .withLocation(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "pipeline/portal_screen_composite"))
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "core/portal_screen"))
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                    .withCull(false)
+                    .withColorTargetState(new ColorTargetState(PORTAL_COMPOSITE_BLEND))
+                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                    .build()
+    );
+
+    private static final Function<Identifier, RenderType> PORTAL_SCREEN_COMPOSITE = Util.memoize(
+            texture -> RenderType.create(
+                    "dwm_portal_screen_composite",
+                    RenderSetup.builder(PORTAL_SCREEN_COMPOSITE_PIPELINE)
+                            .withTexture("Sampler0", texture)
+                            .useLightmap()
+                            .useOverlay()
+                            .createRenderSetup()
+            )
     );
 
     private static final Function<Identifier, RenderType> PORTAL_COMPOSITE = Util.memoize(
@@ -78,7 +106,7 @@ public final class PortalDoorRenderer {
 
     /** Touch the pipeline field so {@link RenderPipelines#register} runs before shader compile. */
     public static void ensurePipelineRegistered() {
-        if (PORTAL_COMPOSITE_PIPELINE == null) {
+        if (PORTAL_COMPOSITE_PIPELINE == null || PORTAL_SCREEN_COMPOSITE_PIPELINE == null) {
             throw new IllegalStateException("Portal composite pipeline failed to register");
         }
     }
@@ -112,6 +140,11 @@ public final class PortalDoorRenderer {
         return PORTAL_COMPOSITE.apply(PortalSamplingTexture.ID);
     }
 
+    /** Parallax doorway stamp: screen-position sampling of the viewer-relative portal FBO. */
+    public static RenderType portalScreenCompositeRenderType() {
+        return PORTAL_SCREEN_COMPOSITE.apply(PortalSamplingTexture.ID);
+    }
+
     /**
      * Schedules portal work for END_MAIN and submits deferred doorway composite geometry.
      * Must not touch GL state or open RenderPasses (mid-BER poison on 26.2).
@@ -133,17 +166,57 @@ public final class PortalDoorRenderer {
             float viewPanU,
             float viewPanV
     ) {
+        render(matrices, submitNodeCollector, scene, aperture, viewPanU, viewPanV, true);
+    }
+
+    /**
+     * @param schedulePortal when false the doorway cannot contribute pixels this frame (see
+     *                       {@link PortalVisibility}), so the off-screen render is not scheduled;
+     *                       the last composite texture is still drawn.
+     */
+    public static void render(
+            PoseStack matrices,
+            SubmitNodeCollector submitNodeCollector,
+            PortalScene scene,
+            PortalAperture aperture,
+            float viewPanU,
+            float viewPanV,
+            boolean schedulePortal
+    ) {
+        render(matrices, submitNodeCollector, scene, aperture, viewPanU, viewPanV, schedulePortal, false);
+    }
+
+    /**
+     * @param screenSpace parallax mode: the scene was rendered from the viewer-relative camera, so the
+     *                    doorway samples the portal FBO at screen position (pan values are ignored)
+     */
+    public static void render(
+            PoseStack matrices,
+            SubmitNodeCollector submitNodeCollector,
+            PortalScene scene,
+            PortalAperture aperture,
+            float viewPanU,
+            float viewPanV,
+            boolean schedulePortal,
+            boolean screenSpace
+    ) {
         if (matrices == null || submitNodeCollector == null || scene == null || aperture == null) {
             return;
         }
-        PortalScheduler.schedule(scene);
-        PortalPerfStats.noteScheduled(scene.key());
+        if (schedulePortal) {
+            PortalScheduler.schedule(scene);
+            PortalPerfStats.noteScheduled(scene.key());
+        } else {
+            PortalScheduler.noteCulled(scene.key());
+        }
         long compositeStart = PortalPerfStats.begin();
         PortalRenderer.PortalTexture portalTexture =
                 PortalScheduler.peekCompositeTexture(scene.key());
         matrices.pushPose();
         try {
-            if (portalTexture.available()) {
+            if (portalTexture.available() && screenSpace) {
+                PortalApertureComposite.drawScreenComposite(matrices, submitNodeCollector, aperture);
+            } else if (portalTexture.available()) {
                 PortalApertureComposite.drawPortalComposite(
                         matrices,
                         submitNodeCollector,

@@ -5,8 +5,10 @@ import com.adamkali.dwm.entity.DalekEntity;
 import com.adamkali.dwm.entity.DalekFlightFx;
 import com.adamkali.dwm.model.entity.DalekModel;
 import com.adamkali.dwm.model.entity.TimeWarDalekModel;
+import com.adamkali.dwm.model.json.EntityModelEmissive;
 import com.adamkali.dwm.render.state.DalekRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -36,6 +38,10 @@ public class DalekRenderer extends MobRenderer<DalekEntity, DalekRenderState, Da
                         DalekChassis.CLASSIC_1963, new DalekModel(context.bakeLayer(DalekModel.LAYER_LOCATION)),
                         DalekChassis.TIME_WAR, new TimeWarDalekModel(context.bakeLayer(TimeWarDalekModel.LAYER_LOCATION))
                 ),
+                emissiveModels(context, Map.of(
+                        DalekChassis.CLASSIC_1963, DalekModel.LAYER_LOCATION,
+                        DalekChassis.TIME_WAR, TimeWarDalekModel.LAYER_LOCATION
+                )),
                 DalekChassis.CLASSIC_1963,
                 GROUND_SHADOW_RADIUS
         );
@@ -44,6 +50,7 @@ public class DalekRenderer extends MobRenderer<DalekEntity, DalekRenderState, Da
     protected DalekRenderer(
             EntityRendererProvider.Context context,
             Map<DalekChassis, DalekModel> models,
+            Map<DalekChassis, DalekModel> emissiveModels,
             DalekChassis defaultChassis,
             float groundShadowRadius
     ) {
@@ -51,7 +58,20 @@ public class DalekRenderer extends MobRenderer<DalekEntity, DalekRenderState, Da
         this.models = new EnumMap<>(models);
         this.defaultModel = models.get(defaultChassis);
         this.groundShadowRadius = groundShadowRadius;
-        this.addLayer(new DalekGlowLayer(this));
+        this.addLayer(new EmissiveModelLayer<>(this, emissiveModels, state -> state.variant.chassis(), state -> state.variant.textureLocation()));
+    }
+
+    /** Emissive-cube models for the chassis whose JSON declares any; the rest stay unlit. */
+    static Map<DalekChassis, DalekModel> emissiveModels(
+            EntityRendererProvider.Context context, Map<DalekChassis, ModelLayerLocation> layers) {
+        Map<DalekChassis, DalekModel> out = new EnumMap<>(DalekChassis.class);
+        layers.forEach((chassis, layer) -> {
+            if (EntityModelEmissive.has(layer)) {
+                out.put(chassis, DalekModel.withAnimationOf(
+                        context.bakeLayer(EntityModelEmissive.emissiveLayer(layer)), layer));
+            }
+        });
+        return out;
     }
 
     @Override

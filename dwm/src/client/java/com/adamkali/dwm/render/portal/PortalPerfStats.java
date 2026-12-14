@@ -41,6 +41,10 @@ public final class PortalPerfStats {
     private static int meshBakeCountThisFrame;
     private static int meshBakeSkipCountThisFrame;
     private static long lastMeshBakeNs;
+    private static int lastBakesPerFrame;
+    private static int lastBakeQueueDepth;
+    private static int peakBakesPerFrame;
+    private static int peakBakeQueueDepth;
     private static int entityUpdatesThisFrame;
     private static int entitySpawnsThisFrame;
     private static int entityRemovesThisFrame;
@@ -102,6 +106,17 @@ public final class PortalPerfStats {
         }
     }
 
+    /** Door was submitted this frame but culled by {@link PortalVisibility}; no off-main render. */
+    public static void noteCulled(PortalKey key) {
+        if (!isEnabled() || key == null) {
+            return;
+        }
+        activeKey = key;
+        if (outcome == Outcome.IDLE) {
+            outcome = Outcome.CULLED;
+        }
+    }
+
     public static void beginOffMain(PortalKey key) {
         if (!isEnabled() || key == null) {
             return;
@@ -142,6 +157,30 @@ public final class PortalPerfStats {
         meshBakeCountThisFrame++;
         lastMeshBakeNs = bakeNs;
         addStageNs(Stage.MESH_BAKE, bakeNs);
+    }
+
+    /** Records the deferred bake queue state after one frame's drain (queue depth + bakes this frame). */
+    public static void noteBakeFrame(int bakedThisFrame, int queueDepth) {
+        lastBakesPerFrame = Math.max(0, bakedThisFrame);
+        lastBakeQueueDepth = Math.max(0, queueDepth);
+        peakBakesPerFrame = Math.max(peakBakesPerFrame, lastBakesPerFrame);
+        peakBakeQueueDepth = Math.max(peakBakeQueueDepth, lastBakeQueueDepth);
+    }
+
+    public static int lastBakesPerFrame() {
+        return lastBakesPerFrame;
+    }
+
+    public static int lastBakeQueueDepth() {
+        return lastBakeQueueDepth;
+    }
+
+    public static int peakBakesPerFrame() {
+        return peakBakesPerFrame;
+    }
+
+    public static int peakBakeQueueDepth() {
+        return peakBakeQueueDepth;
     }
 
     /** Records a skipped mesh bake (unchanged chunk content with drawable mesh). */
@@ -431,7 +470,7 @@ public final class PortalPerfStats {
         lines.add(formatStageTriple(
                 snap,
                 Stage.GHOST_FEATURES, "features",
-                Stage.PASS_BATCH_REBUILD, "batch",
+                Stage.MESH_UPLOAD, "upload",
                 Stage.MESH_BAKE, "bake"
         ));
         lines.add(String.format(
@@ -627,6 +666,10 @@ public final class PortalPerfStats {
         meshBakeCountThisFrame = 0;
         meshBakeSkipCountThisFrame = 0;
         lastMeshBakeNs = 0L;
+        lastBakesPerFrame = 0;
+        lastBakeQueueDepth = 0;
+        peakBakesPerFrame = 0;
+        peakBakeQueueDepth = 0;
         entityUpdatesThisFrame = 0;
         entitySpawnsThisFrame = 0;
         entityRemovesThisFrame = 0;
@@ -791,7 +834,7 @@ public final class PortalPerfStats {
         TERRAIN_TRANSLUCENT("trans"),
         GHOST_FEATURES("features"),
         MESH_BAKE("bake"),
-        PASS_BATCH_REBUILD("batch"),
+        MESH_UPLOAD("upload"),
         COMPOSITE("composite");
 
         static final Stage[] HUD_ORDER = {
@@ -802,7 +845,7 @@ public final class PortalPerfStats {
                 TERRAIN_CUTOUT,
                 TERRAIN_TRANSLUCENT,
                 GHOST_FEATURES,
-                PASS_BATCH_REBUILD,
+                MESH_UPLOAD,
                 MESH_BAKE,
                 COMPOSITE
         };
@@ -814,7 +857,7 @@ public final class PortalPerfStats {
                 TERRAIN_CUTOUT,
                 TERRAIN_TRANSLUCENT,
                 GHOST_FEATURES,
-                PASS_BATCH_REBUILD,
+                MESH_UPLOAD,
                 MESH_BAKE,
                 COMPOSITE
         };
@@ -833,6 +876,7 @@ public final class PortalPerfStats {
     public enum Outcome {
         IDLE("idle"),
         SCHEDULED("scheduled"),
+        CULLED("culled"),
         NOT_READY("notReady"),
         ONCE_PER_FRAME("oncePerFrame"),
         FRAME_CACHE_HIT("frameCacheHit"),

@@ -12,8 +12,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +34,40 @@ class SotoGhostExteriorTest {
     void tearDown() {
         SotoGhostExterior.invalidateAll();
         SotoGhostMeshCache.invalidateAll();
+    }
+
+    /**
+     * Regression: getBlockTint returned 0xFFFFFF (alpha 0). ModelBlockRenderer multiplies the tint
+     * into the vertex colour including alpha, so grass tops rendered as black holes in SOTO views.
+     */
+    @Test
+    void tintFor_vanillaBiomeResolversAreOpaque() {
+        for (ColorResolver resolver : List.of(
+                BiomeColors.GRASS_COLOR_RESOLVER,
+                BiomeColors.FOLIAGE_COLOR_RESOLVER,
+                BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER,
+                BiomeColors.WATER_COLOR_RESOLVER
+        )) {
+            int tint = SotoGhostExterior.tintFor(resolver);
+            assertEquals(255, ARGB.alpha(tint));
+            // Same multiply ModelBlockRenderer applies to a white vertex colour.
+            assertEquals(255, ARGB.alpha(ARGB.multiply(-1, tint)));
+            assertEquals(255, ARGB.alpha(ARGB.multiply(0xFFFFFFFF, tint)));
+        }
+        assertEquals(tintThroughGetter(BiomeColors.GRASS_COLOR_RESOLVER),
+                SotoGhostExterior.tintFor(BiomeColors.GRASS_COLOR_RESOLVER));
+    }
+
+    @Test
+    void tintFor_unknownResolverIsNoTint() {
+        ColorResolver modded = (biome, x, z) -> 0x123456;
+        assertEquals(-1, SotoGhostExterior.tintFor(modded));
+        assertEquals(0xFF808080, ARGB.multiply(0xFF808080, SotoGhostExterior.tintFor(modded)));
+    }
+
+    private static int tintThroughGetter(ColorResolver resolver) {
+        SotoGhostExterior ghost = SotoGhostExterior.getOrCreate(PortalStreamKind.SOTO, UUID.randomUUID());
+        return ghost.getBlockTint(BlockPos.ZERO, resolver);
     }
 
     @Test
@@ -136,9 +173,13 @@ class SotoGhostExteriorTest {
         assertTrue(SotoGhostMeshCache.hasDrawableChunk(PortalStreamKind.SOTO, id, 1, 2));
 
         SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, stone);
+        // Baking is deferred to the per-frame budget: the old mesh stays until the queue drains.
+        assertTrue(SotoGhostMeshCache.hasDrawableChunk(PortalStreamKind.SOTO, id, 1, 2));
+        assertEquals(1, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
+        SotoGhostMeshCache.drainBakeQueue(PortalStreamKind.SOTO, id);
+        assertEquals(0, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
         // Real bake in unit tests yields MARKER/empty — drawable test mesh must be replaced.
         assertFalse(SotoGhostMeshCache.hasDrawableChunk(PortalStreamKind.SOTO, id, 1, 2));
-        assertTrue(SotoGhostMeshCache.arePassBatchesDirtyForTest(PortalStreamKind.SOTO, id));
 
         SotoGhostExterior ghost = SotoGhostExterior.get(PortalStreamKind.SOTO, id);
         assertNotNull(ghost);
@@ -227,6 +268,105 @@ class SotoGhostExteriorTest {
         assertEquals(1.0f, next.fromY(), 1.0e-4f);
         assertEquals(1.0f, next.toY(), 1.0e-4f);
         assertEquals(2_000L, next.receiveTimeMs());
+    }
+
+    @Test
+    void applyChunk_newFootprintOrigin_dropsChunksFromOldOrigin() {
+        UUID id = UUID.randomUUID();
+        BlockPos oldOnly = new BlockPos(2, 1, 3);
+        BlockPos newRel = new BlockPos(4, 1, 5);
+        SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, 0, 0, Blocks.DIRT));
+        SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, 1, 0, Blocks.DIRT));
+
+        SotoGhostExterior ghost = SotoGhostExterior.get(PortalStreamKind.SOTO, id);
+        assertNotNull(ghost);
+        assertEquals(2, ghost.chunkCount());
+
+        SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, new SyncPortalChunkS2CPayload(
+                PortalStreamKind.SOTO,
+                id,
+                0,
+                0,
+                103,
+                64,
+                200,
+                List.of(new SyncPortalChunkS2CPayload.BlockEntry(
+                        newRel.getX(), newRel.getY(), newRel.getZ(),
+                        BotiRelativePosCodec.stateId(Blocks.STONE.defaultBlockState()))),
+                List.of()));
+
+        assertEquals(new BlockPos(103, 64, 200), ghost.footprintOrigin());
+        assertEquals(1, ghost.chunkCount());
+        assertTrue(ghost.getBlockState(oldOnly).isAir());
+        assertEquals(Blocks.STONE, ghost.getBlockState(newRel).getBlock());
+    }
+
+    @Test
+    void applyChunk_fill_bakesEachChunkOnce() {
+        UUID id = UUID.randomUUID();
+        for (int cx = 0; cx < 3; cx++) {
+            for (int cz = 0; cz < 3; cz++) {
+                SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, cx, cz, Blocks.DIRT));
+            }
+        }
+        // 9 arrivals, no neighbour fan-out: one queue entry per chunk.
+        assertEquals(9, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
+        int baked = SotoGhostMeshCache.drainBakeQueue(PortalStreamKind.SOTO, id, 100, Long.MAX_VALUE, System::nanoTime);
+        assertEquals(9, baked);
+        assertEquals(0, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
+    }
+
+    @Test
+    void drainAllBakeQueues_drainsWithoutPortalDraw_underOneSharedBudget() {
+        // Regression: portals only draw once they have meshes, so the queue must drain from the
+        // per-frame hook, not from drawLayer. Two scenes share one chunk budget per frame.
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        for (int cx = 0; cx < 3; cx++) {
+            SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(a, cx, 0, Blocks.DIRT));
+            SotoGhostExterior.applyChunk(PortalStreamKind.BOTI, dirtChunk(b, cx, 0, Blocks.DIRT));
+        }
+        assertEquals(4, SotoGhostMeshCache.drainAllBakeQueues(4, Long.MAX_VALUE, System::nanoTime));
+        int left = SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, a)
+                + SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.BOTI, b);
+        assertEquals(2, left);
+        assertEquals(2, SotoGhostMeshCache.drainAllBakeQueues(4, Long.MAX_VALUE, System::nanoTime));
+        assertEquals(0, SotoGhostMeshCache.drainAllBakeQueues(4, Long.MAX_VALUE, System::nanoTime));
+    }
+
+    @Test
+    void applyChunk_interiorEdit_rebakesOnlyThatChunk() {
+        UUID id = UUID.randomUUID();
+        for (int cx = 0; cx < 3; cx++) {
+            for (int cz = 0; cz < 3; cz++) {
+                SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, cx, cz, Blocks.DIRT));
+            }
+        }
+        SotoGhostMeshCache.drainBakeQueue(PortalStreamKind.SOTO, id, 100, Long.MAX_VALUE, System::nanoTime);
+
+        SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, 1, 1, Blocks.STONE));
+        assertEquals(1, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
+    }
+
+    @Test
+    void applyChunk_borderEdit_refreshesAdjacentNeighbourOnly() {
+        UUID id = UUID.randomUUID();
+        for (int cx = 0; cx < 3; cx++) {
+            for (int cz = 0; cz < 3; cz++) {
+                SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, dirtChunk(id, cx, cz, Blocks.DIRT));
+            }
+        }
+        SotoGhostMeshCache.drainBakeQueue(PortalStreamKind.SOTO, id, 100, Long.MAX_VALUE, System::nanoTime);
+
+        // Origin x = 100, so rel x = 12 is world x = 112 = local 0 of its chunk: touches the -X neighbour.
+        SotoGhostExterior.applyChunk(PortalStreamKind.SOTO, new SyncPortalChunkS2CPayload(
+                PortalStreamKind.SOTO, id, 1, 1, 100, 64, 200,
+                List.of(new SyncPortalChunkS2CPayload.BlockEntry(
+                        12, 1, 3, BotiRelativePosCodec.stateId(Blocks.STONE.defaultBlockState())
+                )),
+                List.of()));
+        // The chunk itself plus exactly one neighbour (chunk 0,1), not the whole 3x3.
+        assertEquals(2, SotoGhostMeshCache.pendingBakeCount(PortalStreamKind.SOTO, id));
     }
 
     private static SyncPortalChunkS2CPayload dirtChunk(

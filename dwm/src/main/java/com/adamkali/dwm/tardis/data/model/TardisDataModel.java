@@ -121,6 +121,19 @@ public class TardisDataModel {
     public Boolean stabilisersFitted;
     public Boolean remoteSummonFitted;
 
+    /** Architectural Reconfiguration System pieces grown on the interior plot grid. */
+    public List<ArsPlacedPiece> arsPieces = new ArrayList<>();
+
+    /** Interior plot layout this TARDIS's interior is in: null for saves from before 10000-block plots. */
+    public @Nullable Integer plotVersion;
+
+    /** Persisted interior plot slot ({@code TardisPlotSlots}); null until one is allocated. */
+    public @Nullable Integer plotSlotX;
+    public @Nullable Integer plotSlotZ;
+
+    /** Whether leftover blocks and entities have been cleared from this TARDIS's plot window. */
+    public @Nullable Boolean plotPrepared;
+
     private transient boolean needsSaving = false;
 
     /**
@@ -150,6 +163,7 @@ public class TardisDataModel {
         this.coordinateLocksFitted = Boolean.TRUE;
         this.stabilisersFitted = Boolean.TRUE;
         this.remoteSummonFitted = Boolean.TRUE;
+        this.arsPieces = new ArrayList<>();
     }
 
     public TardisTravelPhase getTravelPhase() {
@@ -188,6 +202,28 @@ public class TardisDataModel {
             locationHistory = new ArrayList<>();
         }
         return locationHistory;
+    }
+
+    /** Plot layout version of interiors built on 10000-block plots. */
+    public static final int CURRENT_PLOT_VERSION = 2;
+
+    /** Whether this TARDIS's interior still has to be migrated from its legacy 64-block plot. */
+    public boolean isLegacyPlot() {
+        return plotVersion == null || plotVersion < CURRENT_PLOT_VERSION;
+    }
+
+    public boolean isPlotPrepared() {
+        return Boolean.TRUE.equals(plotPrepared);
+    }
+
+    /**
+     * Ensures {@link #arsPieces} is non-null after Gson load of older saves.
+     */
+    public List<ArsPlacedPiece> getArsPieces() {
+        if (arsPieces == null) {
+            arsPieces = new ArrayList<>();
+        }
+        return arsPieces;
     }
 
     /**
@@ -269,6 +305,7 @@ public class TardisDataModel {
                 + ", coordinateLocksFitted=" + coordinateLocksFitted
                 + ", stabilisersFitted=" + stabilisersFitted
                 + ", remoteSummonFitted=" + remoteSummonFitted
+                + ", arsPieces=" + (arsPieces == null ? 0 : arsPieces.size())
                 + ']';
     }
 
@@ -319,7 +356,8 @@ public class TardisDataModel {
                     && Objects.equals(this.chameleonFitted, other.chameleonFitted)
                     && Objects.equals(this.coordinateLocksFitted, other.coordinateLocksFitted)
                     && Objects.equals(this.stabilisersFitted, other.stabilisersFitted)
-                    && Objects.equals(this.remoteSummonFitted, other.remoteSummonFitted);
+                    && Objects.equals(this.remoteSummonFitted, other.remoteSummonFitted)
+                    && Objects.equals(this.getArsPieces(), other.getArsPieces());
         }
         return false;
     }

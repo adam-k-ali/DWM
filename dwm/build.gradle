@@ -11,7 +11,15 @@ base {
 }
 
 repositories {
-    maven { url "https://maven.shedaniel.me/" }
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me/"
+        content {
+            includeGroup "me.shedaniel.cloth"
+            includeGroup "me.shedaniel.cloth.api"
+            includeGroup "me.shedaniel"
+        }
+    }
     // Prefer Modrinth: Terraformers Maven is intermittently unavailable (502/timeouts).
     maven {
         name = "Modrinth"
@@ -265,6 +273,18 @@ fabricApi {
         enableClientGameTests = true
         eula = true
         clearRunDirectory = true
+    }
+}
+
+// Client GameTest selection (see DwmClientGameTests):
+//   ./gradlew runClientGameTest -Pgametest.tests=TardisVariants,FieldGuide   (individual tests)
+//   ./gradlew runClientGameTest -Pgametest.categories=portal,items-ui        (categories; default: all)
+tasks.matching { it.name == "runClientGameTest" }.configureEach { task ->
+    ["tests", "categories"].each { key ->
+        def value = providers.gradleProperty("gametest.${key}").orNull
+        if (value != null && !value.isBlank()) {
+            task.systemProperty("dwm.gametest.${key}", value)
+        }
     }
 }
 

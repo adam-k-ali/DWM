@@ -43,10 +43,7 @@ public final class DWMEntityRenderers {
     }
 
     public static void initialize() {
-        ModelLayerRegistry.registerArmorModelLayers(
-                EvaSuitModel.LAYER_SET,
-                EvaSuitModel::createArmorLayerSet
-        );
+        JsonEntityModelLayers.registerArmor(EvaSuitModel.LAYER_SET);
         EvaSuitArmorRenderer.register();
 
         for (RegisteredWoodFamily family : DWMBlocks.WOOD_FAMILIES) {
@@ -71,10 +68,10 @@ public final class DWMEntityRenderers {
         EntityRendererRegistry.register(DWMEntityTypes.TIME_LORD, TimeLordRenderer::new);
         JsonEntityModelLayers.register(ThalModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.THAL, ThalRenderer::new);
-        JsonEntityModelLayers.register(DalekModel.LAYER_LOCATION);
-        JsonEntityModelLayers.register(TimeWarDalekModel.LAYER_LOCATION);
+        JsonEntityModelLayers.registerWithEmissive(DalekModel.LAYER_LOCATION);
+        JsonEntityModelLayers.registerWithEmissive(TimeWarDalekModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.DALEK, DalekRenderer::new);
-        JsonEntityModelLayers.register(ParadigmDalekModel.LAYER_LOCATION);
+        JsonEntityModelLayers.registerWithEmissive(ParadigmDalekModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.PARADIGM_DALEK, ParadigmDalekRenderer::new);
         JsonEntityModelLayers.register(DalekMutantModel.LAYER_LOCATION);
         EntityRendererRegistry.register(DWMEntityTypes.DALEK_MUTANT, DalekMutantRenderer::new);

@@ -13,6 +13,7 @@ public class ParadigmDalekRenderer extends DalekRenderer {
         super(
                 context,
                 Map.of(DalekChassis.PARADIGM, new ParadigmDalekModel(context.bakeLayer(ParadigmDalekModel.LAYER_LOCATION))),
+                emissiveModels(context, Map.of(DalekChassis.PARADIGM, ParadigmDalekModel.LAYER_LOCATION)),
                 DalekChassis.PARADIGM,
                 GROUND_SHADOW_RADIUS
         );

@@ -46,6 +46,10 @@
         },
         "mirror": {
           "type": "boolean"
+        },
+        "emissive": {
+          "type": "boolean",
+          "description": "Also drawn full-bright (glows in the dark) by renderers that opt in, using the entity's own skin"
         }
       },
       "required": [

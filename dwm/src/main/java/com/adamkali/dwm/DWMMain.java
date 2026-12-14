@@ -3,6 +3,7 @@ package com.adamkali.dwm;
 import com.adamkali.dwm.advancement.DWMCriteria;
 import com.adamkali.dwm.analytics.DWMStatistics;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.definition.BlockDefinitions;
 import com.adamkali.dwm.block.DWMWoodTypes;
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.command.BattleCommands;
@@ -14,9 +15,12 @@ import com.adamkali.dwm.guide.FieldGuideGrant;
 import com.adamkali.dwm.guide.FieldGuideRegistries;
 import com.adamkali.dwm.item.DWMDataComponents;
 import com.adamkali.dwm.item.DWMItems;
+import com.adamkali.dwm.item.definition.ItemDefinitions;
 import com.adamkali.dwm.network.ServerPayloadTypeRegistry;
 import com.adamkali.dwm.sound.DWMSounds;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
+import com.adamkali.dwm.tardis.interior.migration.TardisPlotMigrationHooks;
+import com.adamkali.dwm.tardis.interior.ars.ArsRegistries;
 import com.adamkali.dwm.tardis.logic.TardisTravelService;
 import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
 import com.adamkali.dwm.tardis.worldgen.DWMStructureProcessors;
@@ -46,6 +50,8 @@ public class DWMMain implements ModInitializer {
         DWMCriteria.initialize();
         DWMStatistics.initialize();
         DWMWoodTypes.initialize();
+        BlockDefinitions.initialize();
+        ItemDefinitions.initialize();
         DWMBlocks.initialize();
         EntityDefinitions.initialize();
         DWMEntityTypes.initialize();
@@ -58,6 +64,7 @@ public class DWMMain implements ModInitializer {
         DWMStructurePoolElementTypes.initialize();
         DWMStructurePieceTypes.initialize();
         FieldGuideRegistries.initialize();
+        ArsRegistries.initialize();
         FieldGuideGrant.initialize();
         ServerPayloadTypeRegistry.initialize();
         PortalStreamSyncService.initialize();
@@ -73,7 +80,9 @@ public class DWMMain implements ModInitializer {
         );
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             TardisDataLoader.tardisSaveDirectory = server.getWorldPath(LevelResource.ROOT).resolve("tardis_data");
+            TardisPlotMigrationHooks.onServerStarted(server);
         });
+        TardisPlotMigrationHooks.initialize();
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             TardisDataLoader.save();
         });

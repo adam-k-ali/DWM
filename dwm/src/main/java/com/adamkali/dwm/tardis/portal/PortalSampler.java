@@ -1,5 +1,6 @@
 package com.adamkali.dwm.tardis.portal;
 
+import com.adamkali.dwm.config.DWMConfig;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -87,6 +88,29 @@ public abstract class PortalSampler {
             return serverView;
         }
         return Math.min(serverView, requested);
+    }
+
+    /**
+     * Pure SOTO ghost radius: {@code min(radiusChunks, maxRadiusChunks)}, never below 1.
+     * A non-positive {@code maxRadiusChunks} is treated as 1.
+     */
+    public static int capSotoRadiusChunks(int radiusChunks, int maxRadiusChunks) {
+        return Math.max(1, Math.min(radiusChunks, Math.max(1, maxRadiusChunks)));
+    }
+
+    /** Configured SOTO cap applied to a stream/render radius (server and client share this). */
+    public static int sotoRadiusChunks(int radiusChunks) {
+        return capSotoRadiusChunks(radiusChunks, DWMConfig.getInt(DWMConfig.SOTO_GHOST_MAX_RADIUS));
+    }
+
+    /** SOTO stream radius for a world: server view distance capped by the configured maximum. */
+    public static int sotoStreamRadiusChunks(ServerLevel world) {
+        return sotoRadiusChunks(streamRadiusChunks(world));
+    }
+
+    /** Per-viewer SOTO stream radius: per-viewer radius capped by the configured maximum. */
+    public static int sotoStreamRadiusChunks(ServerPlayer player) {
+        return sotoRadiusChunks(streamRadiusChunks(player));
     }
 
     /**
@@ -221,13 +245,20 @@ public abstract class PortalSampler {
         float rain = world.getRainLevel(0.0f);
         float thunder = world.getThunderLevel(0.0f);
         var attrs = world.environmentAttributes();
+        // Lightmap inputs as a camera standing at samplePos would see them (dimension, biome,
+        // timeline and weather layers), so the portal is lit like the looked-into world.
         return new PortalAtmosphere(
                 effectsId,
                 timeOfDay,
                 rain,
                 thunder,
                 attrs.getValue(EnvironmentAttributes.SKY_COLOR, samplePos),
-                attrs.getValue(EnvironmentAttributes.FOG_COLOR, samplePos)
+                attrs.getValue(EnvironmentAttributes.FOG_COLOR, samplePos),
+                attrs.getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, samplePos),
+                attrs.getValue(EnvironmentAttributes.SKY_LIGHT_COLOR, samplePos),
+                attrs.getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, samplePos),
+                attrs.getValue(EnvironmentAttributes.BLOCK_LIGHT_TINT, samplePos),
+                world.dimensionType().cardinalLightType()
         );
     }
 
@@ -277,7 +308,7 @@ public abstract class PortalSampler {
      * neighboring surface (plus a 1-block pad). Soto uses this so buried cave layers are not
      * walked; BOTI keeps the full plot Y range.
      */
-    protected boolean useSurfaceSkin() {
+    protected boolean useSurfaceSkin(ServerLevel world) {
         return false;
     }
 
@@ -336,34 +367,52 @@ public abstract class PortalSampler {
         return section != null
                 && !section.hasOnlyAir()
                 && !section.maybeHas(state -> state != null && !state.isSolidRender());
+  }
+
+    /**
+     * Ground height for the surface skin. {@code MOTION_BLOCKING_NO_LEAVES} counts fluid as ground, so
+     * under a lake the skin would stop just below the water surface; the client reads the unstreamed
+     * water below as air and draws the underwater side/bottom faces. {@code OCEAN_FLOOR} is the solid
+     * floor, so the whole water column streams and its faces cull against each other.
+     */
+    static int skinGroundHeight(int motionBlockingNoLeaves, int oceanFloor) {
+        return Math.min(motionBlockingNoLeaves, oceanFloor);
     }
 
     /**
-     * Per-column inclusive Y bounds from a 16×16 WORLD_SURFACE heightmap.
-     * Interior columns keep a 1-block pad below the lowest 4-neighbor surface; chunk-edge
-     * columns extend 16 blocks down so cliffs on a chunk border still get a face.
+     * Per-column inclusive Y bounds for the surface skin.
+     * <p>
+     * {@code surfaceY} (WORLD_SURFACE: any non-air block, leaves included) caps each column so canopies
+     * stream. {@code groundY} (MOTION_BLOCKING_NO_LEAVES) sets how deep it goes: interior columns keep a
+     * 1-block pad below the lowest ground of themselves and their 4 neighbours, and chunk-edge columns
+     * extend 16 blocks below their own ground so cliffs on a chunk border still get a face. Taking the
+     * floor from leaf-free ground matters: with leaves counted, a lower column under overhanging leaves
+     * looked tall, so the taller column next to it streamed only its top and its exposed side face
+     * (and the shaded column's own ground) rendered as black holes.
      */
-    static void computeSurfaceSkinBounds(int[] heightY, int rangeMin, int rangeMax, int[] colMin, int[] colMax) {
+    static void computeSurfaceSkinBounds(
+            int[] surfaceY, int[] groundY, int rangeMin, int rangeMax, int[] colMin, int[] colMax) {
         for (int lz = 0; lz < 16; lz++) {
             for (int lx = 0; lx < 16; lx++) {
                 int index = (lz << 4) | lx;
-                int own = heightY[index];
-                int floor = own;
+                int own = surfaceY[index];
+                int ownGround = Math.min(own, groundY[index]);
+                int floor = ownGround;
                 if (lx > 0) {
-                    floor = Math.min(floor, heightY[index - 1]);
+                    floor = Math.min(floor, groundY[index - 1]);
                 }
                 if (lx < 15) {
-                    floor = Math.min(floor, heightY[index + 1]);
+                    floor = Math.min(floor, groundY[index + 1]);
                 }
                 if (lz > 0) {
-                    floor = Math.min(floor, heightY[index - 16]);
+                    floor = Math.min(floor, groundY[index - 16]);
                 }
                 if (lz < 15) {
-                    floor = Math.min(floor, heightY[index + 16]);
+                    floor = Math.min(floor, groundY[index + 16]);
                 }
                 int minY = floor - 1;
                 if (lx == 0 || lx == 15 || lz == 0 || lz == 15) {
-                    minY = Math.min(minY, own - 16);
+                    minY = Math.min(minY, ownGround - 16);
                 }
                 colMax[index] = Math.min(rangeMax, own);
                 colMin[index] = Math.max(rangeMin, minY);
@@ -537,14 +586,18 @@ public abstract class PortalSampler {
         }
         int[] colMin = new int[256];
         int[] colMax = new int[256];
-        if (useSurfaceSkin()) {
+        if (useSurfaceSkin(world)) {
             int[] heights = new int[256];
+            int[] ground = new int[256];
             for (int lz = 0; lz < 16; lz++) {
                 for (int lx = 0; lx < 16; lx++) {
                     heights[(lz << 4) | lx] = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz);
+                    ground[(lz << 4) | lx] = skinGroundHeight(
+                            chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lx, lz),
+                            chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, lx, lz));
                 }
             }
-            computeSurfaceSkinBounds(heights, yRange.min(), yRange.max(), colMin, colMax);
+            computeSurfaceSkinBounds(heights, ground, yRange.min(), yRange.max(), colMin, colMax);
         } else {
             Arrays.fill(colMin, yRange.min());
             Arrays.fill(colMax, yRange.max());

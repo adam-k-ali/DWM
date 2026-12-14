@@ -10,14 +10,17 @@ import com.adamkali.dwm.render.portal.PortalFrameCache;
 import com.adamkali.dwm.render.portal.PortalPerfStats;
 import com.adamkali.dwm.render.portal.PortalSceneStore;
 import com.adamkali.dwm.tardis.boti.BotiEntitySample;
+import com.adamkali.dwm.tardis.portal.PortalAtmosphere;
 import com.adamkali.dwm.tardis.portal.PortalLightData;
 import com.adamkali.dwm.tardis.portal.PortalStreamKind;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -33,6 +36,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.DryFoliageColor;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -45,6 +51,7 @@ import net.minecraft.world.level.storage.ValueInput;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -64,6 +71,8 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
     public static final long ENTITY_UPDATE_INTERVAL_MS = 100L;
     private static final int BOTTOM_Y = -64;
     private static final int HEIGHT = 384;
+    /** Vanilla's default biome water colour (plains, forest, …). */
+    private static final int DEFAULT_WATER_COLOR = 0x3F76E4;
     private static final AtomicInteger NEXT_GHOST_ENTITY_ID = new AtomicInteger(1_000_000);
 
     private static final Map<PortalSceneStore.SceneKey, SotoGhostExterior> BY_KEY = new ConcurrentHashMap<>();
@@ -251,6 +260,10 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
             return;
         }
         SotoGhostExterior ghost = getOrCreate(kind, payload.tardisId());
+        if (ghost.hasChunks() && !ghost.footprintOrigin.equals(payload.footprintOrigin())) {
+            // Chunk data is footprint-relative: blocks cached against the old origin are wrong now.
+            ghost.dropCachedChunks();
+        }
         ghost.footprintOrigin = payload.footprintOrigin();
         long key = ChunkPos.pack(payload.chunkX(), payload.chunkZ());
         Map<BlockPos, BlockState> newBlocks = new HashMap<>(payload.toBlockMap());
@@ -288,7 +301,74 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
         }
         ghost.blocksByRel.putAll(newBlocks);
         ghost.blockEntitiesByRel.putAll(newBes);
-        ghost.rebuildChunkAndLightNeighbors(payload.chunkX(), payload.chunkZ());
+        boolean lightChanged = !Objects.equals(previousLight, newLight);
+        Set<Long> neighbors = lightChanged
+                ? GhostNeighborDirty.allNeighbors(payload.chunkX(), payload.chunkZ())
+                : GhostNeighborDirty.neighborsToRebake(
+                        changedPositions(previousBlocks, newBlocks, previousBes, newBes),
+                        ghost.footprintOrigin.getX(), ghost.footprintOrigin.getZ(),
+                        payload.chunkX(), payload.chunkZ()
+                );
+        ghost.enqueueBake(payload.chunkX(), payload.chunkZ(), neighbors);
+    }
+
+    /** Footprint-relative positions whose block state or block entity differs between two chunk payloads. */
+    static Set<BlockPos> changedPositions(
+            Map<BlockPos, BlockState> previousBlocks,
+            Map<BlockPos, BlockState> newBlocks,
+            Map<BlockPos, CompoundTag> previousBes,
+            Map<BlockPos, CompoundTag> newBes
+    ) {
+        Set<BlockPos> changed = new HashSet<>();
+        diffInto(changed, previousBlocks, newBlocks);
+        diffInto(changed, previousBes, newBes);
+        return changed;
+    }
+
+    private static <V> void diffInto(Set<BlockPos> out, Map<BlockPos, V> previous, Map<BlockPos, V> current) {
+        Map<BlockPos, V> prev = previous == null ? Map.of() : previous;
+        Map<BlockPos, V> cur = current == null ? Map.of() : current;
+        for (Map.Entry<BlockPos, V> e : cur.entrySet()) {
+            if (!Objects.equals(prev.get(e.getKey()), e.getValue())) {
+                out.add(e.getKey());
+            }
+        }
+        for (BlockPos pos : prev.keySet()) {
+            if (!cur.containsKey(pos)) {
+                out.add(pos);
+            }
+        }
+    }
+
+    /**
+     * Queues the changed chunk (primary) and the given neighbours that already hold data (border
+     * refresh). Neighbours that have not arrived yet bake with full neighbour data when they do.
+     */
+    private void enqueueBake(int chunkX, int chunkZ, Set<Long> neighbors) {
+        SotoGhostMeshCache.onChunkApplied(kind, tardisId, chunkX, chunkZ, this);
+        for (long neighbor : neighbors) {
+            if (chunkBlocks.containsKey(neighbor)) {
+                SotoGhostMeshCache.onChunkRefresh(
+                        kind, tardisId, ChunkPos.getX(neighbor), ChunkPos.getZ(neighbor), this
+                );
+            }
+        }
+    }
+
+    private boolean hasChunks() {
+        return !chunkBlocks.isEmpty();
+    }
+
+    private void dropCachedChunks() {
+        List<Long> keys = List.copyOf(chunkBlocks.keySet());
+        chunkBlocks.clear();
+        chunkBlockEntities.clear();
+        chunkLights.clear();
+        blocksByRel.clear();
+        blockEntitiesByRel.clear();
+        for (long packed : keys) {
+            SotoGhostMeshCache.onChunkUnloaded(kind, tardisId, ChunkPos.getX(packed), ChunkPos.getZ(packed));
+        }
     }
 
     /**
@@ -308,18 +388,6 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
                 && Objects.equals(previousLight, newLight);
     }
 
-    private void rebuildChunkAndLightNeighbors(int chunkX, int chunkZ) {
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                int affectedX = chunkX + dx;
-                int affectedZ = chunkZ + dz;
-                if (chunkBlocks.containsKey(ChunkPos.pack(affectedX, affectedZ))) {
-                    SotoGhostMeshCache.onChunkApplied(kind, tardisId, affectedX, affectedZ, this);
-                }
-            }
-        }
-    }
-
     private static <K, V> Map<K, V> emptyToNull(Map<K, V> map) {
         return map == null || map.isEmpty() ? null : map;
     }
@@ -332,7 +400,7 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
         long key = ChunkPos.pack(chunkX, chunkZ);
         Map<BlockPos, BlockState> removedBlocks = ghost.chunkBlocks.remove(key);
         Map<BlockPos, CompoundTag> removedBes = ghost.chunkBlockEntities.remove(key);
-        ghost.chunkLights.remove(key);
+        PortalLightData removedLight = ghost.chunkLights.remove(key);
         if (removedBlocks != null) {
             for (BlockPos pos : removedBlocks.keySet()) {
                 ghost.blocksByRel.remove(pos);
@@ -344,7 +412,19 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
             }
         }
         SotoGhostMeshCache.onChunkUnloaded(kind, tardisId, chunkX, chunkZ);
-        ghost.rebuildChunkAndLightNeighbors(chunkX, chunkZ);
+        Set<Long> neighbors = removedLight != null
+                ? GhostNeighborDirty.allNeighbors(chunkX, chunkZ)
+                : GhostNeighborDirty.neighborsToRebake(
+                        changedPositions(removedBlocks, null, removedBes, null),
+                        ghost.footprintOrigin.getX(), ghost.footprintOrigin.getZ(), chunkX, chunkZ
+                );
+        for (long neighbor : neighbors) {
+            if (ghost.chunkBlocks.containsKey(neighbor)) {
+                SotoGhostMeshCache.onChunkRefresh(
+                        kind, tardisId, ChunkPos.getX(neighbor), ChunkPos.getZ(neighbor), ghost
+                );
+            }
+        }
     }
 
     public static void applyEntitySpawn(PortalStreamKind kind, SyncPortalEntitySpawnS2CPayload payload) {
@@ -691,9 +771,14 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
         return BOTTOM_Y;
     }
 
+    /**
+     * Block-face shading of the looked-into dimension ({@code dwm:tardis} uses {@code nether}), baked
+     * into the ghost meshes. {@link PortalSceneStore#applyMeta} rebakes when the synced type changes.
+     */
     @Override
     public CardinalLighting cardinalLighting() {
-        return CardinalLighting.DEFAULT;
+        PortalAtmosphere atmosphere = PortalSceneStore.getAtmosphere(kind, tardisId);
+        return atmosphere == null ? CardinalLighting.DEFAULT : atmosphere.cardinalLighting().get();
     }
 
     @Override
@@ -703,7 +788,31 @@ public final class SotoGhostExterior implements BlockAndTintGetter {
 
     @Override
     public int getBlockTint(BlockPos pos, ColorResolver colorResolver) {
-        return 0xFFFFFF;
+        return tintFor(colorResolver);
+    }
+
+    /**
+     * Opaque ARGB tint for a biome colour resolver. {@code ModelBlockRenderer} multiplies the tint
+     * into the vertex colour including alpha, so a 24-bit RGB value (alpha 0) makes every
+     * biome-tinted quad (grass tops, grass side overlay, oak leaves, water) fully transparent and
+     * the portal shows black through them. The exterior biome is not streamed, so vanilla resolvers
+     * get their default colours; unknown resolvers return {@code -1} (no tint).
+     * Package-visible for unit tests.
+     */
+    static int tintFor(ColorResolver colorResolver) {
+        if (colorResolver == BiomeColors.GRASS_COLOR_RESOLVER) {
+            return ARGB.opaque(GrassColor.getDefaultColor());
+        }
+        if (colorResolver == BiomeColors.FOLIAGE_COLOR_RESOLVER) {
+            return ARGB.opaque(FoliageColor.FOLIAGE_DEFAULT);
+        }
+        if (colorResolver == BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER) {
+            return ARGB.opaque(DryFoliageColor.FOLIAGE_DRY_DEFAULT);
+        }
+        if (colorResolver == BiomeColors.WATER_COLOR_RESOLVER) {
+            return ARGB.opaque(DEFAULT_WATER_COLOR);
+        }
+        return -1;
     }
 
     @Override

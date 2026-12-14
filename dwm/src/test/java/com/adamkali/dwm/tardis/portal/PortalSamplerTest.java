@@ -71,6 +71,31 @@ class PortalSamplerTest {
     }
 
     @Test
+    void capSotoRadiusChunks_capsHighRenderDistance() {
+        assertEquals(8, PortalSampler.capSotoRadiusChunks(32, 8));
+    }
+
+    @Test
+    void capSotoRadiusChunks_leavesLowRenderDistanceUnchanged() {
+        assertEquals(4, PortalSampler.capSotoRadiusChunks(4, 8));
+        assertEquals(8, PortalSampler.capSotoRadiusChunks(8, 8));
+    }
+
+    @Test
+    void capSotoRadiusChunks_respectsConfiguredMax() {
+        assertEquals(6, PortalSampler.capSotoRadiusChunks(32, 6));
+        assertEquals(12, PortalSampler.capSotoRadiusChunks(32, 12));
+    }
+
+    @Test
+    void capSotoRadiusChunks_neverBelowOne() {
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(0, 8));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(-3, 8));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(32, 0));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(32, -5));
+    }
+
+    @Test
     void streamYRadiusBlocks_matchesChunkWidth() {
         assertEquals(0, PortalSampler.streamYRadiusBlocks(0));
         assertEquals(32, PortalSampler.streamYRadiusBlocks(2));
@@ -182,13 +207,22 @@ class PortalSamplerTest {
     }
 
     @Test
+    void skinGroundHeight_reachesLakeFloorUnderWater() {
+        // Water surface counts as motion-blocking ground; the ocean floor is 12 blocks lower.
+        assertEquals(52, PortalSampler.skinGroundHeight(64, 52));
+        // No fluid: both heightmaps agree, or leaves lift the ocean floor above leaf-free ground.
+        assertEquals(64, PortalSampler.skinGroundHeight(64, 64));
+        assertEquals(64, PortalSampler.skinGroundHeight(64, 70));
+    }
+
+    @Test
     void computeSurfaceSkinBounds_keepsNeighborPadAndEdgeDepth() {
         int[] heights = new int[256];
         java.util.Arrays.fill(heights, 70);
         heights[(3 << 4) | 3] = 90;
         int[] colMin = new int[256];
         int[] colMax = new int[256];
-        PortalSampler.computeSurfaceSkinBounds(heights, 0, 128, colMin, colMax);
+        PortalSampler.computeSurfaceSkinBounds(heights, heights.clone(), 0, 128, colMin, colMax);
 
         int interior = (8 << 4) | 8;
         assertEquals(70, colMax[interior]);
@@ -205,5 +239,31 @@ class PortalSamplerTest {
         int edge = (0 << 4) | 8;
         assertEquals(70, colMax[edge]);
         assertEquals(54, colMin[edge]);
+    }
+
+    /**
+     * Regression: a wall (top 72) next to a lower strip (ground 69) shaded by leaves at 76. With the
+     * leafy WORLD_SURFACE height as the floor, the wall streamed only y 71..72 and its exposed face at
+     * y 70 rendered black. The floor must come from leaf-free ground.
+     */
+    @Test
+    void computeSurfaceSkinBounds_ignoresLeavesOverLowerNeighbourForFloor() {
+        int[] surface = new int[256];
+        int[] ground = new int[256];
+        java.util.Arrays.fill(surface, 72);
+        java.util.Arrays.fill(ground, 72);
+        int shaded = (8 << 4) | 7;
+        surface[shaded] = 76;
+        ground[shaded] = 69;
+        int[] colMin = new int[256];
+        int[] colMax = new int[256];
+        PortalSampler.computeSurfaceSkinBounds(surface, ground, 0, 128, colMin, colMax);
+
+        int wall = (8 << 4) | 8;
+        assertEquals(72, colMax[wall]);
+        assertEquals(68, colMin[wall], "wall streams down to its exposed face above the shaded strip");
+
+        assertEquals(76, colMax[shaded], "the canopy still streams");
+        assertEquals(68, colMin[shaded], "the shaded strip's own ground streams");
     }
 }

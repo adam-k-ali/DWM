@@ -64,6 +64,8 @@ public final class PortalStreamSyncService {
     private static final Map<ViewerKey, Set<Long>> SENT_CHUNKS = new ConcurrentHashMap<>();
     private static final Set<ViewerKey> META_SENT = ConcurrentHashMap.newKeySet();
     private static final Map<ViewerKey, Set<UUID>> TRACKED_ENTITIES = new ConcurrentHashMap<>();
+    /** Dimension + footprint origin the viewer's sent chunks were sampled against. */
+    private static final Map<ViewerKey, SceneEpoch> VIEWER_EPOCHS = new ConcurrentHashMap<>();
     private static final Map<StreamKey, Set<Long>> DIRTY_CHUNKS = new ConcurrentHashMap<>();
     private static final Map<StreamKey, Integer> BOTI_LIGHT_DEFER_STARTED = new ConcurrentHashMap<>();
     private static final Map<StreamKey, Integer> LEAVE_GRACE = new ConcurrentHashMap<>();
@@ -99,6 +101,7 @@ public final class PortalStreamSyncService {
         SENT_CHUNKS.clear();
         META_SENT.clear();
         TRACKED_ENTITIES.clear();
+        VIEWER_EPOCHS.clear();
         DIRTY_CHUNKS.clear();
         BOTI_LIGHT_DEFER_STARTED.clear();
         LEAVE_GRACE.clear();
@@ -119,8 +122,8 @@ public final class PortalStreamSyncService {
     }
 
     /**
-     * Marks every BOTI plot chunk column dirty so already-streamed empty samples are re-sent
-     * after interior place / rebuild.
+     * Marks every BOTI stream chunk column (the capped stream box around the anchor, not the whole window) dirty so
+     * already-streamed empty samples are re-sent after interior place / rebuild.
      */
     public static void markBotiFootprintDirty(UUID tardisId) {
         if (tardisId == null) {
@@ -128,7 +131,7 @@ public final class PortalStreamSyncService {
         }
         META_DIRTY.add(tardisId);
         BlockPos origin = TardisPlotAllocator.plotOrigin(tardisId);
-        int[] bounds = BotiInteriorSampler.plotChunkBounds(origin);
+        int[] bounds = BotiInteriorSampler.streamChunkBounds(origin, BotiInteriorSampler.MAX_STREAM_RADIUS_CHUNKS);
         StreamKey streamKey = new StreamKey(PortalStreamKind.BOTI, tardisId);
         BOTI_LIGHT_DEFER_STARTED.remove(streamKey);
         Set<Long> dirty = DIRTY_CHUNKS.computeIfAbsent(streamKey, id -> ConcurrentHashMap.newKeySet());
@@ -459,6 +462,35 @@ public final class PortalStreamSyncService {
             SENT_CHUNKS.remove(key);
             META_SENT.remove(key);
             TRACKED_ENTITIES.remove(key);
+            VIEWER_EPOCHS.remove(key);
+        }
+    }
+
+    /**
+     * True when chunks already sent to a viewer were sampled against a different dimension or footprint
+     * origin than {@code current}, so the viewer's cache must be dropped and resent. Package-visible for tests.
+     */
+    static boolean epochChanged(@Nullable SceneEpoch previous, SceneEpoch current) {
+        return previous != null && !previous.equals(current);
+    }
+
+    /** Drops everything the viewer holds for a scene that moved (new dimension or origin). */
+    private static void resetViewerForNewEpoch(ServerPlayer player, SceneContext ctx, ViewerKey key, Set<Long> sent) {
+        for (long packed : Set.copyOf(sent)) {
+            ServerPlayNetworking.send(player, new UnloadPortalChunkS2CPayload(
+                    ctx.kind(), ctx.tardisId(), ChunkPos.getX(packed), ChunkPos.getZ(packed)
+            ));
+        }
+        sent.clear();
+        Set<UUID> tracked = TRACKED_ENTITIES.get(key);
+        if (tracked != null) {
+            for (UUID entityId : Set.copyOf(tracked)) {
+                ServerPlayNetworking.send(player, new SyncPortalEntityRemoveS2CPayload(
+                        ctx.kind(), ctx.tardisId(), entityId
+                ));
+                PortalStreamPerfStats.noteEntityRemove();
+            }
+            tracked.clear();
         }
     }
 
@@ -519,6 +551,11 @@ public final class PortalStreamSyncService {
             sendMeta(player, ctx);
         }
         Set<Long> sent = SENT_CHUNKS.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet());
+        SceneEpoch epoch = new SceneEpoch(ctx.world().dimension(), ctx.footprintOrigin());
+        if (epochChanged(VIEWER_EPOCHS.get(key), epoch)) {
+            resetViewerForNewEpoch(player, ctx, key, sent);
+        }
+        VIEWER_EPOCHS.put(key, epoch);
         int[] bounds = ctx.chunkBounds(player);
         Set<Long> desired = new HashSet<>();
         for (int cx = bounds[0]; cx <= bounds[1]; cx++) {
@@ -681,6 +718,9 @@ public final class PortalStreamSyncService {
         return new SceneContext(kind, tardisId, interior, plotOrigin, plotOrigin, shell, atmosphere);
     }
 
+    record SceneEpoch(ResourceKey<Level> worldKey, BlockPos footprintOrigin) {
+    }
+
     private record StreamKey(PortalStreamKind kind, UUID tardisId) {
     }
 
@@ -697,11 +737,10 @@ public final class PortalStreamSyncService {
             PortalAtmosphere atmosphere
     ) {
         int[] chunkBounds(ServerPlayer viewer) {
-            int radius = PortalSampler.streamRadiusChunks(viewer);
             if (kind == PortalStreamKind.SOTO) {
-                return SotoExteriorSampler.streamChunkBounds(anchorPos, radius);
+                return SotoExteriorSampler.streamChunkBounds(anchorPos, PortalSampler.sotoStreamRadiusChunks(viewer));
             }
-            return BotiInteriorSampler.streamChunkBounds(footprintOrigin, radius);
+            return BotiInteriorSampler.streamChunkBounds(footprintOrigin, PortalSampler.streamRadiusChunks(viewer));
         }
 
         @Nullable PortalStreamSample sampleChunk(int chunkX, int chunkZ) {

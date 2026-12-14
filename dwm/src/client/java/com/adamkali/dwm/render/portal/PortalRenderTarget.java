@@ -9,12 +9,14 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 
 /**
  * Owns the full-window color/depth target used by the portal pass.
@@ -32,6 +34,9 @@ public final class PortalRenderTarget implements AutoCloseable {
     private static boolean redirectingMainWrite;
 
     private final Map<PortalKey, Long> renderedFrameByKey = new HashMap<>();
+    private final Matrix4f projectionScratch = new Matrix4f();
+    private ProjectionMatrixBuffer projectionBuffer;
+    private ProjectionMatrixBuffer skyProjectionBuffer;
     private TextureTarget framebuffer;
     private int width;
     private int height;
@@ -88,8 +93,20 @@ public final class PortalRenderTarget implements AutoCloseable {
         }
     }
 
+    /**
+     * Releases the portal target and its sky/cloud GPU buffers. Disconnect events arrive on a Netty thread,
+     * and unmapping/destroying GL buffers off the render thread aborts the JVM ("No context is current"),
+     * so hop onto the render thread when needed.
+     */
     public static void closeGlobal() {
-        INSTANCE.close();
+        if (RenderSystem.isOnRenderThread()) {
+            INSTANCE.close();
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        if (client != null) {
+            client.execute(INSTANCE::close);
+        }
     }
 
     public boolean ensureReady(Minecraft client) {
@@ -250,8 +267,47 @@ public final class PortalRenderTarget implements AutoCloseable {
         return isReady() ? framebuffer : null;
     }
 
+    /**
+     * Uploads the fixed portal projection for the current target size and returns its UBO slice.
+     * The buffer is owned here so {@link #close()} releases it with the rest of the portal GPU state.
+     */
+    public GpuBufferSlice portalProjection(float zFar) {
+        if (projectionBuffer == null) {
+            projectionBuffer = new ProjectionMatrixBuffer("dwm portal");
+        }
+        return projectionBuffer.getBuffer(PortalProjection.matrix(width, height, zFar,
+                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne(), projectionScratch));
+    }
+
+    /** Uploads an explicit portal projection (parallax: the viewer's, oblique-clipped at the door). */
+    public GpuBufferSlice uploadProjection(Matrix4f projection) {
+        if (projectionBuffer == null) {
+            projectionBuffer = new ProjectionMatrixBuffer("dwm portal");
+        }
+        return projectionBuffer.getBuffer(projection);
+    }
+
+    /**
+     * Separate UBO for the unclipped parallax projection used by the camera-centred sky, so it does
+     * not overwrite the clipped terrain projection within one portal frame.
+     */
+    public GpuBufferSlice uploadSkyProjection(Matrix4f projection) {
+        if (skyProjectionBuffer == null) {
+            skyProjectionBuffer = new ProjectionMatrixBuffer("dwm portal sky");
+        }
+        return skyProjectionBuffer.getBuffer(projection);
+    }
+
     @Override
     public void close() {
+        if (projectionBuffer != null) {
+            projectionBuffer.close();
+            projectionBuffer = null;
+        }
+        if (skyProjectionBuffer != null) {
+            skyProjectionBuffer.close();
+            skyProjectionBuffer = null;
+        }
         renderedFrameByKey.clear();
         clearOutputOverrides();
         com.adamkali.dwm.render.soto.SotoSkyFogRenderer.closePortalSky();

@@ -83,7 +83,7 @@ public final class SotoExteriorSampler extends PortalSampler {
     }
 
     public static int[] streamChunkBounds(ServerLevel world, BlockPos exteriorPos) {
-        return streamChunkBounds(exteriorPos, PortalSampler.streamRadiusChunks(world));
+        return streamChunkBounds(exteriorPos, PortalSampler.sotoStreamRadiusChunks(world));
     }
 
     /** Axis-aligned box covering the ghost stream radius (horizontal chunks + vertical radius). */
@@ -113,7 +113,7 @@ public final class SotoExteriorSampler extends PortalSampler {
         if (world == null || exteriorPos == null) {
             return;
         }
-        INSTANCE.addStreamTickets(world, exteriorPos, PortalSampler.streamRadiusChunks(world));
+        INSTANCE.addStreamTickets(world, exteriorPos, PortalSampler.sotoStreamRadiusChunks(world));
     }
 
     /**
@@ -171,8 +171,17 @@ public final class SotoExteriorSampler extends PortalSampler {
     }
 
     @Override
-    protected boolean useSurfaceSkin() {
-        return true;
+    protected boolean useSurfaceSkin(ServerLevel world) {
+        return world != null && shouldUseSurfaceSkin(world.dimensionType().hasCeiling());
+    }
+
+    /**
+     * The WORLD_SURFACE heightmap is the bedrock roof in ceiling dimensions (the Nether), so a
+     * surface skin would stream only the roof and drop the cave floor and everything built in the
+     * open space below it. Those dimensions stream the full Y range instead.
+     */
+    static boolean shouldUseSurfaceSkin(boolean hasCeiling) {
+        return !hasCeiling;
     }
 
     @Override
