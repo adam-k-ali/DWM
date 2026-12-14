@@ -59,13 +59,18 @@ Displacement (`WeepingAngelDisplacement`, a server tick service):
 - Up to 6 columns are tried within 100 ticks. If none works the player takes the 14 damage instead.
 - A job is dropped if the player disconnects, dies or changes dimension.
 
+## Spawning
+Natural and chunk-generation spawns happen in the Overworld at weight 3 (a zombie is 95), in groups of one, and only in caves: no open sky above and at least 8 blocks below sea level. The vanilla monster darkness rule still applies. The spawn egg, `/summon` and spawners are not restricted. Rules live in `WeepingAngelSpawnRules` and the biome modifier is in `DWMMain`.
+
+The Field Guide has a Creatures chapter with a Weeping Angels page describing the freeze rule and the touch.
+
 ## Spawn egg
 `dwm:weeping_angel_spawn_egg` in the Spawn Eggs creative tab.
 
 ## Known Constraints
-- Freezing and the touch effect are in the game. Natural cave spawns are planned and not yet in the game.
+- Statues spawn naturally only in caves, and one at a time; there is no structure or surface spawn.
 
 ## Testing
-- JUnit: `WeepingAngelObservationTest`, `WeepingAngelTouchTest`, `WeepingAngelDisplacementTest`, `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
+- JUnit: `WeepingAngelObservationTest`, `WeepingAngelTouchTest`, `WeepingAngelSpawnRulesTest`, `WeepingAngelDisplacementTest`, `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
 - GameTests (`runGametest`): `WeepingAngelGameTests` (freeze and thaw with a mock player, mutual freezing, covered eyes).
 - Client GameTest: `entities_weeping_angels` screenshot in the `entities` category.

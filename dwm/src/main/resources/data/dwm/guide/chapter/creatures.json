@@ -1,0 +1,7 @@
+{
+  "chapter": { "id": "dwm:creatures" },
+  "titleKey": "dwm.guide.chapter.creatures",
+  "pages": [
+    { "id": "dwm:weeping_angel" }
+  ]
+}
