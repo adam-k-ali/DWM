@@ -59,7 +59,7 @@ class EntityDefinitionCatalogTest {
     }
 
     @Test
-    void weepingAngelIsFastAndHardHitting() {
+    void weepingAngelIsFastHardHittingAndOnlyActsWhenUnobserved() {
         EntityDefinition definition = definition("weeping_angel");
         assertEquals(EntityAttributeBase.MONSTER, definition.attributeBase());
         assertEquals(60.0, attribute(definition, "max_health"));
@@ -69,6 +69,9 @@ class EntityDefinitionCatalogTest {
                 EntityGoal.Kind.MELEE_ATTACK,
                 EntityGoal.Kind.WATER_AVOIDING_RANDOM_STROLL
         ), kinds(definition.goals()));
+        for (var binding : definition.goals()) {
+            assertEquals(GoalCondition.Kind.UNOBSERVED, binding.canUse().orElseThrow().kind());
+        }
     }
 
     @Test

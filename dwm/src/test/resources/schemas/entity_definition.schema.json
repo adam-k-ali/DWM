@@ -69,7 +69,7 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "enum": ["dwm:not_flying", "dwm:armed", "dwm:not_armed"]
+          "enum": ["dwm:not_flying", "dwm:armed", "dwm:not_armed", "dwm:unobserved"]
         }
       }
     },

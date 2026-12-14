@@ -36,12 +36,24 @@ The model blends between two poses with a `reach` value (0 to 1), exposed to `we
 ## Stats
 Defined in `data/dwm/entity/definition/weeping_angel.json`: 60 health, 10 armor, full knockback resistance, speed 0.45 (about twice a zombie), 14 melee damage. It targets players without needing line of sight.
 
+## Freezing
+A statue is frozen whenever anything is looking at it. While frozen it cannot walk, jump, turn, be pushed or knocked back, or attack, and its pose holds. Gravity still applies.
+
+- **Observers:** any living, non-spectator player within 64 blocks, and any other statue within 64 blocks whose eyes are uncovered (`reach` of at least 0.5). A statue that is hiding its eyes does not observe, and a statue never observes itself.
+- **Gaze test:** vanilla's `isLookingAtMe` with a wide cone (about 60 degrees either side of the view direction), sampled at eye, chest and feet height. Glass does not block it and light level does not matter.
+- **Goal condition:** `dwm:unobserved` in `weeping_angel.json` gates its melee attack and stroll goals; see [Entity Definitions](./feature-entity-definitions.md).
+- **Mutual locks:** two hunting statues that face each other with eyes uncovered hold each other frozen until something breaks line of sight. That is intended.
+- When a statue is released a stone grinding sound plays.
+
+Logic lives in `WeepingAngelObservation` (pure decisions) and `WeepingAngelEntity`.
+
 ## Spawn egg
 `dwm:weeping_angel_spawn_egg` in the Spawn Eggs creative tab.
 
 ## Known Constraints
-- Freezing while observed, the touch effect and natural cave spawns are planned and not yet in the game.
+- Freezing while observed is in the game. The touch effect and natural cave spawns are planned and not yet in the game.
 
 ## Testing
-- JUnit: `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
+- JUnit: `WeepingAngelObservationTest`, `WeepingAngelPoseTest`, `WeepingAngelEntityTest`, `WeepingAngelModelTest` (bakes the real model and checks the pose bindings).
+- GameTests (`runGametest`): `WeepingAngelGameTests` (freeze and thaw with a mock player, mutual freezing, covered eyes).
 - Client GameTest: `entities_weeping_angels` screenshot in the `entities` category.

@@ -71,6 +71,7 @@ Inheritance is resolved on the raw JSON before decoding, so the codec never sees
 
 - `can_use`: `{ "type": "dwm:not_flying" }` — Dalek ground stroll while not airborne
 - `can_use`: `{ "type": "dwm:armed" }` / `{ "type": "dwm:not_armed" }` — Thal goals that apply only while the Thal wields a Dalek Laser Gun (or only while it does not)
+- `can_use`: `{ "type": "dwm:unobserved" }` — Weeping Angel goals that run only while nothing is looking at the statue (see [Weeping Angels](./feature-weeping-angels.md))
 - `filter` on nearest-attackable: `{ "type": "dwm:is_angry_at" }` — Mewing Dog persistent anger
 
 `look_at` and `nearest_attackable_target` resolve any registered entity-type id (e.g. `minecraft:player`, `dwm:dalek`).
