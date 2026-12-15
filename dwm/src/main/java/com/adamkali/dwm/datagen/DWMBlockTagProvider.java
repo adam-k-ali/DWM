@@ -107,6 +107,12 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         }
         pickaxe
                 .add(key(DWMBlocks.TOYOTA_RAILING))
+                .add(key(DWMBlocks.TOYOTA_WALL_PANEL))
+                .add(key(DWMBlocks.TOYOTA_COPPER_TRIM))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_GRILLE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
@@ -182,12 +188,14 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         stairs.add(key(DWMBlocks.GALLIFREY_MOSSY_COBBLESTONE_STAIRS));
         stairs.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_STAIRS));
         stairs.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_STAIRS));
+        stairs.add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS));
 
         var slabs = builder(BlockTags.SLABS)
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB))
-                .add(key(DWMBlocks.PETRIFIED_SLAB));
+                .add(key(DWMBlocks.PETRIFIED_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB));
         for (Block slab : DWMBlocks.GALLIFREY_STONE_SLABS) {
             slabs.add(key(slab));
         }

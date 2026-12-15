@@ -134,6 +134,13 @@ public class DWMBlocks {
     public static final Block PURPLE_TARDIS_WALL = BlockDefinitions.register("purple_tardis_wall");
     public static final Block TEAL_TARDIS_WALL = BlockDefinitions.register("teal_tardis_wall");
 
+    public static final Block TOYOTA_WALL_PANEL = BlockDefinitions.register("toyota_wall_panel");
+    public static final Block TOYOTA_COPPER_TRIM = BlockDefinitions.register("toyota_copper_trim");
+    public static final Block TOYOTA_FLOOR_PLATE = BlockDefinitions.register("toyota_floor_plate");
+    public static final Block TOYOTA_FLOOR_PLATE_STAIRS = BlockDefinitions.register("toyota_floor_plate_stairs");
+    public static final Block TOYOTA_FLOOR_PLATE_SLAB = BlockDefinitions.register("toyota_floor_plate_slab");
+    public static final Block TOYOTA_FLOOR_GRILLE = BlockDefinitions.register("toyota_floor_grille");
+
     public static final Block BLACK_CHRONOPLASM_POWDER = BlockDefinitions.register("black_chronoplasm_powder");
     public static final Block BLUE_CHRONOPLASM_POWDER = BlockDefinitions.register("blue_chronoplasm_powder");
     public static final Block BROWN_CHRONOPLASM_POWDER = BlockDefinitions.register("brown_chronoplasm_powder");
@@ -785,6 +792,13 @@ public class DWMBlocks {
             content.accept(GRAY_TARDIS_WALL);
             content.accept(PURPLE_TARDIS_WALL);
             content.accept(TEAL_TARDIS_WALL);
+
+            content.accept(TOYOTA_WALL_PANEL);
+            content.accept(TOYOTA_COPPER_TRIM);
+            content.accept(TOYOTA_FLOOR_PLATE);
+            content.accept(TOYOTA_FLOOR_PLATE_STAIRS);
+            content.accept(TOYOTA_FLOOR_PLATE_SLAB);
+            content.accept(TOYOTA_FLOOR_GRILLE);
 
             content.accept(BLACK_CHRONOPLASM_POWDER);
             content.accept(BLUE_CHRONOPLASM_POWDER);
