@@ -1,0 +1,129 @@
+{
+  "textures": {
+    "toyota_roundel": "dwm:block/toyota_roundel",
+    "toyota_wall_panel": "dwm:block/toyota_wall_panel",
+    "particle": "dwm:block/toyota_wall_panel"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 2],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "texture": "#toyota_roundel"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    },
+    {
+      "from": [0, 13, 0],
+      "to": [16, 16, 2],
+      "faces": {
+        "north": {
+          "texture": "#toyota_roundel"
+        },
+        "south": {
+          "texture": "#toyota_roundel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_roundel"
+        }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 3, 2],
+      "faces": {
+        "north": {
+          "texture": "#toyota_roundel"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_roundel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    },
+    {
+      "from": [0, 3, 0],
+      "to": [3, 13, 2],
+      "faces": {
+        "north": {
+          "texture": "#toyota_roundel"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_roundel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    },
+    {
+      "from": [13, 3, 0],
+      "to": [16, 13, 2],
+      "faces": {
+        "north": {
+          "texture": "#toyota_roundel"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_roundel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    }
+  ]
+}

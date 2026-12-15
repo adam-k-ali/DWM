@@ -20,6 +20,15 @@ public class DWMBlockSettings {
     public static final BlockBehaviour.Properties TARDIS_DECOR_SETTINGS =
             BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion();
 
+    /** Fresh properties for a Toyota interior decor block (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaDecor(int lightLevel) {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .lightLevel(state -> lightLevel);
+    }
+
     /** Fresh properties for ceiling vent (avoids shared setId mutation; emits light). */
     public static BlockBehaviour.Properties tardisCeilingVent() {
         return BlockBehaviour.Properties.of()

@@ -1,0 +1,123 @@
+{
+  "textures": {
+    "toyota_ring_light": "dwm:block/toyota_ring_light",
+    "toyota_wall_panel": "dwm:block/toyota_wall_panel",
+    "particle": "dwm:block/toyota_wall_panel"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {
+          "texture": "#toyota_ring_light"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    },
+    {
+      "from": [3, 3, -2],
+      "to": [13, 13, 0],
+      "faces": {
+        "north": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        }
+      }
+    },
+    {
+      "from": [1.5, 5, -2],
+      "to": [14.5, 11, 0],
+      "faces": {
+        "north": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        }
+      }
+    },
+    {
+      "from": [5, 1.5, -2],
+      "to": [11, 14.5, 0],
+      "faces": {
+        "north": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_ring_light",
+          "light_emission": 15
+        }
+      }
+    }
+  ]
+}
