@@ -29,6 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -140,6 +141,23 @@ public class DWMBlocks {
     public static final Block TOYOTA_FLOOR_PLATE_STAIRS = BlockDefinitions.register("toyota_floor_plate_stairs");
     public static final Block TOYOTA_FLOOR_PLATE_SLAB = BlockDefinitions.register("toyota_floor_plate_slab");
     public static final Block TOYOTA_FLOOR_GRILLE = BlockDefinitions.register("toyota_floor_grille");
+    public static final Block TOYOTA_CIRCUIT_PANEL_STRAIGHT = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_straight");
+    public static final Block TOYOTA_CIRCUIT_PANEL_CORNER = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_corner");
+    public static final Block TOYOTA_CIRCUIT_PANEL_TEE = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_tee");
+    public static final Block TOYOTA_CIRCUIT_PANEL_END = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_end");
+    public static final Block TOYOTA_ROUNDEL = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(0), "toyota_roundel");
+    public static final Block TOYOTA_RING_LIGHT = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(10), "toyota_ring_light");
+    public static final Block TOYOTA_LED_STRIP = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(6), "toyota_led_strip");
 
     public static final Block BLACK_CHRONOPLASM_POWDER = BlockDefinitions.register("black_chronoplasm_powder");
     public static final Block BLUE_CHRONOPLASM_POWDER = BlockDefinitions.register("blue_chronoplasm_powder");
@@ -799,6 +817,13 @@ public class DWMBlocks {
             content.accept(TOYOTA_FLOOR_PLATE_STAIRS);
             content.accept(TOYOTA_FLOOR_PLATE_SLAB);
             content.accept(TOYOTA_FLOOR_GRILLE);
+            content.accept(TOYOTA_CIRCUIT_PANEL_STRAIGHT);
+            content.accept(TOYOTA_CIRCUIT_PANEL_CORNER);
+            content.accept(TOYOTA_CIRCUIT_PANEL_TEE);
+            content.accept(TOYOTA_CIRCUIT_PANEL_END);
+            content.accept(TOYOTA_ROUNDEL);
+            content.accept(TOYOTA_RING_LIGHT);
+            content.accept(TOYOTA_LED_STRIP);
 
             content.accept(BLACK_CHRONOPLASM_POWDER);
             content.accept(BLUE_CHRONOPLASM_POWDER);
