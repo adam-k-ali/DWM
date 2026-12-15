@@ -1,6 +1,6 @@
 package com.adamkali.dwm.entity;
 
-import com.adamkali.dwm.block.FirstDoctorConsoleBlock;
+import com.adamkali.dwm.block.AbstractConsoleBlock;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
 import java.util.Optional;
@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Invisible {@link Interaction} hitbox for one First Doctor console control.
- * Spawned and maintained by {@link com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity}.
+ * Invisible {@link Interaction} hitbox for one console control.
+ * Spawned and maintained by {@link com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity}.
  */
 public class ConsoleControlInteractionEntity extends Interaction {
     private static final EntityDataAccessor<Byte> DATA_LOOK_TARGET =
@@ -99,7 +99,7 @@ public class ConsoleControlInteractionEntity extends Interaction {
         if (target == LookTarget.NONE) {
             return InteractionResult.CONSUME;
         }
-        return FirstDoctorConsoleBlock.activateControl(target, level(), consolePos, player, hand);
+        return AbstractConsoleBlock.activateControl(target, level(), consolePos, player, hand);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class ConsoleControlInteractionEntity extends Interaction {
             discard();
             return;
         }
-        if (!(level().getBlockState(consolePos).getBlock() instanceof FirstDoctorConsoleBlock)) {
+        if (!(level().getBlockState(consolePos).getBlock() instanceof AbstractConsoleBlock)) {
             discard();
         }
     }

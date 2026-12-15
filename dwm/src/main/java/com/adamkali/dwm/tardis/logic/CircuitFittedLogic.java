@@ -1,5 +1,6 @@
 package com.adamkali.dwm.tardis.logic;
 
+import com.adamkali.dwm.block.ConsoleControlLayout;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
 import com.adamkali.dwm.tardis.data.model.TardisCircuit;
@@ -115,7 +116,8 @@ public final class CircuitFittedLogic {
             Player player,
             Level world,
             BlockPos consolePos,
-            Direction facing
+            Direction facing,
+            ConsoleControlLayout layout
     ) {
         java.util.Optional<TardisCircuit> circuit = circuitFor(target);
         if (circuit.isEmpty() || isFitted(model, circuit.get())) {
@@ -123,7 +125,7 @@ public final class CircuitFittedLogic {
         }
         player.sendOverlayMessage(Component.translatable(CIRCUIT_BROKEN_KEY));
         if (world instanceof ServerLevel serverLevel) {
-            AABB box = FirstDoctorConsoleControls.worldBoxForTarget(target, consolePos, facing);
+            AABB box = layout.worldBoxForTarget(target, consolePos, facing);
             Vec3 center = box.getCenter();
             spawnBrokenSmoke(serverLevel, center.x, center.y, center.z);
         }
