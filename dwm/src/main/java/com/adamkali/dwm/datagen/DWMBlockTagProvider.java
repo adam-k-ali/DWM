@@ -106,6 +106,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             pickaxe.add(key(block));
         }
         pickaxe
+                .add(key(DWMBlocks.TOYOTA_RAILING))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))

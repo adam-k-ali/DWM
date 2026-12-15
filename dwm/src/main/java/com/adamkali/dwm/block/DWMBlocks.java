@@ -184,6 +184,8 @@ public class DWMBlocks {
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.COMPACT_SCANNER),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_compact_scanner");
+    public static final Block TOYOTA_RAILING = register(
+            ToyotaRailingBlock::new, DWMBlockSettings.toyotaRailing(), "toyota_railing");
     public static final Block TARDIS_FULL_SCANNER = register(
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.FULL_SCANNER_NORTH),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
@@ -809,6 +811,7 @@ public class DWMBlocks {
             content.accept(TARDIS_GLOBE);
             content.accept(TARDIS_COMPACT_SCANNER);
             content.accept(TARDIS_FULL_SCANNER);
+            content.accept(TOYOTA_RAILING);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

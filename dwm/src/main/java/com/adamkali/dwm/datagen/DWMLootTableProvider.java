@@ -201,6 +201,7 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.PURPLE_BIG_ROUNDEL_B);
         dropSelf(DWMBlocks.TEAL_BIG_ROUNDEL_B);
 
+        dropSelf(DWMBlocks.TOYOTA_RAILING);
         dropSelf(DWMBlocks.BLACK_TARDIS_WALL);
         dropSelf(DWMBlocks.BLUE_TARDIS_WALL);
         dropSelf(DWMBlocks.BROWN_TARDIS_WALL);
