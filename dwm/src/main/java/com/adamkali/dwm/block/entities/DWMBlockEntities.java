@@ -30,6 +30,9 @@ public class DWMBlockEntities {
             DWMBlocks.TARDIS_COMPACT_SCANNER,
             DWMBlocks.TARDIS_FULL_SCANNER);
 
+    public static final BlockEntityType<TimeRotorColumnBlockEntity> TIME_ROTOR_COLUMN_BLOCK_ENTITY =
+            register("time_rotor_column", TimeRotorColumnBlockEntity::new, DWMBlocks.TIME_ROTOR_COLUMN);
+
     public static void initialize() {
     }
 
