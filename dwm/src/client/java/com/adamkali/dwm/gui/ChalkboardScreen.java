@@ -78,9 +78,9 @@ public class ChalkboardScreen extends Screen {
     protected void init() {
         scale = scaleFor(height);
         canvasPixels = ChalkCanvas.SIZE * scale;
-        left = (width - canvasPixels) / 2 - 40;
+        left = (width - canvasPixels) / 2 - 50;
         top = (height - canvasPixels) / 2;
-        int sideX = left + canvasPixels + 12;
+        int sideX = sideX();
         for (int i = 0; i < BRUSHES.length; i++) {
             int size = BRUSHES[i];
             int index = i;
@@ -189,8 +189,13 @@ public class ChalkboardScreen extends Screen {
         return super.mouseReleased(event);
     }
 
+    /** Left edge of the side panel: clear of the 20-pixel right arrow that sits beside the canvas. */
+    private int sideX() {
+        return left + canvasPixels + 32;
+    }
+
     private int swatchAt(double mx, double my) {
-        int sideX = left + canvasPixels + 12;
+        int sideX = sideX();
         for (int i = 0; i <= ChalkCanvas.MAX_COLOUR; i++) {
             int x = sideX + (i % 4) * (SWATCH + 4);
             int y = top + (i / 4) * (SWATCH + 4);
@@ -218,7 +223,7 @@ public class ChalkboardScreen extends Screen {
                 }
             }
         }
-        int sideX = left + canvasPixels + 12;
+        int sideX = sideX();
         for (int i = 0; i <= ChalkCanvas.MAX_COLOUR; i++) {
             int x = sideX + (i % 4) * (SWATCH + 4);
             int y = top + (i / 4) * (SWATCH + 4);
