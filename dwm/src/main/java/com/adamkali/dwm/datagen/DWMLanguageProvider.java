@@ -1,6 +1,7 @@
 package com.adamkali.dwm.datagen;
 
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.chalkboard.ChalkboardServer;
 import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -371,6 +372,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.DECORATIONAL_COLUMN, "Decorational Column");
         addBlockAndItem(t, DWMBlocks.TARDIS_CEILING_VENT, "TARDIS Ceiling Vent");
         addBlockAndItem(t, DWMBlocks.TARDIS_GLOBE, "TARDIS Globe");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CHALKBOARD, "Chalkboard");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CHALKBOARD_EASEL, "Chalkboard Easel");
+        t.add(ChalkboardServer.BUSY_KEY, "Someone else is writing on this board");
+        t.add("dwm.chalkboard.title", "Chalkboard");
+        t.add("dwm.chalkboard.clear", "Clear");
+        t.add("dwm.chalkboard.clear_confirm", "Sure?");
         addBlockAndItem(t, DWMBlocks.TARDIS_COMPACT_SCANNER, "Compact TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TARDIS_FULL_SCANNER, "Full TARDIS Scanner");
         addMonitorScreens(t);

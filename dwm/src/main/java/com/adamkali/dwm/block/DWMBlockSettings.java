@@ -20,6 +20,14 @@ public class DWMBlockSettings {
     public static final BlockBehaviour.Properties TARDIS_DECOR_SETTINGS =
             BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion();
 
+    /** Fresh properties for the chalkboard and easel (wood and slate, no occlusion). */
+    public static BlockBehaviour.Properties chalkboard() {
+        return BlockBehaviour.Properties.of()
+                .strength(1.0F, 2.0F)
+                .sound(SoundType.WOOD)
+                .noOcclusion();
+    }
+
     /** Fresh properties for ceiling vent (avoids shared setId mutation; emits light). */
     public static BlockBehaviour.Properties tardisCeilingVent() {
         return BlockBehaviour.Properties.of()

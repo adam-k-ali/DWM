@@ -32,6 +32,8 @@ public class DWMRenderLayerManager {
         JsonEntityModelLayers.register(CoordinateLockModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(ArsControlModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(TardisGlobeModel.LAYER_LOCATION);
+        JsonEntityModelLayers.register(ToyotaChalkboardModel.LAYER_LOCATION);
+        JsonEntityModelLayers.register(ToyotaChalkboardEaselModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(TardisCompactScannerModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(TardisFullScannerModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(RadiationMeterModel.LAYER_LOCATION);

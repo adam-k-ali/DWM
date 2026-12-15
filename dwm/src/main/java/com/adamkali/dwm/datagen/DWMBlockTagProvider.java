@@ -101,6 +101,10 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             flowerPots.add(key(potted));
         }
 
+        builder(BlockTags.MINEABLE_WITH_AXE)
+                .add(key(DWMBlocks.TOYOTA_CHALKBOARD))
+                .add(key(DWMBlocks.TOYOTA_CHALKBOARD_EASEL));
+
         var pickaxe = builder(BlockTags.MINEABLE_WITH_PICKAXE);
         for (Block block : DWMBlocks.GALLIFREY_STONE_BUILDING_BLOCKS) {
             pickaxe.add(key(block));

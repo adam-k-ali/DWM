@@ -33,7 +33,7 @@ public final class ChalkboardSaveRules {
     }
 
     /**
-     * Facts about one save request. {@code reachable} is {@code player.canInteractWithBlock(pos, 1.0)}.
+     * Facts about one save request. {@code reachable} is {@code player.isWithinBlockInteractionRange(pos, 1.0)}.
      * {@code lastSaveTick} is the tick of that player's previous accepted save, or a very negative number.
      */
     public record Request(

@@ -244,6 +244,8 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.DECORATIONAL_COLUMN);
         dropSelf(DWMBlocks.TARDIS_CEILING_VENT);
         dropSelf(DWMBlocks.TARDIS_GLOBE);
+        dropSelf(DWMBlocks.TOYOTA_CHALKBOARD);
+        add(DWMBlocks.TOYOTA_CHALKBOARD_EASEL, createDoorTable(DWMBlocks.TOYOTA_CHALKBOARD_EASEL));
         dropSelf(DWMBlocks.TARDIS_COMPACT_SCANNER);
         dropSelf(DWMBlocks.TARDIS_FULL_SCANNER);
 

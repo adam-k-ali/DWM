@@ -35,6 +35,8 @@ import com.adamkali.dwm.model.item.RadiationMeterModel;
 import com.adamkali.dwm.model.tileentity.StabilisersModel;
 import com.adamkali.dwm.model.tileentity.TardisClassicInteriorDoorModel;
 import com.adamkali.dwm.model.tileentity.TardisGlobeModel;
+import com.adamkali.dwm.model.tileentity.ToyotaChalkboardEaselModel;
+import com.adamkali.dwm.model.tileentity.ToyotaChalkboardModel;
 import com.adamkali.dwm.model.tileentity.TardisModels;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -85,6 +87,8 @@ class EntityModelTexturesTest {
             Map.entry("CybermasterModel", CybermasterModel.LAYER_LOCATION),
             Map.entry("WeaponsGradeCybermanModel", WeaponsGradeCybermanModel.LAYER_LOCATION),
             Map.entry("TardisGlobeModel", TardisGlobeModel.LAYER_LOCATION),
+            Map.entry("ToyotaChalkboardModel", ToyotaChalkboardModel.LAYER_LOCATION),
+            Map.entry("ToyotaChalkboardEaselModel", ToyotaChalkboardEaselModel.LAYER_LOCATION),
             Map.entry("FirstDoctorConsoleModel", FirstDoctorConsoleModel.LAYER_LOCATION),
             Map.entry("BiomeSelectorModel", BiomeSelectorModel.LAYER_LOCATION),
             Map.entry("PlanetLocatorModel", PlanetLocatorModel.LAYER_LOCATION),
