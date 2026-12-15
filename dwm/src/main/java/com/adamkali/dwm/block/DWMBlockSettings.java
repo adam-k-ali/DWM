@@ -20,6 +20,14 @@ public class DWMBlockSettings {
     public static final BlockBehaviour.Properties TARDIS_DECOR_SETTINGS =
             BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion();
 
+    /** Fresh properties for the Toyota railing: thin silver bars (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaRailing() {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
     /** Fresh properties for a Toyota interior decor block (a shared instance would be mutated by {@code setId}). */
     public static BlockBehaviour.Properties toyotaDecor(int lightLevel) {
         return BlockBehaviour.Properties.of()

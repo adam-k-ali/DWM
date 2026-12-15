@@ -461,6 +461,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_STAIRS, "Orange Sandstone Stairs");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_SLAB, "Orange Sandstone Slab");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_WALL, "Orange Sandstone Wall");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_RAILING, "Toyota Railing");
         addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");
         addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE, "Toyota Floor Plate");

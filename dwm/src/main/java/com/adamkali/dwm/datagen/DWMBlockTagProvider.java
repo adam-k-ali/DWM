@@ -106,6 +106,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             pickaxe.add(key(block));
         }
         pickaxe
+                .add(key(DWMBlocks.TOYOTA_RAILING))
                 .add(key(DWMBlocks.TOYOTA_WALL_PANEL))
                 .add(key(DWMBlocks.TOYOTA_COPPER_TRIM))
                 .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE))
