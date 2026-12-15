@@ -62,6 +62,14 @@ public final class FirstDoctorConsoleSync {
         if (interior == null) {
             return null;
         }
+        return consoleAt(interior, tardisId);
+    }
+
+    /**
+     * The console block entity, of whichever console type, standing at the console position of
+     * {@code tardisId}'s interior plot in {@code interior}; {@code null} when there is none.
+     */
+    public static @Nullable AbstractConsoleBlockEntity consoleAt(ServerLevel interior, UUID tardisId) {
         BlockPos consolePos = TardisPlotAllocator.plotOrigin(tardisId)
                 .offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE);
         if (interior.getBlockEntity(consolePos) instanceof AbstractConsoleBlockEntity console) {

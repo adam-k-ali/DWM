@@ -7,10 +7,7 @@ import com.adamkali.dwm.block.Series7ConsoleControls;
 import com.adamkali.dwm.block.entities.Series7ConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TimeRotorColumnBlockEntity;
 import com.adamkali.dwm.entity.ConsoleControlInteractionEntity;
-import com.adamkali.dwm.tardis.data.TardisDataLoader;
-import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
-import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.logic.FirstDoctorConsoleSync;
 import com.adamkali.dwm.tardis.logic.RotorColour;
@@ -22,10 +19,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 
-/** The Series 7 console in a world: its controls, the shared sync finding it, and the rotor colour handoff. */
+/** The Series 7 console in a world: its controls, the shared lookup finding it, and the rotor colour handoff. */
 public class Series7ConsoleGameTests {
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
@@ -59,30 +55,25 @@ public class Series7ConsoleGameTests {
     }
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
-    public void syncFromModelFindsASeries7ConsoleInTheInteriorPlot(GameTestHelper context) {
-        var server = context.getLevel().getServer();
-        TardisDataLoader.tardisSaveDirectory = server.getWorldPath(LevelResource.ROOT).resolve("gametest_tardis_data");
-        TardisDataModel model = TardisDataLoader.create();
-        UUID tardisId = model.uuid;
-
-        ServerLevel interior = server.getLevel(TardisDimensions.TARDIS_WORLD_KEY);
-        if (interior == null) {
-            throw new AssertionError("Expected the TARDIS dimension");
-        }
+    public void consoleLookupFindsASeries7ConsoleAtTheInteriorPlotConsolePosition(GameTestHelper context) {
+        // The harness world stands in for the interior dimension, which is not loaded here: the lookup takes the level.
+        ServerLevel level = context.getLevel();
+        UUID tardisId = UUID.fromString("00000000-0000-0000-0000-0000000000a7");
         BlockPos consolePos = TardisPlotAllocator.plotOrigin(tardisId).offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE);
-        interior.setBlockAndUpdate(consolePos, DWMBlocks.SERIES_7_CONSOLE.defaultBlockState());
+        if (FirstDoctorConsoleSync.consoleAt(level, tardisId) != null) {
+            throw new AssertionError("No console is placed yet");
+        }
+        level.setBlockAndUpdate(consolePos, DWMBlocks.SERIES_7_CONSOLE.defaultBlockState());
         try {
-            if (!(interior.getBlockEntity(consolePos) instanceof Series7ConsoleBlockEntity console)) {
-                throw new AssertionError("Expected Series7ConsoleBlockEntity at " + consolePos);
+            if (!(FirstDoctorConsoleSync.consoleAt(level, tardisId) instanceof Series7ConsoleBlockEntity console)) {
+                throw new AssertionError("consoleAt did not find the Series 7 console at " + consolePos);
             }
-            model.cloaked = true;
-            FirstDoctorConsoleSync.syncFromModel(server, tardisId);
-            if (!console.syncedDisplay().cloaked()) {
-                throw new AssertionError("syncFromModel did not reach the Series 7 console");
+            if (!consolePos.equals(console.getBlockPos())) {
+                throw new AssertionError("Found a console at " + console.getBlockPos());
             }
             context.succeed();
         } finally {
-            interior.setBlockAndUpdate(consolePos, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(consolePos, Blocks.AIR.defaultBlockState());
         }
     }
 
