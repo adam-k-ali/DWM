@@ -55,11 +55,15 @@ class Series7ConsoleBlockTest {
     }
 
     @Test
-    void deskShapeIsAboutTwoAndAHalfBlocksAcrossAndOneAndAQuarterTall() {
-        var box = Series7ConsoleBlock.COLLISION_SHAPE.bounds();
-        assertEquals(2.5, box.getXsize(), 1e-9);
-        assertEquals(2.5, box.getZsize(), 1e-9);
-        assertEquals(1.25, box.getYsize(), 1e-9);
-        assertEquals(Series7ConsoleBlock.COLLISION_SHAPE, Series7ConsoleBlock.OUTLINE_SHAPE);
+    void collisionIsTheDeskAndTheOutlineOnlyTheStandUnderIt() {
+        var desk = Series7ConsoleBlock.COLLISION_SHAPE.bounds();
+        assertEquals(2.5, desk.getXsize(), 1e-9);
+        assertEquals(2.5, desk.getZsize(), 1e-9);
+        assertEquals(1.25, desk.getYsize(), 1e-9);
+
+        var outline = Series7ConsoleBlock.OUTLINE_SHAPE.bounds();
+        assertTrue(outline.getXsize() < 1.2 && outline.getZsize() < 1.2,
+                "the outline stays inside the nearest control, or it hides the controls from pickers");
+        assertTrue(desk.contains(outline.getCenter()));
     }
 }

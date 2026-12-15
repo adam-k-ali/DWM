@@ -28,8 +28,12 @@ public class Series7ConsoleBlock extends AbstractConsoleBlock {
     /** The desk: about 2.5 blocks across and 1.25 tall. The tube above it has no collision. */
     public static final VoxelShape COLLISION_SHAPE = Shapes.box(-0.75, 0.0, -0.75, 1.75, 1.25, 1.75);
 
-    /** Outline equals the desk, so the interaction entities on the outer deck are not occluded. */
-    public static final VoxelShape OUTLINE_SHAPE = COLLISION_SHAPE;
+    /**
+     * Outline is only the stand and collar under the desk, inside the radius of the nearest control. Controls are
+     * picked as interaction entities, and vanilla only picks an entity nearer than the block hit, so an outline
+     * as big as the desk would hide them from every standing player.
+     */
+    public static final VoxelShape OUTLINE_SHAPE = Shapes.box(-0.05, 0.0, -0.05, 1.05, 1.5, 1.05);
 
     public Series7ConsoleBlock(Properties settings) {
         super(settings);
