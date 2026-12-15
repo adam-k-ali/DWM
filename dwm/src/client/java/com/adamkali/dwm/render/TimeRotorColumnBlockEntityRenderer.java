@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Draws the time rotor column from its controller block: the hub and beams (cutout), the beams again at full
  * brightness, then the glass tube (translucent) last. The rotor colour picks the texture set; the beams rest
- * unless a renderer fills in {@link TimeRotorColumnRenderState#rotorBobOffset} and the spin.
+ * until something fills in {@link TimeRotorColumnRenderState#rotorBobOffset} and the spin.
  */
 public class TimeRotorColumnBlockEntityRenderer
         implements BlockEntityRenderer<TimeRotorColumnBlockEntity, TimeRotorColumnRenderState> {
@@ -77,6 +77,15 @@ public class TimeRotorColumnBlockEntityRenderer
                 RenderTypes.entityTranslucent(TimeRotorColumnGlassModel.texture(state.colour)),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
         poseStack.popPose();
+    }
+
+    /**
+     * The tube reaches four blocks above its controller, so it must not vanish when the controller's chunk
+     * section is out of view but the hub is not (like a beacon's beam). Distance culling still applies.
+     */
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
     }
 
     @Override

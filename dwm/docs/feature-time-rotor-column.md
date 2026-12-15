@@ -22,7 +22,6 @@ Give the Toyota (Series 7) interior its signature glass time rotor: a tall tube 
 ## Known Constraints
 - Nothing in the mod decides which TARDIS state turns the rotor turquoise. The colour is plain data defaulting to orange until that rule is chosen; there is no in-game way to change it yet (a command, or a console driving it, can call the setter).
 - The block itself is one cell; the tube is a render, so it does not collide and breaking is by the controller block.
-- Culling follows the controller's chunk section.
 
 ## Future Opportunities
 - Link the column to a console below it so both rotors bob and spin together.
