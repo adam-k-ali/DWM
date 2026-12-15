@@ -4,6 +4,7 @@ import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.ToyotaChalkboardBlock;
 import com.adamkali.dwm.block.ToyotaChalkboardEaselBlock;
 import com.adamkali.dwm.block.chalkboard.ChalkCanvas;
+import com.adamkali.dwm.block.chalkboard.ChalkWallCanvas;
 import com.adamkali.dwm.block.entities.ChalkboardBlockEntity;
 import com.adamkali.dwm.gui.ChalkboardScreen;
 import com.adamkali.dwm.network.OpenChalkboardScreen;
@@ -16,8 +17,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
  * Chalkboards on the stage: a single board, a 2x2 wall of boards that share frame edges, and an easel, each with
- * a drawing; then the drawing screen over the single board. Screenshots: {@code chalkboard_wall},
- * {@code chalkboard_screen} (over a board with neighbours, so its arrows show).
+ * a drawing; then the drawing screen over a 2x2 wall, a 3x2 wall and a single board. Screenshots:
+ * {@code chalkboard_wall}, {@code chalkboard_screen}, {@code chalkboard_screen_3x2}, {@code chalkboard_screen_single}.
  */
 @ClientGameTestCategory(GameTestCategory.ITEMS_UI)
 public class ChalkboardClientGameTest implements FabricClientGameTest {
@@ -27,8 +28,7 @@ public class ChalkboardClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         BlockPos single = new BlockPos(-4, Y, Z);
-        // Has a board to its right and one above, so the screen shows two neighbour arrows.
-        BlockPos wallBoard = new BlockPos(-1, Y, Z);
+                BlockPos wallBoard = new BlockPos(-1, Y, Z);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             var server = world.getServer();
             ClientGameTestSupport.stage(server, "spectator");
@@ -55,13 +55,40 @@ public class ChalkboardClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             ClientGameTestSupport.screenshot(context, "chalkboard_wall");
 
-            ChalkCanvas drawing = sampleDrawing();
-            context.setScreen(() -> new ChalkboardScreen(new OpenChalkboardScreen(wallBoard, drawing.toBytes(), 1)));
-            context.waitTicks(5);
-            ClientGameTestSupport.screenshot(context, "chalkboard_screen");
-            context.setScreen(() -> null);
+            // The drawing screen opens a joined wall as one canvas: 2x2, the widest and tallest 3x2, and a lone board.
+            showScreen(context, wallBoard, wallDrawing(2, 2), "chalkboard_screen");
+            showScreen(context, wallBoard, wallDrawing(3, 2), "chalkboard_screen_3x2");
+            showScreen(context, single, wallDrawing(1, 1), "chalkboard_screen_single");
             ClientGameTestSupport.toggleHud(context);
         }
+    }
+
+    private static void showScreen(ClientGameTestContext context, BlockPos pos, ChalkWallCanvas drawing, String screenshot) {
+        context.setScreen(() -> new ChalkboardScreen(new OpenChalkboardScreen(pos, drawing.columns(), drawing.rows(), drawing.toBytes())));
+        context.waitTicks(5);
+        ClientGameTestSupport.screenshot(context, screenshot);
+        context.setScreen(() -> null);
+    }
+
+    /** A ring, a cross and an underline spread over the whole wall, so strokes cross the joins between boards. */
+    static ChalkWallCanvas wallDrawing(int columns, int rows) {
+        ChalkWallCanvas wall = new ChalkWallCanvas(columns, rows);
+        int w = wall.width();
+        int h = wall.height();
+        double cx = (w - 1) / 2.0;
+        double cy = (h - 1) / 2.0;
+        double r = h / 2.0 - 6;
+        for (int k = 0; k < 80; k++) {
+            double t = Math.PI * 2 * k / 80;
+            double u = Math.PI * 2 * (k + 1) / 80;
+            wall.line((int) (cx + r * Math.cos(t)), (int) (cy + r * Math.sin(t)),
+                    (int) (cx + r * Math.cos(u)), (int) (cy + r * Math.sin(u)), 2, 2);
+        }
+        wall.line(6, 6, w - 7, h - 7, 1, 3);
+        wall.line(w - 7, 6, 6, h - 7, 1, 4);
+        wall.line(6, h - 6, w - 7, h - 6, 3, 5);
+        wall.line(4, 4, 24, 10, 2, 7);
+        return wall;
     }
 
     /** A ring, a cross and a squiggle in different colours. */

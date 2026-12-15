@@ -6,7 +6,8 @@ import com.adamkali.dwm.block.entities.ChalkboardBlockEntity;
 import com.adamkali.dwm.network.CloseChalkboardC2SPayload;
 import com.adamkali.dwm.network.OpenChalkboardScreen;
 import com.adamkali.dwm.network.SaveChalkboardC2SPayload;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,8 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Server half of the chalkboard screen: opens a board for one writer, validates and stores a save, and releases
- * the lock. Every decision comes from {@link ChalkboardSaveRules}; this class only gathers the facts.
+ * Server half of the chalkboard screen: opens a wall of joined boards for one writer, validates and stores a save,
+ * and releases the locks. Every decision comes from {@link ChalkboardSaveRules}; this class only gathers the facts.
  */
 public final class ChalkboardServer {
     public static final String BUSY_KEY = "dwm.chalkboard.busy";
@@ -27,19 +28,32 @@ public final class ChalkboardServer {
     private ChalkboardServer() {
     }
 
-    /** Opens the board at {@code pos} for {@code player} if they may build and nobody else is writing. */
+    /**
+     * Opens the wall around the board at {@code pos} for {@code player} if they may build and nobody else is writing
+     * on any board of it. Locks every board of the wall.
+     */
     public static boolean tryOpen(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        ChalkboardBlockEntity board = boardAt(level, pos);
-        if (board == null) {
+        if (boardAt(level, pos) == null) {
+            return false;
+        }
+        ChalkboardWall.Layout layout = layoutAt(level, pos);
+        List<ChalkboardBlockEntity> boards = boardsOf(level, layout);
+        if (boards == null) {
             return false;
         }
         long now = level.getGameTime();
-        if (!ChalkboardSaveRules.mayHold(board.lock(), player.getUUID(), now, distanceSqr(player, board.getBlockPos(), board.lock()), player.mayBuild())) {
-            player.sendOverlayMessage(Component.translatable(BUSY_KEY));
-            return false;
+        for (ChalkboardBlockEntity board : boards) {
+            if (!ChalkboardSaveRules.mayHold(board.lock(), player.getUUID(), now, distanceSqr(player, board.getBlockPos()), player.mayBuild())) {
+                player.sendOverlayMessage(Component.translatable(BUSY_KEY));
+                return false;
+            }
         }
-        board.acquireLock(player.getUUID(), now);
-        ServerPlayNetworking.send(player, new OpenChalkboardScreen(pos, board.canvas(), board.revision()));
+        List<byte[]> canvases = new ArrayList<>(boards.size());
+        for (ChalkboardBlockEntity board : boards) {
+            board.acquireLock(player.getUUID(), now);
+            canvases.add(board.canvas());
+        }
+        ServerPlayNetworking.send(player, new OpenChalkboardScreen(pos, layout.columns(), layout.rows(), canvases));
         return true;
     }
 
@@ -47,62 +61,88 @@ public final class ChalkboardServer {
         if (player == null || !(player.level() instanceof ServerLevel level)) {
             return ChalkboardSaveRules.Verdict.NOT_A_CHALKBOARD;
         }
-        ChalkboardBlockEntity board = boardAt(level, payload.pos());
+        ChalkboardBlockEntity clicked = boardAt(level, payload.pos());
+        ChalkboardWall.Layout layout = clicked == null ? null : layoutAt(level, payload.pos());
+        List<ChalkboardBlockEntity> boards = layout == null ? null : boardsOf(level, layout);
+        boolean wallMatches = boards != null && layout.columns() == payload.columns() && layout.rows() == payload.rows();
         long now = level.getGameTime();
-        Optional<ChalkboardSaveRules.NextBoard> next = payload.next().map(nextPos -> describeNext(level, board, nextPos));
+        boolean reachable = wallMatches;
+        boolean holdsAll = wallMatches;
+        if (wallMatches) {
+            for (ChalkboardBlockEntity board : boards) {
+                reachable &= player.isWithinBlockInteractionRange(board.getBlockPos(), 1.0);
+                holdsAll &= holdsLock(board, player, now);
+            }
+        }
         ChalkboardSaveRules.Verdict verdict = ChalkboardSaveRules.check(new ChalkboardSaveRules.Request(
-                payload.canvas(),
-                board != null,
-                board != null && player.isWithinBlockInteractionRange(payload.pos(), 1.0),
-                board != null && holdsLock(board, player, now),
+                payload.canvases(),
+                clicked != null,
+                wallMatches,
+                reachable,
+                holdsAll,
                 now,
-                board == null ? Long.MIN_VALUE / 2 : board.lastSaveTick(player.getUUID()),
-                next));
+                clicked == null ? Long.MIN_VALUE / 2 : clicked.lastSaveTick(player.getUUID())));
         if (verdict != ChalkboardSaveRules.Verdict.OK) {
             return verdict;
         }
-        board.setCanvas(payload.canvas());
-        board.recordSave(player.getUUID(), now);
-        if (payload.next().isPresent()) {
-            board.releaseLock(player.getUUID());
-            tryOpen(player, level, payload.next().get());
+        for (int i = 0; i < boards.size(); i++) {
+            boards.get(i).setCanvas(payload.canvases().get(i));
+            boards.get(i).recordSave(player.getUUID(), now);
         }
         return verdict;
     }
 
+    /** Releases the player's lock on every board of the wall around {@code payload.pos()}. */
     public static void handleClose(@Nullable ServerPlayer player, CloseChalkboardC2SPayload payload) {
-        if (player != null && player.level() instanceof ServerLevel level) {
-            ChalkboardBlockEntity board = boardAt(level, payload.pos());
-            if (board != null) {
-                board.releaseLock(player.getUUID());
+        if (player != null && player.level() instanceof ServerLevel level && boardAt(level, payload.pos()) != null) {
+            List<ChalkboardBlockEntity> boards = boardsOf(level, layoutAt(level, payload.pos()));
+            if (boards != null) {
+                boards.forEach(board -> board.releaseLock(player.getUUID()));
             }
         }
+    }
+
+    /**
+     * The wall around the board at {@code pos}: the largest filled rectangle of same-facing wall boards that contains
+     * it and fits {@link ChalkboardWall#MAX_COLUMNS} x {@link ChalkboardWall#MAX_ROWS}. Anything that does not join
+     * (an easel, a floor board) is a wall of one.
+     */
+    public static ChalkboardWall.Layout layoutAt(ServerLevel level, BlockPos pos) {
+        BlockState here = level.getBlockState(pos);
+        if (!(here.getBlock() instanceof ToyotaChalkboardBlock)) {
+            return ChalkboardWall.Layout.single(pos);
+        }
+        Direction facing = here.getValue(ToyotaChalkboardBlock.FACING);
+        Direction across = facing.getClockWise();
+        ChalkboardWall.Rect rect = ChalkboardWall.find((column, row) -> {
+            BlockState other = level.getBlockState(pos.relative(across, column).relative(Direction.DOWN, row));
+            return other.getBlock() instanceof ToyotaChalkboardBlock && other.getValue(ToyotaChalkboardBlock.FACING) == facing;
+        });
+        return ChalkboardWall.Layout.of(pos, facing, rect);
+    }
+
+    /** The board entities of {@code layout} in wall order, or {@code null} when any of them is missing. */
+    private static @Nullable List<ChalkboardBlockEntity> boardsOf(ServerLevel level, ChalkboardWall.Layout layout) {
+        List<ChalkboardBlockEntity> boards = new ArrayList<>(layout.size());
+        for (BlockPos at : layout.positions()) {
+            ChalkboardBlockEntity board = boardAt(level, at);
+            if (board == null) {
+                return null;
+            }
+            boards.add(board);
+        }
+        return boards;
     }
 
     private static boolean holdsLock(ChalkboardBlockEntity board, ServerPlayer player, long now) {
         ChalkboardSaveRules.Lock lock = board.lock();
         return lock != null
                 && lock.owner().equals(player.getUUID())
-                && ChalkboardSaveRules.isActive(lock, now, distanceSqr(player, board.getBlockPos(), lock));
+                && ChalkboardSaveRules.isActive(lock, now, distanceSqr(player, board.getBlockPos()));
     }
 
-    private static double distanceSqr(ServerPlayer player, BlockPos pos, ChalkboardSaveRules.@Nullable Lock lock) {
+    private static double distanceSqr(ServerPlayer player, BlockPos pos) {
         return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-    }
-
-    private static ChalkboardSaveRules.NextBoard describeNext(ServerLevel level, @Nullable ChalkboardBlockEntity board, BlockPos nextPos) {
-        ChalkboardBlockEntity other = boardAt(level, nextPos);
-        if (board == null || other == null) {
-            return new ChalkboardSaveRules.NextBoard(other != null, false, false);
-        }
-        BlockState a = board.getBlockState();
-        BlockState b = other.getBlockState();
-        boolean wall = a.getBlock() instanceof ToyotaChalkboardBlock && b.getBlock() instanceof ToyotaChalkboardBlock;
-        Direction facing = wall ? a.getValue(ToyotaChalkboardBlock.FACING) : Direction.NORTH;
-        return new ChalkboardSaveRules.NextBoard(
-                true,
-                wall && ChalkboardBoards.adjacentOnWall(facing, board.getBlockPos(), nextPos),
-                wall && facing == b.getValue(ToyotaChalkboardBlock.FACING));
     }
 
     /** The board entity at {@code pos}; an easel keeps it on its lower half only. */
