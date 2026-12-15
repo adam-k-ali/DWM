@@ -43,7 +43,7 @@ public final class FirstDoctorConsoleSync {
         AbstractConsoleBlockEntity console = findConsole(server, tardisId);
         if (console != null) {
             ExteriorEnvironmentReadout.Reading reading = console.syncedDisplay().reading();
-            console.setSyncedDisplay(ConsoleDisplayState.from(model, reading));
+            console.setSyncedDisplay(console.syncedDisplay().refreshedFrom(model, reading));
         }
         TardisBlockEntity exterior = findExterior(server, tardisId);
         if (exterior != null) {

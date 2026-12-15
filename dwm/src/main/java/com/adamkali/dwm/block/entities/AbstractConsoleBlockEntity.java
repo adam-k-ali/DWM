@@ -152,7 +152,7 @@ public abstract class AbstractConsoleBlockEntity extends BlockEntity {
     private void refreshLinkedState(ServerLevel interiorWorld) {
         TardisDataModel model = tardisId == null ? null : TardisDataLoader.get(tardisId);
         ExteriorEnvironmentReadout.Reading reading = sampleReading(interiorWorld, model);
-        setSyncedDisplay(ConsoleDisplayState.from(model, reading));
+        setSyncedDisplay(synced.refreshedFrom(model, reading));
     }
 
     private ExteriorEnvironmentReadout.Reading sampleReading(
