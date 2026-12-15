@@ -266,5 +266,6 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);
         excludeFromStrictValidation(DWMBlocks.TARDIS_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
     }
 }

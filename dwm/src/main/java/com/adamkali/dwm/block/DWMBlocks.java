@@ -183,6 +183,8 @@ public class DWMBlocks {
 
     public static final Block FIRST_DOCTOR_CONSOLE = register(FirstDoctorConsoleBlock::new, DWMBlockSettings.FIRST_DOCTOR_CONSOLE, "first_doctor_console");
 
+    public static final Block SERIES_7_CONSOLE = register(Series7ConsoleBlock::new, DWMBlockSettings.series7Console(), "series_7_console");
+
     public static final Block TARDIS_DOOR_BUTTON = register(TardisButtonBlock::new, DWMBlockSettings.BUTTON_SETTINGS, "tardis_door_button");
 
     public static final Block TARDIS_CHAIR_SMALL = register(
@@ -935,6 +937,7 @@ public class DWMBlocks {
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.FUNCTIONAL_BLOCKS).register(content -> {
             content.accept(TARDIS_BLOCK);
             content.accept(FIRST_DOCTOR_CONSOLE);
+            content.accept(SERIES_7_CONSOLE);
         });
     }
 

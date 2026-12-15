@@ -24,7 +24,7 @@ Give the Toyota (Series 7) interior its signature glass time rotor: a tall tube 
 - The block itself is one cell; the tube is a render, so it does not collide and breaking is by the controller block.
 
 ## Future Opportunities
-- Link the column to a console below it so both rotors bob and spin together.
+- Make the column bob and spin with the console below it (the [Series 7 console](./feature-series-7-console.md) already hands it its colour).
 - Pick the colour from a TARDIS state once one is chosen.
 
 ## Assets

@@ -51,6 +51,7 @@
       "com.adamkali.dwm.gametest.SonicTardisGameTests",
       "com.adamkali.dwm.gametest.StattenheimRemoteGameTests",
       "com.adamkali.dwm.gametest.ConsoleControlInteractionGameTests",
+      "com.adamkali.dwm.gametest.Series7ConsoleGameTests",
       "com.adamkali.dwm.gametest.CircuitFittedGameTests",
       "com.adamkali.dwm.gametest.ConsolePilotGameTests",
       "com.adamkali.dwm.gametest.ArtronGameTests",
