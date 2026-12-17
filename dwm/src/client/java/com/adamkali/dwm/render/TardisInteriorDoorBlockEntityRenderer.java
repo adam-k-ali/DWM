@@ -139,7 +139,9 @@ public class TardisInteriorDoorBlockEntityRenderer
                 state.series7 ? series7Model : classicModel,
                 animState,
                 poseStack,
-                RenderTypes.entityCutout(state.series7 ? series7Texture : classicTexture),
+                state.series7
+                        ? RenderTypes.entityTranslucent(series7Texture)  // see-through panes
+                        : RenderTypes.entityCutout(classicTexture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 0,

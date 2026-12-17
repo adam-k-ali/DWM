@@ -39,7 +39,7 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
                     new Shot("toyota_room_rotor_crown", 6, 105.2, 6, 0, 110.5, 0),
                     // High on the north-west ring, across the whole room.
                     new Shot("toyota_room_overview", -7, 109.5, -6, 4, 103, 4),
-                    new Shot("toyota_room_entrance_up_close", 0.6, 105.3, -6.6, 0, 105.0, -10),
+                    new Shot("toyota_room_entrance_up_close", 0.4, 105.1, -6.6, 0, 105.1, -10),
                     new Shot("toyota_room_crown_side", 8, 107.5, 0, 0, 108.5, 0),
             };
             for (Shot shot : shots) {

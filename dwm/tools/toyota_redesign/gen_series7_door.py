@@ -11,7 +11,11 @@ from pathlib import Path
 from PIL import Image
 
 ASSETS = Path("src/client/resources/assets/dwm")
-ATLAS = 128
+ATLAS = 256
+LEAF_W = 6.0       # leaf width (exterior ratio 5:22)
+LEAF_TOP = 5.2     # leaf top, below the arch
+LEAF_H = 26.3      # leaf height (bottom at 31.5)
+CX = 8.0           # bank centre
 
 MINT = (206, 226, 216)
 MINT_D = (160, 192, 178)
@@ -106,13 +110,33 @@ def wall_panel(fr):
     fill(x + w - 1, y, 1, h, WALL_L)
 
 
+GLASS_ALPHA = 120
+
+
+def fill_a(x, y, w, h, c, a):
+    for i in range(int(x), int(x + w)):
+        for j in range(int(y), int(y + h)):
+            if 0 <= i < ATLAS and 0 <= j < ATLAS:
+                px[i, j] = c + (a,)
+
+
+def tunnel(fr):
+    """Dark grey with fine horizontal corrugation on every side face."""
+    for name, rect in fr.items():
+        fill(*rect, DARK)
+        if name in ("left", "front", "right", "back"):
+            x, y, w, h = rect
+            for j in range(0, h, 2):
+                fill(x, y + j, w, 1, DARK_L)
+
+
 def glass(fr):
+    """Translucent pane: every face see-through, a brighter diagonal glint on the room-facing face."""
     for rect in fr.values():
-        fill(*rect, DOOR_D)
+        fill_a(*rect, GLASS, GLASS_ALPHA)
     x, y, w, h = fr["front"]
-    fill(x, y, w, h, GLASS)
     for k in range(min(w, h)):
-        px[x + k, y + h - 1 - k] = GLASS_L + (255,)
+        px[x + k, y + h - 1 - k] = GLASS_L + (170,)
 
 
 def panel(fr):
@@ -128,7 +152,11 @@ def leaf(mirror):
     """One leaf, hinge at its pivot; cubes hinge-relative. mirror=True extends towards -x."""
     L = []
 
+    fx, fy = LEAF_W / 7.0, LEAF_H / 29.9
+
     def add(x, y, z, w, h, d, key, painter):
+        x, w = x * fx, w * fx
+        y, h = LEAF_TOP + (y - 1.1) * fy, h * fy
         ox = -(x + w) if mirror else x
         L.append(cube((ox, y, z), (w, h, d), key, painter))
 
@@ -152,24 +180,43 @@ def leaf(mirror):
 
 def main():
     jambs = []
-    # mint moulded frame: thin, at the room face
-    jambs.append(cube((-3, 0, -8), (3, 32, 2), "frame_side", swirl))
-    jambs.append(cube((16, 0, -8), (3, 32, 2), "frame_side", swirl))
-    jambs.append(cube((0, 0, -8), (16, 3, 2), "frame_top", swirl))
-    # plain wall either side so the 3 wide bank reads as a doorway in a wall
-    jambs.append(cube((-16, 0, -8), (13, 32, 8), "wall_fill", wall_panel))
-    jambs.append(cube((19, 0, -8), (13, 32, 8), "wall_fill", wall_panel))
-    # dark corrugated tunnel: side walls, ceiling and a pale threshold
-    jambs.append(cube((0, 0, -6), (1, 32, 6), "tunnel_wall", solid(DARK)))
-    jambs.append(cube((15, 0, -6), (1, 32, 6), "tunnel_wall", solid(DARK)))
-    jambs.append(cube((1, 0, -6), (14, 1, 6), "tunnel_roof", solid(DARK)))
-    for k in range(0, 31, 2):
-        jambs.append(cube((1, 1 + k, -6), (0.5, 1, 6), "ridge_w", solid(DARK_L)))
-        jambs.append(cube((14.5, 1 + k, -6), (0.5, 1, 6), "ridge_w", solid(DARK_L)))
-    for k in range(0, 6, 2):
-        jambs.append(cube((1.5, 1, -6 + k), (13, 0.5, 1), "ridge_r", solid(DARK_L)))
-    jambs.append(cube((1, 31, -6), (14, 1, 6), "threshold", solid(STEP)))
+    ARCH = (0.62, 0.86, 1.0)      # arch row half widths as a fraction of the opening (rows y 2..5)
+    HW = (9.0, 8.2, 7.4, 6.6)     # tunnel half width per segment, front to back
+    ZS = (-7.0, -5.25, -3.5, -1.75, 0.0)
 
+    def row_cubes(zlo, zhi, hw, key):
+        out = []
+        for r, frac in enumerate(ARCH):
+            aw = hw * frac
+            for sign in (-1, 1):
+                w = hw + 1 - aw
+                x0 = CX - hw - 1 if sign < 0 else CX + aw
+                out.append(cube((x0, 2 + r, zlo), (w, 1, zhi - zlo), f"{key}_arch{r}_{hw}", tunnel))
+        return out
+
+    # mint moulded frame at the room face, arched
+    for r, frac in enumerate(ARCH):
+        aw = HW[0] * frac
+        for sign in (-1, 1):
+            x0 = CX - 12 if sign < 0 else CX + aw
+            jambs.append(cube((x0, 2 + r, -8), (12 - aw, 1, 1), f"frame_arch{r}", swirl))
+    jambs.append(cube((CX - 12, 0, -8), (24, 2, 1), "frame_top", swirl))
+    for sign in (-1, 1):
+        x0 = CX - 12 if sign < 0 else CX + HW[0]
+        jambs.append(cube((x0, 5, -8), (3, 27, 1), "frame_side", swirl))
+    # plain wall either side so the 3 wide bank reads as a doorway in a wall
+    jambs.append(cube((-16, 0, -8), (12, 32, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((20, 0, -8), (12, 32, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((-4, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
+    jambs.append(cube((18, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
+    # dark corrugated tunnel, narrowing towards the doors in four steps
+    for k, hw in enumerate(HW):
+        zlo, zhi = ZS[k], ZS[k + 1]
+        for sign in (-1, 1):
+            x0 = CX - hw - 1 if sign < 0 else CX + hw
+            jambs.append(cube((x0, 5, zlo), (1, 26, zhi - zlo), f"tunnel_wall_{k}", tunnel))
+        jambs.extend(row_cubes(zlo, zhi, hw, f"seg{k}"))
+        jambs.append(cube((CX - hw, 31, zlo), (2 * hw, 1, zhi - zlo), f"threshold_{k}", solid(STEP)))
     def door(name, pivot_x, cubes):
         return {"name": name, "pivot": [pivot_x, 0.0, 0.0], "cubes": cubes}
 
@@ -178,8 +225,8 @@ def main():
         "texture_width": ATLAS, "texture_height": ATLAS,
         "texture": "dwm:textures/entity/series_7_doors.png",
         "parts": [
-            {"name": "frame", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door1", 1.0, leaf(False))]},
-            {"name": "frame2", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door2", 15.0, leaf(True))]},
+            {"name": "frame", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door1", CX - LEAF_W, leaf(False))]},
+            {"name": "frame2", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door2", CX + LEAF_W, leaf(True))]},
             {"name": "jambs", "cubes": jambs},
         ],
         "animation": {"bindings": [
