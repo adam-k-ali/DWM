@@ -211,25 +211,10 @@ def facing_state(name):
 
 def main():
     # Plain cubes: textures only; models/blockstates come from datagen.
-    save("toyota_hex_panel", hex_panel((36, 104, 100), (18, 58, 62), (52, 140, 134)))
-    save("toyota_hex_panel_lit", hex_panel((60, 170, 164), (24, 96, 100), (120, 240, 226)))
-    save("toyota_pale_panel", pale_panel())
     save("toyota_dais_rim", dais_rim())
     save("toyota_ceiling_ring", ceiling_ring())
 
     # Facing decor. Model front = north, wall plane = south (z = 16); blockstates rotate it.
-    save("toyota_pale_roundel", pale_roundel())
-    model("toyota_pale_roundel", {"front": "dwm:block/toyota_pale_roundel", "side": "dwm:block/toyota_pale_panel",
-                                  "particle": "dwm:block/toyota_pale_panel"},
-          [box(0, 0, 0, 16, 16, 16, "#front", "#side")])
-    facing_state("toyota_pale_roundel")
-
-    save("toyota_light_row", light_row())
-    model("toyota_light_row", {"front": "dwm:block/toyota_light_row", "back": "dwm:block/toyota_wall_panel",
-                               "particle": "dwm:block/toyota_wall_panel"},
-          [box(0, 0, 0, 16, 16, 16, "#front", "#back")])
-    facing_state("toyota_light_row")
-
     save("toyota_arch_rib", arch_rib())
     ribtex = {"rib": "dwm:block/toyota_arch_rib", "particle": "dwm:block/toyota_arch_rib"}
     model("toyota_arch_rib", ribtex, [box(6, 0, 12, 10, 16, 16, "#rib", "#rib")])

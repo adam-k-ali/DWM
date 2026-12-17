@@ -33,28 +33,41 @@ class ToyotaConsoleRoomLayoutTest {
     @Test
     void sizeAndIdMatchThePlan() {
         assertEquals(23, layout.sizeX());
-        assertEquals(16, layout.sizeY());
+        assertEquals(20, layout.sizeY());
         assertEquals(23, layout.sizeZ());
         assertEquals(layout.path(), TardisDimensions.TOYOTA_CONSOLE_ROOM_STRUCTURE_ID.getPath());
     }
 
     @Test
-    void anchorsSitWhereThePlanPutsThem() {
-        assertTrue(at(11, 2, 11).is(DWMBlocks.SERIES_7_CONSOLE));
-        assertTrue(at(11, 1, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE), "console stands on the dais");
-        assertTrue(at(11, 5, 11).is(Blocks.LIGHT));
-        assertTrue(at(11, 6, 11).is(DWMBlocks.TIME_ROTOR_COLUMN));
-        for (int y = 7; y <= 10; y++) {
-            assertTrue(at(11, y, 11).isAir(), "rotor shaft is open above the controller at y=" + y);
-        }
-        for (int y = 11; y <= 14; y++) {
+    void consoleStandsOnTheRaisedPlatformWithTheRotorThroughIt() {
+        assertTrue(at(11, 3, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE), "platform deck");
+        assertTrue(at(11, 4, 11).is(DWMBlocks.SERIES_7_CONSOLE));
+        assertTrue(at(11, 7, 11).is(Blocks.LIGHT));
+        assertTrue(at(11, 8, 11).is(DWMBlocks.TIME_ROTOR_COLUMN));
+        assertTrue(at(11, 1, 11).is(DWMBlocks.TOYOTA_LED_STRIP) && at(11, 2, 11).is(DWMBlocks.TOYOTA_LED_STRIP),
+                "rotor core runs down to the floor under the deck");
+        assertTrue(at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE) || at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_GRILLE));
+        for (int y = 14; y <= 18; y++) {
             assertTrue(at(11, y, 11).is(DWMBlocks.TOYOTA_CEILING_RING), "ceiling cone at y=" + y);
         }
-        assertTrue(at(11, 15, 11).is(DWMBlocks.TOYOTA_WALL_PANEL), "ceiling");
+        assertTrue(at(11, 19, 11).is(DWMBlocks.TOYOTA_WALL_PANEL), "ceiling");
     }
 
     @Test
-    void doorBankIsAFullThreeByTwoInAPaleFrameAndTheEntranceIsClear() {
+    void wallsUseTheOriginalMergedWallBlocks() {
+        // South wall, centre: trim, roundel/trace bands, LED strip, ring light or trace, wall panel.
+        assertTrue(at(11, 1, 22).is(DWMBlocks.TOYOTA_COPPER_TRIM));
+        assertTrue(at(11, 2, 22).is(DWMBlocks.TOYOTA_ROUNDEL));
+        assertTrue(at(12, 2, 22).is(DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT));
+        assertTrue(at(11, 5, 22).is(DWMBlocks.TOYOTA_LED_STRIP));
+        assertTrue(at(11, 6, 22).is(DWMBlocks.TOYOTA_COPPER_TRIM));
+        assertTrue(at(11, 9, 22).is(DWMBlocks.TOYOTA_WALL_PANEL));
+        // Decorated faces point into the room: on the south wall the roundel faces north, so FACING is south.
+        assertEquals(Direction.SOUTH, at(11, 2, 22).getValue(HorizontalDirectionalBlock.FACING));
+    }
+
+    @Test
+    void entranceHasAWhiteFramedDoorBankAndAClearApproach() {
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(
@@ -64,12 +77,9 @@ class ToyotaConsoleRoomLayoutTest {
                 assertEquals(slot, state.getValue(TardisInteriorDoorBlock.SLOT));
             }
         }
-        for (int y = 1; y <= 3; y++) {
+        for (int y = 7; y <= 9; y++) {
             assertTrue(at(9, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
             assertTrue(at(13, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
-        }
-        for (int x = 10; x <= 12; x++) {
-            assertTrue(at(x, 3, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
         }
         BlockPos feet = ToyotaConsoleRoomTemplates.LOCAL_ENTRANCE;
         assertTrue(at(feet.getX(), feet.getY(), feet.getZ()).isAir());
@@ -77,32 +87,31 @@ class ToyotaConsoleRoomLayoutTest {
     }
 
     @Test
-    void roomIsRoundWithAWalkwayRingBehindTheArches() {
-        // Wall and walkway rings exist at every compass point.
-        for (int[] p : new int[][]{{11, 0}, {11, 22}, {0, 11}, {22, 11}}) {
-            assertTrue(ToyotaConsoleRoomTemplates.isWall(p[0], p[1]), p[0] + "," + p[1]);
+    void upperRingIsTwoWideAndStopsAtTheEntrance() {
+        int width = 0;
+        for (int z = 0; z < 23; z++) {
+            if (at(11, 6, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE) && ToyotaConsoleRoomTemplates.isRing(11, z)) {
+                width++;
+            }
         }
-        assertTrue(ToyotaConsoleRoomTemplates.isWalkway(11, 21));
-        assertTrue(at(11, 5, 21).is(DWMBlocks.TOYOTA_FLOOR_PLATE), "walkway floor at y 5");
-        assertTrue(at(11, 1, 21).isAir() && at(11, 4, 21).isAir(), "open under the walkway");
-        assertTrue(at(11, 2, 22).is(DWMBlocks.TOYOTA_HEX_PANEL) || at(11, 2, 22).is(DWMBlocks.TOYOTA_HEX_PANEL_LIT));
-        assertTrue(at(11, 5, 22).is(DWMBlocks.TOYOTA_COPPER_TRIM));
-        assertTrue(at(11, 7, 22).is(DWMBlocks.TOYOTA_PALE_PANEL));
-        assertTrue(at(11, 12, 22).is(DWMBlocks.TOYOTA_LIGHT_ROW));
-        // Decorated faces point into the room: on the south wall the light row faces north, so FACING is south.
-        assertEquals(Direction.SOUTH, at(11, 12, 22).getValue(HorizontalDirectionalBlock.FACING));
+        assertEquals(2, width, "ring is two blocks wide on the south side");
+        // North side: the entrance gap is not ring.
+        for (int x = 8; x <= 14; x++) {
+            assertTrue(!ToyotaConsoleRoomTemplates.isRing(x, 3), "gap at " + x);
+        }
+        assertTrue(at(4, 6, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE) || at(2, 6, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
     }
 
     @Test
-    void twelveArchRibsStandOnTheWalkway() {
+    void twelveArchRibsStandOnTheRing() {
         int ribs = 0;
         for (int z = 0; z < 23; z++) {
             for (int x = 0; x < 23; x++) {
-                if (at(x, 6, z).is(DWMBlocks.TOYOTA_ARCH_RIB)) {
+                if (at(x, 7, z).is(DWMBlocks.TOYOTA_ARCH_RIB)) {
                     ribs++;
-                    assertTrue(at(x, 11, z).is(DWMBlocks.TOYOTA_ARCH_RIB));
-                    assertTrue(at(x, 12, z).is(DWMBlocks.TOYOTA_ARCH_RIB_TOP));
-                    assertTrue(at(x, 5, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
+                    assertTrue(at(x, 13, z).is(DWMBlocks.TOYOTA_ARCH_RIB));
+                    assertTrue(at(x, 14, z).is(DWMBlocks.TOYOTA_ARCH_RIB_TOP));
+                    assertTrue(at(x, 6, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
                 }
             }
         }
@@ -110,23 +119,44 @@ class ToyotaConsoleRoomLayoutTest {
     }
 
     @Test
-    void stairsReachTheWalkwayFromBothSides() {
-        for (int step = 1; step <= 5; step++) {
-            assertTrue(at(15 + step, step, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "east step " + step);
-            assertTrue(at(7 - step, step, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "west step " + step);
+    void bookshelvesAndAChalkboardStandOnTheRing() {
+        int shelves = 0;
+        for (int z = 0; z < 23; z++) {
+            for (int x = 0; x < 23; x++) {
+                if (at(x, 7, z).is(Blocks.BOOKSHELF)) {
+                    shelves++;
+                    assertTrue(ToyotaConsoleRoomTemplates.isRing(x, z));
+                    assertTrue(at(x, 6, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
+                }
+            }
         }
-        assertTrue(at(21, 5, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
-        assertTrue(at(1, 5, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
-        assertTrue(at(21, 6, 11).isAir() && at(1, 6, 11).isAir(), "walkway is open where stairs arrive");
-        assertTrue(at(20, 6, 11).isAir() && at(2, 6, 11).isAir());
+        assertTrue(shelves >= 6, "shelves: " + shelves);
+        assertTrue(at(11, 8, 21).is(DWMBlocks.TOYOTA_CHALKBOARD));
     }
 
     @Test
-    void seatingFlanksTheDais() {
-        assertTrue(at(6, 1, 8).is(DWMBlocks.TOYOTA_DESK));
-        assertTrue(at(16, 1, 8).is(DWMBlocks.TOYOTA_DESK));
-        assertTrue(at(6, 1, 14).is(DWMBlocks.TOYOTA_BENCH));
-        assertTrue(at(16, 1, 14).is(DWMBlocks.TOYOTA_BENCH));
+    void stairsLinkFloorPlatformAndRing() {
+        // Floor to platform (south), platform to ring (east and west), landing to platform (north).
+        for (int z = 17; z <= 19; z++) {
+            assertTrue(at(11, 20 - z, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "south stair z=" + z);
+        }
+        for (int x = 17; x <= 19; x++) {
+            assertTrue(at(x, x - 13, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "east stair x=" + x);
+        }
+        for (int x = 3; x <= 5; x++) {
+            assertTrue(at(x, 9 - x, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "west stair x=" + x);
+        }
+        for (int z = 3; z <= 5; z++) {
+            assertTrue(at(11, 8 - z, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "entrance stair z=" + z);
+        }
+    }
+
+    @Test
+    void seatingStandsOnThePlatform() {
+        assertTrue(at(7, 4, 8).is(DWMBlocks.TOYOTA_DESK));
+        assertTrue(at(15, 4, 8).is(DWMBlocks.TOYOTA_DESK));
+        assertTrue(at(7, 4, 14).is(DWMBlocks.TOYOTA_BENCH));
+        assertTrue(at(15, 4, 14).is(DWMBlocks.TOYOTA_BENCH));
     }
 
     @Test

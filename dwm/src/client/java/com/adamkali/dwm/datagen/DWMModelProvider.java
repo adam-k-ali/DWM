@@ -257,9 +257,6 @@ public class DWMModelProvider extends FabricModelProvider {
     private static void registerToyotaBlocks(BlockModelGenerators generator) {
         registerCubeAll(generator, DWMBlocks.TOYOTA_WALL_PANEL);
         registerCubeAll(generator, DWMBlocks.TOYOTA_COPPER_TRIM);
-        registerCubeAll(generator, DWMBlocks.TOYOTA_HEX_PANEL);
-        registerCubeAll(generator, DWMBlocks.TOYOTA_HEX_PANEL_LIT);
-        registerCubeAll(generator, DWMBlocks.TOYOTA_PALE_PANEL);
         registerCubeAll(generator, DWMBlocks.TOYOTA_DAIS_RIM);
         registerCubeAll(generator, DWMBlocks.TOYOTA_CEILING_RING);
 

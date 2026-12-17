@@ -498,13 +498,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_SLAB, "Orange Sandstone Slab");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_WALL, "Orange Sandstone Wall");
         addBlockAndItem(t, DWMBlocks.TOYOTA_RAILING, "Toyota Railing");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_HEX_PANEL, "Toyota Hex Panel");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_HEX_PANEL_LIT, "Toyota Lit Hex Panel");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_PALE_PANEL, "Toyota Pale Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_DAIS_RIM, "Toyota Dais Rim");
         addBlockAndItem(t, DWMBlocks.TOYOTA_CEILING_RING, "Toyota Ceiling Ring");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_PALE_ROUNDEL, "Toyota Pale Roundel");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_LIGHT_ROW, "Toyota Light Row");
         addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB, "Toyota Arch Rib");
         addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB_TOP, "Toyota Arch Rib (Crown)");
         addBlockAndItem(t, DWMBlocks.TOYOTA_DOOR_FRAME, "Toyota Door Frame");

@@ -29,14 +29,16 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.toggleHud(context);
 
             Shot[] shots = {
-                    // From just inside the door, looking across the dais at the far wall.
-                    new Shot("toyota_room_from_door", 0, 103, -7, 0, 104, 8),
-                    // High on the south walkway, back toward the console and the door frame.
-                    new Shot("toyota_room_from_walkway", 0, 108, 9, 0, 103, -4),
-                    // Standing by the console, looking up the rotor shaft at the ceiling cone.
-                    new Shot("toyota_room_ceiling_cone", 4, 102, 5, 0, 112, 0),
-                    // From the north-east, across the console to the west stairs and the arches.
-                    new Shot("toyota_room_arches", 7, 104, -6, -8, 108, 6),
+                    // From the entrance landing, down the stairs onto the console platform.
+                    new Shot("toyota_room_from_door", 0, 109, -9, 0, 104, 3),
+                    // From the south side of the upper ring, across the platform to the door frame.
+                    new Shot("toyota_room_from_ring", 0, 108.5, 8, 0, 104, -4),
+                    // From the platform, up to the bookshelves and chalkboard on the ring.
+                    new Shot("toyota_room_bookshelves", 0, 105.5, -4, 0, 108, 10),
+                    // From the floor beside the south stairs, up the rotor shaft to the ceiling cone.
+                    new Shot("toyota_room_ceiling_cone", 5, 102, 7, 0, 114, 0),
+                    // High on the north-west ring, across the whole room.
+                    new Shot("toyota_room_overview", -7, 112, -6, 4, 103, 4),
             };
             for (Shot shot : shots) {
                 server.runCommand(String.format("tp @a %s %s %s", shot.x(), shot.y(), shot.z()));
