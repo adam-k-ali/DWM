@@ -201,6 +201,20 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.PURPLE_BIG_ROUNDEL_B);
         dropSelf(DWMBlocks.TEAL_BIG_ROUNDEL_B);
 
+        dropSelf(DWMBlocks.TOYOTA_RAILING);
+        dropSelf(DWMBlocks.TOYOTA_WALL_PANEL);
+        dropSelf(DWMBlocks.TOYOTA_COPPER_TRIM);
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE);
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS);
+        add(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB, createSlabItemTable(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB));
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_GRILLE);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_CORNER);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_TEE);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_END);
+        dropSelf(DWMBlocks.TOYOTA_ROUNDEL);
+        dropSelf(DWMBlocks.TOYOTA_RING_LIGHT);
+        dropSelf(DWMBlocks.TOYOTA_LED_STRIP);
         dropSelf(DWMBlocks.BLACK_TARDIS_WALL);
         dropSelf(DWMBlocks.BLUE_TARDIS_WALL);
         dropSelf(DWMBlocks.BROWN_TARDIS_WALL);
@@ -248,10 +262,12 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         add(DWMBlocks.TOYOTA_CHALKBOARD_EASEL, createDoorTable(DWMBlocks.TOYOTA_CHALKBOARD_EASEL));
         dropSelf(DWMBlocks.TARDIS_COMPACT_SCANNER);
         dropSelf(DWMBlocks.TARDIS_FULL_SCANNER);
+        dropSelf(DWMBlocks.TIME_ROTOR_COLUMN);
 
         // Unbreakable / special blocks: empty drops, excluded from strict validation if needed.
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);
         excludeFromStrictValidation(DWMBlocks.TARDIS_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
     }
 }

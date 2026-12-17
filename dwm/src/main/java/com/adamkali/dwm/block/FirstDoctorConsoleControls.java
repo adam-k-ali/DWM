@@ -356,6 +356,19 @@ public final class FirstDoctorConsoleControls {
         return worldBoxFor(target, pos, facing);
     }
 
+    /** This console's layout for code that works on any console ({@link AbstractConsoleBlock#controls()}). */
+    public static final ConsoleControlLayout LAYOUT = new ConsoleControlLayout() {
+        @Override
+        public @Nullable InteractionPose interactionPose(LookTarget target, BlockPos pos, Direction facing) {
+            return FirstDoctorConsoleControls.interactionPose(target, pos, facing);
+        }
+
+        @Override
+        public AABB worldBoxForTarget(LookTarget target, BlockPos pos, Direction facing) {
+            return FirstDoctorConsoleControls.worldBoxForTarget(target, pos, facing);
+        }
+    };
+
     public static double distanceFromCenter(LookTarget target, Direction facing) {
         AABB box = unpaddedBoxFor(target, facing);
         Vec3 c = box.getCenter();

@@ -14,6 +14,13 @@ public class DWMBlockSettings {
             .strength(-1.0F, 3600000.8F)
             .noOcclusion()
             .lightLevel(state -> 15);
+    /** Fresh properties for the Series 7 console (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties series7Console() {
+        return BlockBehaviour.Properties.of()
+                .strength(-1.0F, 3600000.8F)
+                .noOcclusion()
+                .lightLevel(state -> Series7ConsoleBlock.LIGHT_LEVEL);
+    }
     public static final BlockBehaviour.Properties BUTTON_SETTINGS = BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.STONE).noCollision();
 
     /** Breakable interior decor props (chairs, column, globe, scanners). */
@@ -26,6 +33,23 @@ public class DWMBlockSettings {
                 .strength(1.0F, 2.0F)
                 .sound(SoundType.WOOD)
                 .noOcclusion();
+    }
+
+    /** Fresh properties for the Toyota railing: thin silver bars (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaRailing() {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
+    /** Fresh properties for a Toyota interior decor block (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaDecor(int lightLevel) {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .lightLevel(state -> lightLevel);
     }
 
     /** Fresh properties for ceiling vent (avoids shared setId mutation; emits light). */

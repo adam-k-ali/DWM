@@ -2,7 +2,7 @@ package com.adamkali.dwm.tardis.interior;
 
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
-import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.block.entities.TardisMonitorBlockEntity;
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
@@ -245,7 +245,7 @@ public final class FirstDoctorConsoleRoomPlacer {
                     BlockPos pos = origin.offset(x, y, z);
                     if (world.getBlockEntity(pos) instanceof TardisInteriorDoorBlockEntity doorEntity) {
                         doorEntity.setTardisId(tardisId);
-                    } else if (world.getBlockEntity(pos) instanceof FirstDoctorConsoleBlockEntity consoleEntity) {
+                    } else if (world.getBlockEntity(pos) instanceof AbstractConsoleBlockEntity consoleEntity) {
                         consoleEntity.setTardisId(tardisId);
                     } else if (world.getBlockEntity(pos) instanceof TardisMonitorBlockEntity monitorEntity) {
                         monitorEntity.setTardisId(tardisId);

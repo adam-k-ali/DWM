@@ -83,6 +83,7 @@ public class DWMModelProvider extends FabricModelProvider {
         registerChiseledSandstone(blockStateModelGenerator, DWMBlocks.GALLIFREY_CHISELED_SANDSTONE, DWMBlocks.GALLIFREY_SANDSTONE);
 
         registerOrangeSandFamily(blockStateModelGenerator);
+        registerToyotaBlocks(blockStateModelGenerator);
         registerPetrifiedFamily(blockStateModelGenerator);
 
         for (RegisteredWoodFamily family : DWMBlocks.WOOD_FAMILIES) {
@@ -249,6 +250,33 @@ public class DWMModelProvider extends FabricModelProvider {
                 .fullBlock(full, cube.getTemplate())
                 .slab(slab);
         generator.registerSimpleItemModel(full, ModelLocationUtils.getModelLocation(full));
+    }
+
+    /** Toyota interior plain blocks: cubes, the floor-plate stairs/slab and the grille (plate sides, insert on top). */
+    private static void registerToyotaBlocks(BlockModelGenerators generator) {
+        registerCubeAll(generator, DWMBlocks.TOYOTA_WALL_PANEL);
+        registerCubeAll(generator, DWMBlocks.TOYOTA_COPPER_TRIM);
+
+        TexturedModel plate = TexturedModel.CUBE.get(DWMBlocks.TOYOTA_FLOOR_PLATE);
+        generator.new BlockFamilyProvider(plate.getMapping())
+                .fullBlock(DWMBlocks.TOYOTA_FLOOR_PLATE, plate.getTemplate())
+                .stairs(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS)
+                .slab(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB);
+        generator.registerSimpleItemModel(
+                DWMBlocks.TOYOTA_FLOOR_PLATE,
+                ModelLocationUtils.getModelLocation(DWMBlocks.TOYOTA_FLOOR_PLATE)
+        );
+
+        Block grille = DWMBlocks.TOYOTA_FLOOR_GRILLE;
+        var plateTexture = TextureMapping.getBlockTexture(DWMBlocks.TOYOTA_FLOOR_PLATE);
+        TextureMapping textures = new TextureMapping()
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(grille))
+                .put(TextureSlot.BOTTOM, plateTexture)
+                .put(TextureSlot.SIDE, plateTexture)
+                .put(TextureSlot.PARTICLE, plateTexture);
+        var modelId = ModelTemplates.CUBE_BOTTOM_TOP.create(grille, textures, generator.modelOutput);
+        generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(grille, BlockModelGenerators.plainVariant(modelId)));
+        generator.registerSimpleItemModel(grille, modelId);
     }
 
     private static void registerGallifreyGrass(BlockModelGenerators generator) {

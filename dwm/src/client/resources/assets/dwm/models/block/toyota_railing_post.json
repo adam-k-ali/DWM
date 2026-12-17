@@ -1,0 +1,56 @@
+{
+  "textures": {
+    "toyota_railing": "dwm:block/toyota_railing",
+    "particle": "dwm:block/toyota_railing"
+  },
+  "elements": [
+    {
+      "from": [7, 0, 7],
+      "to": [9, 14, 9],
+      "faces": {
+        "north": {
+          "texture": "#toyota_railing"
+        },
+        "south": {
+          "texture": "#toyota_railing"
+        },
+        "east": {
+          "texture": "#toyota_railing"
+        },
+        "west": {
+          "texture": "#toyota_railing"
+        },
+        "up": {
+          "texture": "#toyota_railing"
+        },
+        "down": {
+          "texture": "#toyota_railing"
+        }
+      }
+    },
+    {
+      "from": [6.5, 14, 6.5],
+      "to": [9.5, 16, 9.5],
+      "faces": {
+        "north": {
+          "texture": "#toyota_railing"
+        },
+        "south": {
+          "texture": "#toyota_railing"
+        },
+        "east": {
+          "texture": "#toyota_railing"
+        },
+        "west": {
+          "texture": "#toyota_railing"
+        },
+        "up": {
+          "texture": "#toyota_railing"
+        },
+        "down": {
+          "texture": "#toyota_railing"
+        }
+      }
+    }
+  ]
+}

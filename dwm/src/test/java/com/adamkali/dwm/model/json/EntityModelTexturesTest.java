@@ -38,6 +38,10 @@ import com.adamkali.dwm.model.tileentity.TardisGlobeModel;
 import com.adamkali.dwm.model.tileentity.ToyotaChalkboardEaselModel;
 import com.adamkali.dwm.model.tileentity.ToyotaChalkboardModel;
 import com.adamkali.dwm.model.tileentity.TardisModels;
+import com.adamkali.dwm.model.tileentity.Series7ConsoleGlassModel;
+import com.adamkali.dwm.model.tileentity.Series7ConsoleModel;
+import com.adamkali.dwm.model.tileentity.TimeRotorColumnGlassModel;
+import com.adamkali.dwm.model.tileentity.TimeRotorColumnModel;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
@@ -89,7 +93,11 @@ class EntityModelTexturesTest {
             Map.entry("TardisGlobeModel", TardisGlobeModel.LAYER_LOCATION),
             Map.entry("ToyotaChalkboardModel", ToyotaChalkboardModel.LAYER_LOCATION),
             Map.entry("ToyotaChalkboardEaselModel", ToyotaChalkboardEaselModel.LAYER_LOCATION),
+            Map.entry("TimeRotorColumnModel", TimeRotorColumnModel.LAYER_LOCATION),
+            Map.entry("TimeRotorColumnGlassModel", TimeRotorColumnGlassModel.LAYER_LOCATION),
             Map.entry("FirstDoctorConsoleModel", FirstDoctorConsoleModel.LAYER_LOCATION),
+            Map.entry("Series7ConsoleModel", Series7ConsoleModel.LAYER_LOCATION),
+            Map.entry("Series7ConsoleGlassModel", Series7ConsoleGlassModel.LAYER_LOCATION),
             Map.entry("BiomeSelectorModel", BiomeSelectorModel.LAYER_LOCATION),
             Map.entry("PlanetLocatorModel", PlanetLocatorModel.LAYER_LOCATION),
             Map.entry("WaypointSelectorModel", WaypointSelectorModel.LAYER_LOCATION),
