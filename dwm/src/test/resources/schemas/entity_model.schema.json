@@ -50,6 +50,11 @@
         "emissive": {
           "type": "boolean",
           "description": "Also drawn full-bright (glows in the dark) by renderers that opt in, using the entity's own skin"
+        },
+        "uv_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Divides the cube's unfolded box-UV footprint (and scales uv alike); a large value makes every face sample one texel, for flat colours"
         }
       },
       "required": [
