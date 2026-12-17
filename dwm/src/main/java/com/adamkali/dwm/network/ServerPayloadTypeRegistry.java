@@ -60,6 +60,7 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.clientboundPlay().register(SonicPingRevealS2CPayload.ID, SonicPingRevealS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SonicScanS2CPayload.ID, SonicScanS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenArsScreen.ID, OpenArsScreen.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OpenChalkboardScreen.ID, OpenChalkboardScreen.CODEC);
 
         PayloadTypeRegistry.serverboundPlay().register(UpdateTardisChameleonC2SPayload.ID, UpdateTardisChameleonC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SaveWaypointC2SPayload.ID, SaveWaypointC2SPayload.CODEC);
@@ -71,6 +72,8 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.serverboundPlay().register(SelectSonicFieldModeC2SPayload.ID, SelectSonicFieldModeC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ArsGrowC2SPayload.ID, ArsGrowC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ArsJettisonC2SPayload.ID, ArsJettisonC2SPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SaveChalkboardC2SPayload.ID, SaveChalkboardC2SPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(CloseChalkboardC2SPayload.ID, CloseChalkboardC2SPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(UpdateTardisChameleonC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> safelyHandleChameleonUpdate(payload, context.player()));
