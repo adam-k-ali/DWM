@@ -48,7 +48,7 @@ public final class ToyotaConsoleRoomTemplates {
     public static final String PATH = "toyota_console_room";
 
     public static final int SIZE_X = 23;
-    public static final int SIZE_Y = 12;
+    public static final int SIZE_Y = 13;
     public static final int SIZE_Z = 23;
     public static final int CENTRE = 11;
     public static final int DECK_Y = 3;
@@ -60,7 +60,7 @@ public final class ToyotaConsoleRoomTemplates {
     public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 4, 2);
     public static final BlockPos LOCAL_CONSOLE = new BlockPos(11, 4, 11);
     public static final BlockPos LOCAL_CONSOLE_LIGHT = new BlockPos(11, 7, 11);
-    /** The rotor crown: a neck and tiers, three blocks tall, from y8 up to the ceiling at y11. */
+    /** The rotor crown: a neck and three roundel rings, four blocks tall, from y8 up to the ceiling at y12. */
     public static final BlockPos LOCAL_CROWN = new BlockPos(11, 8, 11);
 
     private ToyotaConsoleRoomTemplates() {
@@ -358,7 +358,7 @@ public final class ToyotaConsoleRoomTemplates {
         if (doorFront && y <= 6) {
             return panel();
         }
-        if (y == 1 || y == RING_Y || y == 10) {
+        if (y == 1 || y == RING_Y || y == 11) {
             return DWMBlocks.TOYOTA_COPPER_TRIM.defaultBlockState();
         }
         if (y >= 2 && y <= 4) {

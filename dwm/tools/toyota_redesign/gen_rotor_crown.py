@@ -92,7 +92,7 @@ def cube(origin, size, key, base, painter=None, emissive=False):
     return c
 
 
-OFFSET = 16  # the neck below the crown
+OFFSET = 0
 
 
 def tier(parts_cubes, key, length, w, y0, h, roundel=False, seed=0):
@@ -131,28 +131,29 @@ def flutes(parts_cubes, a0, y0, h):
 
 def main():
     pc = [[] for _ in range(6)]
-    # neck down to the console rotor: a stepped steel column (y 0..16 below the crown)
-    for k in range(6):
-        pass
-    neck_cubes = pc
-    for (key, length, w, y0, h) in (("neck_base", 17, 5, -16, 2), ("neck", 14, 4, -14, 12), ("neck_top", 17, 5, -2, 2)):
-        tier(pc, key, length, w, y0, h)
-    # collar and fluted underside (y up): collar 0-3, stepped dish 3-9 with ribs
-    tier(pc, "collar", 11, 3, 0, 3)
-    tier(pc, "dish1", 16, 4, 3, 2)
-    tier(pc, "dish2", 23, 6, 5, 2)
-    tier(pc, "dish3", 30, 8, 7, 2)
-    flutes(pc, 6, 3, 6)
-    # lower wide tier with roundels, studded rim
-    tier(pc, "a", 45, 12, 9, 8, roundel=True, seed=1)
-    tier(pc, "a_rim", 49, 13, 17, 2)
-    studs(pc, 24.5, 19)
-    # middle tier
-    tier(pc, "b", 37, 10, 19, 7, roundel=True, seed=2)
-    tier(pc, "b_rim", 41, 11, 26, 2)
-    studs(pc, 20.5, 28)
-    # top cap meeting the ceiling
-    tier(pc, "c", 30, 8, 28, 4, roundel=False)
+    # OFFSET is 0 here: the model is authored bottom-up, 64 px (four blocks) tall.
+    # neck down to the console rotor: stepped steel column
+    tier(pc, "neck_base", 20, 6, 0, 2)
+    tier(pc, "neck", 16, 4, 2, 6)
+    tier(pc, "neck_ring", 22, 6, 8, 2)
+    tier(pc, "collar", 14, 4, 10, 3)
+    # fluted dish widening upwards, ribs hanging under the first tier
+    tier(pc, "dish1", 18, 5, 13, 2)
+    tier(pc, "dish2", 28, 8, 15, 2)
+    tier(pc, "dish3", 40, 11, 17, 2)
+    tier(pc, "dish4", 48, 13, 19, 2)
+    flutes(pc, 10, 13, 8)
+    # three roundel rings, each wider than the one below, studded rims
+    tier(pc, "a", 52, 14, 21, 10, roundel=True, seed=1)
+    tier(pc, "a_rim", 56, 15, 31, 2)
+    studs(pc, 28, 33)
+    tier(pc, "b", 68, 18, 33, 10, roundel=True, seed=2)
+    tier(pc, "b_rim", 72, 19, 43, 2)
+    studs(pc, 36, 45)
+    tier(pc, "c", 84, 22, 45, 10, roundel=True, seed=3)
+    tier(pc, "c_rim", 88, 24, 55, 2)
+    studs(pc, 44, 57)
+    tier(pc, "cap", 68, 18, 57, 7)
     parts = []
     for k in range(6):
         p = {"name": f"r{k}", "pivot": [0.0, 0.0, 0.0], "cubes": pc[k]}
