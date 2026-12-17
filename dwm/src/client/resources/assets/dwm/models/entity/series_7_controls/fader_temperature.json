@@ -1,0 +1,107 @@
+{
+ "texture_width": 64,
+ "texture_height": 64,
+ "texture": "dwm:textures/entity/series_7_controls.png",
+ "parts": [
+  {
+   "name": "track",
+   "pivot": [
+    0.0,
+    0.2,
+    0.0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -0.9,
+      -0.2,
+      -2.5
+     ],
+     "size": [
+      1.8,
+      0.4,
+      5.0
+     ],
+     "uv": [
+      16,
+      16
+     ],
+     "uv_scale": 64.0
+    }
+   ]
+  },
+  {
+   "name": "cap",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    {
+     "name": "stem",
+     "pivot": [
+      0.0,
+      0.85,
+      -1.7
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.25,
+        -0.45,
+        -0.25
+       ],
+       "size": [
+        0.5,
+        0.9,
+        0.5
+       ],
+       "uv": [
+        80,
+        16
+       ],
+       "uv_scale": 64.0
+      }
+     ]
+    },
+    {
+     "name": "cap",
+     "pivot": [
+      0.0,
+      1.65,
+      -1.7
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.8,
+        -0.45,
+        -0.55
+       ],
+       "size": [
+        1.6,
+        0.9,
+        1.1
+       ],
+       "uv": [
+        272,
+        16
+       ],
+       "uv_scale": 64.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "animation": {
+  "bindings": [
+   {
+    "part": "cap",
+    "channel": "pos_z",
+    "value": "needle * 3.4"
+   }
+  ]
+ }
+}

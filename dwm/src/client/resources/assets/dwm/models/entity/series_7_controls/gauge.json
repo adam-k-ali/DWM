@@ -1,0 +1,84 @@
+{
+ "texture_width": 64,
+ "texture_height": 64,
+ "texture": "dwm:textures/entity/series_7_controls.png",
+ "parts": [
+  {
+   "name": "gauge",
+   "pivot": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -2.0,
+      -0.25,
+      -2.0
+     ],
+     "size": [
+      4.0,
+      0.5,
+      4.0
+     ],
+     "uv": [
+      9,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "needle",
+   "pivot": [
+    0,
+    0.5,
+    0
+   ],
+   "children": [
+    {
+     "name": "needle",
+     "pivot": [
+      -0.48,
+      0.05,
+      0.28
+     ],
+     "rotation": [
+      0.0,
+      -60.0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.125,
+        -0.05,
+        -0.7
+       ],
+       "size": [
+        0.25,
+        0.1,
+        1.4
+       ],
+       "uv": [
+        400,
+        16
+       ],
+       "uv_scale": 64.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "animation": {
+  "bindings": [
+   {
+    "part": "needle",
+    "channel": "rot_y",
+    "value": "needle * 120"
+   }
+  ]
+ }
+}
