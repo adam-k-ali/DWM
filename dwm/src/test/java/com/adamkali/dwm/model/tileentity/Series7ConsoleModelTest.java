@@ -77,14 +77,14 @@ class Series7ConsoleModelTest {
     }
 
     @Test
-    void emissiveLayerHoldsTheBeamsAndLampsButKeepsTheAnimatedParts() {
+    void emissiveLayerHoldsTheBeamsButKeepsTheAnimatedParts() {
         EntityModelFile file = EntityModelJson.loadClasspathFile(Series7ConsoleModel.LAYER_LOCATION.model());
         assertTrue(EntityModelJson.hasEmissiveCubes(file));
         ModelPart root = EntityModelJson.toEmissiveLayerDefinition(file).bakeRoot();
         assertTrue(root.getChild("time_rotor").hasChild("Time_middle"), "the animation paths must still resolve");
         assertTrue(root.getChild("collar_0").isEmpty(), "the collar is not emissive");
         assertFalse(root.getChild("time_rotor").getChild("Time_middle").isEmpty(), "the beams are");
-        assertFalse(root.getChild("Panel1").getChild("deck").isEmpty(), "the desk lamps are");
+        assertTrue(root.getChild("Panel1").getChild("deck").isEmpty(), "the desks have no lamps");
     }
 
     @Test
