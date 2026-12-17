@@ -43,7 +43,7 @@ class ToyotaConsoleRoomLayoutTest {
         assertTrue(at(11, 3, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE), "platform deck");
         assertTrue(at(11, 4, 11).is(DWMBlocks.SERIES_7_CONSOLE));
         assertTrue(at(11, 7, 11).is(Blocks.LIGHT));
-        assertTrue(at(11, 8, 11).is(DWMBlocks.TIME_ROTOR_COLUMN));
+        assertTrue(at(11, 8, 11).isAir(), "no separate rotor column above the console");
         assertTrue(at(11, 1, 11).is(DWMBlocks.TOYOTA_LED_STRIP) && at(11, 2, 11).is(DWMBlocks.TOYOTA_LED_STRIP),
                 "rotor core runs down to the floor under the deck");
         assertTrue(at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE) || at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_GRILLE));
@@ -67,7 +67,7 @@ class ToyotaConsoleRoomLayoutTest {
     }
 
     @Test
-    void entranceHasAWhiteFramedDoorBankAndAClearApproach() {
+    void entranceIsLevelWithThePlatform() {
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(
@@ -77,7 +77,7 @@ class ToyotaConsoleRoomLayoutTest {
                 assertEquals(slot, state.getValue(TardisInteriorDoorBlock.SLOT));
             }
         }
-        for (int y = 7; y <= 9; y++) {
+        for (int y = 4; y <= 6; y++) {
             assertTrue(at(9, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
             assertTrue(at(13, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
         }
@@ -136,7 +136,7 @@ class ToyotaConsoleRoomLayoutTest {
 
     @Test
     void stairsLinkFloorPlatformAndRing() {
-        // Floor to platform (south), platform to ring (east and west), landing to platform (north).
+        // Floor to platform (south), platform to ring (east and west), entrance walkway is level with the platform.
         for (int z = 17; z <= 19; z++) {
             assertTrue(at(11, 20 - z, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "south stair z=" + z);
         }
@@ -145,9 +145,6 @@ class ToyotaConsoleRoomLayoutTest {
         }
         for (int x = 3; x <= 5; x++) {
             assertTrue(at(x, 9 - x, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "west stair x=" + x);
-        }
-        for (int z = 3; z <= 5; z++) {
-            assertTrue(at(11, 8 - z, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "entrance stair z=" + z);
         }
     }
 

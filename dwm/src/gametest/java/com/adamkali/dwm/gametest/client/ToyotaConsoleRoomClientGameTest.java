@@ -30,13 +30,13 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
 
             Shot[] shots = {
                     // From the entrance landing, down the stairs onto the console platform.
-                    new Shot("toyota_room_from_door", 0, 109, -9, 0, 104, 3),
+                    new Shot("toyota_room_from_door", 0, 105.6, -9, 0, 104.5, 3),
                     // From the south side of the upper ring, across the platform to the door frame.
                     new Shot("toyota_room_from_ring", 0, 108.5, 8, 0, 104, -4),
                     // From the platform, up to the bookshelves and chalkboard on the ring.
                     new Shot("toyota_room_bookshelves", 0, 105.5, -4, 0, 108, 10),
                     // From the floor beside the south stairs, up the rotor shaft to the ceiling cone.
-                    new Shot("toyota_room_ceiling_cone", 5, 102, 7, 0, 114, 0),
+                    new Shot("toyota_room_ceiling_cone", 5, 102, 7, 0, 112, 0),
                     // High on the north-west ring, across the whole room.
                     new Shot("toyota_room_overview", -7, 112, -6, 4, 103, 4),
             };

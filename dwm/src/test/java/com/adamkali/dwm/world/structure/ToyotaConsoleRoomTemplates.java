@@ -56,8 +56,8 @@ public final class ToyotaConsoleRoomTemplates {
     public static final int CEILING_Y = SIZE_Y - 1;
     private static final int RIB_COUNT = 12;
 
-    public static final BlockPos LOCAL_DOOR_ORIGIN = new BlockPos(10, 7, 1);
-    public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 7, 2);
+    public static final BlockPos LOCAL_DOOR_ORIGIN = new BlockPos(10, 4, 1);
+    public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 4, 2);
     public static final BlockPos LOCAL_CONSOLE = new BlockPos(11, 4, 11);
     public static final BlockPos LOCAL_CONSOLE_LIGHT = new BlockPos(11, 7, 11);
     public static final BlockPos LOCAL_ROTOR = new BlockPos(11, 8, 11);
@@ -303,10 +303,7 @@ public final class ToyotaConsoleRoomTemplates {
         if (y == LOCAL_CONSOLE_LIGHT.getY()) {
             return Blocks.LIGHT.defaultBlockState();
         }
-        if (y == LOCAL_ROTOR.getY()) {
-            return DWMBlocks.TIME_ROTOR_COLUMN.defaultBlockState();
-        }
-        if (y >= 13 && y <= 18) {
+        if (y >= 14 && y <= 18) {
             return DWMBlocks.TOYOTA_CEILING_RING.defaultBlockState();
         }
         return air();
@@ -346,9 +343,6 @@ public final class ToyotaConsoleRoomTemplates {
     private static BlockState stairCell(int x, int y, int z) {
         if (x >= 10 && x <= 12) {
             if (z >= 17 && z <= 19 && y == 20 - z) {
-                return stairs(Direction.NORTH);
-            }
-            if (z >= 3 && z <= 5 && y == 8 - z) {
                 return stairs(Direction.NORTH);
             }
         }
@@ -426,13 +420,16 @@ public final class ToyotaConsoleRoomTemplates {
         return z >= 10 && z <= 12 && (x <= 3 || x >= 19);
     }
 
-    /** Door bank on the landing, in a pale frame; the landing and its flanks are floored at ring level. */
+    /** Door bank on a platform-level walkway from the deck, in a pale frame, with railings along its sides. */
     private static void placeEntrance(BlockState[][][] grid) {
-        for (int x = 9; x <= 13; x++) {
-            grid[RING_Y][1][x] = plate();
+        for (int z = 1; z <= 5; z++) {
+            for (int x = 9; x <= 13; x++) {
+                grid[DECK_Y][z][x] = plate();
+            }
         }
-        for (int x = 10; x <= 12; x++) {
-            grid[RING_Y][2][x] = plate();
+        for (int z = 2; z <= 5; z++) {
+            grid[DECK_Y + 1][z][9] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
+            grid[DECK_Y + 1][z][13] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
         }
         Direction facing = Direction.SOUTH;
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
@@ -443,12 +440,12 @@ public final class ToyotaConsoleRoomTemplates {
             }
         }
         BlockState frame = decor(DWMBlocks.TOYOTA_DOOR_FRAME, Direction.SOUTH);
-        for (int y = 7; y <= 9; y++) {
+        for (int y = 4; y <= 6; y++) {
             grid[y][1][9] = frame;
             grid[y][1][13] = frame;
         }
         for (int x = 10; x <= 12; x++) {
-            grid[9][1][x] = frame;
+            grid[6][1][x] = frame;
         }
     }
 
