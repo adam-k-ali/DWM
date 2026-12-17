@@ -2,14 +2,15 @@
   "parent": "minecraft:block/block",
   "textures": {
     "front": "dwm:block/toyota_light_row",
-    "particle": "dwm:block/toyota_light_row"
+    "back": "dwm:block/toyota_wall_panel",
+    "particle": "dwm:block/toyota_wall_panel"
   },
   "elements": [
     {
       "from": [
         0,
-        8,
-        12
+        0,
+        0
       ],
       "to": [
         16,
@@ -18,22 +19,22 @@
       ],
       "faces": {
         "east": {
-          "texture": "#front"
+          "texture": "#back"
         },
         "west": {
-          "texture": "#front"
+          "texture": "#back"
         },
         "up": {
-          "texture": "#front"
+          "texture": "#back"
         },
         "down": {
-          "texture": "#front"
+          "texture": "#back"
         },
         "north": {
           "texture": "#front"
         },
         "south": {
-          "texture": "#front"
+          "texture": "#back"
         }
       }
     }

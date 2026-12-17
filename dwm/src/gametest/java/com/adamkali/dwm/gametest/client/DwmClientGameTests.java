@@ -66,7 +66,8 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(ConsoleAndSuitClientGameTest.class, ConsoleAndSuitClientGameTest::new),
                 entry(Series7ConsoleClientGameTest.class, Series7ConsoleClientGameTest::new),
                 entry(TardisArsTemplatesClientGameTest.class, TardisArsTemplatesClientGameTest::new),
-                entry(TardisArsConsoleClientGameTest.class, TardisArsConsoleClientGameTest::new));
+                entry(TardisArsConsoleClientGameTest.class, TardisArsConsoleClientGameTest::new),
+                entry(ToyotaConsoleRoomClientGameTest.class, ToyotaConsoleRoomClientGameTest::new));
     }
 
     /** Pure selection logic. Blank/{@code null} values mean "not set". Throws {@link IllegalArgumentException} on unknown names. */

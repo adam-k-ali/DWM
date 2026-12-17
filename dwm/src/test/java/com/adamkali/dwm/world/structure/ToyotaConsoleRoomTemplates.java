@@ -5,6 +5,7 @@ import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -182,7 +183,7 @@ public final class ToyotaConsoleRoomTemplates {
             }
         }
         TemplateLayout.Builder builder = TemplateLayout.builder(PATH);
-        symbols.forEach((state, symbol) -> builder.legend(symbol, state));
+        symbols.forEach((state, symbol) -> builder.legend(symbol, state, blockEntityNbt(state)));
         for (int y = 0; y < SIZE_Y; y++) {
             String[] rows = new String[SIZE_Z];
             for (int z = 0; z < SIZE_Z; z++) {
@@ -191,6 +192,22 @@ public final class ToyotaConsoleRoomTemplates {
             builder.layer(rows);
         }
         return builder.build();
+    }
+
+    /** The room's rotor is turquoise, as on the show set; the colour is plain block entity data on the column. */
+    private static CompoundTag blockEntityNbt(BlockState state) {
+        String id;
+        if (state.is(DWMBlocks.TIME_ROTOR_COLUMN)) {
+            id = "dwm:time_rotor_column";
+        } else if (state.is(DWMBlocks.SERIES_7_CONSOLE)) {
+            id = "dwm:series_7_console"; // the console hands its colour to the column on every display refresh
+        } else {
+            return null;
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", id);
+        tag.putString("rotor_colour", "turquoise");
+        return tag;
     }
 
     private static BlockState air() {

@@ -9,8 +9,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * mirrored in z.
  */
 public final class ToyotaDecorShapes {
-    /** White lamp bar along the top of a wall: 4 deep, upper half. */
-    public static final VoxelShape LIGHT_ROW = modelBox(0, 8, 12, 16, 16, 16);
+    /** White lamp row: a full block, like the LED strip, so no wall gap shows beside it. */
+    public static final VoxelShape LIGHT_ROW = Shapes.block();
 
     /** Straight arch rib: 4 wide, 4 deep, full height. */
     public static final VoxelShape ARCH_RIB = modelBox(6, 0, 12, 10, 16, 16);

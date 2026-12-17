@@ -221,12 +221,13 @@ def main():
     save("toyota_pale_roundel", pale_roundel())
     model("toyota_pale_roundel", {"front": "dwm:block/toyota_pale_roundel", "side": "dwm:block/toyota_pale_panel",
                                   "particle": "dwm:block/toyota_pale_panel"},
-          [box(0, 0, 2, 16, 16, 16, "#front", "#side")])
+          [box(0, 0, 0, 16, 16, 16, "#front", "#side")])
     facing_state("toyota_pale_roundel")
 
     save("toyota_light_row", light_row())
-    model("toyota_light_row", {"front": "dwm:block/toyota_light_row", "particle": "dwm:block/toyota_light_row"},
-          [box(0, 8, 12, 16, 16, 16, "#front", "#front")])
+    model("toyota_light_row", {"front": "dwm:block/toyota_light_row", "back": "dwm:block/toyota_wall_panel",
+                               "particle": "dwm:block/toyota_wall_panel"},
+          [box(0, 0, 0, 16, 16, 16, "#front", "#back")])
     facing_state("toyota_light_row")
 
     save("toyota_arch_rib", arch_rib())
