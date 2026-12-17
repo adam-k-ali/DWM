@@ -272,6 +272,7 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         // Unbreakable / special blocks: empty drops, excluded from strict validation if needed.
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);
         excludeFromStrictValidation(DWMBlocks.TARDIS_INTERIOR_DOOR);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
         excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
     }

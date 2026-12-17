@@ -413,7 +413,7 @@ public final class ToyotaConsoleRoomTemplates {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(LOCAL_DOOR_ORIGIN, facing, half, slot);
                 grid[cell.getY()][cell.getZ()][cell.getX()] =
-                        TardisInteriorDoorBlock.bankCellState(facing, half, slot, false);
+                        TardisInteriorDoorBlock.bankCellState(DWMBlocks.SERIES_7_INTERIOR_DOOR, facing, half, slot, false);
             }
         }
         BlockState frame = decor(DWMBlocks.TOYOTA_DOOR_FRAME, Direction.SOUTH);

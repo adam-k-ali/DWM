@@ -101,8 +101,17 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         return lower.relative(facing.getClockWise(), slot);
     }
 
+    /** True for any interior door bank block (classic or Series 7). */
+    public static boolean isDoor(BlockState state) {
+        return state.getBlock() instanceof TardisInteriorDoorBlock;
+    }
+
     public static BlockState bankCellState(Direction facing, DoubleBlockHalf half, int slot, boolean open) {
-        return DWMBlocks.TARDIS_INTERIOR_DOOR.defaultBlockState()
+        return bankCellState(DWMBlocks.TARDIS_INTERIOR_DOOR, facing, half, slot, open);
+    }
+
+    public static BlockState bankCellState(Block block, Direction facing, DoubleBlockHalf half, int slot, boolean open) {
+        return block.defaultBlockState()
                 .setValue(FACING, facing)
                 .setValue(HALF, half)
                 .setValue(SLOT, slot)
@@ -140,7 +149,7 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
             for (int slot = 0; slot < BANK_WIDTH; slot++) {
                 BlockPos cell = cellPos(origin, facing, half, slot);
                 BlockState cellState = world.getBlockState(cell);
-                if (!cellState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)
+                if (!isDoor(cellState)
                         || cellState.getValue(FACING) != facing) {
                     continue;
                 }

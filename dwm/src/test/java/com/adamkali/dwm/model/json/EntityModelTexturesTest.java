@@ -118,7 +118,8 @@ class EntityModelTexturesTest {
             Map.entry("RadiationMeterModel", RadiationMeterModel.LAYER_LOCATION),
             Map.entry("StabilisersModel", StabilisersModel.LAYER_LOCATION),
             Map.entry("ArsControlModel", ArsControlModel.LAYER_LOCATION),
-            Map.entry("TardisClassicInteriorDoorModel", TardisClassicInteriorDoorModel.LAYER_LOCATION)
+            Map.entry("TardisClassicInteriorDoorModel", TardisClassicInteriorDoorModel.LAYER_LOCATION),
+            Map.entry("Series7InteriorDoorModel", com.adamkali.dwm.model.tileentity.Series7InteriorDoorModel.LAYER_LOCATION)
     );
     private static final List<ModelLayerLocation> JSON_LAYERS = jsonLayers();
 

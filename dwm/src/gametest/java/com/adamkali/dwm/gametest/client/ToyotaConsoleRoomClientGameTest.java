@@ -30,7 +30,7 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
 
             Shot[] shots = {
                     // From the entrance landing, down the stairs onto the console platform.
-                    new Shot("toyota_room_from_door", 0, 105.6, -9, 0, 104.5, 3),
+                    new Shot("toyota_room_from_door", 0, 105.6, 4, 0, 105, -9),
                     // From the south side of the upper ring, across the platform to the door frame.
                     new Shot("toyota_room_from_ring", 0, 108.5, 8, 0, 104, -4),
                     // From the platform, up to the bookshelves and chalkboard on the ring.
@@ -39,6 +39,7 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
                     new Shot("toyota_room_ceiling_cone", 5, 102, 7, 0, 109, 0),
                     // High on the north-west ring, across the whole room.
                     new Shot("toyota_room_overview", -7, 109.5, -6, 4, 103, 4),
+                    new Shot("toyota_room_entrance_up_close", 0, 105.4, -4, 0, 105, -9),
             };
             for (Shot shot : shots) {
                 server.runCommand(String.format("tp @a %s %s %s", shot.x(), shot.y(), shot.z()));

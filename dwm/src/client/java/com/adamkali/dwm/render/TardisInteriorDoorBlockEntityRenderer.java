@@ -1,7 +1,9 @@
 package com.adamkali.dwm.render;
 
 import com.adamkali.dwm.model.json.EntityModelTextures;
+import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import com.adamkali.dwm.model.tileentity.Series7InteriorDoorModel;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.model.tileentity.TardisClassicInteriorDoorModel;
 import com.adamkali.dwm.render.portal.PortalDoorFrame;
@@ -31,15 +33,20 @@ import java.util.function.Predicate;
 
 public class TardisInteriorDoorBlockEntityRenderer
         implements BlockEntityRenderer<TardisInteriorDoorBlockEntity, TardisInteriorDoorBlockEntityRenderState> {
-    private final TardisClassicInteriorDoorModel model;
+    private final TardisClassicInteriorDoorModel classicModel;
+    private final TardisClassicInteriorDoorModel series7Model;
+    private final Identifier classicTexture;
+    private final Identifier series7Texture;
     private final TardisSotoRenderer sotoRenderer;
-    private final Identifier texture;
 
     public TardisInteriorDoorBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
-        this.model = new TardisClassicInteriorDoorModel(
+        this.classicModel = new TardisClassicInteriorDoorModel(
                 context.bakeLayer(TardisClassicInteriorDoorModel.LAYER_LOCATION));
+        this.series7Model = new Series7InteriorDoorModel(
+                context.bakeLayer(Series7InteriorDoorModel.LAYER_LOCATION));
         this.sotoRenderer = new TardisSotoRenderer();
-        this.texture = EntityModelTextures.get(TardisClassicInteriorDoorModel.LAYER_LOCATION);
+        this.classicTexture = EntityModelTextures.get(TardisClassicInteriorDoorModel.LAYER_LOCATION);
+        this.series7Texture = EntityModelTextures.get(Series7InteriorDoorModel.LAYER_LOCATION);
     }
 
     @Override
@@ -63,6 +70,7 @@ public class TardisInteriorDoorBlockEntityRenderer
         state.partialTicks = partialTicks;
         state.tardisId = entity.getTardisId();
         state.shouldRenderSoto = TardisSotoRenderer.shouldRender(state.doorSwing);
+        state.series7 = blockState.getBlock() instanceof Series7InteriorDoorBlock;
     }
 
     @Override
@@ -128,10 +136,10 @@ public class TardisInteriorDoorBlockEntityRenderer
             TardisInteriorDoorBlockEntityRenderState state
     ) {
         submitNodeCollector.submitModel(
-                model,
+                state.series7 ? series7Model : classicModel,
                 animState,
                 poseStack,
-                RenderTypes.entityCutout(texture),
+                RenderTypes.entityCutout(state.series7 ? series7Texture : classicTexture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 0,
@@ -151,10 +159,11 @@ public class TardisInteriorDoorBlockEntityRenderer
         int light = state.lightCoords;
         submitNodeCollector.submitCustomGeometry(
                 poseStack,
-                RenderTypes.entityCutout(texture),
+                RenderTypes.entityCutout(state.series7 ? series7Texture : classicTexture),
                 (pose, consumer) -> {
                     PoseStack local = new PoseStack();
                     local.last().set(pose);
+                    TardisClassicInteriorDoorModel model = state.series7 ? series7Model : classicModel;
                     model.setupAnim(animState);
                     model.renderShell(local, consumer, light, OverlayTexture.NO_OVERLAY);
                 });
@@ -172,10 +181,11 @@ public class TardisInteriorDoorBlockEntityRenderer
         int light = state.lightCoords;
         submitNodeCollector.order(PortalDoorRenderer.DOOR_OVERLAY_ORDER).submitCustomGeometry(
                 poseStack,
-                PortalDoorRenderer.doorOverlayRenderType(texture),
+                PortalDoorRenderer.doorOverlayRenderType(state.series7 ? series7Texture : classicTexture),
                 (pose, consumer) -> {
                     PoseStack local = new PoseStack();
                     local.last().set(pose);
+                    TardisClassicInteriorDoorModel model = state.series7 ? series7Model : classicModel;
                     model.setupAnim(animState);
                     model.renderDoors(local, consumer, light, OverlayTexture.NO_OVERLAY);
                 });

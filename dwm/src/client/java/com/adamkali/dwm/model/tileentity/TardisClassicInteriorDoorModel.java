@@ -27,7 +27,12 @@ public class TardisClassicInteriorDoorModel extends JsonEntityModel<TardisRender
 
     /** Door swing comes from the JSON {@code animation} ({@code door_progress}, 0-1). */
     public TardisClassicInteriorDoorModel(ModelPart root) {
-        super(root, EntityModelAnimations.get(LAYER_LOCATION), VARIABLES);
+        this(root, LAYER_LOCATION);
+    }
+
+    /** Shared by the repainted Series 7 doors, which reuse the classic geometry with their own layer. */
+    protected TardisClassicInteriorDoorModel(ModelPart root, ModelLayerLocation layer) {
+        super(root, EntityModelAnimations.get(layer), VARIABLES);
         this.door1 = root.getChild("frame").getChild("Door1");
         this.door2 = root.getChild("frame2").getChild("Door2");
     }

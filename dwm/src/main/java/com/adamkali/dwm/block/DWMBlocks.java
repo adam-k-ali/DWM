@@ -181,6 +181,8 @@ public class DWMBlocks {
 
     public static final Block TARDIS_INTERIOR_DOOR = register(TardisInteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "tardis_interior_door");
 
+    public static final Block SERIES_7_INTERIOR_DOOR = register(Series7InteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "series_7_interior_door");
+
     public static final Block FIRST_DOCTOR_CONSOLE = register(FirstDoctorConsoleBlock::new, DWMBlockSettings.FIRST_DOCTOR_CONSOLE, "first_doctor_console");
 
     public static final Block SERIES_7_CONSOLE = register(Series7ConsoleBlock::new, DWMBlockSettings.series7Console(), "series_7_console");

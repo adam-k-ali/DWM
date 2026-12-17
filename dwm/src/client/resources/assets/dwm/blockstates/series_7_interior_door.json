@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dwm:block/series_7_interior_door"
+      }
+    }
+  ]
+}

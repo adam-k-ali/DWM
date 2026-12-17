@@ -71,7 +71,7 @@ class ToyotaConsoleRoomLayoutTest {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(
                         ToyotaConsoleRoomTemplates.LOCAL_DOOR_ORIGIN, Direction.SOUTH, half, slot);
                 BlockState state = at(cell.getX(), cell.getY(), cell.getZ());
-                assertTrue(state.is(DWMBlocks.TARDIS_INTERIOR_DOOR), cell.toString());
+                assertTrue(state.is(DWMBlocks.SERIES_7_INTERIOR_DOOR), cell.toString());
                 assertEquals(slot, state.getValue(TardisInteriorDoorBlock.SLOT));
             }
         }

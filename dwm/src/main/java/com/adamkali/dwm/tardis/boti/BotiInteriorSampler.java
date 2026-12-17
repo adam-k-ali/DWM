@@ -1,6 +1,7 @@
 package com.adamkali.dwm.tardis.boti;
 
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.entity.ConsoleControlInteractionEntity;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
@@ -58,7 +59,7 @@ public final class BotiInteriorSampler extends PortalSampler {
         return state != null
                 && !state.isAir()
                 && !state.is(Blocks.LIGHT)
-                && !state.is(DWMBlocks.TARDIS_INTERIOR_DOOR);
+                && !TardisInteriorDoorBlock.isDoor(state);
     }
 
     /**
