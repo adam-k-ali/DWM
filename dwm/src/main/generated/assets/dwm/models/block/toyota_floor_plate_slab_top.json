@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "dwm:block/toyota_floor_plate",
+    "side": "dwm:block/toyota_floor_plate",
+    "top": "dwm:block/toyota_floor_plate"
+  }
+}

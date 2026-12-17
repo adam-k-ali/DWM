@@ -1,5 +1,6 @@
 package com.adamkali.dwm.tardis.interior.ars;
 
+import com.adamkali.dwm.block.AbstractConsoleBlock;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
@@ -343,10 +344,10 @@ public final class ArsService {
         return pieces::getValue;
     }
 
-    /** Whether the console room has been generated at {@code anchor} (its console is in place). */
+    /** Whether the console room has been generated at {@code anchor} (a console, of any type, is in place). */
     public static boolean isInteriorGenerated(ServerLevel world, BlockPos anchor) {
         return world.getBlockState(anchor.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE))
-                .is(DWMBlocks.FIRST_DOCTOR_CONSOLE);
+                .getBlock() instanceof AbstractConsoleBlock;
     }
 
     private static @Nullable Result checkTardis(

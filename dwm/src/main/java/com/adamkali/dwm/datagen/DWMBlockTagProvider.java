@@ -106,6 +106,21 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             pickaxe.add(key(block));
         }
         pickaxe
+                .add(key(DWMBlocks.TOYOTA_RAILING))
+                .add(key(DWMBlocks.TOYOTA_WALL_PANEL))
+                .add(key(DWMBlocks.TOYOTA_COPPER_TRIM))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_GRILLE))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_CORNER))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_TEE))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_END))
+                .add(key(DWMBlocks.TOYOTA_ROUNDEL))
+                .add(key(DWMBlocks.TOYOTA_RING_LIGHT))
+                .add(key(DWMBlocks.TOYOTA_LED_STRIP))
+                .add(key(DWMBlocks.TIME_ROTOR_COLUMN))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
@@ -181,12 +196,14 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         stairs.add(key(DWMBlocks.GALLIFREY_MOSSY_COBBLESTONE_STAIRS));
         stairs.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_STAIRS));
         stairs.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_STAIRS));
+        stairs.add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS));
 
         var slabs = builder(BlockTags.SLABS)
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB))
-                .add(key(DWMBlocks.PETRIFIED_SLAB));
+                .add(key(DWMBlocks.PETRIFIED_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB));
         for (Block slab : DWMBlocks.GALLIFREY_STONE_SLABS) {
             slabs.add(key(slab));
         }

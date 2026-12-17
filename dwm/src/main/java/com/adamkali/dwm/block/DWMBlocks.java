@@ -29,6 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -134,6 +135,30 @@ public class DWMBlocks {
     public static final Block PURPLE_TARDIS_WALL = BlockDefinitions.register("purple_tardis_wall");
     public static final Block TEAL_TARDIS_WALL = BlockDefinitions.register("teal_tardis_wall");
 
+    public static final Block TOYOTA_WALL_PANEL = BlockDefinitions.register("toyota_wall_panel");
+    public static final Block TOYOTA_COPPER_TRIM = BlockDefinitions.register("toyota_copper_trim");
+    public static final Block TOYOTA_FLOOR_PLATE = BlockDefinitions.register("toyota_floor_plate");
+    public static final Block TOYOTA_FLOOR_PLATE_STAIRS = BlockDefinitions.register("toyota_floor_plate_stairs");
+    public static final Block TOYOTA_FLOOR_PLATE_SLAB = BlockDefinitions.register("toyota_floor_plate_slab");
+    public static final Block TOYOTA_FLOOR_GRILLE = BlockDefinitions.register("toyota_floor_grille");
+    public static final Block TOYOTA_CIRCUIT_PANEL_STRAIGHT = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_straight");
+    public static final Block TOYOTA_CIRCUIT_PANEL_CORNER = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_corner");
+    public static final Block TOYOTA_CIRCUIT_PANEL_TEE = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_tee");
+    public static final Block TOYOTA_CIRCUIT_PANEL_END = register(
+            ToyotaCircuitPanelBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_circuit_panel_end");
+    public static final Block TOYOTA_ROUNDEL = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(0), "toyota_roundel");
+    public static final Block TOYOTA_RING_LIGHT = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(10), "toyota_ring_light");
+    public static final Block TOYOTA_LED_STRIP = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(6), "toyota_led_strip");
+
     public static final Block BLACK_CHRONOPLASM_POWDER = BlockDefinitions.register("black_chronoplasm_powder");
     public static final Block BLUE_CHRONOPLASM_POWDER = BlockDefinitions.register("blue_chronoplasm_powder");
     public static final Block BROWN_CHRONOPLASM_POWDER = BlockDefinitions.register("brown_chronoplasm_powder");
@@ -157,6 +182,8 @@ public class DWMBlocks {
     public static final Block TARDIS_INTERIOR_DOOR = register(TardisInteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "tardis_interior_door");
 
     public static final Block FIRST_DOCTOR_CONSOLE = register(FirstDoctorConsoleBlock::new, DWMBlockSettings.FIRST_DOCTOR_CONSOLE, "first_doctor_console");
+
+    public static final Block SERIES_7_CONSOLE = register(Series7ConsoleBlock::new, DWMBlockSettings.series7Console(), "series_7_console");
 
     public static final Block TARDIS_DOOR_BUTTON = register(TardisButtonBlock::new, DWMBlockSettings.BUTTON_SETTINGS, "tardis_door_button");
 
@@ -184,10 +211,16 @@ public class DWMBlocks {
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.COMPACT_SCANNER),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_compact_scanner");
+    public static final Block TOYOTA_RAILING = register(
+            ToyotaRailingBlock::new, DWMBlockSettings.toyotaRailing(), "toyota_railing");
     public static final Block TARDIS_FULL_SCANNER = register(
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.FULL_SCANNER_NORTH),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_full_scanner");
+    public static final Block TIME_ROTOR_COLUMN = register(
+            TimeRotorColumnBlock::new,
+            DWMBlockSettings.toyotaDecor(TimeRotorColumnBlock.LIGHT_LEVEL),
+            "time_rotor_column");
 
     public static final Block GALLIFREY_STONE = BlockDefinitions.register("gallifrey_stone");
     public static final Block GALLIFREY_STONE_BRICKS = BlockDefinitions.register("gallifrey_stone_bricks");
@@ -784,6 +817,20 @@ public class DWMBlocks {
             content.accept(PURPLE_TARDIS_WALL);
             content.accept(TEAL_TARDIS_WALL);
 
+            content.accept(TOYOTA_WALL_PANEL);
+            content.accept(TOYOTA_COPPER_TRIM);
+            content.accept(TOYOTA_FLOOR_PLATE);
+            content.accept(TOYOTA_FLOOR_PLATE_STAIRS);
+            content.accept(TOYOTA_FLOOR_PLATE_SLAB);
+            content.accept(TOYOTA_FLOOR_GRILLE);
+            content.accept(TOYOTA_CIRCUIT_PANEL_STRAIGHT);
+            content.accept(TOYOTA_CIRCUIT_PANEL_CORNER);
+            content.accept(TOYOTA_CIRCUIT_PANEL_TEE);
+            content.accept(TOYOTA_CIRCUIT_PANEL_END);
+            content.accept(TOYOTA_ROUNDEL);
+            content.accept(TOYOTA_RING_LIGHT);
+            content.accept(TOYOTA_LED_STRIP);
+
             content.accept(BLACK_CHRONOPLASM_POWDER);
             content.accept(BLUE_CHRONOPLASM_POWDER);
             content.accept(BROWN_CHRONOPLASM_POWDER);
@@ -809,6 +856,8 @@ public class DWMBlocks {
             content.accept(TARDIS_GLOBE);
             content.accept(TARDIS_COMPACT_SCANNER);
             content.accept(TARDIS_FULL_SCANNER);
+            content.accept(TOYOTA_RAILING);
+            content.accept(TIME_ROTOR_COLUMN);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);
@@ -888,6 +937,7 @@ public class DWMBlocks {
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.FUNCTIONAL_BLOCKS).register(content -> {
             content.accept(TARDIS_BLOCK);
             content.accept(FIRST_DOCTOR_CONSOLE);
+            content.accept(SERIES_7_CONSOLE);
         });
     }
 

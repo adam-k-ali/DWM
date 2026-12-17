@@ -364,6 +364,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockItem(t, DWMBlocks.TARDIS_BLOCK, "TARDIS");
         addBlockItem(t, DWMBlocks.TARDIS_INTERIOR_DOOR, "TARDIS Interior Door");
         addBlockItem(t, DWMBlocks.FIRST_DOCTOR_CONSOLE, "First Doctor Console");
+        addBlockAndItem(t, DWMBlocks.SERIES_7_CONSOLE, "Series 7 Console");
         addBlockItem(t, DWMBlocks.TARDIS_DOOR_BUTTON, "TARDIS Door Button");
 
         addBlockAndItem(t, DWMBlocks.TARDIS_CHAIR_SMALL, "Small TARDIS Chair");
@@ -373,6 +374,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TARDIS_GLOBE, "TARDIS Globe");
         addBlockAndItem(t, DWMBlocks.TARDIS_COMPACT_SCANNER, "Compact TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TARDIS_FULL_SCANNER, "Full TARDIS Scanner");
+        addBlockAndItem(t, DWMBlocks.TIME_ROTOR_COLUMN, "Time Rotor Column");
         addMonitorScreens(t);
     }
 
@@ -461,6 +463,20 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_STAIRS, "Orange Sandstone Stairs");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_SLAB, "Orange Sandstone Slab");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_WALL, "Orange Sandstone Wall");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_RAILING, "Toyota Railing");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE, "Toyota Floor Plate");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS, "Toyota Floor Plate Stairs");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB, "Toyota Floor Plate Slab");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_GRILLE, "Toyota Floor Grille");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT, "Toyota Circuit Panel (Straight)");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CIRCUIT_PANEL_CORNER, "Toyota Circuit Panel (Corner)");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CIRCUIT_PANEL_TEE, "Toyota Circuit Panel (Tee)");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_CIRCUIT_PANEL_END, "Toyota Circuit Panel (End)");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_ROUNDEL, "Toyota Roundel");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_RING_LIGHT, "Toyota Ring Light");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_LED_STRIP, "Toyota LED Strip");
         addBlockAndItem(t, DWMBlocks.CUT_ORANGE_SANDSTONE, "Cut Orange Sandstone");
         addBlockAndItem(t, DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB, "Cut Orange Sandstone Slab");
         addBlockAndItem(t, DWMBlocks.CHISELED_ORANGE_SANDSTONE, "Chiseled Orange Sandstone");

@@ -1,7 +1,7 @@
 package com.adamkali.dwm.render;
 
-import com.adamkali.dwm.block.DWMBlocks;
-import com.adamkali.dwm.block.FirstDoctorConsoleBlock;
+import com.adamkali.dwm.block.AbstractConsoleBlock;
+import com.adamkali.dwm.block.ConsoleControlLayout;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  * Debug wireframes for First Doctor console hit regions, shown when entity hitboxes are
  * enabled (F3 + B / {@link DebugScreenEntries#ENTITY_HITBOXES}).
  * <ul>
- *   <li>Cyan — {@link FirstDoctorConsoleBlock#COLLISION_SHAPE}</li>
+ *   <li>Cyan — the console block's collision shape</li>
  *   <li>Lime — biome selector</li>
  *   <li>Yellow — waypoint selector</li>
  *   <li>Sky — player locator</li>
@@ -69,13 +69,13 @@ public final class ConsoleHitboxDebugRenderer {
                     for (int dz = -RANGE; dz <= RANGE; dz++) {
                         mutable.set(playerPos.getX() + dx, playerPos.getY() + dy, playerPos.getZ() + dz);
                         BlockState state = world.getBlockState(mutable);
-                        if (!state.is(DWMBlocks.FIRST_DOCTOR_CONSOLE)) {
+                        if (!(state.getBlock() instanceof AbstractConsoleBlock console)) {
                             continue;
                         }
 
-                        Direction facing = state.getValueOrElse(FirstDoctorConsoleBlock.FACING, Direction.NORTH);
+                        Direction facing = state.getValueOrElse(AbstractConsoleBlock.FACING, Direction.NORTH);
 
-                        for (AABB local : FirstDoctorConsoleBlock.COLLISION_SHAPE.toAabbs()) {
+                        for (AABB local : state.getCollisionShape(world, mutable).toAabbs()) {
                             Gizmos.cuboid(
                                     local.move(mutable.getX(), mutable.getY(), mutable.getZ()),
                                     GizmoStyle.stroke(COLLISION_COLOR)
@@ -91,7 +91,7 @@ public final class ConsoleHitboxDebugRenderer {
                         };
                         LookTarget[] targets = LookTarget.interactiveValues();
                         for (int i = 0; i < targets.length; i++) {
-                            drawPose(mutable, facing, targets[i], colors[i % colors.length]);
+                            drawPose(console.controls(), mutable, facing, targets[i], colors[i % colors.length]);
                         }
                     }
                 }
@@ -99,9 +99,8 @@ public final class ConsoleHitboxDebugRenderer {
         }
     }
 
-    private static void drawPose(BlockPos pos, Direction facing, LookTarget target, int color) {
-        FirstDoctorConsoleControls.InteractionPose pose =
-                FirstDoctorConsoleControls.interactionPose(target, pos, facing);
+    private static void drawPose(ConsoleControlLayout layout, BlockPos pos, Direction facing, LookTarget target, int color) {
+        FirstDoctorConsoleControls.InteractionPose pose = layout.interactionPose(target, pos, facing);
         if (pose != null) {
             Gizmos.cuboid(pose.aabb(), GizmoStyle.stroke(color));
         }

@@ -93,11 +93,11 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
 
     | Category | Tests | Run when you change |
     | --- | --- | --- |
-    | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor | TARDIS exterior/variant models, globes, monitors |
+    | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor, TimeRotorColumn | TARDIS exterior/variant models, globes, monitors, time rotor column |
     | `portal` | TardisBotiPortal, TardisSotoPortal, TardisSotoRelocate, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
     | `entities` | Entities | mob models/renderers |
     | `worldgen` | DalekOutpost, DalekTrench, SkaroFlora, ThalSettlement | structures, flora, settlements |
-    | `items-ui` | FieldGuide, SonicHud, LaserGun, ConsoleAndSuit | HUD, screens, item models, JSON-model meshes |
+    | `items-ui` | FieldGuide, SonicHud, LaserGun, ConsoleAndSuit, Series7Console | HUD, screens, item models, JSON-model meshes |
 
     Run the matching category (or just the one test) during development; run `all` once before handoff only for broad changes or changes to shared code (`ClientGameTestSupport`, shared renderers).
   - **Adding a client test:** annotate the class with `@ClientGameTestCategory(GameTestCategory.X)` and add it to `DwmClientGameTests.entries()` (the single entrypoint registered in `fabric.mod.json`); the run fails if a listed test has no category.

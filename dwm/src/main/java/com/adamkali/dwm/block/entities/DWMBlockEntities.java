@@ -23,12 +23,18 @@ public class DWMBlockEntities {
     public static final BlockEntityType<FirstDoctorConsoleBlockEntity> FIRST_DOCTOR_CONSOLE_BLOCK_ENTITY =
             register("first_doctor_console", FirstDoctorConsoleBlockEntity::new, DWMBlocks.FIRST_DOCTOR_CONSOLE);
 
+    public static final BlockEntityType<Series7ConsoleBlockEntity> SERIES_7_CONSOLE_BLOCK_ENTITY =
+            register("series_7_console", Series7ConsoleBlockEntity::new, DWMBlocks.SERIES_7_CONSOLE);
+
     public static final BlockEntityType<TardisDecorBlockEntity> TARDIS_DECOR_BLOCK_ENTITY = register(
             "tardis_decor",
             DWMBlockEntities::createDecor,
             DWMBlocks.TARDIS_GLOBE,
             DWMBlocks.TARDIS_COMPACT_SCANNER,
             DWMBlocks.TARDIS_FULL_SCANNER);
+
+    public static final BlockEntityType<TimeRotorColumnBlockEntity> TIME_ROTOR_COLUMN_BLOCK_ENTITY =
+            register("time_rotor_column", TimeRotorColumnBlockEntity::new, DWMBlocks.TIME_ROTOR_COLUMN);
 
     public static void initialize() {
     }
