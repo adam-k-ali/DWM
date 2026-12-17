@@ -37,6 +37,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -79,6 +80,13 @@ public class DWMMain implements ModInitializer {
                 BiomeSelectors.tag(BiomeTags.IS_OVERWORLD),
                 GenerationStep.Decoration.UNDERGROUND_ORES,
                 DWMPlacedFeatures.ZEITON_ORE_OVERWORLD
+        );
+        // Rare, one at a time. The cave-only rule lives in WeepingAngelSpawnRules (the entity's spawn predicate).
+        BiomeModifications.addSpawn(
+                BiomeSelectors.foundInOverworld(),
+                MobCategory.MONSTER,
+                DWMEntityTypes.WEEPING_ANGEL,
+                3, 1, 1
         );
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             TardisDataLoader.tardisSaveDirectory = server.getWorldPath(LevelResource.ROOT).resolve("tardis_data");

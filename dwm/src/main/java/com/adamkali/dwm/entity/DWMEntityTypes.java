@@ -340,7 +340,7 @@ public final class DWMEntityTypes {
         );
     }
 
-    /** Stone statue hunter. Behaviour beyond plain melee (freezing, touch, cave spawns) is added in later changes. */
+    /** Stone statue hunter. Ambient spawns are limited to caves by {@link WeepingAngelSpawnRules}. */
     private static EntityType<WeepingAngelEntity> registerWeepingAngel() {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, WeepingAngelEntity.ID);
         return Registry.register(
@@ -353,7 +353,7 @@ public final class DWMEntityTypes {
                                         .spawnPlacement(
                                                 SpawnPlacementTypes.ON_GROUND,
                                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                                Monster::checkMonsterSpawnRules
+                                                WeepingAngelSpawnRules::checkSpawnRules
                                         )
                                         .defaultAttributes(WeepingAngelEntity::createAttributes)
                         )

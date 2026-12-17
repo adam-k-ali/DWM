@@ -139,6 +139,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.guide.page.tardis_monitors.body",
                 "Scanners placed inside your TARDIS show live ship status: location, destination, systems and the outside atmosphere. Use one with an empty hand to change page; sneak to go back. Anyone aboard can read them.");
 
+        t.add("dwm.guide.chapter.creatures", "Creatures");
+        t.add("dwm.guide.page.weeping_angel.title", "Weeping Angels");
+        t.add("dwm.guide.page.weeping_angel.body",
+                "Hooded stone statues that stalk the deep caves. A statue freezes solid while anything is looking at it, including another statue with its eyes uncovered, and it never moves or attacks in that moment. Look away and it closes in fast. Its touch either hits very hard or throws you to a random safe spot up to a thousand blocks away. Keep it in view, back away, and light your way.");
         t.add("dwm.guide.chapter.skaro", "Skaro Survival");
         t.add("dwm.guide.page.skaro_radiation.title", "Skaro Radiation");
         t.add("dwm.guide.page.skaro_radiation.body",

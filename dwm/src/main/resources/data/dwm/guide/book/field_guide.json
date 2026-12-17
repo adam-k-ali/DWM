@@ -5,6 +5,7 @@
     { "id": "dwm:sonic" },
     { "id": "dwm:circuits" },
     { "id": "dwm:console_room" },
-    { "id": "dwm:skaro" }
+    { "id": "dwm:skaro" },
+    { "id": "dwm:creatures" }
   ]
 }
