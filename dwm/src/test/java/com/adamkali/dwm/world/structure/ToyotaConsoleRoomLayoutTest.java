@@ -43,7 +43,8 @@ class ToyotaConsoleRoomLayoutTest {
         assertTrue(at(11, 3, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE), "platform deck");
         assertTrue(at(11, 4, 11).is(DWMBlocks.SERIES_7_CONSOLE));
         assertTrue(at(11, 7, 11).is(Blocks.LIGHT));
-        assertTrue(at(11, 8, 11).isAir(), "no separate rotor column above the console");
+        assertTrue(at(11, 8, 11).is(DWMBlocks.TIME_ROTOR_CROWN), "rotor crown: neck from the console rotor up to the ceiling");
+        assertTrue(at(11, 9, 11).isAir() && at(11, 10, 11).isAir(), "no separate rotor column");
         assertTrue(at(11, 1, 11).is(DWMBlocks.TOYOTA_LED_STRIP) && at(11, 2, 11).is(DWMBlocks.TOYOTA_LED_STRIP),
                 "rotor core runs down to the floor under the deck");
         assertTrue(at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE) || at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_GRILLE));

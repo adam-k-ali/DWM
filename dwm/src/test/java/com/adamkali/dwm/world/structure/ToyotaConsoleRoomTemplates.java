@@ -60,7 +60,8 @@ public final class ToyotaConsoleRoomTemplates {
     public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 4, 2);
     public static final BlockPos LOCAL_CONSOLE = new BlockPos(11, 4, 11);
     public static final BlockPos LOCAL_CONSOLE_LIGHT = new BlockPos(11, 7, 11);
-    public static final BlockPos LOCAL_ROTOR = new BlockPos(11, 8, 11);
+    /** The rotor crown: a neck and tiers, three blocks tall, from y8 up to the ceiling at y11. */
+    public static final BlockPos LOCAL_CROWN = new BlockPos(11, 8, 11);
 
     private ToyotaConsoleRoomTemplates() {
     }
@@ -295,6 +296,9 @@ public final class ToyotaConsoleRoomTemplates {
         }
         if (y == LOCAL_CONSOLE.getY()) {
             return DWMBlocks.SERIES_7_CONSOLE.defaultBlockState().setValue(AbstractConsoleBlock.FACING, Direction.NORTH);
+        }
+        if (y == LOCAL_CROWN.getY()) {
+            return DWMBlocks.TIME_ROTOR_CROWN.defaultBlockState();
         }
         if (y == LOCAL_CONSOLE_LIGHT.getY()) {
             return Blocks.LIGHT.defaultBlockState();

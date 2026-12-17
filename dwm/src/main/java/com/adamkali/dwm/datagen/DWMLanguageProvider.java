@@ -410,6 +410,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TARDIS_COMPACT_SCANNER, "Compact TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TARDIS_FULL_SCANNER, "Full TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TIME_ROTOR_COLUMN, "Time Rotor Column");
+        addBlockAndItem(t, DWMBlocks.TIME_ROTOR_CROWN, "Time Rotor Crown");
         addMonitorScreens(t);
     }
 

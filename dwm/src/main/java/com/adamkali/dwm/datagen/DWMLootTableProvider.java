@@ -268,6 +268,7 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.TARDIS_COMPACT_SCANNER);
         dropSelf(DWMBlocks.TARDIS_FULL_SCANNER);
         dropSelf(DWMBlocks.TIME_ROTOR_COLUMN);
+        dropSelf(DWMBlocks.TIME_ROTOR_CROWN);
 
         // Unbreakable / special blocks: empty drops, excluded from strict validation if needed.
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);

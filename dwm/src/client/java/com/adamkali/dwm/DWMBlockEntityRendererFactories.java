@@ -8,6 +8,7 @@ import com.adamkali.dwm.render.TardisBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisDecorBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisInteriorDoorBlockEntityRenderer;
 import com.adamkali.dwm.render.TimeRotorColumnBlockEntityRenderer;
+import com.adamkali.dwm.render.TimeRotorCrownBlockEntityRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
 public class DWMBlockEntityRendererFactories {
@@ -31,5 +32,8 @@ public class DWMBlockEntityRendererFactories {
         BlockEntityRendererRegistry.register(
                 DWMBlockEntities.TIME_ROTOR_COLUMN_BLOCK_ENTITY,
                 TimeRotorColumnBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(
+                DWMBlockEntities.TIME_ROTOR_CROWN_BLOCK_ENTITY,
+                TimeRotorCrownBlockEntityRenderer::new);
     }
 }

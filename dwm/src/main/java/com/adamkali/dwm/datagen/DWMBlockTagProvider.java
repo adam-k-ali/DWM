@@ -130,6 +130,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.TOYOTA_RING_LIGHT))
                 .add(key(DWMBlocks.TOYOTA_LED_STRIP))
                 .add(key(DWMBlocks.TIME_ROTOR_COLUMN))
+                .add(key(DWMBlocks.TIME_ROTOR_CROWN))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))

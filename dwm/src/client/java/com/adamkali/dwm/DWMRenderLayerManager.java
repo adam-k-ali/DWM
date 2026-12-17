@@ -16,6 +16,7 @@ public class DWMRenderLayerManager {
         }
         JsonEntityModelLayers.register(TardisClassicInteriorDoorModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(Series7InteriorDoorModel.LAYER_LOCATION);
+        JsonEntityModelLayers.registerWithEmissive(TimeRotorCrownModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(FirstDoctorConsoleModel.LAYER_LOCATION);
         JsonEntityModelLayers.registerWithEmissive(Series7ConsoleModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(Series7ConsoleGlassModel.LAYER_LOCATION);

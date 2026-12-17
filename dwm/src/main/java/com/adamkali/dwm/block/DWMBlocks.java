@@ -249,6 +249,11 @@ public class DWMBlocks {
             DWMBlockSettings.toyotaDecor(TimeRotorColumnBlock.LIGHT_LEVEL),
             "time_rotor_column");
 
+    public static final Block TIME_ROTOR_CROWN = register(
+            TimeRotorCrownBlock::new,
+            DWMBlockSettings.toyotaDecor(TimeRotorCrownBlock.LIGHT_LEVEL),
+            "time_rotor_crown");
+
     public static final Block GALLIFREY_STONE = BlockDefinitions.register("gallifrey_stone");
     public static final Block GALLIFREY_STONE_BRICKS = BlockDefinitions.register("gallifrey_stone_bricks");
     public static final Block CHISELED_GALLIFREY_STONE_BRICKS = BlockDefinitions.register("chiseled_gallifrey_stone_bricks");
@@ -887,6 +892,7 @@ public class DWMBlocks {
             content.accept(TARDIS_FULL_SCANNER);
             content.accept(TOYOTA_RAILING);
             content.accept(TIME_ROTOR_COLUMN);
+            content.accept(TIME_ROTOR_CROWN);
             content.accept(TOYOTA_ARCH_RIB);
             content.accept(TOYOTA_ARCH_RIB_TOP);
             content.accept(TOYOTA_DOOR_FRAME);

@@ -40,6 +40,9 @@ public class DWMBlockEntities {
             DWMBlocks.TOYOTA_CHALKBOARD,
             DWMBlocks.TOYOTA_CHALKBOARD_EASEL);
 
+    public static final BlockEntityType<TimeRotorCrownBlockEntity> TIME_ROTOR_CROWN_BLOCK_ENTITY =
+            register("time_rotor_crown", TimeRotorCrownBlockEntity::new, DWMBlocks.TIME_ROTOR_CROWN);
+
     public static final BlockEntityType<TimeRotorColumnBlockEntity> TIME_ROTOR_COLUMN_BLOCK_ENTITY =
             register("time_rotor_column", TimeRotorColumnBlockEntity::new, DWMBlocks.TIME_ROTOR_COLUMN);
 
