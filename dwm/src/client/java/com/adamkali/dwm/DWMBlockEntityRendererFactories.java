@@ -2,6 +2,7 @@ package com.adamkali.dwm;
 
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.render.FirstDoctorConsoleBlockEntityRenderer;
+import com.adamkali.dwm.render.Series7ConsoleBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisDecorBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisInteriorDoorBlockEntityRenderer;
@@ -17,6 +18,9 @@ public class DWMBlockEntityRendererFactories {
         BlockEntityRendererRegistry.register(
                 DWMBlockEntities.FIRST_DOCTOR_CONSOLE_BLOCK_ENTITY,
                 FirstDoctorConsoleBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(
+                DWMBlockEntities.SERIES_7_CONSOLE_BLOCK_ENTITY,
+                Series7ConsoleBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(
                 DWMBlockEntities.TARDIS_DECOR_BLOCK_ENTITY,
                 TardisDecorBlockEntityRenderer::new);

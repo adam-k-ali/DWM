@@ -53,6 +53,7 @@ class AbstractConsoleBlockTest {
     @Test
     void anyConsoleBlockIsProtectedFromPlayers() {
         assertTrue(AbstractConsoleBlock.isPlayerBreakDenied(DWMBlocks.FIRST_DOCTOR_CONSOLE.defaultBlockState()));
+        assertTrue(AbstractConsoleBlock.isPlayerBreakDenied(DWMBlocks.SERIES_7_CONSOLE.defaultBlockState()));
         assertFalse(AbstractConsoleBlock.isPlayerBreakDenied(DWMBlocks.TIME_ROTOR_COLUMN.defaultBlockState()));
     }
 }

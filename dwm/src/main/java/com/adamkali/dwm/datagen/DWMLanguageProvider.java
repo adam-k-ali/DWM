@@ -364,6 +364,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockItem(t, DWMBlocks.TARDIS_BLOCK, "TARDIS");
         addBlockItem(t, DWMBlocks.TARDIS_INTERIOR_DOOR, "TARDIS Interior Door");
         addBlockItem(t, DWMBlocks.FIRST_DOCTOR_CONSOLE, "First Doctor Console");
+        addBlockAndItem(t, DWMBlocks.SERIES_7_CONSOLE, "Series 7 Console");
         addBlockItem(t, DWMBlocks.TARDIS_DOOR_BUTTON, "TARDIS Door Button");
 
         addBlockAndItem(t, DWMBlocks.TARDIS_CHAIR_SMALL, "Small TARDIS Chair");
