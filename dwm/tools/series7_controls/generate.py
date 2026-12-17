@@ -36,7 +36,7 @@ def hex_rgb(h):
 # Control meshes are drawn at this fraction of the design board's sizes (about each control's mount): at full
 # size the levers, dial and grids looked far too big against the 26 px deck. Panes, navigation dish and monitor
 # keep board size. Keep Series7ConsoleControls.CONTROL_SCALE in step.
-CONTROL_SCALE = 0.6
+CONTROL_SCALE = 0.45
 S = CONTROL_SCALE
 
 

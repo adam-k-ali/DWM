@@ -44,7 +44,7 @@ public final class Series7ConsoleControls {
      * design board's sizes about their mounts; their hit boxes shrink with them. The panes, dish and monitor keep
      * board size. Keep in step with {@code CONTROL_SCALE} in {@code tools/series7_controls/generate.py}.
      */
-    public static final float CONTROL_SCALE = 0.6F;
+    public static final float CONTROL_SCALE = 0.45F;
 
     private static final float PX = 1.0F / 16.0F;
     /** Smallest interaction entity edge. Narrower than the First Doctor's 0.18 so the 2 px fader pitch stays separable. */
