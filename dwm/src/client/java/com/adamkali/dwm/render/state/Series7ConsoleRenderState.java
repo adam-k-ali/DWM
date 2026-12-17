@@ -11,4 +11,9 @@ public class Series7ConsoleRenderState extends BlockEntityRenderState {
     public float rotorBobOffset;
     /** {@code Time_middle} Y-spin in radians (0 when landed). */
     public float rotorSpinRadians;
+    public com.adamkali.dwm.tardis.data.model.TardisTravelPhase travelPhase =
+            com.adamkali.dwm.tardis.data.model.TardisTravelPhase.IDLE;
+    /** Game time plus partial tick, for easing the control channels. */
+    public float timeTicks;
+    public com.adamkali.dwm.render.Series7ControlAnimator animator;
 }

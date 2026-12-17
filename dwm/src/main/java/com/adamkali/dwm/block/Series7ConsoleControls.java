@@ -13,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Where the controls of the Series 7 console sit. The same twenty widget meshes, in the same panels, as the
- * First Doctor console, so each control's panel yaw, scale, mount x and hit box come from
- * {@link FirstDoctorConsoleControls}. What differs is the desk they sit on: the Series 7 panel pivots at
+ * Where the controls of the Series 7 console sit: one mount and footprint box per control, from the Series 7
+ * controls design board (the controls are Series 7 parts, not the First Doctor meshes, so nothing here derives
+ * from {@link FirstDoctorConsoleControls}'s catalog). The desk they sit on: the Series 7 panel pivots at
  * y = 18, its deck bone at z = -14 (no Y squash, so the model is drawn at full height), and the two widget
  * rows lie at deck-local z = -7.5 (outer) and -2.5 (middle) on the deck top.
  *
@@ -36,8 +36,12 @@ public final class Series7ConsoleControls {
     /** Outer row (toward the player) and middle row, deck-local z. */
     public static final float OUTER_ROW_Z_PX = -7.5F;
     public static final float MIDDLE_ROW_Z_PX = -2.5F;
+    /** Top row (the narrow 14 px plate), deck-local z. */
+    public static final float TOP_ROW_Z_PX = 3.0F;
 
     private static final float PX = 1.0F / 16.0F;
+    /** Smallest interaction entity edge. Narrower than the First Doctor's 0.18 so the 2 px fader pitch stays separable. */
+    private static final double MIN_ENTITY_BLOCKS = 0.1;
 
     private static final Map<LookTarget, ConsoleControlSpec> CATALOG = buildCatalog();
 
@@ -61,14 +65,14 @@ public final class Series7ConsoleControls {
         return unpaddedBoxFor(target, facing).move(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    /** Same sizing rules as {@link FirstDoctorConsoleControls#interactionPose}: flat dials get a usable entity. */
+    /** Like {@link FirstDoctorConsoleControls#interactionPose}, flat controls get a usable entity (minimum 0.1 block). */
     public static @Nullable InteractionPose interactionPose(LookTarget target, BlockPos pos, Direction facing) {
         if (target == LookTarget.NONE) {
             return null;
         }
         AABB local = unpaddedBoxFor(target, facing);
-        float width = (float) Math.max(Math.min(local.getXsize(), local.getZsize()), 0.18);
-        float height = (float) Math.max(local.getYsize(), 0.18);
+        float width = (float) Math.max(Math.min(local.getXsize(), local.getZsize()), MIN_ENTITY_BLOCKS);
+        float height = (float) Math.max(local.getYsize(), MIN_ENTITY_BLOCKS);
         Vec3 center = local.getCenter();
         return new InteractionPose(
                 new Vec3(pos.getX() + center.x, pos.getY() + center.y - height * 0.5, pos.getZ() + center.z),
@@ -141,18 +145,49 @@ public final class Series7ConsoleControls {
 
     private static Map<LookTarget, ConsoleControlSpec> buildCatalog() {
         EnumMap<LookTarget, ConsoleControlSpec> map = new EnumMap<>(LookTarget.class);
-        for (ConsoleControlSpec fd : FirstDoctorConsoleControls.specs()) {
-            boolean outer = fd.mountY() == FirstDoctorConsoleControls.BOTTOM_MOUNT_Y_PX;
-            map.put(fd.target(), new ConsoleControlSpec(
-                    fd.target(), fd.panelYaw(), fd.scale(), fd.mountX(),
-                    MOUNT_Y_PX, outer ? OUTER_ROW_Z_PX : MIDDLE_ROW_Z_PX,
-                    fd.minX(), fd.minY(), fd.minZ(), fd.maxX(), fd.maxY(), fd.maxZ()));
-        }
+        float p1 = FirstDoctorConsoleControls.PANEL1_YAW_RAD;
+        float p2 = FirstDoctorConsoleControls.PANEL2_YAW_RAD;
+        float p3 = FirstDoctorConsoleControls.PANEL3_YAW_RAD;
+        float p4 = FirstDoctorConsoleControls.PANEL4_YAW_RAD;
+        float p5 = FirstDoctorConsoleControls.PANEL5_YAW_RAD;
+        float p6 = FirstDoctorConsoleControls.PANEL6_YAW_RAD;
+        // Mount (x, z) on the deck top and the control's own footprint box, in px, from the Series 7 controls
+        // design board. The four fader readers share a 2.4 px pitch on the middle row.
+        put(map, LookTarget.OXYGEN_READER, p1, -3.0F, MIDDLE_ROW_Z_PX, -0.9F, 0, -2.5F, 0.9F, 2.1F, 2.5F);
+        put(map, LookTarget.PRESSURE_READER, p1, -1.0F, MIDDLE_ROW_Z_PX, -0.9F, 0, -2.5F, 0.9F, 2.1F, 2.5F);
+        put(map, LookTarget.TEMPERATURE_READER, p1, 1.0F, MIDDLE_ROW_Z_PX, -0.9F, 0, -2.5F, 0.9F, 2.1F, 2.5F);
+        put(map, LookTarget.RADIATION_READER, p1, 3.0F, MIDDLE_ROW_Z_PX, -0.9F, 0, -2.5F, 0.9F, 2.1F, 2.5F);
+        // One box over the four big panes of the bottom and middle plates (the model draws all seven panes at deck
+        // positions around the mount; the three small top panes are not clickable until controls can have several boxes).
+        put(map, LookTarget.TELEPATHIC_CIRCUIT, p2, 0.0F, 0.0F, -12.0F, 0, -9.5F, 12.0F, 0.6F, -0.5F);
+        // The navigation dish is drawn once at (0, middle row); each selector is its own crank on it.
+        put(map, LookTarget.BIOME_SELECTOR, p3, 0.0F, MIDDLE_ROW_Z_PX, -5.4F, 0, -2.6F, -3.0F, 2.6F, -0.2F);
+        put(map, LookTarget.WAYPOINT_SELECTOR, p3, 0.0F, MIDDLE_ROW_Z_PX, -1.8F, 0, -2.8F, 0.6F, 2.6F, -0.4F);
+        put(map, LookTarget.PLAYER_LOCATOR, p3, 0.0F, MIDDLE_ROW_Z_PX, 2.6F, 0, -3.0F, 5.0F, 2.6F, -0.6F);
+        put(map, LookTarget.PLANET_LOCATOR, p3, 0.0F, MIDDLE_ROW_Z_PX, -1.2F, 0, 0.8F, 1.2F, 2.6F, 3.2F);
+        put(map, LookTarget.COORDINATE_LOCK_X, p3, -6.0F, OUTER_ROW_Z_PX, -1.1F, 0, -1.1F, 1.1F, 3.0F, 1.1F);
+        put(map, LookTarget.COORDINATE_LOCK_Y, p3, 0.0F, OUTER_ROW_Z_PX, -1.1F, 0, -1.1F, 1.1F, 3.0F, 1.1F);
+        put(map, LookTarget.COORDINATE_LOCK_Z, p3, 6.0F, OUTER_ROW_Z_PX, -1.1F, 0, -1.1F, 1.1F, 3.0F, 1.1F);
+        put(map, LookTarget.CLOAK, p4, -9.2F, OUTER_ROW_Z_PX, -2.0F, 0, -1.6F, 2.0F, 2.9F, 1.6F);
+        put(map, LookTarget.DOOR_LOCK, p4, 9.2F, OUTER_ROW_Z_PX, -1.8F, 0, -1.8F, 1.8F, 1.95F, 1.8F);
+        put(map, LookTarget.REFUELER, p5, -6.6F, MIDDLE_ROW_Z_PX, -2.0F, 0, -2.0F, 2.0F, 0.6F, 2.0F);
+        put(map, LookTarget.ARS, p5, 5.6F, MIDDLE_ROW_Z_PX, -1.2F, 0, -2.5F, 1.2F, 8.6F, 2.5F);
+        put(map, LookTarget.CHAMELEON_CIRCUIT, p6, -5.5F, -5.5F, -4.5F, 0, -4.5F, 4.5F, 2.1F, 4.5F);
+        put(map, LookTarget.MATERIALISATION_LEVER, p6, 5.0F, -3.0F, -4.5F, 0, -3.0F, 4.5F, 9.3F, 3.0F);
+        put(map, LookTarget.FAST_RETURN, p6, 2.0F, -8.0F, -2.4F, 0, -2.0F, 2.4F, 1.4F, 2.0F);
+        put(map, LookTarget.STABILISERS, p6, 2.6F, TOP_ROW_Z_PX, -1.2F, 0, -2.5F, 1.2F, 6.4F, 2.5F);
         for (LookTarget target : LookTarget.interactiveValues()) {
             if (!map.containsKey(target)) {
                 throw new IllegalStateException("Missing ConsoleControlSpec for " + target);
             }
         }
         return Map.copyOf(map);
+    }
+
+    private static void put(
+            Map<LookTarget, ConsoleControlSpec> map, LookTarget target, float panelYaw, float mountX, float mountZ,
+            float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        map.put(target, new ConsoleControlSpec(
+                target, panelYaw, 1.0F, mountX, MOUNT_Y_PX, mountZ, minX, minY, minZ, maxX, maxY, maxZ));
     }
 }
