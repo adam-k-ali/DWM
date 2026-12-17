@@ -43,6 +43,7 @@ public final class DWMEntityTypes {
     public static EntityType<CybusCybermanEntity> CYBUS_CYBERMAN;
     public static EntityType<CybermasterEntity> CYBERMASTER;
     public static EntityType<WeaponsGradeCybermanEntity> WEAPONS_GRADE_CYBERMAN;
+    public static EntityType<WeepingAngelEntity> WEEPING_ANGEL;
 
     private DWMEntityTypes() {
     }
@@ -67,6 +68,7 @@ public final class DWMEntityTypes {
         PARADIGM_DALEK = registerParadigmDalek();
         DALEK_MUTANT = registerDalekMutant();
         DALEK_LASER = registerDalekLaser();
+        WEEPING_ANGEL = registerWeepingAngel();
         CYBERMONDAN = registerCyberman(
                 CyberMondanEntity.ID, CyberMondanEntity::new, CyberMondanEntity::createAttributes);
         CYBUS_CYBERMAN = registerCyberman(
@@ -333,6 +335,30 @@ public final class DWMEntityTypes {
                         )
                         .sized(0.6F, 1.95F)
                         .eyeHeight(1.62F)
+                        .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    /** Stone statue hunter. Behaviour beyond plain melee (freezing, touch, cave spawns) is added in later changes. */
+    private static EntityType<WeepingAngelEntity> registerWeepingAngel() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, WeepingAngelEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                WeepingAngelEntity::new,
+                                MobCategory.MONSTER,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                Monster::checkMonsterSpawnRules
+                                        )
+                                        .defaultAttributes(WeepingAngelEntity::createAttributes)
+                        )
+                        .sized(0.6F, 1.95F)
+                        .eyeHeight(1.6F)
                         .clientTrackingRange(10)
                         .build(key)
         );

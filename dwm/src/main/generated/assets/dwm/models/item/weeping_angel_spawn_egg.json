@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dwm:item/weeping_angel_spawn_egg"
+  }
+}

@@ -182,6 +182,30 @@
       }
     ]
   },
+  "entity.weeping_angel.hurt": {
+    "subtitle": "dwm.entity.weeping_angel.hurt.subtitle",
+    "sounds": [
+      { "name": "minecraft:block.stone.break", "type": "event" }
+    ]
+  },
+  "entity.weeping_angel.death": {
+    "subtitle": "dwm.entity.weeping_angel.death.subtitle",
+    "sounds": [
+      { "name": "minecraft:block.deepslate.break", "type": "event" }
+    ]
+  },
+  "entity.weeping_angel.move": {
+    "subtitle": "dwm.entity.weeping_angel.move.subtitle",
+    "sounds": [
+      { "name": "minecraft:block.grindstone.use", "type": "event" }
+    ]
+  },
+  "entity.weeping_angel.displace": {
+    "subtitle": "dwm.entity.weeping_angel.displace.subtitle",
+    "sounds": [
+      { "name": "minecraft:entity.enderman.teleport", "type": "event" }
+    ]
+  },
   "entity.thal.ambient": {
     "subtitle": "dwm.entity.thal.ambient.subtitle",
     "sounds": [

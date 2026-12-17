@@ -11,6 +11,7 @@ import java.util.List;
  * Screenshots of DWM mobs lined up facing the camera (AI off, so poses are stable):
  * {@code entities_time_lords}, {@code entities_flutterwings}, {@code entities_misc},
  * {@code entities_thals} (the four Thal variants),
+ * {@code entities_weeping_angels} (limestone, mossy and slate statues in the rest pose),
  * {@code entities_cybermen} (CyberMondan, Cybus, Cybermaster, weapons-grade, close up, plus
  * {@code entities_cybermen_angled}: the same four turned 35 degrees to show the depth of the sculpted faces),
  * {@code entities_classic_daleks} (1963 and Time War casings, close up, plus
@@ -66,6 +67,10 @@ public class EntitiesClientGameTest implements FabricClientGameTest {
                     new Mob("thal", "Variant:\"thal_2\""),
                     new Mob("thal", "Variant:\"thal_3\""),
                     new Mob("thal", "Variant:\"thal_4\"")));
+            lineUp(context, world, 8, "entities_weeping_angels", List.of(
+                    new Mob("weeping_angel", "Variant:\"limestone\""),
+                    new Mob("weeping_angel", "Variant:\"mossy\""),
+                    new Mob("weeping_angel", "Variant:\"slate\"")));
             lineUp(context, world, 6, "entities_cybermen", CLOSE_UP, cybermen(FACING_CAMERA));
             lineUp(context, world, 7, "entities_cybermen_angled", CLOSE_UP, cybermen(ANGLED));
 

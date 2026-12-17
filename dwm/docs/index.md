@@ -22,6 +22,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [Thal](./feature-thal.md)
 - [Dalek/Thal Battles](./feature-dalek-thal-battles.md)
 - [Cybermen](./feature-cybermen.md)
+- [Weeping Angels](./feature-weeping-angels.md)
 - [Entity Definitions](./feature-entity-definitions.md)
 - [Block and Item Definitions](./feature-block-item-definitions.md)
 - [TARDIS Architectural Reconfiguration System](./feature-tardis-ars.md)

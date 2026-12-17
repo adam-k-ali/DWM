@@ -19,7 +19,8 @@ public class DWMEntityTagProvider extends FabricTagsProvider.EntityTypeTagsProvi
         builder(EntityTypeTags.FALL_DAMAGE_IMMUNE)
                 .add(key(DWMEntityTypes.FLUTTERWING))
                 .add(key(DWMEntityTypes.DALEK))
-                .add(key(DWMEntityTypes.PARADIGM_DALEK));
+                .add(key(DWMEntityTypes.PARADIGM_DALEK))
+                .add(key(DWMEntityTypes.WEEPING_ANGEL));
         builder(DWMEntityTypeTags.THAL_FEARS)
                 .add(key(DWMEntityTypes.DALEK))
                 .add(key(DWMEntityTypes.PARADIGM_DALEK))
