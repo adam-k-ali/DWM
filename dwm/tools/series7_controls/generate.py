@@ -33,6 +33,13 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+# Control meshes are drawn at this fraction of the design board's sizes (about each control's mount): at full
+# size the levers, dial and grids looked far too big against the 26 px deck. Panes, navigation dish and monitor
+# keep board size. Keep Series7ConsoleControls.CONTROL_SCALE in step.
+CONTROL_SCALE = 0.6
+S = CONTROL_SCALE
+
+
 class Atlas:
     """Swatches in the top rows, textured regions packed below with shelf packing."""
 
@@ -293,9 +300,9 @@ class Builder:
         emissive = "emissive" in role
         if recolour and c["name"] in recolour:
             colour = recolour[c["name"]]
-        w, h, d = c["size"]
-        x, y, z = c["pos"]
-        pivot = [x + shift[0], y + h / 2 + shift[1] + dy, z + shift[2] + dz]
+        w, h, d = (k * S for k in c["size"])
+        x, y, z = (k * S for k in c["pos"])
+        pivot = [x + shift[0], y + h / 2 + shift[1] + dy * S, z + shift[2] + dz * S]
         if group is not None:
             pivot = [pivot[i] - group["pivot"][i] for i in range(3)]
         part = {"name": self.unique(c["name"]), "pivot": [round(p, 4) for p in pivot]}
@@ -306,7 +313,7 @@ class Builder:
         return part
 
     def group(self, name, pivot, shift=(0, 0, 0), bindings=()):
-        pv = [pivot[i] + shift[i] for i in range(3)]
+        pv = [pivot[i] * S + shift[i] for i in range(3)]
         g = {"name": name, "pivot": [round(p, 4) for p in pv], "children": []}
         self.parts.append(g)
         for ch, expr in bindings:
@@ -348,7 +355,7 @@ def build_fader(cap, shift=(0, 0, 0), animated=True, b=None):
     b.add(t["track"], shift=shift)
     cap_z = -0.75   # table has the low reading at z -0.95; shifted so the cap travels 3.4 px along the 5 px track
     if animated:
-        g = b.group("cap", [0, 0, 0], shift, [("pos_z", "needle * 3.4")])
+        g = b.group("cap", [0, 0, 0], shift, [("pos_z", f"needle * {round(3.4 * S, 3)}")])
         for n in ("stem", "cap"):
             b.add(t[n], shift=(0, 0, 0), group=g, recolour={"cap": cap}, dz=cap_z)
     else:
@@ -381,7 +388,7 @@ def build_dome(shift=(0, 0, 0), b=None, lit_var=None, colour=None):
     for n in ("ring", "ring_45", "dome", "dome_45"):
         b.add(t[n], shift=shift, recolour=rc)
     if lit_var:
-        g = b.group("lit", [0, 0, 0], shift, [("pos_y", f"({lit_var} - 1) * 4")])
+        g = b.group("lit", [0, 0, 0], shift, [("pos_y", f"({lit_var} - 1) * {round(4 * S, 3)}")])
         for n, rot in (("lit", 0), ("lit_45", 45)):
             b.add(box(n, (2.5, 1.1, 2.5), (0, 0.65, 0), "blue_lit", ry=rot, emissive=True), group=g)
         b.add(t["glint"], shift=shift)
@@ -415,6 +422,8 @@ def build_lever(fam, pivot, rest, thrown, var, tilted, fixed, shift=(0, 0, 0), r
 
 
 def build_navdish(b=None, shift=(0, 0, 0)):
+    global S
+    S = 1.0
     b = b or Builder()
     t = table("series_7_navdish")
     for c in CUBES["series_7_navdish"]:
@@ -516,6 +525,8 @@ def toggle(b, shift):
 
 
 def build_panes():
+    global S
+    S = 1.0
     b = Builder()
     t = table("series_7_pane")
     tints = {"big_green": ((130, 214, 178), (10, 4)), "big_blue": ((140, 170, 240), (10, 4)),
@@ -533,6 +544,8 @@ def build_panes():
 
 
 def build_monitor():
+    global S
+    S = 1.0
     b = Builder()
     t = table("series_7_monitor")
     # origin: console centre at the rail top (y 24); the monitor hangs from the rail at radius 9 (-z outwards)
@@ -569,9 +582,10 @@ def decor_panel(n):
         knob(b, S(5, 3))
         for x, col in ((-1.8, "red"), (0, "green"), (1.8, "blue")):
             lamp(b, S(x, 3), col)
-        dish = Builder()
+        globals()["S"] = 1.0
         b.add(box("secdish_rim", (14, 0.5, 7), (0, 0, -2.5), "silver_d"))
         b.add(box("secdish", (12.4, 0.3, 5.4), (0, 0.5, -2.5), "blue", emissive=True), tex=(art_marble(), "silver_d"))
+        globals()["S"] = CONTROL_SCALE
         knob(b, S(-4.6, -7.5))
         knob(b, S(4.6, -7.5))
         build_dome(S(0, -7.5), b=b, colour="#1e3680")
@@ -596,24 +610,27 @@ def decor_panel(n):
 
 
 def main():
+    global S
     models = {}
+    S = CONTROL_SCALE
     for key, cap in FADER_CAPS.items():
         if key != "decor":
             models[f"fader_{key}"] = build_fader(cap)
-    models["panes"] = build_panes()
     models["grip"] = build_grip()
     models["dome"] = build_dome(lit_var="s7_lit")
     models["gauge"] = build_gauge()
     models["redlever"] = build_lever("series_7_redlever", [0, 1.3, 0], -10, 22, "s7_ars", ("shaft", "grip", "cap"),
                                      ("plate", "slot", "boss"))
-    models["navdish"] = build_navdish()
     models["heavy"] = build_heavy()
     models["switch"] = build_switch()
     models["gate"] = build_gate()
     models["dial"] = build_dial()
     for ax in "xyz":
         models[f"tap_{ax}"] = build_tap(f"s7_lock_{ax}")
+    models["navdish"] = build_navdish()
+    models["panes"] = build_panes()
     models["monitor"], _ = build_monitor()
+    S = CONTROL_SCALE
     for n in range(1, 7):
         d = decor_panel(n)
         if d is not None:
