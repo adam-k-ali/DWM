@@ -1,0 +1,7 @@
+{
+  "block": "dwm:toyota_dais_rim",
+  "parent": "dwm:tardis_wall_base",
+  "properties": {
+    "light_level": 12
+  }
+}

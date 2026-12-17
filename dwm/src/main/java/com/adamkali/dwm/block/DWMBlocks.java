@@ -225,6 +225,34 @@ public class DWMBlocks {
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.FULL_SCANNER_NORTH),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_full_scanner");
+    // Series 7 set redesign: round room, pale bays, teal hex lower wall, door frame, seating.
+    public static final Block TOYOTA_HEX_PANEL = BlockDefinitions.register("toyota_hex_panel");
+    public static final Block TOYOTA_HEX_PANEL_LIT = BlockDefinitions.register("toyota_hex_panel_lit");
+    public static final Block TOYOTA_PALE_PANEL = BlockDefinitions.register("toyota_pale_panel");
+    public static final Block TOYOTA_DAIS_RIM = BlockDefinitions.register("toyota_dais_rim");
+    public static final Block TOYOTA_CEILING_RING = BlockDefinitions.register("toyota_ceiling_ring");
+    public static final Block TOYOTA_PALE_ROUNDEL = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(8), "toyota_pale_roundel");
+    public static final Block TOYOTA_LIGHT_ROW = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.LIGHT_ROW),
+            DWMBlockSettings.toyotaDecor(12), "toyota_light_row");
+    public static final Block TOYOTA_ARCH_RIB = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.ARCH_RIB),
+            DWMBlockSettings.toyotaDecor(0), "toyota_arch_rib");
+    public static final Block TOYOTA_ARCH_RIB_TOP = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.ARCH_RIB_TOP),
+            DWMBlockSettings.toyotaDecor(0), "toyota_arch_rib_top");
+    public static final Block TOYOTA_DOOR_FRAME = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.DOOR_FRAME),
+            DWMBlockSettings.toyotaDecor(0), "toyota_door_frame");
+    public static final Block TOYOTA_DESK = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.DESK),
+            DWMBlockSettings.toyotaDecor(0), "toyota_desk");
+    public static final Block TOYOTA_BENCH = register(
+            settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
+            DWMBlockSettings.toyotaDecor(0), "toyota_bench");
+
     public static final Block TIME_ROTOR_COLUMN = register(
             TimeRotorColumnBlock::new,
             DWMBlockSettings.toyotaDecor(TimeRotorColumnBlock.LIGHT_LEVEL),
@@ -868,6 +896,18 @@ public class DWMBlocks {
             content.accept(TARDIS_FULL_SCANNER);
             content.accept(TOYOTA_RAILING);
             content.accept(TIME_ROTOR_COLUMN);
+            content.accept(TOYOTA_HEX_PANEL);
+            content.accept(TOYOTA_HEX_PANEL_LIT);
+            content.accept(TOYOTA_PALE_PANEL);
+            content.accept(TOYOTA_DAIS_RIM);
+            content.accept(TOYOTA_CEILING_RING);
+            content.accept(TOYOTA_PALE_ROUNDEL);
+            content.accept(TOYOTA_LIGHT_ROW);
+            content.accept(TOYOTA_ARCH_RIB);
+            content.accept(TOYOTA_ARCH_RIB_TOP);
+            content.accept(TOYOTA_DOOR_FRAME);
+            content.accept(TOYOTA_DESK);
+            content.accept(TOYOTA_BENCH);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

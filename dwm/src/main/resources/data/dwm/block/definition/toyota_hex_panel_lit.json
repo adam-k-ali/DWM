@@ -1,0 +1,7 @@
+{
+  "block": "dwm:toyota_hex_panel_lit",
+  "parent": "dwm:tardis_wall_base",
+  "properties": {
+    "light_level": 10
+  }
+}
