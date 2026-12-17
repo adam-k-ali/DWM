@@ -1,8 +1,7 @@
-"""Series 7 interior police box doors, taken from the Series 7 exterior door model (tardis_2010.json).
+"""Series 7 interior police box doors: a narrow mint frame, a deep dark corrugated tunnel, and mint-white doors.
 
-The exterior LeftDoor/rightDoor cubes are scaled to the two-block bank (S ~ 1.36), turned 180 degrees about
-their hinge so the exterior's back faces the room, and the back faces are painted as the interior side. A
-ribbed recessed frame and a mint surround complete the 3x2 bank.
+Door proportions come from the Series 7 exterior (tall narrow leaves, 2 x 7 px by ~30 px in a 2 block bank);
+the panes and panels are rebuilt larger for the interior side.
 Model space matches TardisInteriorDoorShapes: x -16..32, y 0..32 (down), z -8 (room face) .. 1.2.
 Run from dwm/: python3 tools/toyota_redesign/gen_series7_door.py
 """
@@ -13,20 +12,20 @@ from PIL import Image
 
 ASSETS = Path("src/client/resources/assets/dwm")
 ATLAS = 128
-S = 1.36           # exterior px -> bank px
-BOTTOM_H = 1.0     # leaf bottom above the floor, as in the exterior model
 
-CREAM = (230, 234, 226)
-CREAM_L = (244, 247, 241)
-CREAM_D = (208, 214, 204)
-GLASS = (56, 94, 110)
-GLASS_L = (118, 158, 174)
-BRASS = (176, 146, 72)
-EXT_BLUE = (30, 66, 118)
-MINT = (190, 216, 204)
-MINT_D = (150, 184, 170)
-RIB_D = (30, 64, 58)
-RIB_L = (54, 108, 94)
+MINT = (206, 226, 216)
+MINT_D = (160, 192, 178)
+MINT_L = (230, 242, 235)
+DOOR = (222, 236, 228)
+DOOR_L = (240, 248, 243)
+DOOR_D = (196, 214, 204)
+GLASS = (70, 112, 126)
+GLASS_L = (138, 178, 190)
+DARK = (50, 54, 58)
+DARK_L = (72, 76, 80)
+STEP = (176, 182, 180)
+WALL = (218, 220, 208)
+WALL_L = (186, 190, 176)
 
 img = Image.new("RGBA", (ATLAS, ATLAS), (0, 0, 0, 0))
 px = img.load()
@@ -56,7 +55,7 @@ def place(key, fw, fh):
     return pos, True
 
 
-def box_faces(u, v, w, h, d):
+def faces(u, v, w, h, d):
     w, h, d = math.ceil(w), math.ceil(h), math.ceil(d)
     return {
         "top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d),
@@ -70,113 +69,117 @@ def cube(origin, size, key, painter):
     fw, fh = 2 * (math.ceil(w) + math.ceil(d)) + 1, math.ceil(d) + math.ceil(h) + 1
     pos, fresh = place(key, fw, fh)
     if fresh:
-        painter(box_faces(pos[0], pos[1], w, h, d))
+        painter(faces(pos[0], pos[1], w, h, d))
     return {"uv": list(pos), "origin": [round(o, 3) for o in origin], "size": [round(s, 3) for s in size]}
 
 
-def paint_with(base, back, front=EXT_BLUE, back_detail=None):
+def solid(base, front=None):
     def p(fr):
-        for name, rect in fr.items():
+        for rect in fr.values():
             fill(*rect, base)
-        fill(*fr["back"], back)
-        fill(*fr["front"], front)
-        if back_detail:
-            back_detail(fr["back"])
+        if front:
+            fill(*fr["front"], front)
     return p
 
 
-def glass_detail(rect):
-    x, y, w, h = rect
+def swirl(fr):
+    """Mint moulding with a faint swirl, on the room-facing face."""
+    for rect in fr.values():
+        fill(*rect, MINT)
+    x, y, w, h = fr["front"]
+    for i in range(w):
+        for j in range(h):
+            v = math.sin((i * 0.9 + j * 0.35)) + math.sin(j * 0.8 - i * 0.2)
+            if v > 1.2:
+                px[x + i, y + j] = MINT_D + (255,)
+            elif v < -1.4:
+                px[x + i, y + j] = MINT_L + (255,)
+
+
+def wall_panel(fr):
+    for rect in fr.values():
+        fill(*rect, WALL)
+    x, y, w, h = fr["front"]
+    fill(x, y, w, 1, WALL_L)
+    fill(x, y + h - 1, w, 1, WALL_L)
+    fill(x, y, 1, h, WALL_L)
+    fill(x + w - 1, y, 1, h, WALL_L)
+
+
+def glass(fr):
+    for rect in fr.values():
+        fill(*rect, DOOR_D)
+    x, y, w, h = fr["front"]
     fill(x, y, w, h, GLASS)
     for k in range(min(w, h)):
-        if 0 <= y + h - 1 - k < ATLAS:
-            px[x + k, y + h - 1 - k] = GLASS_L + (255,)
+        px[x + k, y + h - 1 - k] = GLASS_L + (255,)
 
 
-def panel_detail(rect):
-    x, y, w, h = rect
-    fill(x, y, w, h, CREAM_D)
-    fill(x, y, w, 1, CREAM_L)
-    fill(x, y, 1, h, CREAM_L)
+def panel(fr):
+    for rect in fr.values():
+        fill(*rect, DOOR_D)
+    x, y, w, h = fr["front"]
+    fill(x, y, w, h, DOOR)
+    fill(x, y, w, 1, DOOR_L)
+    fill(x, y, 1, h, DOOR_L)
 
 
-ROLE = {
-    (17, 0): ("stile", CREAM, CREAM, None), (21, 0): ("stile", CREAM, CREAM, None), (25, 0): ("stile", CREAM, CREAM, None),
-    (85, 52): ("rail", CREAM_L, CREAM_L, None), (36, 52): ("rail", CREAM_L, CREAM_L, None),
-    (101, 52): ("rail", CREAM_L, CREAM_L, None), (35, 52): ("rail", CREAM_L, CREAM_L, None),
-    (112, 52): ("rail", CREAM_L, CREAM_L, None), (125, 41): ("rail", CREAM_L, CREAM_L, None),
-    (100, 41): ("panel", CREAM, CREAM, panel_detail), (109, 41): ("panel", CREAM, CREAM, panel_detail),
-    (29, 52): ("panel", CREAM, CREAM, panel_detail),
-    (118, 41): ("glass", CREAM, CREAM, glass_detail),
-    (98, 52): ("handle", BRASS, BRASS, None), (110, 52): ("handle", BRASS, BRASS, None),
-}
+def leaf(mirror):
+    """One leaf, hinge at its pivot; cubes hinge-relative. mirror=True extends towards -x."""
+    L = []
 
+    def add(x, y, z, w, h, d, key, painter):
+        ox = -(x + w) if mirror else x
+        L.append(cube((ox, y, z), (w, h, d), key, painter))
 
-def leaf_cubes(ext_part):
-    """Scale the exterior leaf's cubes into the bank (hinge-relative, before the 180 degree flip)."""
-    out = []
-    for c in ext_part["cubes"]:
-        ox, oy, oz = c["origin"]
-        sx, sy, sz = c["size"]
-        role, base, back, detail = ROLE[tuple(c["uv"])]
-        h_lo, h_hi = -(oy + sy), -oy
-        height = lambda h: BOTTOM_H + (h - 1.0) * S
-        new_oy = 32.0 - height(h_hi)
-        size = (sx * S, sy * S, sz * S)
-        origin = (ox * S, new_oy, oz * S)
-        key = f"{role}_{tuple(c['uv'])}_{size}"
-        out.append(cube(origin, size, key, paint_with(base, back, EXT_BLUE if role != "handle" else BRASS, detail)))
-    return out
+    top, hgt = 1.1, 29.9
+    add(0, top, 0.0, 7, hgt, 1.2, "slab", solid(DOOR))
+    # raised frame towards the room
+    add(0, top, -0.8, 1, hgt, 0.8, "stile", solid(DOOR_L))
+    add(6, top, -0.8, 1, hgt, 0.8, "stile", solid(DOOR_L))
+    for ry in (top, 12.0, 22.0, 29.5):
+        add(1, ry, -0.8, 5, 1.4 if ry != 29.5 else 1.5, 0.8, "rail", solid(DOOR_L))
+    # four panes with glazing bars
+    for (px_, py_) in ((1.0, 2.6), (3.9, 2.6), (1.0, 7.5), (3.9, 7.5)):
+        add(px_, py_, -0.2, 2.1, 4.0, 0.4, "pane", glass)
+    add(3.1, 2.5, -0.6, 0.8, 9.8, 0.6, "mullion_v", solid(DOOR_L))
+    add(1, 6.7, -0.6, 5, 0.8, 0.6, "mullion_h", solid(DOOR_L))
+    # two large raised lower panels
+    add(1.5, 14.0, -0.6, 4, 7.0, 0.6, "panel", panel)
+    add(1.5, 23.5, -0.6, 4, 5.4, 0.6, "panel_b", panel)
+    return L
 
 
 def main():
-    ext = json.load(open(ASSETS / "models/entity/tardis_2010.json"))
-    parts = {p["name"]: p for p in ext["parts"]}
-    left = leaf_cubes(parts["LeftDoor"])
-    right = leaf_cubes(parts["rightDoor"])
+    jambs = []
+    # mint moulded frame: thin, at the room face
+    jambs.append(cube((-3, 0, -8), (3, 32, 2), "frame_side", swirl))
+    jambs.append(cube((16, 0, -8), (3, 32, 2), "frame_side", swirl))
+    jambs.append(cube((0, 0, -8), (16, 3, 2), "frame_top", swirl))
+    # plain wall either side so the 3 wide bank reads as a doorway in a wall
+    jambs.append(cube((-16, 0, -8), (13, 32, 8), "wall_fill", wall_panel))
+    jambs.append(cube((19, 0, -8), (13, 32, 8), "wall_fill", wall_panel))
+    # dark corrugated tunnel: side walls, ceiling and a pale threshold
+    jambs.append(cube((0, 0, -6), (1, 32, 6), "tunnel_wall", solid(DARK)))
+    jambs.append(cube((15, 0, -6), (1, 32, 6), "tunnel_wall", solid(DARK)))
+    jambs.append(cube((1, 0, -6), (14, 1, 6), "tunnel_roof", solid(DARK)))
+    for k in range(0, 31, 2):
+        jambs.append(cube((1, 1 + k, -6), (0.5, 1, 6), "ridge_w", solid(DARK_L)))
+        jambs.append(cube((14.5, 1 + k, -6), (0.5, 1, 6), "ridge_w", solid(DARK_L)))
+    for k in range(0, 6, 2):
+        jambs.append(cube((1.5, 1, -6 + k), (13, 0.5, 1), "ridge_r", solid(DARK_L)))
+    jambs.append(cube((1, 31, -6), (14, 1, 6), "threshold", solid(STEP)))
 
-    def surround(fr):
-        for name, rect in fr.items():
-            fill(*rect, MINT)
-        x, y, w, h = fr["front"]
-        fill(x, y, w, 1, MINT_D)
-        fill(x, y + h - 1, w, 1, MINT_D)
-        fill(x, y, 1, h, MINT_D)
-        fill(x + w - 1, y, 1, h, MINT_D)
+    def door(name, pivot_x, cubes):
+        return {"name": name, "pivot": [pivot_x, 0.0, 0.0], "cubes": cubes}
 
-    def ribs(fr):
-        for name, rect in fr.items():
-            fill(*rect, RIB_D)
-        for name in ("left", "right"):
-            x, y, w, h = fr[name]
-            for i in range(w):
-                fill(x + i, y, 1, h, RIB_D if i % 2 == 0 else RIB_L)
-        x, y, w, h = fr["bottom"]
-        for i in range(w):
-            fill(x + i, y, 1, h, RIB_D if i % 2 == 0 else RIB_L)
-
-    jambs = [
-        cube((-16, 0, -8), (16, 32, 2), "surround", surround),
-        cube((16, 0, -8), (16, 32, 2), "surround", surround),
-        cube((0, 0, -8), (16, 1, 2), "lintel", surround),
-        cube((0, 0, -6), (1, 32, 7), "rib_wall", ribs),
-        cube((15, 0, -6), (1, 32, 7), "rib_wall", ribs),
-        cube((1, 0, -6), (14, 1, 7), "soffit", ribs),
-    ]
-
-    def door(name, pivot_x, cubes, angle_sign):
-        return {"name": name, "pivot": [pivot_x, 0.0, 0.0],
-                "children": [{"name": name + "_flip", "pivot": [0.0, 0.0, 0.0], "rotation": [0.0, 180.0, 0.0], "cubes": cubes}]}
-
-    door_a = door("Door1", 1.0, left, 1)    # exterior LeftDoor -> interior left leaf
-    door_b = door("Door2", 15.0, right, -1)  # exterior rightDoor -> interior right leaf
     model = {
-        "credit": "Series 7 interior doors from the Series 7 exterior door model (gen_series7_door.py)",
+        "credit": "Series 7 interior doors (gen_series7_door.py)",
         "texture_width": ATLAS, "texture_height": ATLAS,
         "texture": "dwm:textures/entity/series_7_doors.png",
         "parts": [
-            {"name": "frame", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door_a]},
-            {"name": "frame2", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door_b]},
+            {"name": "frame", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door1", 1.0, leaf(False))]},
+            {"name": "frame2", "pivot": [0.0, 0.0, 0.0], "cubes": [], "children": [door("Door2", 15.0, leaf(True))]},
             {"name": "jambs", "cubes": jambs},
         ],
         "animation": {"bindings": [
