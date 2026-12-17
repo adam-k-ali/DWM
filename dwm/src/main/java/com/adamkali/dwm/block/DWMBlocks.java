@@ -207,6 +207,14 @@ public class DWMBlocks {
             TardisGlobeBlock::new,
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_globe");
+    public static final Block TOYOTA_CHALKBOARD = register(
+            ToyotaChalkboardBlock::new,
+            DWMBlockSettings.chalkboard(),
+            "toyota_chalkboard");
+    public static final Block TOYOTA_CHALKBOARD_EASEL = register(
+            ToyotaChalkboardEaselBlock::new,
+            DWMBlockSettings.chalkboard(),
+            "toyota_chalkboard_easel");
     public static final Block TARDIS_COMPACT_SCANNER = register(
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.COMPACT_SCANNER),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
@@ -854,6 +862,8 @@ public class DWMBlocks {
             content.accept(DECORATIONAL_COLUMN);
             content.accept(TARDIS_CEILING_VENT);
             content.accept(TARDIS_GLOBE);
+            content.accept(TOYOTA_CHALKBOARD);
+            content.accept(TOYOTA_CHALKBOARD_EASEL);
             content.accept(TARDIS_COMPACT_SCANNER);
             content.accept(TARDIS_FULL_SCANNER);
             content.accept(TOYOTA_RAILING);

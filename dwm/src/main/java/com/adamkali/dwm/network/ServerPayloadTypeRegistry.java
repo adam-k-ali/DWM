@@ -12,6 +12,7 @@ import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import com.adamkali.dwm.tardis.boti.BotiPlotIndex;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
+import com.adamkali.dwm.block.chalkboard.ChalkboardServer;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.CircuitFittedLogic;
 import com.adamkali.dwm.tardis.logic.ConsolePilotLogic;
@@ -104,6 +105,12 @@ public class ServerPayloadTypeRegistry {
         });
         ServerPlayNetworking.registerGlobalReceiver(ArsJettisonC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> safelyHandleArsJettison(payload, context.player()));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(SaveChalkboardC2SPayload.ID, (payload, context) -> {
+            context.server().execute(() -> ChalkboardServer.handleSave(context.player(), payload));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(CloseChalkboardC2SPayload.ID, (payload, context) -> {
+            context.server().execute(() -> ChalkboardServer.handleClose(context.player(), payload));
         });
     }
 

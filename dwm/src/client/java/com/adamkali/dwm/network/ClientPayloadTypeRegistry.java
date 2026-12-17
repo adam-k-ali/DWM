@@ -3,6 +3,9 @@ package com.adamkali.dwm.network;
 import com.adamkali.dwm.ClientTardis;
 import com.adamkali.dwm.gui.ArsMapState;
 import com.adamkali.dwm.gui.ArsScreen;
+import com.adamkali.dwm.render.chalkboard.ChalkTextures;
+import com.adamkali.dwm.network.OpenChalkboardScreen;
+import com.adamkali.dwm.gui.ChalkboardScreen;
 import com.adamkali.dwm.gui.PlayerLocatorScreen;
 import com.adamkali.dwm.gui.TardisChameleonGui;
 import com.adamkali.dwm.gui.WaypointScreen;
@@ -26,6 +29,7 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(OpenWaypointScreen.ID, ClientPayloadTypeRegistry::openWaypointScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenPlayerLocatorScreen.ID, ClientPayloadTypeRegistry::openPlayerLocatorScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenArsScreen.ID, ClientPayloadTypeRegistry::openArsScreen);
+        ClientPlayNetworking.registerGlobalReceiver(OpenChalkboardScreen.ID, ClientPayloadTypeRegistry::openChalkboardScreen);
         ClientPlayNetworking.registerGlobalReceiver(SyncPortalMetaS2CPayload.ID, ClientPayloadTypeRegistry::syncPortalMeta);
         ClientPlayNetworking.registerGlobalReceiver(SyncPortalChunkS2CPayload.ID, ClientPayloadTypeRegistry::syncPortalChunk);
         ClientPlayNetworking.registerGlobalReceiver(UnloadPortalChunkS2CPayload.ID, ClientPayloadTypeRegistry::unloadPortalChunk);
@@ -38,6 +42,7 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(SonicScanS2CPayload.ID, ClientPayloadTypeRegistry::sonicScan);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             PortalSceneStore.invalidateAll();
+            ChalkTextures.clear();
             PortalRenderTarget.closeGlobal();
             TardisTravelSoundController.stopAll();
             TardisDataLoader.clearCache();
@@ -94,6 +99,16 @@ public class ClientPayloadTypeRegistry {
      * Opens the ARS screen, or refreshes it in place when it is already open for this TARDIS. A refresh (the
      * reply to a grow or jettison) never opens the screen.
      */
+    private static void openChalkboardScreen(OpenChalkboardScreen payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().level == null) {
+                LOGGER.warn("Received OpenChalkboardScreen payload but world is null");
+                return;
+            }
+            context.client().setScreenAndShow(new ChalkboardScreen(payload));
+        });
+    }
+
     private static void openArsScreen(OpenArsScreen payload, ClientPlayNetworking.Context context) {
         context.client().execute(() -> {
             if (context.client().level == null) {

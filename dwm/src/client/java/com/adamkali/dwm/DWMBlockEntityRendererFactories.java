@@ -1,6 +1,7 @@
 package com.adamkali.dwm;
 
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
+import com.adamkali.dwm.render.ChalkboardBlockEntityRenderer;
 import com.adamkali.dwm.render.FirstDoctorConsoleBlockEntityRenderer;
 import com.adamkali.dwm.render.Series7ConsoleBlockEntityRenderer;
 import com.adamkali.dwm.render.TardisBlockEntityRenderer;
@@ -24,6 +25,9 @@ public class DWMBlockEntityRendererFactories {
         BlockEntityRendererRegistry.register(
                 DWMBlockEntities.TARDIS_DECOR_BLOCK_ENTITY,
                 TardisDecorBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(
+                DWMBlockEntities.CHALKBOARD_BLOCK_ENTITY,
+                ChalkboardBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(
                 DWMBlockEntities.TIME_ROTOR_COLUMN_BLOCK_ENTITY,
                 TimeRotorColumnBlockEntityRenderer::new);
