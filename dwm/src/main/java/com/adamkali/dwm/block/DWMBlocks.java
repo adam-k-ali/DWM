@@ -215,6 +215,10 @@ public class DWMBlocks {
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.FULL_SCANNER_NORTH),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_full_scanner");
+    public static final Block TIME_ROTOR_COLUMN = register(
+            TimeRotorColumnBlock::new,
+            DWMBlockSettings.toyotaDecor(TimeRotorColumnBlock.LIGHT_LEVEL),
+            "time_rotor_column");
 
     public static final Block GALLIFREY_STONE = BlockDefinitions.register("gallifrey_stone");
     public static final Block GALLIFREY_STONE_BRICKS = BlockDefinitions.register("gallifrey_stone_bricks");
@@ -851,6 +855,7 @@ public class DWMBlocks {
             content.accept(TARDIS_COMPACT_SCANNER);
             content.accept(TARDIS_FULL_SCANNER);
             content.accept(TOYOTA_RAILING);
+            content.accept(TIME_ROTOR_COLUMN);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

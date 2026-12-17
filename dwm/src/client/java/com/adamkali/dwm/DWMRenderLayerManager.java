@@ -34,6 +34,8 @@ public class DWMRenderLayerManager {
         JsonEntityModelLayers.register(TardisGlobeModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(TardisCompactScannerModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(TardisFullScannerModel.LAYER_LOCATION);
+        JsonEntityModelLayers.registerWithEmissive(TimeRotorColumnModel.LAYER_LOCATION);
+        JsonEntityModelLayers.register(TimeRotorColumnGlassModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(RadiationMeterModel.LAYER_LOCATION);
     }
 

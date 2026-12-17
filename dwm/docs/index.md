@@ -25,6 +25,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [Entity Definitions](./feature-entity-definitions.md)
 - [Block and Item Definitions](./feature-block-item-definitions.md)
 - [TARDIS Architectural Reconfiguration System](./feature-tardis-ars.md)
+- [Time Rotor Column](./feature-time-rotor-column.md)
 
 ### Experimental Features
 - [TARDIS Chameleon System](./feature-chameleon-system.md) (config-gated and disabled by default)

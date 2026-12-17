@@ -1,0 +1,362 @@
+{
+ "texture_width": 128,
+ "texture_height": 128,
+ "texture": "dwm:textures/entity/time_rotor_column_orange.png",
+ "parts": [
+  {
+   "name": "hub_0",
+   "cubes": [
+    {
+     "uv": [
+      0,
+      42
+     ],
+     "origin": [
+      -11.547,
+      72,
+      -20
+     ],
+     "size": [
+      23.094,
+      8,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hub_1",
+   "rotation": [
+    0,
+    60,
+    0
+   ],
+   "cubes": [
+    {
+     "uv": [
+      0,
+      42
+     ],
+     "origin": [
+      -11.547,
+      72,
+      -20
+     ],
+     "size": [
+      23.094,
+      8,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hub_2",
+   "rotation": [
+    0,
+    120,
+    0
+   ],
+   "cubes": [
+    {
+     "uv": [
+      0,
+      42
+     ],
+     "origin": [
+      -11.547,
+      72,
+      -20
+     ],
+     "size": [
+      23.094,
+      8,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hub_rim",
+   "children": [
+    {
+     "name": "hub_rim_0",
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "hub_rim_1",
+     "rotation": [
+      0,
+      60,
+      0
+     ],
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "hub_rim_2",
+     "rotation": [
+      0,
+      120,
+      0
+     ],
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "hub_rim_3",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "hub_rim_4",
+     "rotation": [
+      0,
+      240,
+      0
+     ],
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "hub_rim_5",
+     "rotation": [
+      0,
+      300,
+      0
+     ],
+     "cubes": [
+      {
+       "uv": [
+        16,
+        0
+       ],
+       "origin": [
+        -12,
+        72,
+        -21.5
+       ],
+       "size": [
+        24,
+        2,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "time_rotor",
+   "children": [
+    {
+     "name": "Time_middle",
+     "cubes": [
+      {
+       "uv": [
+        8,
+        0
+       ],
+       "origin": [
+        1.5,
+        -4,
+        -5.3301
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      },
+      {
+       "uv": [
+        0,
+        0
+       ],
+       "origin": [
+        4.0,
+        -4,
+        -1.0
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      },
+      {
+       "uv": [
+        8,
+        0
+       ],
+       "origin": [
+        1.5,
+        -4,
+        3.3301
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      },
+      {
+       "uv": [
+        0,
+        0
+       ],
+       "origin": [
+        -3.5,
+        -4,
+        3.3301
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      },
+      {
+       "uv": [
+        8,
+        0
+       ],
+       "origin": [
+        -6.0,
+        -4,
+        -1.0
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      },
+      {
+       "uv": [
+        0,
+        0
+       ],
+       "origin": [
+        -3.5,
+        -4,
+        -5.3301
+       ],
+       "size": [
+        2,
+        80,
+        2
+       ],
+       "emissive": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "animation": {
+  "bindings": [
+   {
+    "part": "time_rotor",
+    "channel": "pos_y",
+    "value": "rotor_bob"
+   },
+   {
+    "part": "time_rotor/Time_middle",
+    "channel": "rot_y",
+    "value": "rotor_spin * deg"
+   }
+  ]
+ }
+}
