@@ -50,6 +50,9 @@ public class WeepingAngelEntity extends Monster {
     /** Reach value from the previous tick, used by the client to interpolate the pose. */
     public float reachO;
 
+    /** Ticks until the next touch is allowed; set after a displacement. */
+    private int touchCooldown;
+
     public WeepingAngelEntity(EntityType<? extends WeepingAngelEntity> type, Level level) {
         super(type, level);
         this.xpReward = 10;
@@ -160,6 +163,9 @@ public class WeepingAngelEntity extends Monster {
             updateFrozen(serverLevel);
         }
         super.tick();
+        if (this.touchCooldown > 0) {
+            this.touchCooldown--;
+        }
         if (!this.level().isClientSide()) {
             float next = WeepingAngelPose.step(getReach(), this.getTarget() != null, isFrozen());
             if (next != getReach()) {
@@ -185,11 +191,26 @@ public class WeepingAngelEntity extends Monster {
         }
     }
 
-    /** A frozen statue cannot attack. */
+    /**
+     * A touch either hits hard ({@code attack_damage}) or, for players, displaces them far away (see
+     * {@link WeepingAngelTouch} and {@link WeepingAngelDisplacement}). A frozen statue, or one still
+     * recovering from a displacement, does nothing.
+     */
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        if (isFrozen()) {
+        if (isFrozen() || this.touchCooldown > 0) {
             return false;
+        }
+        if (target instanceof ServerPlayer player) {
+            if (WeepingAngelDisplacement.isPending(player)) {
+                return false;
+            }
+            if (WeepingAngelTouch.roll(this.getRandom(), true) == WeepingAngelTouch.Outcome.DISPLACE) {
+                WeepingAngelDisplacement.begin(level, player);
+                this.touchCooldown = WeepingAngelTouch.COOLDOWN_TICKS;
+                this.getNavigation().stop();
+                return true;
+            }
         }
         return super.doHurtTarget(level, target);
     }
