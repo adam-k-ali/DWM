@@ -2,6 +2,7 @@ package com.adamkali.dwm.entity.definition;
 
 import com.adamkali.dwm.entity.DalekEntity;
 import com.adamkali.dwm.entity.ThalEntity;
+import com.adamkali.dwm.entity.WeepingAngelEntity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.util.StringRepresentable;
@@ -20,7 +21,8 @@ public sealed interface GoalCondition {
     enum Kind implements StringRepresentable {
         NOT_FLYING("dwm:not_flying"),
         ARMED("dwm:armed"),
-        NOT_ARMED("dwm:not_armed");
+        NOT_ARMED("dwm:not_armed"),
+        UNOBSERVED("dwm:unobserved");
 
         public static final StringRepresentable.EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
@@ -40,6 +42,7 @@ public sealed interface GoalCondition {
                 case NOT_FLYING -> NotFlying.MAP_CODEC;
                 case ARMED -> Armed.MAP_CODEC;
                 case NOT_ARMED -> NotArmed.MAP_CODEC;
+                case UNOBSERVED -> Unobserved.MAP_CODEC;
             };
         }
     }
@@ -89,6 +92,25 @@ public sealed interface GoalCondition {
         @Override
         public boolean test(Mob mob) {
             return !requireThal(mob, "dwm:not_armed").isArmed();
+        }
+    }
+
+    record Unobserved() implements GoalCondition {
+        static final Unobserved INSTANCE = new Unobserved();
+        static final MapCodec<Unobserved> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public Kind kind() {
+            return Kind.UNOBSERVED;
+        }
+
+        @Override
+        public boolean test(Mob mob) {
+            if (!(mob instanceof WeepingAngelEntity angel)) {
+                throw new IllegalStateException(
+                        "dwm:unobserved requires WeepingAngelEntity, got " + mob.getClass().getSimpleName());
+            }
+            return !angel.isFrozen();
         }
     }
 
