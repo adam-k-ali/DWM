@@ -257,8 +257,6 @@ public class DWMModelProvider extends FabricModelProvider {
     private static void registerToyotaBlocks(BlockModelGenerators generator) {
         registerCubeAll(generator, DWMBlocks.TOYOTA_WALL_PANEL);
         registerCubeAll(generator, DWMBlocks.TOYOTA_COPPER_TRIM);
-        registerCubeAll(generator, DWMBlocks.TOYOTA_DAIS_RIM);
-        registerCubeAll(generator, DWMBlocks.TOYOTA_CEILING_RING);
 
         TexturedModel plate = TexturedModel.CUBE.get(DWMBlocks.TOYOTA_FLOOR_PLATE);
         generator.new BlockFamilyProvider(plate.getMapping())

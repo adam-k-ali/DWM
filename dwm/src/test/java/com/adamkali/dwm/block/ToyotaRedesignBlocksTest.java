@@ -11,12 +11,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The Series 7 redesign blocks: dais rim, ceiling ring, arch ribs, door frame, desk and bench. */
+/** The Series 7 redesign blocks: arch ribs, door frame, desk and bench. */
 class ToyotaRedesignBlocksTest {
     private static final Path CLIENT = Path.of("src/client/resources/assets/dwm");
     private static final List<String> FACING_DECOR = List.of("toyota_arch_rib",
             "toyota_arch_rib_top", "toyota_door_frame", "toyota_desk", "toyota_bench");
-    private static final List<String> PLAIN = List.of("toyota_dais_rim", "toyota_ceiling_ring");
 
     @BeforeAll
     static void bootstrap() {
@@ -25,7 +24,6 @@ class ToyotaRedesignBlocksTest {
 
     @Test
     void lightLevelsMatchTheDesign() {
-        assertEquals(12, DWMBlocks.TOYOTA_DAIS_RIM.defaultBlockState().getLightEmission());
     }
 
     @Test
@@ -45,9 +43,6 @@ class ToyotaRedesignBlocksTest {
 
     @Test
     void everyBlockHasItsTexture() {
-        for (String id : PLAIN) {
-            assertTrue(Files.isRegularFile(CLIENT.resolve("textures/block/" + id + ".png")), id);
-        }
         for (String id : FACING_DECOR) {
             assertTrue(Files.isRegularFile(CLIENT.resolve("textures/block/" + id + ".png")) || id.startsWith("toyota_arch_rib_top"),
                     id);
@@ -65,8 +60,7 @@ class ToyotaRedesignBlocksTest {
 
     @Test
     void registered() {
-        for (Block block : List.of(DWMBlocks.TOYOTA_DAIS_RIM, DWMBlocks.TOYOTA_CEILING_RING,
-                DWMBlocks.TOYOTA_ARCH_RIB, DWMBlocks.TOYOTA_ARCH_RIB_TOP, DWMBlocks.TOYOTA_DOOR_FRAME, DWMBlocks.TOYOTA_DESK)) {
+        for (Block block : List.of(DWMBlocks.TOYOTA_ARCH_RIB, DWMBlocks.TOYOTA_ARCH_RIB_TOP, DWMBlocks.TOYOTA_DOOR_FRAME, DWMBlocks.TOYOTA_DESK)) {
             assertNotNull(block);
         }
     }

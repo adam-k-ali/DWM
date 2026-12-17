@@ -211,8 +211,6 @@ def facing_state(name):
 
 def main():
     # Plain cubes: textures only; models/blockstates come from datagen.
-    save("toyota_dais_rim", dais_rim())
-    save("toyota_ceiling_ring", ceiling_ring())
 
     # Facing decor. Model front = north, wall plane = south (z = 16); blockstates rotate it.
     save("toyota_arch_rib", arch_rib())

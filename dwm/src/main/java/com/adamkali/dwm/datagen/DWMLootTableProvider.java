@@ -202,8 +202,6 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.TEAL_BIG_ROUNDEL_B);
 
         dropSelf(DWMBlocks.TOYOTA_RAILING);
-        dropSelf(DWMBlocks.TOYOTA_DAIS_RIM);
-        dropSelf(DWMBlocks.TOYOTA_CEILING_RING);
         dropSelf(DWMBlocks.TOYOTA_ARCH_RIB);
         dropSelf(DWMBlocks.TOYOTA_ARCH_RIB_TOP);
         dropSelf(DWMBlocks.TOYOTA_DOOR_FRAME);

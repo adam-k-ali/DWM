@@ -33,7 +33,7 @@ class ToyotaConsoleRoomLayoutTest {
     @Test
     void sizeAndIdMatchThePlan() {
         assertEquals(23, layout.sizeX());
-        assertEquals(20, layout.sizeY());
+        assertEquals(12, layout.sizeY());
         assertEquals(23, layout.sizeZ());
         assertEquals(layout.path(), TardisDimensions.TOYOTA_CONSOLE_ROOM_STRUCTURE_ID.getPath());
     }
@@ -47,10 +47,7 @@ class ToyotaConsoleRoomLayoutTest {
         assertTrue(at(11, 1, 11).is(DWMBlocks.TOYOTA_LED_STRIP) && at(11, 2, 11).is(DWMBlocks.TOYOTA_LED_STRIP),
                 "rotor core runs down to the floor under the deck");
         assertTrue(at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_PLATE) || at(11, 0, 11).is(DWMBlocks.TOYOTA_FLOOR_GRILLE));
-        for (int y = 14; y <= 18; y++) {
-            assertTrue(at(11, y, 11).is(DWMBlocks.TOYOTA_CEILING_RING), "ceiling cone at y=" + y);
-        }
-        assertTrue(at(11, 19, 11).is(DWMBlocks.TOYOTA_WALL_PANEL), "ceiling");
+        assertTrue(at(11, 11, 11).is(DWMBlocks.TOYOTA_WALL_PANEL), "ceiling sits just above the console rotor");
     }
 
     @Test
@@ -62,6 +59,7 @@ class ToyotaConsoleRoomLayoutTest {
         assertTrue(at(11, 5, 22).is(DWMBlocks.TOYOTA_LED_STRIP));
         assertTrue(at(11, 6, 22).is(DWMBlocks.TOYOTA_COPPER_TRIM));
         assertTrue(at(11, 9, 22).is(DWMBlocks.TOYOTA_WALL_PANEL));
+        assertTrue(at(11, 10, 22).is(DWMBlocks.TOYOTA_COPPER_TRIM));
         // Decorated faces point into the room: on the south wall the roundel faces north, so FACING is south.
         assertEquals(Direction.SOUTH, at(11, 2, 22).getValue(HorizontalDirectionalBlock.FACING));
     }
@@ -109,8 +107,8 @@ class ToyotaConsoleRoomLayoutTest {
             for (int x = 0; x < 23; x++) {
                 if (at(x, 7, z).is(DWMBlocks.TOYOTA_ARCH_RIB)) {
                     ribs++;
-                    assertTrue(at(x, 13, z).is(DWMBlocks.TOYOTA_ARCH_RIB));
-                    assertTrue(at(x, 14, z).is(DWMBlocks.TOYOTA_ARCH_RIB_TOP));
+                    assertTrue(at(x, 9, z).is(DWMBlocks.TOYOTA_ARCH_RIB));
+                    assertTrue(at(x, 10, z).is(DWMBlocks.TOYOTA_ARCH_RIB_TOP));
                     assertTrue(at(x, 6, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE));
                 }
             }

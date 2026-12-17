@@ -48,7 +48,7 @@ public final class ToyotaConsoleRoomTemplates {
     public static final String PATH = "toyota_console_room";
 
     public static final int SIZE_X = 23;
-    public static final int SIZE_Y = 20;
+    public static final int SIZE_Y = 12;
     public static final int SIZE_Z = 23;
     public static final int CENTRE = 11;
     public static final int DECK_Y = 3;
@@ -280,10 +280,6 @@ public final class ToyotaConsoleRoomTemplates {
         if (dx == 0 && dz == 0) {
             return axisCell(y);
         }
-        BlockState cone = coneCell(dx, dz, y);
-        if (cone != null) {
-            return cone;
-        }
         if (inDeck(x, z)) {
             return deckCell(x, y, z);
         }
@@ -303,33 +299,17 @@ public final class ToyotaConsoleRoomTemplates {
         if (y == LOCAL_CONSOLE_LIGHT.getY()) {
             return Blocks.LIGHT.defaultBlockState();
         }
-        if (y >= 14 && y <= 18) {
-            return DWMBlocks.TOYOTA_CEILING_RING.defaultBlockState();
-        }
         return air();
     }
 
-    /** Tiered studded cone over the rotor: widest at y 16..17. Null outside it. */
-    private static BlockState coneCell(int dx, int dz, int y) {
-        int r2 = dx * dx + dz * dz;
-        int limit = switch (y) {
-            case 14 -> 4;
-            case 15 -> 9;
-            case 16, 17 -> 13;
-            case 18 -> 4;
-            default -> -1;
-        };
-        return limit >= 0 && r2 <= limit ? DWMBlocks.TOYOTA_CEILING_RING.defaultBlockState() : null;
-    }
-
-    /** The console deck: lit rim on pillars, a grille ring round the rotor core, plate elsewhere. */
+    /** The console deck: plate rim on pillars, a grille ring round the rotor core, plate elsewhere. */
     private static BlockState deckCell(int x, int y, int z) {
         int dx = x - CENTRE;
         int dz = z - CENTRE;
         boolean edge = onDeckEdge(x, z);
         if (y == DECK_Y) {
             if (edge) {
-                return DWMBlocks.TOYOTA_DAIS_RIM.defaultBlockState();
+                return plate();
             }
             return dx * dx + dz * dz <= 2 ? DWMBlocks.TOYOTA_FLOOR_GRILLE.defaultBlockState() : plate();
         }
@@ -374,7 +354,7 @@ public final class ToyotaConsoleRoomTemplates {
         if (doorFront && y <= 6) {
             return panel();
         }
-        if (y == 1 || y == RING_Y || y == 10 || y == 15) {
+        if (y == 1 || y == RING_Y || y == 10) {
             return DWMBlocks.TOYOTA_COPPER_TRIM.defaultBlockState();
         }
         if (y >= 2 && y <= 4) {
@@ -386,9 +366,6 @@ public final class ToyotaConsoleRoomTemplates {
         if (y == 8) {
             return (u - 5) % 3 == 0 ? decor(DWMBlocks.TOYOTA_RING_LIGHT, inward) : trace(inward, false);
         }
-        if (y >= 11 && y <= 13) {
-            return (u & 1) == 1 ? decor(DWMBlocks.TOYOTA_ROUNDEL, inward) : trace(inward, true);
-        }
         return panel();
     }
 
@@ -399,10 +376,10 @@ public final class ToyotaConsoleRoomTemplates {
         if (y == RING_Y) {
             return plate();
         }
-        if (rib && y >= 7 && y <= 13) {
+        if (rib && y >= 7 && y <= 9) {
             return decor(DWMBlocks.TOYOTA_ARCH_RIB, face);
         }
-        if (rib && y == 14) {
+        if (rib && y == 10) {
             return decor(DWMBlocks.TOYOTA_ARCH_RIB_TOP, face);
         }
         if (y == RING_Y + 1 && !rib && bordersOpenSpace(x, z) && !stairMouth(x, z)) {
