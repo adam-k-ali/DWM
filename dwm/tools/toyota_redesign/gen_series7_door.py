@@ -12,9 +12,9 @@ from PIL import Image
 
 ASSETS = Path("src/client/resources/assets/dwm")
 ATLAS = 256
-LEAF_W = 6.0       # leaf width (exterior ratio 5:22)
-LEAF_TOP = 5.2     # leaf top, below the arch
-LEAF_H = 26.3      # leaf height (bottom at 31.5)
+LEAF_W = 10.0      # leaf width: the exterior leaf (5 px) rendered at its 2x block scale
+LEAF_TOP = 4.0     # leaf top, just under the arch
+LEAF_H = 27.5      # leaf height (bottom at 31.5)
 CX = 8.0           # bank centre
 
 MINT = (206, 226, 216)
@@ -181,7 +181,7 @@ def leaf(mirror):
 def main():
     jambs = []
     ARCH = (0.62, 0.86, 1.0)      # arch row half widths as a fraction of the opening (rows y 2..5)
-    HW = (9.0, 8.2, 7.4, 6.6)     # tunnel half width per segment, front to back
+    HW = (14.0, 13.0, 12.0, 11.0)     # tunnel half width per segment, front to back
     ZS = (-7.0, -5.25, -3.5, -1.75, 0.0)
 
     def row_cubes(zlo, zhi, hw, key):
@@ -194,21 +194,22 @@ def main():
                 out.append(cube((x0, 2 + r, zlo), (w, 1, zhi - zlo), f"{key}_arch{r}_{hw}", tunnel))
         return out
 
+    F = 17.0   # frame outer half width
     # mint moulded frame at the room face, arched
     for r, frac in enumerate(ARCH):
         aw = HW[0] * frac
         for sign in (-1, 1):
-            x0 = CX - 12 if sign < 0 else CX + aw
-            jambs.append(cube((x0, 2 + r, -8), (12 - aw, 1, 1), f"frame_arch{r}", swirl))
-    jambs.append(cube((CX - 12, 0, -8), (24, 2, 1), "frame_top", swirl))
+            x0 = CX - F if sign < 0 else CX + aw
+            jambs.append(cube((x0, 2 + r, -8), (F - aw, 1, 1), f"frame_arch{r}", swirl))
+    jambs.append(cube((CX - F, 0, -8), (2 * F, 2, 1), "frame_top", swirl))
     for sign in (-1, 1):
-        x0 = CX - 12 if sign < 0 else CX + HW[0]
-        jambs.append(cube((x0, 5, -8), (3, 27, 1), "frame_side", swirl))
+        x0 = CX - F if sign < 0 else CX + HW[0]
+        jambs.append(cube((x0, 5, -8), (F - HW[0], 27, 1), "frame_side", swirl))
     # plain wall either side so the 3 wide bank reads as a doorway in a wall
-    jambs.append(cube((-16, 0, -8), (12, 32, 8), "wall_fill_a", wall_panel))
-    jambs.append(cube((20, 0, -8), (12, 32, 8), "wall_fill_a", wall_panel))
-    jambs.append(cube((-4, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
-    jambs.append(cube((18, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
+    jambs.append(cube((-16, 0, -8), (CX - F + 16, 32, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((CX + F, 0, -8), (32 - CX - F, 32, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((CX - F, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
+    jambs.append(cube((CX + F - 2, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
     # dark corrugated tunnel, narrowing towards the doors in four steps
     for k, hw in enumerate(HW):
         zlo, zhi = ZS[k], ZS[k + 1]
