@@ -18,6 +18,9 @@ public class DWMRenderLayerManager {
         JsonEntityModelLayers.register(FirstDoctorConsoleModel.LAYER_LOCATION);
         JsonEntityModelLayers.registerWithEmissive(Series7ConsoleModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(Series7ConsoleGlassModel.LAYER_LOCATION);
+        for (String name : Series7ControlModel.NAMES) {
+            JsonEntityModelLayers.registerWithEmissive(Series7ControlModel.layer(name));
+        }
         JsonEntityModelLayers.register(BiomeSelectorModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(PlanetLocatorModel.LAYER_LOCATION);
         JsonEntityModelLayers.register(WaypointSelectorModel.LAYER_LOCATION);

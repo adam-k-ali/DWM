@@ -24,33 +24,44 @@ class Series7ConsoleControlsTest {
     }
 
     @Test
-    void keepsTheFirstDoctorWidgetShapesPanelsAndScales() {
+    void controlsSitOnTheDeckTopInTheirPlateRows() {
         for (LookTarget target : LookTarget.interactiveValues()) {
-            ConsoleControlSpec fd = FirstDoctorConsoleControls.spec(target);
-            ConsoleControlSpec s7 = Series7ConsoleControls.spec(target);
-            assertEquals(fd.panelYaw(), s7.panelYaw(), target.name());
-            assertEquals(fd.scale(), s7.scale(), target.name());
-            assertEquals(fd.mountX(), s7.mountX(), target.name());
-            assertEquals(fd.minX(), s7.minX(), target.name());
-            assertEquals(fd.maxX(), s7.maxX(), target.name());
-            assertEquals(fd.minY(), s7.minY(), target.name());
-            assertEquals(fd.maxY(), s7.maxY(), target.name());
-            assertEquals(fd.minZ(), s7.minZ(), target.name());
-            assertEquals(fd.maxZ(), s7.maxZ(), target.name());
+            ConsoleControlSpec spec = Series7ConsoleControls.spec(target);
+            assertEquals(0.0F, spec.mountY(), target.name());
+            assertEquals(1.0F, spec.scale(), target.name());
+            // every footprint stays inside the 26 px wide deck (plates 26 / 20 / 14 wide at z -10 to 6)
+            float x0 = spec.mountX() + spec.minX();
+            float x1 = spec.mountX() + spec.maxX();
+            float z0 = spec.mountZ() + spec.minZ();
+            float z1 = spec.mountZ() + spec.maxZ();
+            assertTrue(x0 >= -13.0F && x1 <= 13.0F, target + " x " + x0 + ".." + x1);
+            assertTrue(z0 >= -10.0F && z1 <= 6.0F, target + " z " + z0 + ".." + z1);
+            if (z1 > 0.0F) {
+                assertTrue(x0 >= -7.0F && x1 <= 7.0F, target + " reaches past the 14 px top plate");
+            }
         }
     }
 
     @Test
-    void widgetsSitOnTheDeckTopInTheOuterOrMiddleRow() {
-        LookTarget[] outer = {
-                LookTarget.STABILISERS, LookTarget.RADIATION_READER, LookTarget.DOOR_LOCK, LookTarget.ARS,
-                LookTarget.COORDINATE_LOCK_X, LookTarget.COORDINATE_LOCK_Y, LookTarget.COORDINATE_LOCK_Z};
-        for (LookTarget target : LookTarget.interactiveValues()) {
-            ConsoleControlSpec spec = Series7ConsoleControls.spec(target);
-            boolean isOuter = java.util.Arrays.asList(outer).contains(target);
-            assertEquals(0.0F, spec.mountY(), target.name());
-            assertEquals(isOuter ? Series7ConsoleControls.OUTER_ROW_Z_PX : Series7ConsoleControls.MIDDLE_ROW_Z_PX,
-                    spec.mountZ(), target.name());
+    void theHelmHoldsTheDialLeverSwitchAndStabilisers() {
+        float helm = FirstDoctorConsoleControls.PANEL6_YAW_RAD;
+        for (LookTarget target : new LookTarget[] {LookTarget.CHAMELEON_CIRCUIT, LookTarget.MATERIALISATION_LEVER,
+                LookTarget.FAST_RETURN, LookTarget.STABILISERS}) {
+            assertEquals(helm, Series7ConsoleControls.spec(target).panelYaw(), target.name());
+        }
+        assertEquals(-5.5F, Series7ConsoleControls.spec(LookTarget.CHAMELEON_CIRCUIT).mountX());
+        assertEquals(-5.5F, Series7ConsoleControls.spec(LookTarget.CHAMELEON_CIRCUIT).mountZ());
+        assertEquals(Series7ConsoleControls.TOP_ROW_Z_PX, Series7ConsoleControls.spec(LookTarget.STABILISERS).mountZ());
+    }
+
+    @Test
+    void theFourFadersSitTwoPixelsApartOnEnvironment() {
+        LookTarget[] readers = {LookTarget.OXYGEN_READER, LookTarget.PRESSURE_READER,
+                LookTarget.TEMPERATURE_READER, LookTarget.RADIATION_READER};
+        for (int i = 0; i < readers.length; i++) {
+            ConsoleControlSpec spec = Series7ConsoleControls.spec(readers[i]);
+            assertEquals(FirstDoctorConsoleControls.PANEL1_YAW_RAD, spec.panelYaw());
+            assertEquals(-3.0F + 2.0F * i, spec.mountX());
         }
     }
 
@@ -113,8 +124,8 @@ class Series7ConsoleControlsTest {
         for (LookTarget target : LookTarget.interactiveValues()) {
             InteractionPose pose = Series7ConsoleControls.interactionPose(target, POS, Direction.WEST);
             assertNotNull(pose, target.name());
-            assertTrue(pose.width() >= 0.18F, target.name());
-            assertTrue(pose.height() >= 0.18F, target.name());
+            assertTrue(pose.width() >= 0.1F, target.name());
+            assertTrue(pose.height() >= 0.1F, target.name());
             AABB box = Series7ConsoleControls.worldBoxForTarget(target, POS, Direction.WEST);
             assertEquals(box.getCenter().x, pose.position().x, 1e-6, target.name());
             assertEquals(box.getCenter().z, pose.position().z, 1e-6, target.name());

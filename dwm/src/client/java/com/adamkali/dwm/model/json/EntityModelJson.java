@@ -278,7 +278,9 @@ public final class EntityModelJson {
                     size.x(),
                     size.y(),
                     size.z(),
-                    new CubeDeformation(cube.inflate())
+                    new CubeDeformation(cube.inflate()),
+                    cube.uvScale(),
+                    cube.uvScale()
             );
             if (cube.mirror()) {
                 cubes.mirror(false);
