@@ -2,7 +2,7 @@
 
 Door proportions come from the Series 7 exterior (tall narrow leaves, 2 x 7 px by ~30 px in a 2 block bank);
 the panes and panels are rebuilt larger for the interior side.
-Model space matches TardisInteriorDoorShapes: x -16..32, y 0..32 (down), z -8 (room face) .. 1.2.
+Model space matches TardisInteriorDoorShapes: x -16..32, y 0..48 (down), 3 blocks, z -8 (room face) .. 1.2.
 Run from dwm/: python3 tools/toyota_redesign/gen_series7_door.py
 """
 import json
@@ -14,7 +14,8 @@ ASSETS = Path("src/client/resources/assets/dwm")
 ATLAS = 256
 LEAF_W = 10.0      # leaf width: the exterior leaf (5 px) rendered at its 2x block scale
 LEAF_TOP = 4.0     # leaf top, just under the arch
-LEAF_H = 27.5      # leaf height (bottom at 31.5)
+H = 48.0           # bank height in px: 3 blocks (Series 7 is a taller block than the classic 2-block door)
+LEAF_H = 43.5      # leaf height (exterior leaf 22 px at 2x = 44; bottom at 47.5)
 CX = 8.0           # bank centre
 
 MINT = (206, 226, 216)
@@ -204,20 +205,20 @@ def main():
     jambs.append(cube((CX - F, 0, -8), (2 * F, 2, 1), "frame_top", swirl))
     for sign in (-1, 1):
         x0 = CX - F if sign < 0 else CX + HW[0]
-        jambs.append(cube((x0, 5, -8), (F - HW[0], 27, 1), "frame_side", swirl))
+        jambs.append(cube((x0, 5, -8), (F - HW[0], H - 5, 1), "frame_side", swirl))
     # plain wall either side so the 3 wide bank reads as a doorway in a wall
-    jambs.append(cube((-16, 0, -8), (CX - F + 16, 32, 8), "wall_fill_a", wall_panel))
-    jambs.append(cube((CX + F, 0, -8), (32 - CX - F, 32, 8), "wall_fill_a", wall_panel))
-    jambs.append(cube((CX - F, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
-    jambs.append(cube((CX + F - 2, 0, -7), (2, 32, 7), "wall_fill_b", wall_panel))
+    jambs.append(cube((-16, 0, -8), (CX - F + 16, H, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((CX + F, 0, -8), (32 - CX - F, H, 8), "wall_fill_a", wall_panel))
+    jambs.append(cube((CX - F, 0, -7), (2, H, 7), "wall_fill_b", wall_panel))
+    jambs.append(cube((CX + F - 2, 0, -7), (2, H, 7), "wall_fill_b", wall_panel))
     # dark corrugated tunnel, narrowing towards the doors in four steps
     for k, hw in enumerate(HW):
         zlo, zhi = ZS[k], ZS[k + 1]
         for sign in (-1, 1):
             x0 = CX - hw - 1 if sign < 0 else CX + hw
-            jambs.append(cube((x0, 5, zlo), (1, 26, zhi - zlo), f"tunnel_wall_{k}", tunnel))
+            jambs.append(cube((x0, 5, zlo), (1, H - 6, zhi - zlo), f"tunnel_wall_{k}", tunnel))
         jambs.extend(row_cubes(zlo, zhi, hw, f"seg{k}"))
-        jambs.append(cube((CX - hw, 31, zlo), (2 * hw, 1, zhi - zlo), f"threshold_{k}", solid(STEP)))
+        jambs.append(cube((CX - hw, H - 1, zlo), (2 * hw, 1, zhi - zlo), f"threshold_{k}", solid(STEP)))
     def door(name, pivot_x, cubes):
         return {"name": name, "pivot": [pivot_x, 0.0, 0.0], "cubes": cubes}
 

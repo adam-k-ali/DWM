@@ -2,6 +2,7 @@ package com.adamkali.dwm.world.structure;
 
 import com.adamkali.dwm.block.AbstractConsoleBlock;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.block.ToyotaChalkboardBlock;
 import com.adamkali.dwm.block.ToyotaCircuitPanelBlock;
@@ -355,7 +356,7 @@ public final class ToyotaConsoleRoomTemplates {
         Direction inward = towardCentre(x, z);
         int u = inward.getAxis() == Direction.Axis.Z ? x : z;
         boolean doorFront = z <= 1 && x >= 9 && x <= 13;
-        if (doorFront && y <= 6) {
+        if (doorFront && y <= 7) {
             return panel();
         }
         if (y == 1 || y == RING_Y || y == 11) {
@@ -414,20 +415,20 @@ public final class ToyotaConsoleRoomTemplates {
             grid[DECK_Y + 1][z][12] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
         }
         Direction facing = Direction.SOUTH;
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+        for (int row = 0; row < Series7InteriorDoorBlock.BANK_HEIGHT; row++) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
-                BlockPos cell = TardisInteriorDoorBlock.cellPos(LOCAL_DOOR_ORIGIN, facing, half, slot);
+                BlockPos cell = TardisInteriorDoorBlock.cellPos(LOCAL_DOOR_ORIGIN, facing, row, slot);
                 grid[cell.getY()][cell.getZ()][cell.getX()] =
-                        TardisInteriorDoorBlock.bankCellState(DWMBlocks.SERIES_7_INTERIOR_DOOR, facing, half, slot, false);
+                        Series7InteriorDoorBlock.cellState(DWMBlocks.SERIES_7_INTERIOR_DOOR, facing, row, slot, false);
             }
         }
         BlockState frame = decor(DWMBlocks.TOYOTA_DOOR_FRAME, Direction.SOUTH);
-        for (int y = 4; y <= 6; y++) {
+        for (int y = 4; y <= 7; y++) {
             grid[y][1][9] = frame;
             grid[y][1][13] = frame;
         }
         for (int x = 10; x <= 12; x++) {
-            grid[6][1][x] = frame;
+            grid[7][1][x] = frame;
         }
     }
 

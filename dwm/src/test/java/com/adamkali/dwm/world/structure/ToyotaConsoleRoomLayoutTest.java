@@ -2,6 +2,7 @@ package com.adamkali.dwm.world.structure;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import net.minecraft.core.BlockPos;
@@ -67,16 +68,17 @@ class ToyotaConsoleRoomLayoutTest {
 
     @Test
     void entranceIsLevelWithThePlatform() {
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+        for (int row = 0; row < Series7InteriorDoorBlock.BANK_HEIGHT; row++) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(
-                        ToyotaConsoleRoomTemplates.LOCAL_DOOR_ORIGIN, Direction.SOUTH, half, slot);
+                        ToyotaConsoleRoomTemplates.LOCAL_DOOR_ORIGIN, Direction.SOUTH, row, slot);
                 BlockState state = at(cell.getX(), cell.getY(), cell.getZ());
                 assertTrue(state.is(DWMBlocks.SERIES_7_INTERIOR_DOOR), cell.toString());
                 assertEquals(slot, state.getValue(TardisInteriorDoorBlock.SLOT));
+                assertEquals(row, state.getValue(Series7InteriorDoorBlock.ROW));
             }
         }
-        for (int y = 4; y <= 6; y++) {
+        for (int y = 4; y <= 7; y++) {
             assertTrue(at(9, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
             assertTrue(at(13, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
         }

@@ -77,8 +77,21 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
 
     public static boolean isOrigin(BlockState state) {
         return state.hasProperty(HALF) && state.hasProperty(SLOT)
-                && state.getValue(HALF) == DoubleBlockHalf.LOWER
+                && rowOf(state) == 0
                 && state.getValue(SLOT) == 0;
+    }
+
+    /** Row of this cell in its bank, counted up from the origin: classic 0..1 ({@link #HALF}), Series 7 0..2. */
+    public static int rowOf(BlockState state) {
+        if (state.getBlock() instanceof Series7InteriorDoorBlock) {
+            return state.getValue(Series7InteriorDoorBlock.ROW);
+        }
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? 1 : 0;
+    }
+
+    /** Number of rows in this block's bank: 2 for the classic door, 3 for the taller Series 7 door. */
+    public static int bankHeightOf(BlockState state) {
+        return state.getBlock() instanceof Series7InteriorDoorBlock ? Series7InteriorDoorBlock.BANK_HEIGHT : BANK_HEIGHT;
     }
 
     /**
@@ -94,10 +107,14 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         return cell;
     }
 
+    public static BlockPos cellPos(BlockPos origin, Direction facing, int row, int slot) {
+        return origin.relative(facing.getCounterClockWise(), slot).above(row);
+    }
+
     public static BlockPos originPos(BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         int slot = state.getValue(SLOT);
-        BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        BlockPos lower = pos.below(rowOf(state));
         return lower.relative(facing.getClockWise(), slot);
     }
 
@@ -145,9 +162,9 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
             }
         }
 
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+        for (int row = 0; row < bankHeightOf(state); row++) {
             for (int slot = 0; slot < BANK_WIDTH; slot++) {
-                BlockPos cell = cellPos(origin, facing, half, slot);
+                BlockPos cell = cellPos(origin, facing, row, slot);
                 BlockState cellState = world.getBlockState(cell);
                 if (!isDoor(cellState)
                         || cellState.getValue(FACING) != facing) {

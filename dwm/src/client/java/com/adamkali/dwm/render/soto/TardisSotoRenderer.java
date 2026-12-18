@@ -105,6 +105,21 @@ public final class TardisSotoRenderer {
             boolean schedulePortal,
             PortalDoorFrame interiorDoor
     ) {
+        render(matrices, submitNodeCollector, tickDelta, tardisId, interiorDoorPos, interiorDoorFacing,
+                schedulePortal, interiorDoor, PortalAperture.CLASSIC_INTERIOR_DOORS);
+    }
+
+    public void render(
+            PoseStack matrices,
+            SubmitNodeCollector submitNodeCollector,
+            float tickDelta,
+            UUID tardisId,
+            BlockPos interiorDoorPos,
+            Direction interiorDoorFacing,
+            boolean schedulePortal,
+            PortalDoorFrame interiorDoor,
+            PortalAperture aperture
+    ) {
         if (tardisId == null || interiorDoorPos == null || interiorDoorFacing == null) {
             return;
         }
@@ -115,7 +130,7 @@ public final class TardisSotoRenderer {
                 matrices,
                 submitNodeCollector,
                 scene,
-                PortalAperture.CLASSIC_INTERIOR_DOORS,
+                aperture,
                 0.0f,
                 0.0f,
                 schedulePortal,

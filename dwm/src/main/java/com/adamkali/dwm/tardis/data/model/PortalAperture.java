@@ -13,6 +13,13 @@ public record PortalAperture(float x0, float x1, float y0, float y1, float z) {
     public static final PortalAperture CLASSIC_INTERIOR_DOORS =
             ofPixels(-16.0f, 32.0f, 0.0f, 32.0f, -2.0f);
 
+    /**
+     * Series 7 interior door bank: 3 blocks tall, the clear span between the tunnel's narrowest
+     * (rear) walls. Same model space and room-facing plane as the classic opening.
+     */
+    public static final PortalAperture SERIES_7_INTERIOR_DOORS =
+            ofPixels(-3.0f, 19.0f, 0.0f, 48.0f, -2.0f);
+
     public static PortalAperture ofPixels(float x0, float x1, float y0, float y1, float z) {
         return new PortalAperture(x0 / 16.0f, x1 / 16.0f, y0 / 16.0f, y1 / 16.0f, z / 16.0f);
     }

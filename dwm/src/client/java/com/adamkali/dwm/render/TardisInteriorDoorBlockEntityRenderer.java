@@ -84,7 +84,8 @@ public class TardisInteriorDoorBlockEntityRenderer
         animState.setDoorSwingProgress(state.doorSwing);
 
         poseStack.pushPose();
-        applyTransforms(poseStack, state.facing);
+        applyTransforms(poseStack, state.facing,
+                state.series7 ? TardisInteriorDoorShapes.SERIES_7_MODEL_HEIGHT_BLOCKS : TardisInteriorDoorShapes.MODEL_HEIGHT_BLOCKS);
 
         if (state.shouldRenderSoto) {
             // Shell → SOTO → doors so frames establish depth before the aperture clear,
@@ -101,7 +102,7 @@ public class TardisInteriorDoorBlockEntityRenderer
             // facing points into the room, so stepping through the doorway heads the opposite way.
             PortalDoorFrame interiorDoor = PortalDoorFrame.fromAperture(
                     poseStack.last().pose(),
-                    PortalAperture.CLASSIC_INTERIOR_DOORS,
+                    state.series7 ? PortalAperture.SERIES_7_INTERIOR_DOORS : PortalAperture.CLASSIC_INTERIOR_DOORS,
                     camera.pos,
                     state.facing.getUnitVec3().scale(-1.0));
             sotoRenderer.render(
@@ -112,7 +113,8 @@ public class TardisInteriorDoorBlockEntityRenderer
                     state.blockPos,
                     state.facing,
                     schedulePortal,
-                    interiorDoor
+                    interiorDoor,
+                    state.series7 ? PortalAperture.SERIES_7_INTERIOR_DOORS : PortalAperture.CLASSIC_INTERIOR_DOORS
             );
 
             submitDoors(animState, poseStack, submitNodeCollector, state);
@@ -198,7 +200,12 @@ public class TardisInteriorDoorBlockEntityRenderer
      * then yaw for {@code facing}. Model pixel units render as 1/16 block.
      */
     public static void applyTransforms(PoseStack matrices, Direction facing) {
-        matrices.translate(0.5, TardisInteriorDoorShapes.MODEL_HEIGHT_BLOCKS, 0.5);
+        applyTransforms(matrices, facing, TardisInteriorDoorShapes.MODEL_HEIGHT_BLOCKS);
+    }
+
+    /** {@code heightBlocks}: 2 for the classic bank, 3 for the taller Series 7 bank. */
+    public static void applyTransforms(PoseStack matrices, Direction facing, float heightBlocks) {
+        matrices.translate(0.5, heightBlocks, 0.5);
         matrices.mulPose(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
         // Center the ~3-block-wide mesh on the 3-wide bank (origin is bank start cell).
         matrices.translate(TardisInteriorDoorShapes.BANK_CENTER_OFFSET_BLOCKS, 0.0, 0.0);
