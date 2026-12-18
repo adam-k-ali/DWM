@@ -106,14 +106,21 @@ public final class ToyotaConsoleRoomTemplates {
         return z <= 4 && x >= 8 && x <= 14;
     }
 
-    /** Innermost ring cell: touching the inner ring (the ring is three cells wide). */
-    static boolean isInnermostRing(int x, int z) {
+    /** Third ring band: touching the inner ring. */
+    static boolean isThirdRing(int x, int z) {
         return inside(x, z) && !isWall(x, z) && !isOuterRing(x, z) && !isInnerRing(x, z)
                 && touches(x, z, ToyotaConsoleRoomTemplates::isInnerRing);
     }
 
+    /** Innermost ring band: touching the third band (the ring is four cells wide). */
+    static boolean isInnermostRing(int x, int z) {
+        return inside(x, z) && !isWall(x, z) && !isOuterRing(x, z) && !isInnerRing(x, z) && !isThirdRing(x, z)
+                && touches(x, z, ToyotaConsoleRoomTemplates::isThirdRing);
+    }
+
     static boolean isRing(int x, int z) {
-        return (isOuterRing(x, z) || isInnerRing(x, z) || isInnermostRing(x, z)) && !isEntranceGap(x, z);
+        return (isOuterRing(x, z) || isInnerRing(x, z) || isThirdRing(x, z) || isInnermostRing(x, z))
+                && !isEntranceGap(x, z);
     }
 
     /** Hexagonal console deck: 11 wide at the centre row, 11 deep. */
@@ -138,7 +145,7 @@ public final class ToyotaConsoleRoomTemplates {
     }
 
     private static boolean nearStairMouth(int x, int z) {
-        return z >= 9 && z <= 13 && (x <= 3 || x >= 19);
+        return z >= 9 && z <= 13 && (x <= 4 || x >= 18);
     }
 
     /** Outer ring cells that carry an arch rib: the cell nearest each of twelve evenly spaced bearings. */
@@ -339,10 +346,10 @@ public final class ToyotaConsoleRoomTemplates {
             }
         }
         if (z >= 10 && z <= 12) {
-            if (x >= 17 && x <= 19 && y == x - 12) {
+            if (x >= 16 && x <= 18 && y == x - 11) {
                 return stairs(Direction.EAST);
             }
-            if (x >= 3 && x <= 5 && y == 10 - x) {
+            if (x >= 4 && x <= 6 && y == 11 - x) {
                 return stairs(Direction.WEST);
             }
         }
@@ -406,7 +413,7 @@ public final class ToyotaConsoleRoomTemplates {
 
     /** The ring cells where an east or west stair arrives stay open. */
     private static boolean stairMouth(int x, int z) {
-        return z >= 10 && z <= 12 && (x <= 3 || x >= 19);
+        return z >= 10 && z <= 12 && (x <= 4 || x >= 18);
     }
 
     /** Door bank on a platform-level walkway from the deck, three blocks wide, in wall panel, with railings along its edges. */

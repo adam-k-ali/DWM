@@ -105,14 +105,14 @@ class ToyotaConsoleRoomLayoutTest {
     }
 
     @Test
-    void upperRingIsThreeWideAndStopsAtTheEntrance() {
+    void upperRingIsFourWideAndStopsAtTheEntrance() {
         int width = 0;
         for (int z = 0; z < 23; z++) {
             if (at(11, 7, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE) && ToyotaConsoleRoomTemplates.isRing(11, z)) {
                 width++;
             }
         }
-        assertEquals(3, width, "ring is three blocks wide on the south side");
+        assertEquals(4, width, "ring is four blocks wide on the south side");
         // North side: the entrance gap is not ring.
         for (int x = 8; x <= 14; x++) {
             assertTrue(!ToyotaConsoleRoomTemplates.isRing(x, 3), "gap at " + x);
@@ -162,13 +162,13 @@ class ToyotaConsoleRoomLayoutTest {
             assertEquals(Direction.NORTH, stair.getValue(HorizontalDirectionalBlock.FACING));
         }
         assertTrue(at(11, 1, 20).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "bottom step meets the lowered floor");
-        for (int x = 17; x <= 19; x++) {
-            BlockState stair = at(x, x - 12, 11);
+        for (int x = 16; x <= 18; x++) {
+            BlockState stair = at(x, x - 11, 11);
             assertTrue(stair.is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "east stair x=" + x);
             assertEquals(Direction.EAST, stair.getValue(HorizontalDirectionalBlock.FACING));
         }
-        for (int x = 3; x <= 5; x++) {
-            BlockState stair = at(x, 10 - x, 11);
+        for (int x = 4; x <= 6; x++) {
+            BlockState stair = at(x, 11 - x, 11);
             assertTrue(stair.is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS), "west stair x=" + x);
             assertEquals(Direction.WEST, stair.getValue(HorizontalDirectionalBlock.FACING));
         }
@@ -217,6 +217,30 @@ class ToyotaConsoleRoomLayoutTest {
         assertTrue(pillars > 0);
         for (int y = 1; y <= 3; y++) {
             assertTrue(at(11, y, 11).is(DWMBlocks.TOYOTA_LED_STRIP), "rotor core y" + y);
+        }
+    }
+
+    @Test
+    void stairsAndWalkwayHaveHeadroomUnderTheRing() {
+        // Two clear blocks above every stair tread and walkway cell, so the wider ring never caps a route.
+        for (int z = 0; z < 23; z++) {
+            for (int x = 0; x < 23; x++) {
+                for (int y = 1; y < 12; y++) {
+                    if (!at(x, y, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS)) {
+                        continue;
+                    }
+                    for (int h = 1; h <= 2; h++) {
+                        BlockState above = at(x, y + h, z);
+                        assertTrue(above.isAir() || above.is(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS) || above.is(DWMBlocks.TOYOTA_RAILING),
+                                "headroom over stair " + x + "," + y + "," + z + ": " + above);
+                    }
+                }
+            }
+        }
+        for (int z = 2; z <= 5; z++) {
+            for (int y = 5; y <= 7; y++) {
+                assertTrue(at(11, y, z).isAir(), "walkway headroom z" + z + " y" + y);
+            }
         }
     }
 }
