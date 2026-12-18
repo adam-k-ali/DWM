@@ -401,16 +401,17 @@ public final class ToyotaConsoleRoomTemplates {
         return z >= 10 && z <= 12 && (x <= 3 || x >= 19);
     }
 
-    /** Door bank on a platform-level walkway from the deck, in a pale frame, with railings along its sides. */
+    /** Door bank on a platform-level walkway from the deck, three blocks wide, in a pale frame, with railings along its edges. */
     private static void placeEntrance(BlockState[][][] grid) {
-        for (int z = 1; z <= 5; z++) {
-            for (int x = 9; x <= 13; x++) {
-                grid[DECK_Y][z][x] = plate();
-            }
+        for (int x = 9; x <= 13; x++) {
+            grid[DECK_Y][1][x] = plate(); // under the door frame
         }
         for (int z = 2; z <= 5; z++) {
-            grid[DECK_Y + 1][z][9] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
-            grid[DECK_Y + 1][z][13] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
+            for (int x = 10; x <= 12; x++) {
+                grid[DECK_Y][z][x] = plate(); // the walkway: three blocks wide
+            }
+            grid[DECK_Y + 1][z][10] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
+            grid[DECK_Y + 1][z][12] = DWMBlocks.TOYOTA_RAILING.defaultBlockState();
         }
         Direction facing = Direction.SOUTH;
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {

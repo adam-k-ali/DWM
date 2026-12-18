@@ -86,6 +86,19 @@ class ToyotaConsoleRoomLayoutTest {
     }
 
     @Test
+    void entranceWalkwayIsThreeBlocksWide() {
+        for (int z = 2; z <= 5; z++) {
+            int width = 0;
+            for (int x = 0; x < 23; x++) {
+                if (at(x, 3, z).is(DWMBlocks.TOYOTA_FLOOR_PLATE)) {
+                    width++;
+                }
+            }
+            assertEquals(3, width, "walkway width at z=" + z);
+        }
+    }
+
+    @Test
     void upperRingIsTwoWideAndStopsAtTheEntrance() {
         int width = 0;
         for (int z = 0; z < 23; z++) {
