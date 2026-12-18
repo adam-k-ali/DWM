@@ -149,34 +149,115 @@ def panel(fr):
     fill(x, y, 1, h, DOOR_L)
 
 
+EXT_MODEL = ASSETS / "models/entity/tardis_2014.json"
+EXT_TEXTURE = ASSETS / "textures/entity/tardis_2014.png"
+HI = 4             # texels per model unit in the saved PNG (the exterior texture is 4x too)
+EXT_TOP = 1.0      # exterior leaf top, absolute model y (y down, ground at 24)
+SCALE = 2.0        # the exterior box renders at 2x: interior x/y = 2 x exterior
+LEAF_JOBS = []     # (cube uv, size, kind, exterior cube) painted at HI resolution after the 1x atlas
+
+# Depth per exterior part kind, interior z (0 = room face of the leaf, 1.25 = exterior face).
+# The exterior panels and panes are sunk only from the front; inside they would stand proud.
+# Here they are recessed from both faces so the leaf reads right from the room and from outside.
+FRAME_UV = {(17, 0), (21, 0), (85, 52), (36, 52), (125, 41), (101, 52), (35, 52), (112, 52)}
+PANEL_UV = {(100, 41), (109, 41)}
+GLASS_UV = {(118, 41)}
+DEPTH = {"frame": (0.0, 1.25), "panel": (0.375, 0.5), "glass": (0.5, 0.25), "outer": (1.25, 0.25)}
+
+
+def ext_doors():
+    m = json.loads(EXT_MODEL.read_text())
+    return {p["name"]: p for p in m["parts"] if p["name"] in ("LeftDoor", "rightDoor")}
+
+
+def kind_of(c):
+    uv = tuple(c["uv"])
+    if uv in FRAME_UV:
+        return "frame"
+    if uv in PANEL_UV:
+        return "panel"
+    if uv in GLASS_UV:
+        return "glass"
+    return "outer"   # handle, keyhole, notice, astragal: on the exterior face only
+
+
 def leaf(mirror):
-    """One leaf, hinge at its pivot; cubes hinge-relative. mirror=True extends towards -x."""
+    """One leaf from the exterior model's door: Door1 <- LeftDoor, Door2 <- rightDoor, rotated 180 degrees about y
+    (its exterior face now faces out of the TARDIS) and scaled 2x in x/y; cubes hinge-relative."""
+    part = ext_doors()["rightDoor" if mirror else "LeftDoor"]
+    px_, py_, pz_ = part["pivot"]
+    hinge = CX + LEAF_W if mirror else CX - LEAF_W
     L = []
-
-    fx, fy = LEAF_W / 7.0, LEAF_H / 29.9
-
-    def add(x, y, z, w, h, d, key, painter):
-        x, w = x * fx, w * fx
-        y, h = LEAF_TOP + (y - 1.1) * fy, h * fy
-        ox = -(x + w) if mirror else x
-        L.append(cube((ox, y, z), (w, h, d), key, painter))
-
-    top, hgt = 1.1, 29.9
-    add(0, top, 0.0, 7, hgt, 1.2, "slab", solid(DOOR))
-    # raised frame towards the room
-    add(0, top, -0.8, 1, hgt, 0.8, "stile", solid(DOOR_L))
-    add(6, top, -0.8, 1, hgt, 0.8, "stile", solid(DOOR_L))
-    for ry in (top, 12.0, 22.0, 29.5):
-        add(1, ry, -0.8, 5, 1.4 if ry != 29.5 else 1.5, 0.8, "rail", solid(DOOR_L))
-    # four panes with glazing bars
-    for (px_, py_) in ((1.0, 2.6), (3.9, 2.6), (1.0, 7.5), (3.9, 7.5)):
-        add(px_, py_, -0.2, 2.1, 4.0, 0.4, "pane", glass)
-    add(3.1, 2.5, -0.6, 0.8, 9.8, 0.6, "mullion_v", solid(DOOR_L))
-    add(1, 6.7, -0.6, 5, 0.8, 0.6, "mullion_h", solid(DOOR_L))
-    # two large raised lower panels
-    add(1.5, 14.0, -0.6, 4, 7.0, 0.6, "panel", panel)
-    add(1.5, 23.5, -0.6, 4, 5.4, 0.6, "panel_b", panel)
+    for c in part["cubes"]:
+        (ox, oy, oz), (sw, sh, sd) = c["origin"], c["size"]
+        k = kind_of(c)
+        ax0, ax1 = px_ + ox, px_ + ox + sw
+        x0 = CX - SCALE * ax1                      # 180 degree yaw mirrors x about the bank centre
+        y0 = LEAF_TOP + SCALE * (py_ + oy - EXT_TOP)
+        z0, d = DEPTH[k]
+        size = (SCALE * sw, SCALE * sh, d)
+        key = f"leaf_{c['uv'][0]}_{c['uv'][1]}_{size}"
+        pos, fresh = place(key, 2 * (math.ceil(size[0]) + math.ceil(d)) + 1, math.ceil(d) + math.ceil(size[1]) + 1)
+        if fresh:
+            LEAF_JOBS.append((pos, size, k, c))
+        L.append({"uv": list(pos), "origin": [round(x0 - hinge, 3), round(y0, 3), z0], "size": [round(v, 3) for v in size]})
     return L
+
+
+def float_faces(u, v, w, h, d):
+    """Vanilla box UV with float sizes (ModelPart.Cube): west, north (-z, room), east, south (+z, exterior), down, up."""
+    return {
+        "west": (u, v + d, d, h), "north": (u + d, v + d, w, h), "east": (u + d + w, v + d, d, h),
+        "south": (u + 2 * d + w, v + d, w, h), "down": (u + d, v, w, d), "up": (u + d + w, v, w, d),
+    }
+
+
+def paint_leaves(hi):
+    """Paint the leaf cubes at HI texels per unit: exterior face from the 2014 exterior texture, room face pale."""
+    ext = Image.open(EXT_TEXTURE).convert("RGBA")
+    es = ext.size[0] // 128
+
+    def put(rect, src_rect=None, colour=None, alpha=None, bevel=None):
+        x, y, w, h = (round(v * HI) for v in rect)
+        if w <= 0 or h <= 0:
+            return
+        if src_rect is not None:
+            sx, sy, sw, sh = (round(v * es) for v in src_rect)
+            tile = ext.crop((sx, sy, sx + max(sw, 1), sy + max(sh, 1))).resize((w, h), Image.NEAREST)
+            if alpha is not None:
+                tile.putalpha(alpha)
+            hi.paste(tile, (x, y))
+            return
+        tile = Image.new("RGBA", (w, h), colour + ((255 if alpha is None else alpha),))
+        if bevel:
+            light, dark = bevel
+            for i in range(w):
+                tile.putpixel((i, 0), light + (255,))
+                tile.putpixel((i, h - 1), dark + (255,))
+            for j in range(h):
+                tile.putpixel((0, j), light + (255,))
+                tile.putpixel((w - 1, j), dark + (255,))
+        hi.paste(tile, (x, y))
+
+    for (u, v), (w, h, d), k, c in LEAF_JOBS:
+        mine = float_faces(u, v, w, h, d)
+        (eu, ev), (ew, eh, ed) = c["uv"], c["size"]
+        src = float_faces(eu, ev, ew, eh, ed)
+        glass_a = 150 if k == "glass" else None
+        # the exterior face: the exterior's own front (north) face, unchanged
+        put(mine["south"], src_rect=src["north"], alpha=glass_a)
+        if k == "outer":
+            for name in ("west", "north", "east", "down", "up"):
+                put(mine[name], src_rect=src[name])
+            continue
+        if k == "glass":
+            for name in ("west", "north", "east", "down", "up"):
+                put(mine[name], colour=GLASS, alpha=GLASS_ALPHA)
+            continue
+        room = DOOR if k == "panel" else DOOR_L
+        put(mine["north"], colour=room, bevel=(DOOR_L, DOOR_D) if k == "panel" else None)
+        for name in ("west", "east", "down", "up"):
+            put(mine[name], colour=DOOR_D)
 
 
 def main():
@@ -237,7 +318,9 @@ def main():
         ]},
     }
     (ASSETS / "models/entity/series_7_interior_door.json").write_text(json.dumps(model, indent=2) + "\n")
-    img.save(ASSETS / "textures/entity/series_7_doors.png")
+    hi = img.resize((ATLAS * HI, ATLAS * HI), Image.NEAREST)
+    paint_leaves(hi)
+    hi.save(ASSETS / "textures/entity/series_7_doors.png")
 
 
 main()

@@ -3,6 +3,7 @@ package com.adamkali.dwm.gametest.client;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import net.minecraft.core.BlockPos;
 
 /**
@@ -43,6 +44,23 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
                     new Shot("toyota_room_crown_side", 8, 107.5, 0, 0, 108.5, 0),
             };
             for (Shot shot : shots) {
+                server.runCommand(String.format("tp @a %s %s %s", shot.x(), shot.y(), shot.z()));
+                context.waitTicks(10);
+                context.getInput().lookAt(new BlockPos((int) shot.lookX(), (int) shot.lookY(), (int) shot.lookZ()));
+                context.waitTicks(20);
+                ClientGameTestSupport.screenshot(context, shot.name());
+            }
+            // Swing the doors open into the room so their exterior faces show (toyota_room_doors_open).
+            BlockPos door = ORIGIN.offset(10, 4, 1);
+            server.runOnServer(s -> {
+                var level = s.overworld();
+                TardisInteriorDoorBlock.setOpen(level, door, level.getBlockState(door), true, true);
+            });
+            context.waitTicks(60);
+            for (Shot shot : new Shot[]{
+                    new Shot("toyota_room_doors_open", 0.4, 105.1, -6.0, 0, 105.1, -10),
+                    new Shot("toyota_room_doors_open_side", 2.2, 105.4, -6.2, -1, 105.3, -10),
+            }) {
                 server.runCommand(String.format("tp @a %s %s %s", shot.x(), shot.y(), shot.z()));
                 context.waitTicks(10);
                 context.getInput().lookAt(new BlockPos((int) shot.lookX(), (int) shot.lookY(), (int) shot.lookZ()));
