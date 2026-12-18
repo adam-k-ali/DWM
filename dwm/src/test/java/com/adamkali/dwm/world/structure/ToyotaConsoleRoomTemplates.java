@@ -49,20 +49,20 @@ public final class ToyotaConsoleRoomTemplates {
     public static final String PATH = "toyota_console_room";
 
     public static final int SIZE_X = 23;
-    public static final int SIZE_Y = 13;
+    public static final int SIZE_Y = 14;
     public static final int SIZE_Z = 23;
     public static final int CENTRE = 11;
-    public static final int DECK_Y = 3;
-    public static final int RING_Y = 6;
+    public static final int DECK_Y = 4;
+    public static final int RING_Y = 7;
     public static final int CEILING_Y = SIZE_Y - 1;
     private static final int RIB_COUNT = 12;
 
-    public static final BlockPos LOCAL_DOOR_ORIGIN = new BlockPos(10, 4, 1);
-    public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 4, 2);
-    public static final BlockPos LOCAL_CONSOLE = new BlockPos(11, 4, 11);
-    public static final BlockPos LOCAL_CONSOLE_LIGHT = new BlockPos(11, 7, 11);
-    /** The rotor crown: a neck and three roundel rings, four blocks tall, from y8 up to the ceiling at y12. */
-    public static final BlockPos LOCAL_CROWN = new BlockPos(11, 8, 11);
+    public static final BlockPos LOCAL_DOOR_ORIGIN = new BlockPos(10, 5, 1);
+    public static final BlockPos LOCAL_ENTRANCE = new BlockPos(11, 5, 2);
+    public static final BlockPos LOCAL_CONSOLE = new BlockPos(11, 5, 11);
+    public static final BlockPos LOCAL_CONSOLE_LIGHT = new BlockPos(11, 8, 11);
+    /** The rotor crown: a neck and three roundel rings, four blocks tall, from y9 up to the ceiling at y13. */
+    public static final BlockPos LOCAL_CROWN = new BlockPos(11, 9, 11);
 
     private ToyotaConsoleRoomTemplates() {
     }
@@ -106,8 +106,14 @@ public final class ToyotaConsoleRoomTemplates {
         return z <= 4 && x >= 8 && x <= 14;
     }
 
+    /** Innermost ring cell: touching the inner ring (the ring is three cells wide). */
+    static boolean isInnermostRing(int x, int z) {
+        return inside(x, z) && !isWall(x, z) && !isOuterRing(x, z) && !isInnerRing(x, z)
+                && touches(x, z, ToyotaConsoleRoomTemplates::isInnerRing);
+    }
+
     static boolean isRing(int x, int z) {
-        return (isOuterRing(x, z) || isInnerRing(x, z)) && !isEntranceGap(x, z);
+        return (isOuterRing(x, z) || isInnerRing(x, z) || isInnermostRing(x, z)) && !isEntranceGap(x, z);
     }
 
     /** Hexagonal console deck: 11 wide at the centre row, 11 deep. */
@@ -248,9 +254,10 @@ public final class ToyotaConsoleRoomTemplates {
     }
 
     private static BlockState stairs(Direction climbing) {
-        // Vanilla stairs face away from the climb.
+        // Vanilla stairs FACING is the climb direction: the tall back is on that side (as when a player places them
+        // while walking up).
         return DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS.defaultBlockState()
-                .setValue(HorizontalDirectionalBlock.FACING, climbing.getOpposite());
+                .setValue(HorizontalDirectionalBlock.FACING, climbing);
     }
 
     private static BlockState cell(int x, int y, int z, Set<BlockPos> ribs) {
@@ -289,7 +296,7 @@ public final class ToyotaConsoleRoomTemplates {
     }
 
     private static BlockState axisCell(int y) {
-        if (y == 1 || y == 2) {
+        if (y >= 1 && y < DECK_Y) {
             return DWMBlocks.TOYOTA_LED_STRIP.defaultBlockState(); // rotor core under the deck
         }
         if (y == DECK_Y) {
@@ -318,7 +325,7 @@ public final class ToyotaConsoleRoomTemplates {
             }
             return dx * dx + dz * dz <= 2 ? DWMBlocks.TOYOTA_FLOOR_GRILLE.defaultBlockState() : plate();
         }
-        if ((y == 1 || y == 2) && edge && ((dx + dz) & 1) == 0) {
+        if (y >= 1 && y < DECK_Y && edge && ((dx + dz) & 1) == 0) {
             return panel(); // pillar
         }
         return air();
@@ -327,15 +334,15 @@ public final class ToyotaConsoleRoomTemplates {
     /** Stairs: floor to deck (south), deck to ring (east, west), entrance landing down to the deck (north). */
     private static BlockState stairCell(int x, int y, int z) {
         if (x >= 10 && x <= 12) {
-            if (z >= 17 && z <= 19 && y == 20 - z) {
+            if (z >= 17 && z <= 20 && y == 21 - z) {
                 return stairs(Direction.NORTH);
             }
         }
         if (z >= 10 && z <= 12) {
-            if (x >= 17 && x <= 19 && y == x - 13) {
+            if (x >= 17 && x <= 19 && y == x - 12) {
                 return stairs(Direction.EAST);
             }
-            if (x >= 3 && x <= 5 && y == 9 - x) {
+            if (x >= 3 && x <= 5 && y == 10 - x) {
                 return stairs(Direction.WEST);
             }
         }
@@ -356,19 +363,19 @@ public final class ToyotaConsoleRoomTemplates {
         Direction inward = towardCentre(x, z);
         int u = inward.getAxis() == Direction.Axis.Z ? x : z;
         boolean doorFront = z <= 1 && x >= 9 && x <= 13;
-        if (doorFront && y <= 7) {
+        if (doorFront && y <= LOCAL_DOOR_ORIGIN.getY() + Series7InteriorDoorBlock.BANK_HEIGHT) {
             return panel();
         }
-        if (y == 1 || y == RING_Y || y == 11) {
+        if (y == 1 || y == RING_Y || y == CEILING_Y - 1) {
             return DWMBlocks.TOYOTA_COPPER_TRIM.defaultBlockState();
         }
-        if (y >= 2 && y <= 4) {
+        if (y >= 2 && y < RING_Y - 1) {
             return (u & 1) == 1 ? decor(DWMBlocks.TOYOTA_ROUNDEL, inward) : trace(inward, true);
         }
-        if (y == 5) {
+        if (y == RING_Y - 1) {
             return decor(DWMBlocks.TOYOTA_LED_STRIP, inward);
         }
-        if (y == 8) {
+        if (y == RING_Y + 2) {
             return (u - 5) % 3 == 0 ? decor(DWMBlocks.TOYOTA_RING_LIGHT, inward) : trace(inward, false);
         }
         return panel();
@@ -381,10 +388,10 @@ public final class ToyotaConsoleRoomTemplates {
         if (y == RING_Y) {
             return plate();
         }
-        if (rib && y >= 7 && y <= 9) {
+        if (rib && y >= RING_Y + 1 && y <= RING_Y + 3) {
             return decor(DWMBlocks.TOYOTA_ARCH_RIB, face);
         }
-        if (rib && y == 10) {
+        if (rib && y == RING_Y + 4) {
             return decor(DWMBlocks.TOYOTA_ARCH_RIB_TOP, face);
         }
         if (y == RING_Y + 1 && !rib && bordersOpenSpace(x, z) && !stairMouth(x, z)) {
@@ -424,12 +431,13 @@ public final class ToyotaConsoleRoomTemplates {
         }
         // The door's own model draws its mint portal frame (proud of the wall, top band over the bank);
         // the jambs and lintel around it are plain dark wall panel, as on the set.
-        for (int y = 4; y <= 7; y++) {
+        int lintel = LOCAL_DOOR_ORIGIN.getY() + Series7InteriorDoorBlock.BANK_HEIGHT;
+        for (int y = LOCAL_DOOR_ORIGIN.getY(); y <= lintel; y++) {
             grid[y][1][9] = panel();
             grid[y][1][13] = panel();
         }
         for (int x = 10; x <= 12; x++) {
-            grid[7][1][x] = panel();
+            grid[lintel][1][x] = panel();
         }
     }
 
