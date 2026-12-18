@@ -12,5 +12,6 @@ public class TardisInteriorDoorBlockEntityRenderState extends BlockEntityRenderS
     public float doorSwing;
     public float partialTicks;
     public boolean shouldRenderSoto;
+    public boolean series7;
     public UUID tardisId;
 }

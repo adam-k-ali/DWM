@@ -368,6 +368,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
 
         addBlockItem(t, DWMBlocks.TARDIS_BLOCK, "TARDIS");
         addBlockItem(t, DWMBlocks.TARDIS_INTERIOR_DOOR, "TARDIS Interior Door");
+        addBlockItem(t, DWMBlocks.SERIES_7_INTERIOR_DOOR, "Series 7 Interior Door");
         addBlockItem(t, DWMBlocks.FIRST_DOCTOR_CONSOLE, "First Doctor Console");
         addBlockAndItem(t, DWMBlocks.SERIES_7_CONSOLE, "Series 7 Console");
         addBlockItem(t, DWMBlocks.TARDIS_DOOR_BUTTON, "TARDIS Door Button");
@@ -409,6 +410,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TARDIS_COMPACT_SCANNER, "Compact TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TARDIS_FULL_SCANNER, "Full TARDIS Scanner");
         addBlockAndItem(t, DWMBlocks.TIME_ROTOR_COLUMN, "Time Rotor Column");
+        addBlockAndItem(t, DWMBlocks.TIME_ROTOR_CROWN, "Time Rotor Crown");
         addMonitorScreens(t);
     }
 
@@ -498,6 +500,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_SLAB, "Orange Sandstone Slab");
         addBlockAndItem(t, DWMBlocks.ORANGE_SANDSTONE_WALL, "Orange Sandstone Wall");
         addBlockAndItem(t, DWMBlocks.TOYOTA_RAILING, "Toyota Railing");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB, "Toyota Arch Rib");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB_TOP, "Toyota Arch Rib (Crown)");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_DOOR_FRAME, "Toyota Door Frame");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_BENCH, "Toyota Bench");
         addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");
         addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE, "Toyota Floor Plate");

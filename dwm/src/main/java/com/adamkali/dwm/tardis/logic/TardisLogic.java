@@ -128,7 +128,7 @@ public class TardisLogic {
         BlockPos doorOrigin = TardisPlotAllocator.plotOrigin(tardisId)
                 .offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
         BlockState originState = interior.getBlockState(doorOrigin);
-        if (!originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)) {
+        if (!TardisInteriorDoorBlock.isDoor(originState)) {
             return;
         }
         TardisInteriorDoorBlock.setOpen(interior, doorOrigin, originState, false, true);

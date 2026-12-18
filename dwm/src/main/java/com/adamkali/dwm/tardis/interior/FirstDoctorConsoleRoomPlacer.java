@@ -194,11 +194,11 @@ public final class FirstDoctorConsoleRoomPlacer {
     static void completeInteriorDoorBank(ServerLevel world, BlockPos origin) {
         BlockPos doorOrigin = origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
         BlockState originState = world.getBlockState(doorOrigin);
-        if (!originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)
+        if (!TardisInteriorDoorBlock.isDoor(originState)
                 || !TardisInteriorDoorBlock.isOrigin(originState)) {
             Direction facing = Direction.SOUTH;
             boolean open = false;
-            if (originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)) {
+            if (TardisInteriorDoorBlock.isDoor(originState)) {
                 facing = originState.getValue(TardisInteriorDoorBlock.FACING);
                 open = originState.getValue(TardisInteriorDoorBlock.OPEN);
             }
@@ -212,12 +212,13 @@ public final class FirstDoctorConsoleRoomPlacer {
 
         Direction facing = originState.getValue(TardisInteriorDoorBlock.FACING);
         boolean open = originState.getValue(TardisInteriorDoorBlock.OPEN);
+        Block doorBlock = originState.getBlock();
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(doorOrigin, facing, half, slot);
                 world.setBlock(
                         cell,
-                        TardisInteriorDoorBlock.bankCellState(facing, half, slot, open),
+                        TardisInteriorDoorBlock.bankCellState(doorBlock, facing, half, slot, open),
                         Block.UPDATE_CLIENTS
                 );
             }
@@ -229,7 +230,7 @@ public final class FirstDoctorConsoleRoomPlacer {
         boolean open = model != null && model.doorState.isOpen;
         BlockPos doorOrigin = origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
         BlockState originState = world.getBlockState(doorOrigin);
-        if (!originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)) {
+        if (!TardisInteriorDoorBlock.isDoor(originState)) {
             return;
         }
         TardisInteriorDoorBlock.setOpen(world, doorOrigin, originState, open, true);

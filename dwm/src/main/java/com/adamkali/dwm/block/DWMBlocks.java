@@ -181,6 +181,8 @@ public class DWMBlocks {
 
     public static final Block TARDIS_INTERIOR_DOOR = register(TardisInteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "tardis_interior_door");
 
+    public static final Block SERIES_7_INTERIOR_DOOR = register(Series7InteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "series_7_interior_door");
+
     public static final Block FIRST_DOCTOR_CONSOLE = register(FirstDoctorConsoleBlock::new, DWMBlockSettings.FIRST_DOCTOR_CONSOLE, "first_doctor_console");
 
     public static final Block SERIES_7_CONSOLE = register(Series7ConsoleBlock::new, DWMBlockSettings.series7Console(), "series_7_console");
@@ -225,10 +227,29 @@ public class DWMBlocks {
             settings -> new TardisMonitorBlock(settings, TardisDecorShapes.FULL_SCANNER_NORTH),
             DWMBlockSettings.TARDIS_DECOR_SETTINGS,
             "tardis_full_scanner");
+    // Series 7 set redesign: arch ribs, door frame, seating.
+    public static final Block TOYOTA_ARCH_RIB = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.ARCH_RIB),
+            DWMBlockSettings.toyotaDecor(0), "toyota_arch_rib");
+    public static final Block TOYOTA_ARCH_RIB_TOP = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.ARCH_RIB_TOP),
+            DWMBlockSettings.toyotaDecor(0), "toyota_arch_rib_top");
+    public static final Block TOYOTA_DOOR_FRAME = register(
+            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.DOOR_FRAME),
+            DWMBlockSettings.toyotaDecor(0), "toyota_door_frame");
+    public static final Block TOYOTA_BENCH = register(
+            settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
+            DWMBlockSettings.toyotaDecor(0), "toyota_bench");
+
     public static final Block TIME_ROTOR_COLUMN = register(
             TimeRotorColumnBlock::new,
             DWMBlockSettings.toyotaDecor(TimeRotorColumnBlock.LIGHT_LEVEL),
             "time_rotor_column");
+
+    public static final Block TIME_ROTOR_CROWN = register(
+            TimeRotorCrownBlock::new,
+            DWMBlockSettings.toyotaDecor(TimeRotorCrownBlock.LIGHT_LEVEL),
+            "time_rotor_crown");
 
     public static final Block GALLIFREY_STONE = BlockDefinitions.register("gallifrey_stone");
     public static final Block GALLIFREY_STONE_BRICKS = BlockDefinitions.register("gallifrey_stone_bricks");
@@ -868,6 +889,11 @@ public class DWMBlocks {
             content.accept(TARDIS_FULL_SCANNER);
             content.accept(TOYOTA_RAILING);
             content.accept(TIME_ROTOR_COLUMN);
+            content.accept(TIME_ROTOR_CROWN);
+            content.accept(TOYOTA_ARCH_RIB);
+            content.accept(TOYOTA_ARCH_RIB_TOP);
+            content.accept(TOYOTA_DOOR_FRAME);
+            content.accept(TOYOTA_BENCH);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

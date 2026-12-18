@@ -54,6 +54,7 @@ class StructureTemplateGeneratorTest {
         List<TemplateLayout> all = new ArrayList<>(DalekOutpostTemplates.all());
         all.addAll(DalekTrenchTemplates.all());
         all.addAll(TardisArsTemplates.all());
+        all.addAll(ToyotaConsoleRoomTemplates.all());
         return all;
     }
 }

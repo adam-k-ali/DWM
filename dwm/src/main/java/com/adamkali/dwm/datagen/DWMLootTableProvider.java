@@ -202,6 +202,10 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.TEAL_BIG_ROUNDEL_B);
 
         dropSelf(DWMBlocks.TOYOTA_RAILING);
+        dropSelf(DWMBlocks.TOYOTA_ARCH_RIB);
+        dropSelf(DWMBlocks.TOYOTA_ARCH_RIB_TOP);
+        dropSelf(DWMBlocks.TOYOTA_DOOR_FRAME);
+        dropSelf(DWMBlocks.TOYOTA_BENCH);
         dropSelf(DWMBlocks.TOYOTA_WALL_PANEL);
         dropSelf(DWMBlocks.TOYOTA_COPPER_TRIM);
         dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE);
@@ -263,10 +267,12 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.TARDIS_COMPACT_SCANNER);
         dropSelf(DWMBlocks.TARDIS_FULL_SCANNER);
         dropSelf(DWMBlocks.TIME_ROTOR_COLUMN);
+        dropSelf(DWMBlocks.TIME_ROTOR_CROWN);
 
         // Unbreakable / special blocks: empty drops, excluded from strict validation if needed.
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);
         excludeFromStrictValidation(DWMBlocks.TARDIS_INTERIOR_DOOR);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
         excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
     }

@@ -18,7 +18,8 @@ public class DWMBlockEntities {
             register("tardis", TardisBlockEntity::new, DWMBlocks.TARDIS_BLOCK);
 
     public static final BlockEntityType<TardisInteriorDoorBlockEntity> TARDIS_INTERIOR_DOOR_BLOCK_ENTITY =
-            register("tardis_interior_door", TardisInteriorDoorBlockEntity::new, DWMBlocks.TARDIS_INTERIOR_DOOR);
+            register("tardis_interior_door", TardisInteriorDoorBlockEntity::new,
+                    DWMBlocks.TARDIS_INTERIOR_DOOR, DWMBlocks.SERIES_7_INTERIOR_DOOR);
 
     public static final BlockEntityType<FirstDoctorConsoleBlockEntity> FIRST_DOCTOR_CONSOLE_BLOCK_ENTITY =
             register("first_doctor_console", FirstDoctorConsoleBlockEntity::new, DWMBlocks.FIRST_DOCTOR_CONSOLE);
@@ -38,6 +39,9 @@ public class DWMBlockEntities {
             ChalkboardBlockEntity::new,
             DWMBlocks.TOYOTA_CHALKBOARD,
             DWMBlocks.TOYOTA_CHALKBOARD_EASEL);
+
+    public static final BlockEntityType<TimeRotorCrownBlockEntity> TIME_ROTOR_CROWN_BLOCK_ENTITY =
+            register("time_rotor_crown", TimeRotorCrownBlockEntity::new, DWMBlocks.TIME_ROTOR_CROWN);
 
     public static final BlockEntityType<TimeRotorColumnBlockEntity> TIME_ROTOR_COLUMN_BLOCK_ENTITY =
             register("time_rotor_column", TimeRotorColumnBlockEntity::new, DWMBlocks.TIME_ROTOR_COLUMN);

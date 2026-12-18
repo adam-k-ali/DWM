@@ -111,6 +111,10 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         }
         pickaxe
                 .add(key(DWMBlocks.TOYOTA_RAILING))
+                .add(key(DWMBlocks.TOYOTA_ARCH_RIB))
+                .add(key(DWMBlocks.TOYOTA_ARCH_RIB_TOP))
+                .add(key(DWMBlocks.TOYOTA_DOOR_FRAME))
+                .add(key(DWMBlocks.TOYOTA_BENCH))
                 .add(key(DWMBlocks.TOYOTA_WALL_PANEL))
                 .add(key(DWMBlocks.TOYOTA_COPPER_TRIM))
                 .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE))
@@ -125,6 +129,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.TOYOTA_RING_LIGHT))
                 .add(key(DWMBlocks.TOYOTA_LED_STRIP))
                 .add(key(DWMBlocks.TIME_ROTOR_COLUMN))
+                .add(key(DWMBlocks.TIME_ROTOR_CROWN))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
