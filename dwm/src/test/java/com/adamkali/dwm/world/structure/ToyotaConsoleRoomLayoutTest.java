@@ -176,8 +176,7 @@ class ToyotaConsoleRoomLayoutTest {
 
     @Test
     void seatingStandsOnThePlatform() {
-        assertTrue(at(7, 5, 8).is(DWMBlocks.TOYOTA_DESK));
-        assertTrue(at(15, 5, 8).is(DWMBlocks.TOYOTA_DESK));
+        assertTrue(at(7, 5, 8).isAir() && at(15, 5, 8).isAir(), "no desks");
         assertTrue(at(7, 5, 14).is(DWMBlocks.TOYOTA_BENCH));
         assertTrue(at(15, 5, 14).is(DWMBlocks.TOYOTA_BENCH));
     }

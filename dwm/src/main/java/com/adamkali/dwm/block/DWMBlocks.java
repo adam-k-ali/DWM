@@ -237,9 +237,6 @@ public class DWMBlocks {
     public static final Block TOYOTA_DOOR_FRAME = register(
             settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.DOOR_FRAME),
             DWMBlockSettings.toyotaDecor(0), "toyota_door_frame");
-    public static final Block TOYOTA_DESK = register(
-            settings -> new TardisDecorBlock(settings, ToyotaDecorShapes.DESK),
-            DWMBlockSettings.toyotaDecor(0), "toyota_desk");
     public static final Block TOYOTA_BENCH = register(
             settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
             DWMBlockSettings.toyotaDecor(0), "toyota_bench");
@@ -896,7 +893,6 @@ public class DWMBlocks {
             content.accept(TOYOTA_ARCH_RIB);
             content.accept(TOYOTA_ARCH_RIB_TOP);
             content.accept(TOYOTA_DOOR_FRAME);
-            content.accept(TOYOTA_DESK);
             content.accept(TOYOTA_BENCH);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {

@@ -31,7 +31,7 @@ import java.util.Set;
  *   <li><b>Floor</b> (y 0, walk at y 1): plate with lit grilles, open under the platform.</li>
  *   <li><b>Console platform</b>: a hexagonal deck (y 3, walk at y 4) on pillars, lit rim. The Series 7 console stands
  *       on it at (11, 4, 11); its rotor column (8..12) rises to a tiered studded ceiling cone, and a lit core of hex
- *       panels shows under the deck. Desks and benches stand on the deck. A stair climbs to it from the south floor;
+ *       panels shows under the deck. Benches stand on the deck. A stair climbs to it from the south floor;
  *       the entrance stair arrives on its north edge.</li>
  *   <li><b>Ring platform</b> (y 6, walk at y 7): two cells wide, all round the room behind the arches, with a railing
  *       on the room side. It stops at the entrance: the 3 x 2 door bank at (10, 7, 1) opens onto a landing whose
@@ -461,11 +461,9 @@ public final class ToyotaConsoleRoomTemplates {
         grid[RING_Y + 1][21][CENTRE] = shelf;
     }
 
-    /** A console desk and a bench on each flank of the deck, fronts toward the console. */
+    /** A bench on each flank of the deck, front toward the console. */
     private static void placeSeating(BlockState[][][] grid) {
         int y = DECK_Y + 1;
-        grid[y][8][7] = decor(DWMBlocks.TOYOTA_DESK, Direction.EAST);
-        grid[y][8][15] = decor(DWMBlocks.TOYOTA_DESK, Direction.WEST);
         grid[y][14][7] = decor(DWMBlocks.TOYOTA_BENCH, Direction.EAST);
         grid[y][14][15] = decor(DWMBlocks.TOYOTA_BENCH, Direction.WEST);
     }

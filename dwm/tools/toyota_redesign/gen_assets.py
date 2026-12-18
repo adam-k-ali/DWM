@@ -158,22 +158,6 @@ def bench():
     return im
 
 
-def desk():
-    im = img((132, 138, 148))
-    colours = [(240, 90, 60), (90, 220, 120), (90, 160, 250), (250, 210, 80)]
-    for i, (x, y) in enumerate([(2, 3), (5, 3), (8, 3), (11, 3), (2, 7), (6, 7), (10, 7), (13, 7), (3, 11), (9, 11)]):
-        im.putpixel((x, y), colours[i % 4] + (255,))
-        im.putpixel((x + 1, y), colours[i % 4] + (255,))
-    for x in range(16):
-        im.putpixel((x, 0), (80, 86, 96, 255))
-        im.putpixel((x, 15), (80, 86, 96, 255))
-    return im
-
-
-def desk_side():
-    return img((70, 76, 88))
-
-
 def solid(rgb):
     return img(rgb)
 
@@ -232,15 +216,6 @@ def main():
                                box(0, 5, 2, 16, 8, 14, "#b", "#b"),
                                box(0, 8, 11, 16, 16, 14, "#b", "#b")])
     facing_state("toyota_bench")
-
-    save("toyota_desk", desk())
-    save("toyota_desk_side", desk_side())
-    dt = {"top": "dwm:block/toyota_desk", "side": "dwm:block/toyota_desk_side", "particle": "dwm:block/toyota_desk_side"}
-    top = box(0, 8, 2, 16, 10, 14, "#side", "#side")
-    top["faces"]["up"] = {"texture": "#top"}
-    model("toyota_desk", dt, [box(2, 0, 4, 14, 8, 12, "#side", "#side"), top,
-                              box(3, 10, 9, 13, 15, 11, "#side", "#side")])
-    facing_state("toyota_desk")
 
 
 if __name__ == "__main__":

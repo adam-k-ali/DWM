@@ -503,7 +503,6 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB, "Toyota Arch Rib");
         addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB_TOP, "Toyota Arch Rib (Crown)");
         addBlockAndItem(t, DWMBlocks.TOYOTA_DOOR_FRAME, "Toyota Door Frame");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_DESK, "Toyota Console Desk");
         addBlockAndItem(t, DWMBlocks.TOYOTA_BENCH, "Toyota Bench");
         addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");

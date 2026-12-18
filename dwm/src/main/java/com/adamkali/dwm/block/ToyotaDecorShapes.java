@@ -20,10 +20,6 @@ public final class ToyotaDecorShapes {
     /** Door frame jamb or lintel: 8 deep against the wall. */
     public static final VoxelShape DOOR_FRAME = modelBox(0, 0, 8, 16, 16, 16);
 
-    /** Console desk: a 12-wide pedestal under a thin tilted top, with a screen. */
-    public static final VoxelShape DESK = Shapes.or(modelBox(2, 0, 4, 14, 8, 12), modelBox(0, 8, 2, 16, 10, 14),
-            modelBox(3, 10, 9, 13, 15, 11));
-
     /** Bench: seat and back, the back toward the wall. */
     public static final VoxelShape BENCH = Shapes.or(modelBox(0, 0, 2, 16, 8, 14), modelBox(0, 8, 11, 16, 16, 14));
 

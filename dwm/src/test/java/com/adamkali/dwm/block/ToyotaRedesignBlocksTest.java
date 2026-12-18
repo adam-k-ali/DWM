@@ -11,11 +11,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The Series 7 redesign blocks: arch ribs, door frame, desk and bench. */
+/** The Series 7 redesign blocks: arch ribs, door frame and bench. */
 class ToyotaRedesignBlocksTest {
     private static final Path CLIENT = Path.of("src/client/resources/assets/dwm");
     private static final List<String> FACING_DECOR = List.of("toyota_arch_rib",
-            "toyota_arch_rib_top", "toyota_door_frame", "toyota_desk", "toyota_bench");
+            "toyota_arch_rib_top", "toyota_door_frame", "toyota_bench");
 
     @BeforeAll
     static void bootstrap() {
@@ -60,7 +60,7 @@ class ToyotaRedesignBlocksTest {
 
     @Test
     void registered() {
-        for (Block block : List.of(DWMBlocks.TOYOTA_ARCH_RIB, DWMBlocks.TOYOTA_ARCH_RIB_TOP, DWMBlocks.TOYOTA_DOOR_FRAME, DWMBlocks.TOYOTA_DESK)) {
+        for (Block block : List.of(DWMBlocks.TOYOTA_ARCH_RIB, DWMBlocks.TOYOTA_ARCH_RIB_TOP, DWMBlocks.TOYOTA_DOOR_FRAME)) {
             assertNotNull(block);
         }
     }
