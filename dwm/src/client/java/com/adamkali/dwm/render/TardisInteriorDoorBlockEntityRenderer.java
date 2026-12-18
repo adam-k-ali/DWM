@@ -1,5 +1,6 @@
 package com.adamkali.dwm.render;
 
+import com.adamkali.dwm.model.json.EntityModelEmissive;
 import com.adamkali.dwm.model.json.EntityModelTextures;
 import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
@@ -35,6 +36,8 @@ public class TardisInteriorDoorBlockEntityRenderer
         implements BlockEntityRenderer<TardisInteriorDoorBlockEntity, TardisInteriorDoorBlockEntityRenderState> {
     private final TardisClassicInteriorDoorModel classicModel;
     private final TardisClassicInteriorDoorModel series7Model;
+    /** Only the Series 7 emissive cubes (the lit POLICE BOX sign), drawn full bright over the base pass. */
+    private final TardisClassicInteriorDoorModel series7Glow;
     private final Identifier classicTexture;
     private final Identifier series7Texture;
     private final TardisSotoRenderer sotoRenderer;
@@ -44,6 +47,8 @@ public class TardisInteriorDoorBlockEntityRenderer
                 context.bakeLayer(TardisClassicInteriorDoorModel.LAYER_LOCATION));
         this.series7Model = new Series7InteriorDoorModel(
                 context.bakeLayer(Series7InteriorDoorModel.LAYER_LOCATION));
+        this.series7Glow = new Series7InteriorDoorModel(
+                context.bakeLayer(EntityModelEmissive.emissiveLayer(Series7InteriorDoorModel.LAYER_LOCATION)));
         this.sotoRenderer = new TardisSotoRenderer();
         this.classicTexture = EntityModelTextures.get(TardisClassicInteriorDoorModel.LAYER_LOCATION);
         this.series7Texture = EntityModelTextures.get(Series7InteriorDoorModel.LAYER_LOCATION);
@@ -120,6 +125,12 @@ public class TardisInteriorDoorBlockEntityRenderer
             submitDoors(animState, poseStack, submitNodeCollector, state);
         } else {
             submitFull(animState, poseStack, submitNodeCollector, state);
+        }
+        if (state.series7) {
+            // The sign is part of the fixed shell, so one glow pass serves both the closed and the SOTO path.
+            submitNodeCollector.order(1).submitModel(
+                    series7Glow, animState, poseStack, RenderTypes.eyes(series7Texture),
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
         }
 
         poseStack.popPose();

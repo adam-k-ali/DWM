@@ -16,6 +16,19 @@ class Series7ModelsTest {
     }
 
     @Test
+    void policeBoxDoorsSitAtTheBackOfAnAngledTunnelUnderALitSign() {
+        var file = EntityModelJson.loadClasspathFile(Series7InteriorDoorModel.LAYER_LOCATION.model());
+        assertTrue(EntityModelJson.hasEmissiveCubes(file), "the POLICE BOX sign glows");
+        ModelPart root = EntityModelJson.loadClasspath(Series7InteriorDoorModel.LAYER_LOCATION.model()).bakeRoot();
+        ModelPart jambs = root.getChild("jambs");
+        ModelPart left = jambs.getChild("tunnel_left");
+        ModelPart right = jambs.getChild("tunnel_right");
+        assertTrue(left.yRot > 0.1F && right.yRot < -0.1F, "tunnel walls turn in towards the doors");
+        ModelPart door1 = root.getChild("frame").getChild("Door1");
+        assertTrue(door1.z > 0.0F, "leaves are set back from the room face");
+    }
+
+    @Test
     void rotorCrownHasSixYawStepsOfTiers() {
         ModelPart root = EntityModelJson.loadClasspath(TimeRotorCrownModel.LAYER_LOCATION.model()).bakeRoot();
         for (int k = 0; k < 6; k++) {
