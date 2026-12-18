@@ -79,8 +79,11 @@ class ToyotaConsoleRoomLayoutTest {
             }
         }
         for (int y = 4; y <= 7; y++) {
-            assertTrue(at(9, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
-            assertTrue(at(13, y, 1).is(DWMBlocks.TOYOTA_DOOR_FRAME));
+            assertTrue(at(9, y, 1).is(DWMBlocks.TOYOTA_WALL_PANEL), "west jamb y" + y);
+            assertTrue(at(13, y, 1).is(DWMBlocks.TOYOTA_WALL_PANEL), "east jamb y" + y);
+        }
+        for (int x = 10; x <= 12; x++) {
+            assertTrue(at(x, 7, 1).is(DWMBlocks.TOYOTA_WALL_PANEL), "lintel x" + x);
         }
         BlockPos feet = ToyotaConsoleRoomTemplates.LOCAL_ENTRANCE;
         assertTrue(at(feet.getX(), feet.getY(), feet.getZ()).isAir());

@@ -402,7 +402,7 @@ public final class ToyotaConsoleRoomTemplates {
         return z >= 10 && z <= 12 && (x <= 3 || x >= 19);
     }
 
-    /** Door bank on a platform-level walkway from the deck, three blocks wide, in a pale frame, with railings along its edges. */
+    /** Door bank on a platform-level walkway from the deck, three blocks wide, in wall panel, with railings along its edges. */
     private static void placeEntrance(BlockState[][][] grid) {
         for (int x = 9; x <= 13; x++) {
             grid[DECK_Y][1][x] = plate(); // under the door frame
@@ -422,13 +422,14 @@ public final class ToyotaConsoleRoomTemplates {
                         Series7InteriorDoorBlock.cellState(DWMBlocks.SERIES_7_INTERIOR_DOOR, facing, row, slot, false);
             }
         }
-        BlockState frame = decor(DWMBlocks.TOYOTA_DOOR_FRAME, Direction.SOUTH);
+        // The door's own model draws its mint portal frame (proud of the wall, top band over the bank);
+        // the jambs and lintel around it are plain dark wall panel, as on the set.
         for (int y = 4; y <= 7; y++) {
-            grid[y][1][9] = frame;
-            grid[y][1][13] = frame;
+            grid[y][1][9] = panel();
+            grid[y][1][13] = panel();
         }
         for (int x = 10; x <= 12; x++) {
-            grid[7][1][x] = frame;
+            grid[7][1][x] = panel();
         }
     }
 
