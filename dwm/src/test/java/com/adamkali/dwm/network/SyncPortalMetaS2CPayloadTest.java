@@ -98,6 +98,22 @@ class SyncPortalMetaS2CPayloadTest {
     }
 
     @Test
+    void codec_roundTripsInVortex() {
+        for (boolean inVortex : new boolean[]{true, false}) {
+            PortalShellState shell = new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 4, inVortex);
+            SyncPortalMetaS2CPayload sent = SyncPortalMetaS2CPayload.of(
+                    PortalStreamKind.SOTO, UUID.randomUUID(), 3, shell, PortalAtmosphere.DEFAULT);
+
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+            SyncPortalMetaS2CPayload.CODEC.encode(buf, sent);
+            SyncPortalMetaS2CPayload received = SyncPortalMetaS2CPayload.CODEC.decode(buf);
+
+            assertEquals(0, buf.readableBytes());
+            assertEquals(shell, received.shellState());
+        }
+    }
+
+    @Test
     void legacyAtmosphere_derivesNetherCardinalLightingOnlyForTheNether() {
         assertEquals(CardinalLighting.Type.NETHER, new PortalAtmosphere(
                 BuiltinDimensionTypes.NETHER.identifier(), 0L, 0.0f, 0.0f, 0, 0).cardinalLighting());
