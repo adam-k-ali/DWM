@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -39,6 +40,8 @@ public class TardisVortexPortalClientGameTest implements FabricClientGameTest {
     /** Sampled square: centred horizontally, and low enough to stay clear of the lintel. */
     private static final int SAMPLE_HALF = 40;
     private static final int SAMPLE_DOWN = 25;
+    /** Colours in the palette of {@code core/time_vortex.fsh}. */
+    private static final int VORTEX_COLOURS = 10;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -173,7 +176,10 @@ public class TardisVortexPortalClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Blue is the strongest channel everywhere, and the area is textured rather than one flat colour. */
+    /**
+     * Blue is the strongest channel everywhere, and the area is textured rather than one flat colour, using only
+     * the flat palette colours (pixel art, no gradients).
+     */
     private static void assertVortex(int[] pixels) {
         int blue = 0;
         int min = 255 * 3;
@@ -191,6 +197,10 @@ public class TardisVortexPortalClientGameTest implements FabricClientGameTest {
         if (blue < pixels.length * 0.95 || max - min < 90) {
             throw new AssertionError("Doorway does not show the vortex: " + blue + " of " + pixels.length
                     + " pixels are blue, brightness range " + min + ".." + max);
+        }
+        long colours = Arrays.stream(pixels).distinct().count();
+        if (colours > VORTEX_COLOURS) {
+            throw new AssertionError("Vortex must use at most " + VORTEX_COLOURS + " flat colours, found " + colours);
         }
     }
 
