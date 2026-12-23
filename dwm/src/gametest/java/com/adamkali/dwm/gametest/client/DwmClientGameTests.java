@@ -55,6 +55,7 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(TardisBotiPortalClientGameTest.class, TardisBotiPortalClientGameTest::new),
                 entry(TardisSotoPortalClientGameTest.class, TardisSotoPortalClientGameTest::new),
                 entry(TardisSotoRelocateClientGameTest.class, TardisSotoRelocateClientGameTest::new),
+                entry(TardisVortexPortalClientGameTest.class, TardisVortexPortalClientGameTest::new),
                 entry(TardisPortalParallaxClientGameTest.class, TardisPortalParallaxClientGameTest::new),
                 entry(TardisPortalPerfClientGameTest.class, TardisPortalPerfClientGameTest::new),
                 entry(ThalSettlementClientGameTest.class, ThalSettlementClientGameTest::new),
