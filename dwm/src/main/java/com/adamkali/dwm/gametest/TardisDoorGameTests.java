@@ -72,6 +72,12 @@ public class TardisDoorGameTests {
         context.assertTrue(model.doorState.isOpen && !model.doorState.rightOpen, "Right click shuts the right leaf");
         click(context, pos, player, -0.3);
         context.assertTrue(!model.doorState.isOpen && !model.doorState.rightOpen, "Left click shuts the left leaf");
+
+        TardisLogic.setVariant(tardisId, TardisChameleonVariant.TT_CAPSULE);
+        click(context, pos, player, 0.0);
+        context.assertTrue(model.doorState.isOpen && model.doorState.rightOpen, "The capsule door opens both leaves");
+        click(context, pos, player, 0.0);
+        context.assertTrue(!model.doorState.isOpen && !model.doorState.rightOpen, "The capsule door shuts both leaves");
     }
 
     private static void click(GameTestHelper context, BlockPos pos, Player player, double lateral) {

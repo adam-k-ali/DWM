@@ -25,6 +25,7 @@ public final class DoorAimLogic {
     private DoorAimLogic() {
     }
 
+    /** For two-leaf exteriors; single doors use {@link DoorLeafLogic#singleDoorAim}. */
     public static DoorLeafLogic.Aim exterior(
             Vec3 eye,
             Vec3 hit,
@@ -32,9 +33,6 @@ public final class DoorAimLogic {
             int facingRotation,
             TardisChameleonVariant variant
     ) {
-        if (!variant.hasDoubleDoors()) {
-            return DoorLeafLogic.Aim.LEFT;
-        }
         double yaw = RotationSegment.convertToDegrees(facingRotation) * Mth.DEG_TO_RAD;
         Vec3 outward = new Vec3(Math.sin(yaw), 0.0, -Math.cos(yaw));
         Vec3 towardsRight = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));

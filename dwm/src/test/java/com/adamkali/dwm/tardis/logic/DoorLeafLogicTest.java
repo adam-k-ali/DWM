@@ -31,6 +31,14 @@ class DoorLeafLogicTest {
     }
 
     @Test
+    void singleDoor_opensBothInsideLeavesAndShutsWhateverIsOpen() {
+        for (Leaves open : new Leaves[]{Leaves.LEFT_ONLY, Leaves.OPEN}) {
+            assertEquals(Leaves.CLOSED, DoorLeafLogic.next(open, DoorLeafLogic.singleDoorAim(open.left())));
+        }
+        assertEquals(Leaves.OPEN, DoorLeafLogic.next(Leaves.CLOSED, DoorLeafLogic.singleDoorAim(false)));
+    }
+
+    @Test
     void opensAny_isTrueOnlyWhenALeafOpens() {
         assertTrue(DoorLeafLogic.opensAny(Leaves.LEFT_ONLY, Leaves.OPEN));
         assertFalse(DoorLeafLogic.opensAny(Leaves.OPEN, Leaves.LEFT_ONLY));

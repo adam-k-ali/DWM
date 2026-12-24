@@ -34,6 +34,14 @@ public final class DoorLeafLogic {
         };
     }
 
+    /**
+     * The aim for an exterior with one door (the TT Capsule), which works both leaves inside: opening it
+     * opens both, and closing it shuts whatever is open.
+     */
+    public static Aim singleDoorAim(boolean leftOpen) {
+        return leftOpen ? Aim.LEFT : Aim.BOTH;
+    }
+
     /** True when going from {@code current} to {@code next} opens a leaf. */
     public static boolean opensAny(Leaves current, Leaves next) {
         return (next.left() && !current.left()) || (next.right() && !current.right());

@@ -35,28 +35,23 @@ class DoorAimLogicTest {
     }
 
     /** Aim for a player at {@code (eyeRight, 3 out)} looking at the door plane point {@code targetRight}. */
-    private static Aim lookingAt(int rotation, double eyeRight, double targetRight, TardisChameleonVariant variant) {
+    private static Aim lookingAt(int rotation, double eyeRight, double targetRight) {
         Vec3 eye = local(rotation, eyeRight, 0.5, 3.0);
         Vec3 target = local(rotation, targetRight, 0.0, PLANE);
         // The hit the game reports lies further along the same ray, on the block face.
         Vec3 hit = eye.add(target.subtract(eye).scale(1.08));
-        return DoorAimLogic.exterior(eye, hit, POS, rotation, variant);
+        return DoorAimLogic.exterior(eye, hit, POS, rotation, BOX);
     }
 
     @Test
     void exterior_classifiesByWhereTheViewRayCrossesTheDoors_atEveryRotationAndAngle() {
         for (int rotation = 0; rotation < 16; rotation++) {
             for (double eyeRight : new double[]{-2.0, 0.0, 2.0}) {
-                assertEquals(Aim.LEFT, lookingAt(rotation, eyeRight, -0.3, BOX), rotation + "/" + eyeRight);
-                assertEquals(Aim.RIGHT, lookingAt(rotation, eyeRight, 0.3, BOX), rotation + "/" + eyeRight);
-                assertEquals(Aim.BOTH, lookingAt(rotation, eyeRight, 0.1, BOX), rotation + "/" + eyeRight);
+                assertEquals(Aim.LEFT, lookingAt(rotation, eyeRight, -0.3), rotation + "/" + eyeRight);
+                assertEquals(Aim.RIGHT, lookingAt(rotation, eyeRight, 0.3), rotation + "/" + eyeRight);
+                assertEquals(Aim.BOTH, lookingAt(rotation, eyeRight, 0.1), rotation + "/" + eyeRight);
             }
         }
-    }
-
-    @Test
-    void exterior_singleDoorCapsuleIsAlwaysTheLeftLeaf() {
-        assertEquals(Aim.LEFT, lookingAt(0, 0.0, 0.3, TardisChameleonVariant.TT_CAPSULE));
     }
 
     @Test

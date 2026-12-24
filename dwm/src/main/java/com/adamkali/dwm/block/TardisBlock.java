@@ -9,6 +9,7 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisCircuit;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.data.model.TardisDoorState;
 import com.adamkali.dwm.tardis.interior.TardisEntryGate;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.logic.CircuitFittedLogic;
@@ -106,14 +107,18 @@ public class TardisBlock extends BaseEntityBlock {
                 if (player instanceof ServerPlayer serverPlayer) {
                     DWMCriteria.FIND_TARDIS.trigger(serverPlayer);
                 }
-                DoorLeafLogic.Aim aim = DoorAimLogic.exterior(
-                        player.getEyePosition(),
-                        hit.getLocation(),
-                        pos,
-                        state.getValue(FACING_ROTATION),
-                        Objects.requireNonNullElse(
-                                TardisLogic.getVariant(tardisBlockEntity.getTardisId()),
-                                TardisChameleonVariant.TT_CAPSULE));
+                TardisChameleonVariant variant = Objects.requireNonNullElse(
+                        TardisLogic.getVariant(tardisBlockEntity.getTardisId()),
+                        TardisChameleonVariant.TT_CAPSULE);
+                TardisDoorState doors = TardisLogic.getDoorState(tardisBlockEntity.getTardisId());
+                DoorLeafLogic.Aim aim = variant.hasDoubleDoors()
+                        ? DoorAimLogic.exterior(
+                                player.getEyePosition(),
+                                hit.getLocation(),
+                                pos,
+                                state.getValue(FACING_ROTATION),
+                                variant)
+                        : DoorLeafLogic.singleDoorAim(doors != null && doors.isOpen);
                 InteractionResult result = tardisBlockEntity.toggleDoor(aim);
                 tardisBlockEntity.setChanged();
                 if (result == InteractionResult.FAIL
