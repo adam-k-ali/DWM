@@ -7,6 +7,8 @@ import com.adamkali.dwm.sound.DWMSounds;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.TardisInteriorDoorShapes;
+import com.adamkali.dwm.tardis.logic.DoorAimLogic;
+import com.adamkali.dwm.tardis.logic.DoorLeafLogic;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.logic.TardisLogic;
 import com.mojang.serialization.MapCodec;
@@ -230,7 +232,14 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         UUID tardisId = origin == null ? null : origin.getTardisId();
         TardisDataModel model = tardisId == null ? null : TardisDataLoader.get(tardisId);
         if (model != null) {
-            InteractionResult result = TardisLogic.toggleDoor(tardisId);
+            DoorLeafLogic.Aim aim = DoorAimLogic.interior(
+                    player.getEyePosition(),
+                    hit.getLocation(),
+                    originPos(pos, state),
+                    state.getValue(FACING),
+                    state.getBlock() instanceof Series7InteriorDoorBlock);
+            int openBefore = new DoorLeafLogic.Leaves(model.doorState.isOpen, model.doorState.rightOpen).openCount();
+            InteractionResult result = TardisLogic.toggleDoor(tardisId, aim);
             if (result == InteractionResult.FAIL && TardisLogic.areDoorsLocked(tardisId)) {
                 player.sendOverlayMessage(Component.translatable("dwm.console.doors_are_locked"));
                 return InteractionResult.CONSUME;
@@ -238,9 +247,16 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
             if (result != InteractionResult.SUCCESS) {
                 return InteractionResult.CONSUME;
             }
-            boolean open = model.doorState.isOpen;
-            setOpen(world, pos, state, open, true);
-            SoundEvent sound = open ? DWMSounds.TARDIS_DOOR_OPEN : DWMSounds.TARDIS_DOOR_CLOSE;
+            DoorLeafLogic.Leaves leaves =
+                    new DoorLeafLogic.Leaves(model.doorState.isOpen, model.doorState.rightOpen);
+            // setOpen moves both leaves, so the right one is set afterwards.
+            if (state.getValue(OPEN) != leaves.left()) {
+                setOpen(world, pos, state, leaves.left(), true);
+            }
+            origin.setRightOpen(leaves.right(), false);
+            SoundEvent sound = leaves.openCount() > openBefore
+                    ? DWMSounds.TARDIS_DOOR_OPEN
+                    : DWMSounds.TARDIS_DOOR_CLOSE;
             world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
@@ -264,6 +280,11 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         if (doorEntity == null || !doorEntity.isOpenEnoughForExit()) {
             return;
         }
+        if (!doorEntity.isRightOpenEnoughForExit()
+                && !TardisInteriorDoorShapes.isOnLeftHalf(
+                        player.position(), originPos(pos, state), state.getValue(FACING))) {
+            return;
+        }
         TardisInteriorService.tryExitToExterior(player, doorEntity);
     }
 
@@ -275,7 +296,9 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         TardisInteriorDoorBlockEntity doorEntity = getOriginEntity(world, pos, state);
         if (doorEntity != null && doorEntity.isOpenEnoughForExit()) {
-            return Shapes.empty();
+            return doorEntity.isRightOpenEnoughForExit()
+                    ? Shapes.empty()
+                    : TardisInteriorDoorShapes.rightLeafCollision(state);
         }
         return TardisInteriorDoorShapes.outline(state);
     }

@@ -62,4 +62,11 @@ class DoorLockLogicTest {
         assertTrue(DoorLockLogic.toggle(model));
         assertTrue(model.doorsLocked);
     }
+
+    @Test
+    void areDoorsClosed_isFalseWhileTheRightLeafIsAjar() {
+        var doors = new com.adamkali.dwm.tardis.data.model.TardisDoorState();
+        doors.rightDoorSwing = 0.5f;
+        org.junit.jupiter.api.Assertions.assertFalse(DoorLockLogic.areDoorsClosed(doors));
+    }
 }

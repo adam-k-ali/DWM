@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 public class TardisInteriorDoorBlockEntityRenderState extends BlockEntityRenderState {
     public Direction facing = Direction.NORTH;
     public float doorSwing;
+    public float rightDoorSwing;
     public float partialTicks;
     public boolean shouldRenderSoto;
     public boolean series7;

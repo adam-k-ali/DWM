@@ -7,10 +7,11 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.interior.TardisInteriorPreloadService;
+import com.adamkali.dwm.tardis.data.model.TardisDoorState;
+import com.adamkali.dwm.tardis.logic.DoorLeafLogic;
 import com.adamkali.dwm.tardis.logic.TardisLogic;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
@@ -51,17 +52,24 @@ public class TardisBlockEntity extends BlockEntity implements BlockEntityTicker<
         super(DWMBlockEntities.TARDIS_BLOCK_ENTITY, pos, state);
     }
 
-    public InteractionResult toggleDoor() {
-        InteractionResult result = TardisLogic.toggleDoor(this.getTardisId());
+    public InteractionResult toggleDoor(DoorLeafLogic.Aim aim) {
+        int openBefore = openLeafCount();
+        InteractionResult result = TardisLogic.toggleDoor(this.getTardisId(), aim);
         if (result == InteractionResult.SUCCESS) {
-            boolean isDoorOpen = Objects.requireNonNull(TardisLogic.getDoorState(this.getTardisId())).isOpen;
             Level world = this.getLevel();
             if (world != null && !world.isClientSide()) {
-                SoundEvent soundEvent = isDoorOpen ? DWMSounds.TARDIS_DOOR_OPEN : DWMSounds.TARDIS_DOOR_CLOSE;
+                SoundEvent soundEvent = openLeafCount() > openBefore
+                        ? DWMSounds.TARDIS_DOOR_OPEN
+                        : DWMSounds.TARDIS_DOOR_CLOSE;
                 world.playSound(null, getBlockPos(), soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
         return result;
+    }
+
+    private int openLeafCount() {
+        TardisDoorState doors = TardisLogic.getDoorState(this.getTardisId());
+        return doors == null ? 0 : new DoorLeafLogic.Leaves(doors.isOpen, doors.rightOpen).openCount();
     }
 
     @Override

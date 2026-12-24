@@ -54,6 +54,20 @@ public class TardisVariantsClientGameTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 ClientGameTestSupport.screenshot(context, "tardis_variant_" + variant.getId().getPath() + "_open");
             }
+            // Left leaf alone, then both, on one exterior of each model layout.
+            for (TardisChameleonVariant variant : List.of(
+                    TardisChameleonVariant.FIRST_DOCTOR_BOX, TardisChameleonVariant.SECOND_DOCTOR_BOX,
+                    TardisChameleonVariant.TARDIS_2010)) {
+                world.getServer().runOnServer(server -> TardisLogic.setVariant(tardisId, variant, server));
+                context.waitTicks(20);
+                String name = "tardis_variant_" + variant.getId().getPath();
+                ClientGameTestSupport.screenshot(context, name + "_left_open");
+                ClientGameTestSupport.setRightDoorOpen(world.getServer(), tardisId, true);
+                context.waitTicks(10);
+                ClientGameTestSupport.screenshot(context, name + "_both_open");
+                ClientGameTestSupport.setRightDoorOpen(world.getServer(), tardisId, false);
+                context.waitTicks(10);
+            }
             ClientGameTestSupport.setDoorOpen(world.getServer(), tardisId, false);
             ClientGameTestSupport.toggleHud(context);
         }

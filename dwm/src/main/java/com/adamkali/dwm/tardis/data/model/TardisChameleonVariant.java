@@ -29,6 +29,11 @@ public enum TardisChameleonVariant {
         return id;
     }
 
+    /** Police boxes have two door leaves; the TT Capsule has one. */
+    public boolean hasDoubleDoors() {
+        return this != TT_CAPSULE;
+    }
+
     public PortalAperture getAperture() {
         return aperture;
     }

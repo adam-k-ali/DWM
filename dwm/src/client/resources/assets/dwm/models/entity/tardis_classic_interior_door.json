@@ -92,7 +92,7 @@
   ],
   "animation": {
     "bindings": [
-      { "part": "frame/Door1", "channel": "rot_y", "value": "-door_progress * 135" },
+      { "part": "frame/Door1", "channel": "rot_y", "value": "-right_door_progress * 135" },
       { "part": "frame2/Door2", "channel": "rot_y", "value": "-door_progress * 135" }
     ]
   }

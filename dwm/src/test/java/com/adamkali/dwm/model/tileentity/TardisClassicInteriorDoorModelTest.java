@@ -43,7 +43,22 @@ class TardisClassicInteriorDoorModelTest {
     private static TardisRenderState stateAt(float progress) {
         TardisRenderState state = new TardisRenderState();
         state.setDoorSwingProgress(progress);
+        state.setRightDoorSwingProgress(progress);
         return state;
+    }
+
+    @Test
+    void leftAndRightLeavesSwingIndependently() {
+        ModelPart root = TestModelLoading.bake(TardisClassicInteriorDoorModel.LAYER_LOCATION);
+        TardisClassicInteriorDoorModel model = new TardisClassicInteriorDoorModel(root);
+        TardisRenderState state = new TardisRenderState();
+        state.setDoorSwingProgress(1.0f);
+
+        model.setupAnim(state);
+
+        // Door2 is the leaf on the viewer's left from inside: the same physical leaf as the exterior's left.
+        assertTrue(root.getChild("frame2").getChild("Door2").yRot < 0.0f);
+        assertEquals(0.0f, root.getChild("frame").getChild("Door1").yRot, EPSILON);
     }
 
     @Test

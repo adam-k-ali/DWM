@@ -14,6 +14,7 @@ import net.minecraft.client.model.geom.ModelPart;
 public class TardisModel extends JsonEntityModel<TardisRenderState> {
     private static final AnimationVariables<TardisRenderState> VARIABLES = AnimationVariables.<TardisRenderState>builder()
             .add("door_progress", TardisRenderState::getDoorSwingProgress)
+            .add("right_door_progress", TardisRenderState::getRightDoorSwingProgress)
             .build();
     private static final List<String> DOOR_PART_NAMES = List.of("LeftDoor", "rightDoor", "Door2", "door");
 

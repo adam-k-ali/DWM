@@ -9,6 +9,8 @@ public record PortalShellState(
         TardisChameleonVariant variant,
         float doorSwing,
         boolean isOpen,
+        float rightDoorSwing,
+        boolean rightOpen,
         int exteriorRotation
 ) {
     public PortalShellState {

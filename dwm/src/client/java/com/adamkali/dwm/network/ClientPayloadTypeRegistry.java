@@ -134,7 +134,9 @@ public class ClientPayloadTypeRegistry {
                     payload.tardisId(),
                     payload.variant(),
                     payload.doorSwing(),
-                    payload.isOpen()
+                    payload.isOpen(),
+                    payload.rightDoorSwing(),
+                    payload.rightOpen()
             );
         });
     }

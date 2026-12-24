@@ -1039,7 +1039,7 @@
       {
         "part": "frame2/Door2",
         "channel": "rot_y",
-        "value": "-door_progress * 90"
+        "value": "-right_door_progress * 90"
       }
     ]
   }

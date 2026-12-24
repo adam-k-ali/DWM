@@ -35,4 +35,16 @@ class Series7ModelsTest {
             assertTrue(root.hasChild("r" + k), "yaw step " + k);
         }
     }
+
+    @Test
+    void policeBoxDoorsSwingOneLeafAtATime() {
+        ModelPart root = com.adamkali.dwm.model.json.TestModelLoading.bake(Series7InteriorDoorModel.LAYER_LOCATION);
+        var state = new com.adamkali.dwm.render.state.TardisRenderState();
+        state.setDoorSwingProgress(1.0F);
+
+        new Series7InteriorDoorModel(root).setupAnim(state);
+
+        assertTrue(root.getChild("frame").getChild("Door1").yRot > 0.1F);
+        org.junit.jupiter.api.Assertions.assertEquals(0.0F, root.getChild("frame2").getChild("Door2").yRot, 1.0e-6F);
+    }
 }

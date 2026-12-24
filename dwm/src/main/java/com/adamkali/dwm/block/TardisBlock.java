@@ -6,6 +6,7 @@ import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.config.DWMConfig;
 import com.adamkali.dwm.network.OpenTardisChameleonScreen;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
+import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisCircuit;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.TardisEntryGate;
@@ -13,6 +14,8 @@ import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.logic.CircuitFittedLogic;
 import com.adamkali.dwm.tardis.logic.ConsolePilotLogic;
 import com.adamkali.dwm.item.SonicTardisLogic;
+import com.adamkali.dwm.tardis.logic.DoorAimLogic;
+import com.adamkali.dwm.tardis.logic.DoorLeafLogic;
 import com.adamkali.dwm.tardis.logic.TardisLogic;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -45,6 +48,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class TardisBlock extends BaseEntityBlock {
@@ -102,7 +106,15 @@ public class TardisBlock extends BaseEntityBlock {
                 if (player instanceof ServerPlayer serverPlayer) {
                     DWMCriteria.FIND_TARDIS.trigger(serverPlayer);
                 }
-                InteractionResult result = tardisBlockEntity.toggleDoor();
+                DoorLeafLogic.Aim aim = DoorAimLogic.exterior(
+                        player.getEyePosition(),
+                        hit.getLocation(),
+                        pos,
+                        state.getValue(FACING_ROTATION),
+                        Objects.requireNonNullElse(
+                                TardisLogic.getVariant(tardisBlockEntity.getTardisId()),
+                                TardisChameleonVariant.TT_CAPSULE));
+                InteractionResult result = tardisBlockEntity.toggleDoor(aim);
                 tardisBlockEntity.setChanged();
                 if (result == InteractionResult.FAIL
                         && TardisLogic.areDoorsLocked(tardisBlockEntity.getTardisId())) {

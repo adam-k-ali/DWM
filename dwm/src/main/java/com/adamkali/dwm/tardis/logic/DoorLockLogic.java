@@ -21,9 +21,10 @@ public final class DoorLockLogic {
         return model != null && model.doorsLocked;
     }
 
-    /** True when doors are fully shut ({@code !isOpen} and swing at rest). */
+    /** True when both leaves are fully shut and at rest. */
     public static boolean areDoorsClosed(@Nullable TardisDoorState doorState) {
-        return doorState != null && !doorState.isOpen && doorState.doorSwing <= 0.0f;
+        return doorState != null && !doorState.isOpen && doorState.doorSwing <= 0.0f
+                && !doorState.rightOpen && doorState.rightDoorSwing <= 0.0f;
     }
 
     public static boolean canToggleLock(@Nullable TardisDataModel model) {
