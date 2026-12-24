@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import com.adamkali.dwm.render.chalkboard.ChalkTextures;
 import net.minecraft.core.BlockPos;
 
 /**
@@ -72,6 +73,15 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
                 ClientGameTestSupport.screenshot(context, shot.name());
             }
             ClientGameTestSupport.toggleHud(context);
+            if (context.computeOnClient(client -> ChalkTextures.size()) == 0) {
+                throw new AssertionError("The room's chalkboard was never drawn, so leaving the world proves nothing");
+            }
+        }
+        // Leaving the world must free the board's texture on the render thread.
+        context.waitTicks(2);
+        int leaked = context.computeOnClient(client -> ChalkTextures.size());
+        if (leaked != 0) {
+            throw new AssertionError(leaked + " chalkboard texture(s) left after leaving the world");
         }
     }
 }
