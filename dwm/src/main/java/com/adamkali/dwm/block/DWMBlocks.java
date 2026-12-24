@@ -240,6 +240,25 @@ public class DWMBlocks {
     public static final Block TOYOTA_BENCH = register(
             settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
             DWMBlockSettings.toyotaDecor(0), "toyota_bench");
+    // Series 7 hallways: doorway frame and rib, angled walls, ceiling, floor and the panel that seals a doorway.
+    public static final Block TOYOTA_HALL_DOOR_FRAME = register(
+            settings -> new ToyotaHallFrameBlock(settings, ToyotaHallShapes.DOOR_FRAME_FRONT),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_door_frame");
+    public static final Block TOYOTA_HALL_RIB = register(
+            settings -> new ToyotaHallFrameBlock(settings, ToyotaHallShapes.RIB_FRONT),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_rib");
+    public static final Block TOYOTA_HALL_WALL = register(
+            ToyotaHallWallBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_hall_wall");
+    public static final Block TOYOTA_HALL_WALL_LAMP = register(
+            ToyotaHallWallBlock::new, DWMBlockSettings.toyotaDecor(0).lightLevel(ToyotaHallWallBlock::lampLight), "toyota_hall_wall_lamp");
+    public static final Block TOYOTA_HALL_WALL_PIPES = register(
+            ToyotaHallPipeWallBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_hall_wall_pipes");
+    /** A 5 px deep panel, but a full block to collide with: corridor doorway plugs have to be full cubes. */
+    public static final Block TOYOTA_HALL_BULKHEAD = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_bulkhead");
+    public static final Block TOYOTA_HALL_CEILING = BlockDefinitions.register("toyota_hall_ceiling");
+    public static final Block TOYOTA_HALL_FLOOR = BlockDefinitions.register("toyota_hall_floor");
 
     public static final Block TIME_ROTOR_COLUMN = register(
             TimeRotorColumnBlock::new,
@@ -894,6 +913,14 @@ public class DWMBlocks {
             content.accept(TOYOTA_ARCH_RIB_TOP);
             content.accept(TOYOTA_DOOR_FRAME);
             content.accept(TOYOTA_BENCH);
+            content.accept(TOYOTA_HALL_DOOR_FRAME);
+            content.accept(TOYOTA_HALL_RIB);
+            content.accept(TOYOTA_HALL_WALL);
+            content.accept(TOYOTA_HALL_WALL_LAMP);
+            content.accept(TOYOTA_HALL_WALL_PIPES);
+            content.accept(TOYOTA_HALL_BULKHEAD);
+            content.accept(TOYOTA_HALL_CEILING);
+            content.accept(TOYOTA_HALL_FLOOR);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

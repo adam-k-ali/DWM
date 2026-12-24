@@ -1,0 +1,332 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "row": "0"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "0",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "0",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "1"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "2"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "2",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "2",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "row": "3"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "0"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "0",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "0",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "1"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "2"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "2",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "2",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "row": "3"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "0"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "0",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "0",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "1"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "2"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "2",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "2",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "row": "3"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "0"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "0",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "0",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_0_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "1"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "2"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "2",
+        "left": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "2",
+        "right": "true"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_2_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "row": "3"
+      },
+      "apply": {
+        "model": "dwm:block/toyota_hall_wall_pipes_3",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -206,6 +206,14 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.TOYOTA_ARCH_RIB_TOP);
         dropSelf(DWMBlocks.TOYOTA_DOOR_FRAME);
         dropSelf(DWMBlocks.TOYOTA_BENCH);
+        dropSelf(DWMBlocks.TOYOTA_HALL_DOOR_FRAME);
+        dropSelf(DWMBlocks.TOYOTA_HALL_RIB);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL_LAMP);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL_PIPES);
+        dropSelf(DWMBlocks.TOYOTA_HALL_BULKHEAD);
+        dropSelf(DWMBlocks.TOYOTA_HALL_CEILING);
+        dropSelf(DWMBlocks.TOYOTA_HALL_FLOOR);
         dropSelf(DWMBlocks.TOYOTA_WALL_PANEL);
         dropSelf(DWMBlocks.TOYOTA_COPPER_TRIM);
         dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE);

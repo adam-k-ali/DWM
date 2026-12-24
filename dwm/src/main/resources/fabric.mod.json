@@ -71,6 +71,7 @@
       "com.adamkali.dwm.gametest.DalekPopulationGameTests",
       "com.adamkali.dwm.gametest.CybermanGameTests",
       "com.adamkali.dwm.gametest.TardisGlobeGameTests",
+      "com.adamkali.dwm.gametest.ToyotaHallGameTests",
       "com.adamkali.dwm.network.ChameleonGameTests"
     ]
   },
