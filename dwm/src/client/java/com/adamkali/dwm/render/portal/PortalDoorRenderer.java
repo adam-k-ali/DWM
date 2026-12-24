@@ -2,6 +2,7 @@ package com.adamkali.dwm.render.portal;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.config.DWMConfig;
+import com.adamkali.dwm.render.vortex.VortexRenderer;
 import com.adamkali.dwm.tardis.data.model.PortalAperture;
 import com.adamkali.dwm.tardis.data.model.TardisDoorState;
 import com.adamkali.dwm.tardis.interior.TardisPortalGate;
@@ -104,10 +105,11 @@ public final class PortalDoorRenderer {
     private PortalDoorRenderer() {
     }
 
-    /** Touch the pipeline field so {@link RenderPipelines#register} runs before shader compile. */
+    /** Touch the pipeline fields so {@link RenderPipelines#register} runs before shader compile. */
     public static void ensurePipelineRegistered() {
-        if (PORTAL_COMPOSITE_PIPELINE == null || PORTAL_SCREEN_COMPOSITE_PIPELINE == null) {
-            throw new IllegalStateException("Portal composite pipeline failed to register");
+        if (PORTAL_COMPOSITE_PIPELINE == null || PORTAL_SCREEN_COMPOSITE_PIPELINE == null
+                || VortexRenderer.VORTEX_PIPELINE == null) {
+            throw new IllegalStateException("Portal pipeline failed to register");
         }
     }
 

@@ -649,6 +649,22 @@ public final class TardisTravelService {
     }
 
     /**
+     * True while the exterior shell is out of the world: from its removal part-way through
+     * dematerialisation until materialisation places it at the destination.
+     */
+    public static boolean isInVortex(@Nullable UUID tardisId, @Nullable TardisDataModel model) {
+        if (tardisId == null || model == null) {
+            return false;
+        }
+        return switch (model.getTravelPhase()) {
+            case IN_FLIGHT -> true;
+            // Not derived from travelPhaseTicks: those are still 0 before the first dematerialising tick.
+            case DEMATERIALISING -> SHELL_REMOVED.contains(tardisId);
+            case MATERIALISING, IDLE -> false;
+        };
+    }
+
+    /**
      * Advances dematerialising countdown toward {@link TardisTravelPhase#IN_FLIGHT}.
      * Package-visible for unit tests without a full server tick loop.
      *
@@ -735,6 +751,7 @@ public final class TardisTravelService {
             boolean enteredFlight = advanceDematerialisingHold(model);
             if (enteredFlight) {
                 SHELL_REMOVED.remove(tardisId);
+                PortalStreamSyncService.setMetaChanged(tardisId);
                 if (consumeSummonPending(tardisId)) {
                     ServerLevel destinationWorld = getDestinationWorld(server, model);
                     BlockPos landing = new BlockPos(
@@ -933,9 +950,9 @@ public final class TardisTravelService {
             if (!(exteriorWorld.getBlockEntity(pos) instanceof TardisBlockEntity)) {
                 placeShell(exteriorWorld, pos, snapshot);
                 SotoExteriorIndex.register(tardisId, model);
-                PortalStreamSyncService.setMetaChanged(tardisId);
             }
         }
+        PortalStreamSyncService.setMetaChanged(tardisId);
         model.clearTravelDestinationSnapshot();
         model.travelPhaseTicks = 0;
         model.setTravelPhase(TardisTravelPhase.IDLE);

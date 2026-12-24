@@ -17,6 +17,7 @@ import com.adamkali.dwm.tardis.data.model.TardisDoorState;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
+import com.adamkali.dwm.tardis.logic.TardisTravelService;
 import com.adamkali.dwm.tardis.soto.SotoExteriorIndex;
 import com.adamkali.dwm.tardis.soto.SotoExteriorSampler;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -204,6 +205,9 @@ public final class PortalStreamSyncService {
         ViewerKey viewerKey = new ViewerKey(kind, tardisId, player.getUUID());
         sendMeta(player, ctx);
         META_SENT.add(viewerKey);
+        if (ctx.isStreamPaused()) {
+            return true;
+        }
         Set<Long> alreadySent = SENT_CHUNKS.get(viewerKey);
         boolean alreadyStreaming = alreadySent != null && !alreadySent.isEmpty();
         if (alreadyStreaming) {
@@ -328,6 +332,10 @@ public final class PortalStreamSyncService {
             LEAVE_GRACE.remove(streamKey);
             SceneContext ctx = resolveScene(server, kind, tardisId);
             if (ctx == null) {
+                continue;
+            }
+            if (ctx.isStreamPaused()) {
+                pauseViewers(viewers, ctx);
                 continue;
             }
             keepAlive(ctx);
@@ -474,8 +482,8 @@ public final class PortalStreamSyncService {
         return previous != null && !previous.equals(current);
     }
 
-    /** Drops everything the viewer holds for a scene that moved (new dimension or origin). */
-    private static void resetViewerForNewEpoch(ServerPlayer player, SceneContext ctx, ViewerKey key, Set<Long> sent) {
+    /** Drops everything the viewer holds for a scene that moved (new dimension or origin) or left the world. */
+    private static void resetViewerScene(ServerPlayer player, SceneContext ctx, ViewerKey key, Set<Long> sent) {
         for (long packed : Set.copyOf(sent)) {
             ServerPlayNetworking.send(player, new UnloadPortalChunkS2CPayload(
                     ctx.kind(), ctx.tardisId(), ChunkPos.getX(packed), ChunkPos.getZ(packed)
@@ -539,6 +547,24 @@ public final class PortalStreamSyncService {
         PortalStreamPerfStats.noteMetaPacket();
     }
 
+    /**
+     * Drops the departed site from every viewer once. The meta goes first so the client already shows the
+     * vortex when its chunks disappear, and so a viewer who joins mid-flight gets one without any chunks.
+     */
+    private static void pauseViewers(Set<ServerPlayer> viewers, SceneContext ctx) {
+        for (ServerPlayer viewer : viewers) {
+            ViewerKey key = new ViewerKey(ctx.kind(), ctx.tardisId(), viewer.getUUID());
+            Set<Long> sent = SENT_CHUNKS.get(key);
+            boolean holdsScene = sent != null && !sent.isEmpty();
+            if (claimMetaSend(META_SENT, key) || holdsScene) {
+                sendMeta(viewer, ctx);
+            }
+            if (holdsScene) {
+                resetViewerScene(viewer, ctx, key, sent);
+            }
+        }
+    }
+
     private static void sendViewerChunks(
             ServerPlayer player,
             SceneContext ctx,
@@ -553,7 +579,7 @@ public final class PortalStreamSyncService {
         Set<Long> sent = SENT_CHUNKS.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet());
         SceneEpoch epoch = new SceneEpoch(ctx.world().dimension(), ctx.footprintOrigin());
         if (epochChanged(VIEWER_EPOCHS.get(key), epoch)) {
-            resetViewerForNewEpoch(player, ctx, key, sent);
+            resetViewerScene(player, ctx, key, sent);
         }
         VIEWER_EPOCHS.put(key, epoch);
         int[] bounds = ctx.chunkBounds(player);
@@ -689,7 +715,8 @@ public final class PortalStreamSyncService {
         TardisChameleonVariant variant =
                 model.variant == null ? TardisChameleonVariant.TT_CAPSULE : model.variant;
         PortalShellState shell = new PortalShellState(
-                variant, doorState.doorSwing, doorState.isOpen, model.exteriorRotation
+                variant, doorState.doorSwing, doorState.isOpen, model.exteriorRotation,
+                TardisTravelService.isInVortex(tardisId, model)
         );
 
         if (kind == PortalStreamKind.SOTO) {
@@ -736,6 +763,14 @@ public final class PortalStreamSyncService {
             PortalShellState shell,
             PortalAtmosphere atmosphere
     ) {
+        /**
+         * In the vortex the doors show no exterior, so the departed site is neither kept loaded nor sampled.
+         * The flag still travels in the meta; chunks resume once the shell lands.
+         */
+        boolean isStreamPaused() {
+            return kind == PortalStreamKind.SOTO && shell.inVortex();
+        }
+
         int[] chunkBounds(ServerPlayer viewer) {
             if (kind == PortalStreamKind.SOTO) {
                 return SotoExteriorSampler.streamChunkBounds(anchorPos, PortalSampler.sotoStreamRadiusChunks(viewer));
