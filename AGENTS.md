@@ -94,7 +94,7 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
     | Category | Tests | Run when you change |
     | --- | --- | --- |
     | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor, TimeRotorColumn | TARDIS exterior/variant models, globes, monitors, time rotor column |
-    | `portal` | TardisBotiPortal, TardisSotoPortal, TardisSotoRelocate, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
+    | `portal` | TardisBotiPortal, TardisSotoPortal, TardisSotoRelocate, TardisVortexPortal, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
     | `entities` | Entities | mob models/renderers |
     | `worldgen` | DalekOutpost, DalekTrench, SkaroFlora, ThalSettlement | structures, flora, settlements |
     | `items-ui` | Chalkboard, FieldGuide, SonicHud, LaserGun, ConsoleAndSuit, Series7Console | HUD, screens, item models, JSON-model meshes |

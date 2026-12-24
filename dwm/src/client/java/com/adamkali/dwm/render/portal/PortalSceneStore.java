@@ -9,6 +9,7 @@ import com.adamkali.dwm.network.SyncPortalMetaS2CPayload;
 import com.adamkali.dwm.network.UnloadPortalChunkS2CPayload;
 import com.adamkali.dwm.render.soto.ghost.SotoGhostExterior;
 import com.adamkali.dwm.render.soto.ghost.SotoGhostMeshCache;
+import com.adamkali.dwm.render.vortex.VortexPortalGate;
 import com.adamkali.dwm.tardis.portal.PortalAtmosphere;
 import com.adamkali.dwm.tardis.portal.PortalShellState;
 import com.adamkali.dwm.tardis.portal.PortalStreamKind;
@@ -135,7 +136,12 @@ public final class PortalSceneStore {
         }
         SceneKey key = new SceneKey(kind, tardisId);
         // Already have a live stream — incremental tick sync keeps it fresh.
-        if (META.containsKey(key)) {
+        MetaEntry meta = META.get(key);
+        if (meta != null) {
+            // In the vortex there is no exterior to stream; the meta alone is the whole scene.
+            if (kind == PortalStreamKind.SOTO && meta.shell().inVortex()) {
+                return;
+            }
             SotoGhostExterior ghost = SotoGhostExterior.get(kind, tardisId);
             if (ghost != null && ghost.chunkCount() > 0) {
                 return;
@@ -162,6 +168,9 @@ public final class PortalSceneStore {
         META.remove(key);
         LAST_REQUEST_MS.remove(key);
         SotoGhostExterior.invalidate(kind, tardisId);
+        if (kind == PortalStreamKind.SOTO) {
+            VortexPortalGate.clear(tardisId);
+        }
         PortalFrameCache.markDirty(kind, tardisId);
     }
 
@@ -169,6 +178,7 @@ public final class PortalSceneStore {
         META.clear();
         LAST_REQUEST_MS.clear();
         SotoGhostExterior.invalidateAll();
+        VortexPortalGate.clearAll();
         PortalFrameCache.markAllDirty();
     }
 
