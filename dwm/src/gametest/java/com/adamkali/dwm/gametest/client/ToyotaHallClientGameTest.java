@@ -67,7 +67,7 @@ public class ToyotaHallClientGameTest implements FabricClientGameTest {
                 var inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
                 List<Block> blocks = List.of(DWMBlocks.TOYOTA_HALL_DOOR_FRAME, DWMBlocks.TOYOTA_HALL_RIB, DWMBlocks.TOYOTA_HALL_WALL,
                         DWMBlocks.TOYOTA_HALL_WALL_LAMP, DWMBlocks.TOYOTA_HALL_WALL_PIPES, DWMBlocks.TOYOTA_HALL_BULKHEAD,
-                        DWMBlocks.TOYOTA_HALL_CEILING, DWMBlocks.TOYOTA_HALL_FLOOR);
+                        DWMBlocks.TOYOTA_HALL_CEILING, DWMBlocks.TOYOTA_FLOOR_PLATE);
                 for (int slot = 0; slot < blocks.size(); slot++) {
                     inventory.setItem(slot, new ItemStack(blocks.get(slot)));
                 }
@@ -93,7 +93,7 @@ public class ToyotaHallClientGameTest implements FabricClientGameTest {
                     : inCell < 4 ? DWMBlocks.TOYOTA_HALL_WALL_PIPES : DWMBlocks.TOYOTA_HALL_WALL;
             for (int column = 1; column <= 6; column++) {
                 BlockPos floor = origin.relative(along, step).relative(across, column).below();
-                level.setBlock(floor, DWMBlocks.TOYOTA_HALL_FLOOR.defaultBlockState(), 2);
+                level.setBlock(floor, DWMBlocks.TOYOTA_FLOOR_PLATE.defaultBlockState(), 2);
                 boolean edge = column == 1 || column == 6;
                 // Column 1 is on the viewer's right when columns run left; a frame facing back swaps the sides again.
                 boolean onLeft = (column == 1) != columnsRunLeft != hugsStart;

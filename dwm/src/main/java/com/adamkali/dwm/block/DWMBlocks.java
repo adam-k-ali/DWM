@@ -240,7 +240,7 @@ public class DWMBlocks {
     public static final Block TOYOTA_BENCH = register(
             settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
             DWMBlockSettings.toyotaDecor(0), "toyota_bench");
-    // Series 7 hallways: doorway frame and rib, angled walls, ceiling, floor and the panel that seals a doorway.
+    // Series 7 hallways: doorway frame and rib, angled walls, ceiling and the panel that seals a doorway. The floor is TOYOTA_FLOOR_PLATE.
     public static final Block TOYOTA_HALL_DOOR_FRAME = register(
             settings -> new ToyotaHallFrameBlock(settings, ToyotaHallShapes.DOOR_FRAME_FRONT),
             DWMBlockSettings.toyotaDecor(0), "toyota_hall_door_frame");
@@ -258,7 +258,6 @@ public class DWMBlocks {
             settings -> new TardisDecorBlock(settings, Shapes.block()),
             DWMBlockSettings.toyotaDecor(0), "toyota_hall_bulkhead");
     public static final Block TOYOTA_HALL_CEILING = BlockDefinitions.register("toyota_hall_ceiling");
-    public static final Block TOYOTA_HALL_FLOOR = BlockDefinitions.register("toyota_hall_floor");
 
     public static final Block TIME_ROTOR_COLUMN = register(
             TimeRotorColumnBlock::new,
@@ -920,7 +919,6 @@ public class DWMBlocks {
             content.accept(TOYOTA_HALL_WALL_PIPES);
             content.accept(TOYOTA_HALL_BULKHEAD);
             content.accept(TOYOTA_HALL_CEILING);
-            content.accept(TOYOTA_HALL_FLOOR);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);

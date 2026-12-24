@@ -10,7 +10,7 @@ Let players build the hallways and doorways of the Series 7 (Toyota) TARDIS: ang
 - Light it, run pipes along it, or seal a doorway.
 
 ## Implemented Now
-Eight blocks in Building Blocks. All drop themselves and are mined with a pickaxe.
+Seven blocks in Building Blocks. All drop themselves and are mined with a pickaxe.
 
 | Block | Notes |
 | --- | --- |
@@ -20,8 +20,9 @@ Eight blocks in Building Blocks. All drop themselves and are mined with a pickax
 | `toyota_hall_door_frame` | Half a doorway frame, punched with holes, 8 px deep |
 | `toyota_hall_rib` | Half a plain frame, 6 px deep |
 | `toyota_hall_ceiling` | Full block that hangs 2 px into the hallway |
-| `toyota_hall_floor` | Full cube with 1 px seams |
 | `toyota_hall_bulkhead` | Panel 5 px deep that seals a doorway; collides as a full block |
+
+The floor is the existing `toyota_floor_plate` (with stairs and slab), shared with the Toyota console room: slate metal with 1 px seams. `toyota_floor_grille` has a matching rim.
 
 ## How It Works In-Game
 1. **Walls:** face the wall's position and stack four blocks. Each one takes the next row from the wall below it. The three wall types can be mixed.
@@ -42,4 +43,4 @@ A typical 8-block stretch is door frame, two walls, rib, rib, two walls, door fr
 - Toyota corridor pieces for the ARS, with the bulkhead as an allowed doorway plug.
 
 ## Assets
-- `tools/toyota_hall/gen_assets.py` writes the textures, models, blockstates and item definitions (the floor's model comes from datagen). It and `ToyotaHallShapes` hold the same two cross-section profiles; change both together.
+- `tools/toyota_hall/gen_assets.py` writes the textures, models, blockstates and item definitions, and the `toyota_floor_plate` texture. It and `ToyotaHallShapes` hold the same two cross-section profiles; change both together.

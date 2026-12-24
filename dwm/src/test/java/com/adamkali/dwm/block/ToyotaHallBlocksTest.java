@@ -30,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The Toyota hallway blocks: angled walls (four rows), half frames (twelve parts) and the bulkhead. */
 class ToyotaHallBlocksTest {
     private static final Path ASSETS = Path.of("src/client/resources/assets/dwm");
-    private static final Path GENERATED = Path.of("src/main/generated/assets/dwm");
     private static Map<String, Block> blocks;
 
     @BeforeAll
@@ -209,10 +208,10 @@ class ToyotaHallBlocksTest {
 
     @Test
     void everyBlockHasAnItem() throws IOException {
-        for (String id : Stream.concat(blocks.keySet().stream(), Stream.of("toyota_hall_ceiling", "toyota_hall_floor")).toList()) {
+        for (String id : Stream.concat(blocks.keySet().stream(), Stream.of("toyota_hall_ceiling")).toList()) {
             String model = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model").get("model").getAsString();
             Path file = Path.of("models", model.substring("dwm:".length()) + ".json");
-            assertTrue(Files.isRegularFile(ASSETS.resolve(file)) || Files.isRegularFile(GENERATED.resolve(file)), id + ": " + model);
+            assertTrue(Files.isRegularFile(ASSETS.resolve(file)), id + ": " + model);
         }
     }
 

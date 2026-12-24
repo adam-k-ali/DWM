@@ -66,11 +66,11 @@ def textures():
     for y in range(16):
         for x in range(16):
             pipe.putpixel((x, y), rgb(["#556275", "#7d8ca0", "#8a99ac", "#647387"][y % 4]))
+    floor.save(ASSETS / "textures/block/toyota_floor_plate.png")  # shared with the console room: plate, stairs, slab, grille sides
     return {
         "wall": brushed(wall, 3),
         "frame": brushed(["#5b697c", "#617084", "#576478"], 5, False),
         "frame_lip": brushed(["#7d8ca0", "#8a99ac", "#728195"], 7),
-        "floor": floor,
         "ceiling": brushed(["#3b4757", "#404c5d", "#374352"], 13),
         "bulkhead": bulkhead,
         "pipe": pipe,
@@ -446,8 +446,7 @@ def main():
 
     write("models/block/toyota_hall_ceiling.json", model(ceiling()))
     write("blockstates/toyota_hall_ceiling.json", {"variants": {"": {"model": "dwm:block/toyota_hall_ceiling"}}})
-    for name in ("ceiling", "floor"):  # the floor's model and blockstate come from datagen
-        write(f"items/toyota_hall_{name}.json", {"model": {"type": "minecraft:model", "model": f"dwm:block/toyota_hall_{name}"}})
+    write("items/toyota_hall_ceiling.json", {"model": {"type": "minecraft:model", "model": "dwm:block/toyota_hall_ceiling"}})
 
     every = ["north", "south", "west", "east", "up", "down"]
     # Sits behind the frame's lip (z 10), so the lip still shows round a sealed doorway.

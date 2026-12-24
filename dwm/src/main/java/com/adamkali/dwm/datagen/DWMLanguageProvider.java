@@ -511,7 +511,6 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_WALL_PIPES, "Toyota Hall Wall Pipes");
         addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_BULKHEAD, "Toyota Hall Bulkhead");
         addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_CEILING, "Toyota Hall Ceiling");
-        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_FLOOR, "Toyota Hall Floor");
         addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");
         addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE, "Toyota Floor Plate");
