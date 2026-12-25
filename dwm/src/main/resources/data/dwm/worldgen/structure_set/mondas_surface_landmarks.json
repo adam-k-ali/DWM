@@ -2,10 +2,14 @@
   "structures": [
     {
       "structure": "dwm:mondas_homestead",
-      "weight": 3
+      "weight": 9
     },
     {
       "structure": "dwm:cyberman_post",
+      "weight": 3
+    },
+    {
+      "structure": "dwm:conversion_facility",
       "weight": 1
     }
   ],

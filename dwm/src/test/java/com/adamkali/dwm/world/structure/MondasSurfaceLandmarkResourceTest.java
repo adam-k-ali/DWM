@@ -72,21 +72,22 @@ class MondasSurfaceLandmarkResourceTest {
         }
     }
 
-    /** One set for both, so a homestead and a post never end up on top of each other. */
+    /** One set for all, so no two of their buildings ever end up on top of each other. */
     @Test
-    void homesteadsAreCommonerThanPostsAndShareOneSet() throws IOException {
+    void homesteadsAreCommonerThanPostsAndFacilitiesAreRarest() throws IOException {
         JSONObject set = read("worldgen/structure_set/mondas_surface_landmarks");
         Map<String, Integer> weights = new java.util.HashMap<>();
         for (Object entry : set.getJSONArray("structures")) {
             weights.put(((JSONObject) entry).getString("structure"), ((JSONObject) entry).getInt("weight"));
         }
-        assertEquals(Set.of("dwm:" + HOMESTEAD, "dwm:" + POST), weights.keySet());
+        assertEquals(Set.of("dwm:" + HOMESTEAD, "dwm:" + POST, "dwm:conversion_facility"), weights.keySet());
         assertTrue(weights.get("dwm:" + HOMESTEAD) > weights.get("dwm:" + POST));
+        assertTrue(weights.get("dwm:" + POST) > weights.get("dwm:conversion_facility"));
 
         JSONObject placement = set.getJSONObject("placement");
         JSONObject refuges = read("worldgen/structure_set/mondasian_refuge").getJSONObject("placement");
         assertTrue(placement.getInt("spacing") < refuges.getInt("spacing"), "homesteads are common, refuges are rare");
-        assertTrue(placement.getInt("separation") >= 4, "the largest template spans two chunks");
+        assertTrue(placement.getInt("separation") >= 6, "a conversion facility reaches six chunks from its entrance");
         Set<Integer> salts = new HashSet<>();
         try (var files = Files.list(SETS)) {
             for (Path file : files.toList()) {
