@@ -36,6 +36,7 @@
       "com.adamkali.dwm.gametest.AshWoodFamilyGameTests",
       "com.adamkali.dwm.gametest.DarkAshWoodFamilyGameTests",
       "com.adamkali.dwm.gametest.CardinalWoodFamilyGameTests",
+      "com.adamkali.dwm.gametest.FrostwoodFamilyGameTests",
       "com.adamkali.dwm.gametest.GallifreyPlantsGameTests",
       "com.adamkali.dwm.gametest.SkaroPlantsGameTests",
       "com.adamkali.dwm.gametest.AzbantiumGameTests",

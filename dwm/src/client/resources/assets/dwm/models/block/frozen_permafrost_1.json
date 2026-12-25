@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "dwm:block/frozen_permafrost_top_1",
+    "side": "dwm:block/frozen_permafrost_side_1",
+    "bottom": "dwm:block/permafrost"
+  }
+}

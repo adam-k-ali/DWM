@@ -306,6 +306,7 @@ tasks.register("pruneDatagenItemModels") {
             if (f.name.contains("gallifrey")
                     || f.name.contains("ash")
                     || f.name.contains("cardinal")
+                    || f.name.contains("frostwood")
                     || f.name.contains("citadel")
                     || f.name.contains("orange_sand")
                     || f.name.contains("petrified")

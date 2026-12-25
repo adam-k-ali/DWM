@@ -8,5 +8,7 @@ public enum WoodFamilyFeature {
     CUSTOM_DOOR_MODEL,
     TRAPDOOR,
     /** Trapdoor uses hand-authored block JSON geometry instead of vanilla {@code template_orientable_trapdoor_*} parents. */
-    CUSTOM_TRAPDOOR_MODEL
+    CUSTOM_TRAPDOOR_MODEL,
+    /** Bare trees: no leaves block is registered, so {@link WoodFamilyBlocks#leaves()} is null. */
+    LEAFLESS
 }

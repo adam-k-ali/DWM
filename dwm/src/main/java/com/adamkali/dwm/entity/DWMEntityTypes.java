@@ -28,6 +28,7 @@ public final class DWMEntityTypes {
     public static EntityType<Boat> ASH_BOAT;
     public static EntityType<Boat> DARK_ASH_BOAT;
     public static EntityType<Boat> CARDINAL_BOAT;
+    public static EntityType<Boat> FROSTWOOD_BOAT;
     public static EntityType<TardisSeatEntity> TARDIS_SEAT;
     public static EntityType<ConsoleControlInteractionEntity> CONSOLE_CONTROL;
     public static EntityType<BroakirEntity> BROAKIR;
@@ -57,6 +58,7 @@ public final class DWMEntityTypes {
         ASH_BOAT = DWMBlocks.ASH.boatEntity();
         DARK_ASH_BOAT = DWMBlocks.DARK_ASH.boatEntity();
         CARDINAL_BOAT = DWMBlocks.CARDINAL.boatEntity();
+        FROSTWOOD_BOAT = DWMBlocks.FROSTWOOD.boatEntity();
         TARDIS_SEAT = registerSeat();
         CONSOLE_CONTROL = registerConsoleControl();
         BROAKIR = registerBroakir();
