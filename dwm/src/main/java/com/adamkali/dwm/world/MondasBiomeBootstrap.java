@@ -41,8 +41,15 @@ public final class MondasBiomeBootstrap {
             HolderGetter<PlacedFeature> features,
             HolderGetter<ConfiguredWorldCarver<?>> carvers
     ) {
-        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS, frozenBiome(basicGeneration(features, carvers), frostbacks()));
-        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD, frozenBiome(basicGeneration(features, carvers), frostbacks()));
+        BiomeGenerationSettings.Builder frostPlains = basicGeneration(features, carvers);
+        frostPlains.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.RIMEBLOOM_PATCH);
+        frostPlains.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.FROST_LICHEN_PATCH);
+        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS, frozenBiome(frostPlains, frostbacks()));
+
+        BiomeGenerationSettings.Builder frostwood = basicGeneration(features, carvers);
+        frostwood.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.FROSTWOOD_TREES);
+        frostwood.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.RIMEBLOOM_PATCH);
+        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD, frozenBiome(frostwood, frostbacks()));
 
         BiomeGenerationSettings.Builder machineFields = basicGeneration(features, carvers);
         machineFields.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_STEEL_DEBRIS);
@@ -51,6 +58,7 @@ public final class MondasBiomeBootstrap {
         BiomeGenerationSettings.Builder caverns = basicGeneration(features, carvers);
         caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_THERMAL_MOSS_PATCH);
         caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_THERMAL_POOL);
+        caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.VENTCAP_PATCH);
         registerable.register(
                 DWMBiomeKeys.MONDAS_THERMAL_CAVERNS,
                 biome(WARM, THERMAL_WATER, THERMAL_WATER_FOG, caverns, lanternmoths())

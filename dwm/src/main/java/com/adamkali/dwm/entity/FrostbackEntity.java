@@ -1,6 +1,7 @@
 package com.adamkali.dwm.entity;
 
 import com.adamkali.dwm.DWMReference;
+import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.entity.definition.EntityDefinitions;
 import com.adamkali.dwm.sound.DWMSounds;
 import net.minecraft.core.BlockPos;
@@ -22,8 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Woolly herd animal of the Mondas surface. It bolts from Cybermen as far off as they can see a player, so a
- * running herd gives a patrol away. Not breedable until frost lichen exists (DWM-084); calves come with wild
- * herds and from using the spawn egg on an adult.
+ * running herd gives a patrol away. Bred with frost lichen, which grows where the herds live.
  */
 public class FrostbackEntity extends Animal {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "frostback");
@@ -57,7 +57,7 @@ public class FrostbackEntity extends Animal {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return false;
+        return stack.is(DWMBlocks.FROST_LICHEN.asItem());
     }
 
     @Override

@@ -14,6 +14,30 @@
         }
       ],
       "rolls": 1.0
+    },
+    {
+      "conditions": [
+        {
+          "chances": [
+            0.1,
+            0.125,
+            0.15,
+            0.2
+          ],
+          "condition": "minecraft:table_bonus",
+          "enchantment": "minecraft:fortune"
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dwm:frostwood_sapling"
+        }
+      ],
+      "rolls": 1.0
     }
   ]
 }

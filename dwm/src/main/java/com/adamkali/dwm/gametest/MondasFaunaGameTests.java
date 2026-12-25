@@ -9,12 +9,19 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
 
 /** Frostback and Lanternmoth. {@code MondasFaunaClientGameTest} checks that they really spawn on Mondas. */
 public class MondasFaunaGameTests {
@@ -103,6 +110,22 @@ public class MondasFaunaGameTests {
         calf.setBaby(false);
         context.assertTrue(calf.getBbHeight() == adult.getBbHeight(), "A grown calf should have the adult hitbox");
         context.succeed();
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 300)
+    public void frostbacksBreedWithFrostLichen(GameTestHelper context) {
+        FrostbackEntity first = EntityDefinitionGameTestSupport.spawnOnGrass(context, DWMEntityTypes.FROSTBACK);
+        FrostbackEntity second = context.spawn(DWMEntityTypes.FROSTBACK, new BlockPos(6, 2, 4));
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
+        for (FrostbackEntity adult : List.of(first, second)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DWMBlocks.FROST_LICHEN));
+            adult.mobInteract(player, InteractionHand.MAIN_HAND);
+            context.assertTrue(adult.isInLove(), "Frost lichen should put a Frostback in love mode");
+        }
+        AABB area = first.getBoundingBox().inflate(8.0);
+        context.succeedWhen(() -> context.assertTrue(
+                context.getLevel().getEntitiesOfClass(FrostbackEntity.class, area).stream().anyMatch(FrostbackEntity::isBaby),
+                "Waiting for a calf"));
     }
 
     @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 200)
