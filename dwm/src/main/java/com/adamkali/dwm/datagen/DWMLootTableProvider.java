@@ -33,6 +33,13 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 DWMBlocks.GALLIFREY_DIRT
         ));
 
+        dropSelf(DWMBlocks.PERMAFROST);
+        add(DWMBlocks.FROZEN_PERMAFROST, createSingleItemTableWithSilkTouch(
+                DWMBlocks.FROZEN_PERMAFROST,
+                DWMBlocks.PERMAFROST
+        ));
+        dropSelf(DWMBlocks.THERMAL_MOSS);
+
         for (Block block : DWMBlocks.ORANGE_SAND_FAMILY) {
             if (block == DWMBlocks.ORANGE_SANDSTONE_SLAB
                     || block == DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB
@@ -126,6 +133,11 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 @Override
                 public net.minecraft.world.level.storage.loot.LootTable.Builder leavesDrops(Block leaves, Block sapling, float... chances) {
                     return DWMLootTableProvider.this.createLeavesDrops(leaves, sapling, chances);
+                }
+
+                @Override
+                public net.minecraft.world.level.storage.loot.LootTable.Builder doorDrops(Block door) {
+                    return DWMLootTableProvider.this.createDoorTable(door);
                 }
 
                 @Override

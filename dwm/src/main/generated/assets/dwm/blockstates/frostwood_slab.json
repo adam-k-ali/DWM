@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dwm:block/frostwood_slab"
+    },
+    "type=double": {
+      "model": "dwm:block/frostwood_planks"
+    },
+    "type=top": {
+      "model": "dwm:block/frostwood_slab_top"
+    }
+  }
+}

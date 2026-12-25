@@ -22,6 +22,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBuildingBlocks(translationBuilder);
         addGallifreyStoneFamily(translationBuilder);
         addOrangeSandFamily(translationBuilder);
+        addMondasGround(translationBuilder);
         addPetrifiedFamily(translationBuilder);
         addCitadelFamily(translationBuilder);
         addGallifreyPlants(translationBuilder);
@@ -523,6 +524,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE, "Smooth Orange Sandstone");
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE_STAIRS, "Smooth Orange Sandstone Stairs");
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB, "Smooth Orange Sandstone Slab");
+    }
+
+    private static void addMondasGround(TranslationBuilder t) {
+        addBlockAndItem(t, DWMBlocks.PERMAFROST, "Permafrost");
+        addBlockAndItem(t, DWMBlocks.FROZEN_PERMAFROST, "Frozen Permafrost");
+        addBlockAndItem(t, DWMBlocks.THERMAL_MOSS, "Thermal Moss");
     }
 
     private static void addPetrifiedFamily(TranslationBuilder t) {

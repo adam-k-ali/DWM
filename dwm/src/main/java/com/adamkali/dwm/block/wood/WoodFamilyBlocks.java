@@ -9,7 +9,7 @@ public record WoodFamilyBlocks(
         Block wood,
         Block strippedLog,
         Block strippedWood,
-        Block leaves,
+        @Nullable Block leaves,
         Block sapling,
         Block pottedSapling,
         Block stairs,

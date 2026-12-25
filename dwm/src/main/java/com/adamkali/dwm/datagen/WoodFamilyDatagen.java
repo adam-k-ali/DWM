@@ -67,6 +67,8 @@ public final class WoodFamilyDatagen {
 
         LootTable.Builder leavesDrops(net.minecraft.world.level.block.Block leaves, net.minecraft.world.level.block.Block sapling, float... chances);
 
+        LootTable.Builder doorDrops(net.minecraft.world.level.block.Block door);
+
         LootTable.Builder tallDoorDrops(net.minecraft.world.level.block.Block door);
 
         void excludeFromStrictValidation(net.minecraft.world.level.block.Block block);
@@ -88,7 +90,7 @@ public final class WoodFamilyDatagen {
         if (family.has(WoodFamilyFeature.TALL_DOOR)) {
             loot.addDrop(family.requireDoor(), loot.tallDoorDrops(family.requireDoor()));
         } else if (family.has(WoodFamilyFeature.DOOR)) {
-            loot.addDrop(family.requireDoor());
+            loot.addDrop(family.requireDoor(), loot.doorDrops(family.requireDoor()));
         }
         if (family.has(WoodFamilyFeature.TRAPDOOR)) {
             loot.addDrop(family.requireTrapdoor());
@@ -97,7 +99,9 @@ public final class WoodFamilyDatagen {
         loot.addDrop(blocks.hangingSign());
         loot.addDrop(blocks.sapling());
         loot.addPottedPlantDrops(blocks.pottedSapling());
-        loot.addDrop(blocks.leaves(), loot.leavesDrops(blocks.leaves(), blocks.sapling(), saplingDropChance));
+        if (blocks.leaves() != null) {
+            loot.addDrop(blocks.leaves(), loot.leavesDrops(blocks.leaves(), blocks.sapling(), saplingDropChance));
+        }
         loot.excludeFromStrictValidation(blocks.wallSign());
         loot.excludeFromStrictValidation(blocks.wallHangingSign());
     }
@@ -120,7 +124,9 @@ public final class WoodFamilyDatagen {
         lang.addBlockAndItem(blocks.wood(), name + " Wood");
         lang.addBlockAndItem(blocks.strippedLog(), "Stripped " + name + " Log");
         lang.addBlockAndItem(blocks.strippedWood(), "Stripped " + name + " Wood");
-        lang.addBlockAndItem(blocks.leaves(), name + " Leaves");
+        if (blocks.leaves() != null) {
+            lang.addBlockAndItem(blocks.leaves(), name + " Leaves");
+        }
         lang.addBlockAndItem(blocks.sapling(), name + " Sapling");
         lang.addBlockAndItem(blocks.stairs(), name + " Stairs");
         lang.addBlockAndItem(blocks.slab(), name + " Slab");
@@ -179,7 +185,9 @@ public final class WoodFamilyDatagen {
         tags.addToTag(BlockTags.WALL_SIGNS, blocks.wallSign());
         tags.addToTag(BlockTags.CEILING_HANGING_SIGNS, blocks.hangingSign());
         tags.addToTag(BlockTags.WALL_HANGING_SIGNS, blocks.wallHangingSign());
-        tags.addToTag(BlockTags.LEAVES, blocks.leaves());
+        if (blocks.leaves() != null) {
+            tags.addToTag(BlockTags.LEAVES, blocks.leaves());
+        }
         tags.addToTag(com.adamkali.dwm.block.DWMBlockTags.SAPLINGS, blocks.sapling());
         tags.addToTag(BlockTags.FLOWER_POTS, blocks.pottedSapling());
     }

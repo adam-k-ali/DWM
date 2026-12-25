@@ -65,11 +65,14 @@ public final class WoodFamilyRegistrar {
                 settings.log(definition.planksColor(), definition.planksColor()),
                 "stripped_" + id + "_wood"
         );
-        Block leaves = DWMBlocks.registerBlock(
-                props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES, props),
-                settings.leaves(),
-                id + "_leaves"
-        );
+        Block leaves = null;
+        if (!definition.has(WoodFamilyFeature.LEAFLESS)) {
+            leaves = DWMBlocks.registerBlock(
+                    props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES, props),
+                    settings.leaves(),
+                    id + "_leaves"
+            );
+        }
         Block sapling = DWMBlocks.registerBlock(
                 s -> new SaplingBlock(definition.saplingGenerator(), s),
                 settings.sapling(),
@@ -210,7 +213,9 @@ public final class WoodFamilyRegistrar {
         flammable.add(blocks.strippedLog(), 5, 5);
         flammable.add(blocks.wood(), 5, 5);
         flammable.add(blocks.strippedWood(), 5, 5);
-        flammable.add(blocks.leaves(), 30, 60);
+        if (blocks.leaves() != null) {
+            flammable.add(blocks.leaves(), 30, 60);
+        }
         if (blocks.door() != null) {
             flammable.add(blocks.door(), 5, 20);
         }
@@ -233,7 +238,9 @@ public final class WoodFamilyRegistrar {
         });
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.NATURAL_BLOCKS).register(content -> {
             content.accept(blocks.log());
-            content.accept(blocks.leaves());
+            if (blocks.leaves() != null) {
+                content.accept(blocks.leaves());
+            }
             content.accept(blocks.sapling());
         });
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.REDSTONE_BLOCKS).register(content -> {

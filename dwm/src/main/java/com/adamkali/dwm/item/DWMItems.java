@@ -152,6 +152,9 @@ public class DWMItems {
     public static Item CARDINAL_SIGN;
     public static Item CARDINAL_HANGING_SIGN;
     public static Item CARDINAL_BOAT;
+    public static Item FROSTWOOD_SIGN;
+    public static Item FROSTWOOD_HANGING_SIGN;
+    public static Item FROSTWOOD_BOAT;
     public static Item BROAKIR_SPAWN_EGG;
     public static Item FLUTTERWING_SPAWN_EGG;
     public static Item MEWING_DOG_SPAWN_EGG;
@@ -181,6 +184,9 @@ public class DWMItems {
         CARDINAL_SIGN = DWMBlocks.CARDINAL.signItem();
         CARDINAL_HANGING_SIGN = DWMBlocks.CARDINAL.hangingSignItem();
         CARDINAL_BOAT = DWMBlocks.CARDINAL.boatItem();
+        FROSTWOOD_SIGN = DWMBlocks.FROSTWOOD.signItem();
+        FROSTWOOD_HANGING_SIGN = DWMBlocks.FROSTWOOD.hangingSignItem();
+        FROSTWOOD_BOAT = DWMBlocks.FROSTWOOD.boatItem();
 
         BROAKIR_SPAWN_EGG = register(
                 SpawnEggItem::new,
