@@ -15,7 +15,7 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
 
 ## Implemented Now
 - **Dimension (DWM-083):** `dwm:mondas`, reached by TARDIS. The planet locator finds it by itself. Debug: `/execute in dwm:mondas run tp @s ~ 128 ~`.
-  - **Sky:** time never passes. The sun and moon stay below the ground, stars are at full brightness, there are no clouds, and Overworld rain or storms never reach it. This uses dimension attributes, plus one small mixin (`LevelMondasWeatherMixin`) because vanilla has no setting that turns weather off.
+  - **Sky:** time never passes. The sun and moon stay below the ground, stars are at full brightness, there are no clouds, and Overworld rain or storms never reach it. This uses dimension attributes, plus one small mixin (`LevelMondasWeatherMixin`) because vanilla has no setting that turns weather off. The view out through the TARDIS doors shows the same sky.
   - **Light:** the open surface has sky light level 4, as on an Overworld night, but is drawn brighter and in cold blue, so players can walk without a light source. Caves are dark.
   - **Beds:** set the spawn point but can't be slept in, because there is no morning.
   - **Biomes:** the four below. Frost Plains cover most of the planet, including its frozen seas. Machine Fields are the highlands, and Frostwood the damper lowlands.

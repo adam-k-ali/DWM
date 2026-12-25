@@ -1,7 +1,10 @@
 package com.adamkali.dwm.gametest.client;
 
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.config.DWMConfig;
+import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.logic.LandingSiteLogic;
+import com.adamkali.dwm.tardis.portal.PortalStreamKind;
 import com.adamkali.dwm.world.DWMBiomeKeys;
 import com.adamkali.dwm.world.MondasDimensions;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -18,11 +21,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Real Mondas terrain. {@code mondas_sky} looks straight up at noon during an Overworld thunderstorm, so a sun,
  * a moon or missing stars would show. Each surface biome gets an eye-level shot without any light source and an
- * aerial one, and the caverns get one as the player sees them and one with night vision.
+ * aerial one, {@code mondas_from_tardis_door} looks out of a landed TARDIS (that view draws its own sky), and the caverns get one as the player sees them and one with night vision.
  */
 @ClientGameTestCategory(GameTestCategory.WORLDGEN)
 public class MondasDimensionClientGameTest implements FabricClientGameTest {
@@ -58,6 +62,10 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
                 view(context, world, ground.above(30), 0, 30);
                 ClientGameTestSupport.screenshot(context, name + "_aerial");
             }
+
+            BlockPos shell = server.computeOnServer(minecraft -> dryGround(mondas(minecraft), DWMBiomeKeys.MONDAS_FROST_PLAINS))
+                    .above(12);
+            lookOutOfTardis(context, world, shell);
 
             BlockPos ice = server.computeOnServer(minecraft -> frozenLake(mondas(minecraft)));
             view(context, world, ice.above(4), 0, 25);
@@ -141,6 +149,31 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
             }
         }
         throw new AssertionError("No dry " + biome.identifier() + " found");
+    }
+
+    /** A TARDIS on a small pad above the plains, seen from its console room at Overworld noon in a storm. */
+    private static void lookOutOfTardis(ClientGameTestContext context, TestSingleplayerContext world, BlockPos shell) {
+        TestServerContext server = world.getServer();
+        DWMConfig.setBoolean(DWMConfig.ENABLE_DOOR_PORTALS, true);
+        try {
+            server.runCommand("execute in dwm:mondas run forceload add " + (shell.getX() - 48) + " " + (shell.getZ() - 48)
+                    + " " + (shell.getX() + 48) + " " + (shell.getZ() + 48));
+            server.runOnServer(minecraft -> {
+                for (BlockPos pad : BlockPos.betweenClosed(shell.offset(-2, -1, -2), shell.offset(2, -1, 2))) {
+                    mondas(minecraft).setBlock(pad, DWMBlocks.STEEL_PLATING.defaultBlockState(), 3);
+                }
+            });
+            UUID id = ClientGameTestSupport.placeTardisWithOpenDoor(server, MondasDimensions.MONDAS_WORLD_KEY, shell);
+            ClientGameTestSupport.waitForInteriorReady(server, MondasDimensions.MONDAS_WORLD_KEY, shell, id);
+            BlockPos plot = TardisPlotAllocator.plotOrigin(id);
+            server.runCommand(String.format("execute in dwm:tardis run tp @a %.1f %.1f %.1f 180 -10",
+                    plot.getX() + 5.5, plot.getY() + 1.0, plot.getZ() + 3.5));
+            ClientGameTestSupport.waitForPortalRendered(context, PortalStreamKind.SOTO, id);
+            context.waitTicks(SETTLE_TICKS);
+            ClientGameTestSupport.screenshot(context, "mondas_from_tardis_door");
+        } finally {
+            DWMConfig.setBoolean(DWMConfig.ENABLE_DOOR_PORTALS, false);
+        }
     }
 
     private static BlockPos frozenLake(ServerLevel level) {
