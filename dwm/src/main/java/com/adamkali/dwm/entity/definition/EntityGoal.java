@@ -1,5 +1,6 @@
 package com.adamkali.dwm.entity.definition;
 
+import com.adamkali.dwm.entity.CyberMondanEntity;
 import com.adamkali.dwm.entity.DalekCourierGoal;
 import com.adamkali.dwm.entity.DalekEntity;
 import com.adamkali.dwm.entity.DalekFlightGoal;
@@ -8,6 +9,9 @@ import com.adamkali.dwm.entity.DalekPatrolGoal;
 import com.adamkali.dwm.entity.DalekRaiseAlarmGoal;
 import com.adamkali.dwm.entity.DalekTendStationGoal;
 import com.adamkali.dwm.entity.DalekShareTargetGoal;
+import com.adamkali.dwm.entity.SquadAlertGoal;
+import com.adamkali.dwm.entity.SquadFollowGoal;
+import com.adamkali.dwm.entity.SquadMarchGoal;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -95,7 +99,10 @@ public sealed interface EntityGoal {
         DALEK_PATROL("dwm:dalek_patrol", Selector.GOAL),
         DALEK_TEND_STATION("dwm:dalek_tend_station", Selector.GOAL),
         DALEK_COURIER("dwm:dalek_courier", Selector.GOAL),
-        DALEK_RAISE_ALARM("dwm:dalek_raise_alarm", Selector.TARGET);
+        DALEK_RAISE_ALARM("dwm:dalek_raise_alarm", Selector.TARGET),
+        SQUAD_MARCH("dwm:squad_march", Selector.GOAL),
+        SQUAD_FOLLOW("dwm:squad_follow", Selector.GOAL),
+        SQUAD_ALERT("dwm:squad_alert", Selector.TARGET);
 
         public static final StringRepresentable.EnumCodec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
@@ -145,6 +152,9 @@ public sealed interface EntityGoal {
             case DALEK_TEND_STATION -> DalekTendStation.MAP_CODEC;
             case DALEK_COURIER -> DalekCourier.MAP_CODEC;
             case DALEK_RAISE_ALARM -> DalekRaiseAlarm.MAP_CODEC;
+                case SQUAD_MARCH -> SquadMarch.MAP_CODEC;
+                case SQUAD_FOLLOW -> SquadFollow.MAP_CODEC;
+                case SQUAD_ALERT -> SquadAlert.MAP_CODEC;
             };
         }
     }
@@ -646,6 +656,54 @@ public sealed interface EntityGoal {
         @Override
         public Goal create(Mob mob) {
             return new DalekRaiseAlarmGoal(require(mob, DalekEntity.class, kind()), radius, lookoutRadius);
+        }
+    }
+
+    record SquadMarch(double speed) implements EntityGoal {
+        static final MapCodec<SquadMarch> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("speed").forGetter(SquadMarch::speed)
+        ).apply(instance, SquadMarch::new));
+
+        @Override
+        public Kind kind() {
+            return Kind.SQUAD_MARCH;
+        }
+
+        @Override
+        public Goal create(Mob mob) {
+            return new SquadMarchGoal(require(mob, CyberMondanEntity.class, kind()), speed);
+        }
+    }
+
+    record SquadFollow(double speed, double catchUpSpeed) implements EntityGoal {
+        static final MapCodec<SquadFollow> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("speed").forGetter(SquadFollow::speed),
+                Codec.DOUBLE.fieldOf("catch_up_speed").forGetter(SquadFollow::catchUpSpeed)
+        ).apply(instance, SquadFollow::new));
+
+        @Override
+        public Kind kind() {
+            return Kind.SQUAD_FOLLOW;
+        }
+
+        @Override
+        public Goal create(Mob mob) {
+            return new SquadFollowGoal(require(mob, CyberMondanEntity.class, kind()), speed, catchUpSpeed);
+        }
+    }
+
+    record SquadAlert() implements EntityGoal {
+        static final SquadAlert INSTANCE = new SquadAlert();
+        static final MapCodec<SquadAlert> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public Kind kind() {
+            return Kind.SQUAD_ALERT;
+        }
+
+        @Override
+        public Goal create(Mob mob) {
+            return new SquadAlertGoal(require(mob, CyberMondanEntity.class, kind()));
         }
     }
 

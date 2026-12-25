@@ -86,7 +86,7 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
 - **DWM unit tests** (`./dwm/gradlew test`): JUnit 5 via `fabric-loader-junit`. Included in `./dwm/gradlew build` and CI.
 - **GameTests** (`./dwm/gradlew runGametest`): Headless dedicated-server in-world tests in `dwm/src/main/java/.../gametest/`. Not run by CI today — run locally when GameTest code changes.
 - **Client GameTests** (`./dwm/scripts/run-client-gametest.sh`): launch a real client under `xvfb-run` with software GL, load a singleplayer world and save screenshots to `dwm/build/run/clientGameTest/screenshots/` (open the PNGs to check client-side/rendering changes). Tests live in `dwm/src/gametest/java/.../gametest/client/` and are registered in `DwmClientGameTests` (the one entrypoint in `dwm/src/gametest/resources/fabric.mod.json`).
-  - **Run only what you need** — a full run boots 18 worlds and is slow. Select with Gradle properties (also accepted by the script):
+  - **Run only what you need** — a full run boots 19 worlds and is slow. Select with Gradle properties (also accepted by the script):
     - One test (use this while writing/iterating on a test): `./dwm/gradlew runClientGameTest -Pgametest.tests=TardisVariants` (comma list; name = test class minus `ClientGameTest`).
     - By category: `./dwm/gradlew runClientGameTest -Pgametest.categories=portal,items-ui` (default `all`).
     - If a name/category is unknown the run fails and prints the valid ones.
@@ -96,7 +96,7 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
     | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor, TimeRotorColumn | TARDIS exterior/variant models, globes, monitors, time rotor column |
     | `portal` | TardisBotiPortal, TardisSotoPortal, TardisSotoRelocate, TardisVortexPortal, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
     | `entities` | Entities, MondasFauna | mob models/renderers |
-    | `worldgen` | DalekOutpost, DalekTrench, MondasBlocks, MondasDimension, MondasFauna, MondasFlora, MondasianRefuge, SkaroFlora, ThalSettlement | structures, flora, settlements |
+    | `worldgen` | DalekOutpost, DalekTrench, MondasBlocks, MondasDimension, MondasFauna, MondasFlora, MondasPatrol, MondasianRefuge, SkaroFlora, ThalSettlement | structures, flora, settlements |
     | `items-ui` | Chalkboard, FieldGuide, SonicHud, LaserGun, ConsoleAndSuit, Series7Console, SteelBlocks | HUD, screens, item models, JSON-model meshes |
 
     Run the matching category (or just the one test) during development; run `all` once before handoff only for broad changes or changes to shared code (`ClientGameTestSupport`, shared renderers).

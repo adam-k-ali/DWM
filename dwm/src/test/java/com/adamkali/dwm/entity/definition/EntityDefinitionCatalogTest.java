@@ -306,15 +306,16 @@ class EntityDefinitionCatalogTest {
     }
 
     @Test
-    void cyberMondanAndWeaponsGradeInheritCybusAiWithTheirOwnStats() {
+    void cyberMondanAndWeaponsGradeInheritCybusWithTheirOwnStats() {
         EntityDefinition cybus = definition("cybus_cyberman");
         EntityDefinition mondan = definition("cybermondan");
         EntityDefinition weaponsGrade = definition("weapons_grade_cyberman");
         for (EntityDefinition child : List.of(mondan, weaponsGrade)) {
             assertEquals(cybus.attributeBase(), child.attributeBase());
-            assertEquals(cybus.goals(), child.goals());
         }
+        assertEquals(cybus.goals(), weaponsGrade.goals());
         assertEquals(cybus.targets(), weaponsGrade.targets());
+        assertEquals(24.0, attribute(mondan, "follow_range"));
         assertEquals(24.0, attribute(mondan, "max_health"));
         assertEquals(0.2, attribute(mondan, "movement_speed"));
         assertEquals(4.0, attribute(mondan, "armor"));
@@ -327,14 +328,37 @@ class EntityDefinitionCatalogTest {
     }
 
     @Test
+    void cyberMondanAddsSquadGoalsToTheCybusAi() {
+        EntityDefinition cybus = definition("cybus_cyberman");
+        EntityDefinition mondan = definition("cybermondan");
+        assertTrue(mondan.goals().containsAll(cybus.goals()));
+        assertTrue(mondan.targets().containsAll(cybus.targets()));
+        assertEquals(List.of(
+                EntityGoal.Kind.FLOAT,
+                EntityGoal.Kind.MELEE_ATTACK,
+                EntityGoal.Kind.SQUAD_MARCH,
+                EntityGoal.Kind.SQUAD_FOLLOW,
+                EntityGoal.Kind.WATER_AVOIDING_RANDOM_STROLL,
+                EntityGoal.Kind.LOOK_AT,
+                EntityGoal.Kind.RANDOM_LOOK_AROUND
+        ), kinds(mondan.goals()));
+        assertEquals(List.of(
+                EntityGoal.Kind.HURT_BY_TARGET,
+                EntityGoal.Kind.NEAREST_ATTACKABLE_TARGET,
+                EntityGoal.Kind.SQUAD_ALERT,
+                EntityGoal.Kind.NEAREST_ATTACKABLE_TARGET
+        ), kinds(mondan.targets()));
+    }
+
+    @Test
     void cyberMondanHuntsPlayersThenMondasians() {
         EntityDefinition mondan = definition("cybermondan");
         assertEquals(definition("cybus_cyberman").targets(), mondan.targets().subList(0, 2));
-        assertEquals(3, mondan.targets().size());
+        assertEquals(4, mondan.targets().size());
         EntityGoal.NearestAttackableTarget prey = assertInstanceOf(
-                EntityGoal.NearestAttackableTarget.class, mondan.targets().get(2).goal());
+                EntityGoal.NearestAttackableTarget.class, mondan.targets().get(3).goal());
         assertEquals(id(DWMReference.MOD_ID, "mondasian"), prey.target());
-        assertEquals(3, mondan.targets().get(2).priority());
+        assertEquals(4, mondan.targets().get(3).priority());
     }
 
     @Test

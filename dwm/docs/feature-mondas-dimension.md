@@ -21,7 +21,7 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Biomes:** the four below. Frost Plains cover most of the planet, including its frozen seas. Machine Fields are the highlands, and Frostwood the damper lowlands.
   - **Thermal Caverns** start roughly 45 blocks below the surface, under about half of the planet. A deep pit or ravine can open into them. They have thermal moss floors and shallow warm pools, lit only by ventcaps.
   - **Ground:** vanilla stone turns to deepslate below Y 0, with vanilla caves, ores and geodes. There are no monster rooms and no surface lava lakes.
-  - **Life:** the plants and animals below. Patrols come with DWM-085.
+  - **Life:** the plants, animals and Cyberman patrols below.
   - **TARDIS:** the biome dial cycles the three surface biomes. The console reads breathable air, normal pressure, freezing temperature and low background radiation.
 - **Ground (DWM-081):** `permafrost`, `frozen_permafrost` and `thermal_moss`, the natural ground of Mondas.
   - Frozen permafrost drops permafrost unless mined with Silk Touch. Thermal moss is mined fastest with a hoe, the other two with a shovel.
@@ -48,7 +48,16 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Village:** four or five brick homes with two residents each, two fenced Heatroot farms and a warm pool, joined by gravel paths. The farms are where players first get Heatroot. There is no loot.
   - **Safety:** no monsters spawn in the refuge or on the ground above it. Cybermen can still walk there.
   - **Where:** it needs a natural cave floor in the Thermal Caverns under dry, fairly level ground. There is about one per 950 blocks.
-- **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. Mob drops for the last two come with DWM-085. See [Steel](./feature-steel.md).
+- **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. See [Steel](./feature-steel.md).
+- **Cyberman patrols (DWM-085):** squads of 3 to 5 CyberMondans march across the surface. The rules are in [Cyberman patrols](#cyberman-patrols), and the numbers in `CyberPatrolLogic`.
+  - **Formation:** the followers walk in two files on the leader's own trail, so only the leader finds a path. A follower that ends up more than 9 blocks away, such as after a fight, finds its own way back, and the leader waits up to 15 seconds for it. One that is stranded on a ledge may jump down up to 10 blocks. One that falls into a pit it can't climb out of is left behind.
+  - **Leader lost:** the next member takes over. The squad is saved with the world.
+  - **Alert:** a member's target is shared with every squadmate within 40 blocks of that target. That includes Mondasians, but a squad hunting one turns on a player as soon as a member sees them. The squad gives up 5 seconds after the last member lost sight of it.
+  - **Footsteps:** heard up to 40 blocks away.
+  - **Spawning:** only under open sky, and never in the caverns. The planet is always dark, so a spawn budget (`spawn_costs`) limits how close together squads can spawn, and a chance per attempt slows how fast they are replaced. In a test of 10 minutes per biome, a player had 2 to 4 squads around them in Machine Fields, 1 to 2 on Frost Plains, and about 1 in Frostwood, where the first took the longest to appear.
+  - **Despawning:** a squad stays until the player is 128 blocks away, so it never thins out one by one.
+  - **Drops:** 0 to 2 steel scrap, more with Looting. When a player makes the kill, there is a 15% chance of a cyber component, plus 5% per Looting level.
+  - Spawn eggs and `/summon` give a single CyberMondan without a squad, which wanders as before.
 
 ## Contract
 The rules below are fixed for every Mondas ticket. Changing one means changing this page first.
@@ -135,7 +144,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Shipped |
 | [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Shipped |
 | [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Shipped |
-| [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |
+| [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Shipped |
 | [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
 | [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
 | [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Shipped |
