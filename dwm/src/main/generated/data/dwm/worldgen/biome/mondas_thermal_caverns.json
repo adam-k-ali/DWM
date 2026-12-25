@@ -62,7 +62,8 @@
     [
       "minecraft:glow_lichen",
       "dwm:mondas_thermal_moss_patch",
-      "dwm:mondas_thermal_pool"
+      "dwm:mondas_thermal_pool",
+      "dwm:ventcap_patch"
     ],
     [
       "minecraft:freeze_top_layer"

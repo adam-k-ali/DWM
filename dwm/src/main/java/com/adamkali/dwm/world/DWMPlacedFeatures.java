@@ -47,6 +47,10 @@ public final class DWMPlacedFeatures {
     public static final ResourceKey<PlacedFeature> MONDAS_STEEL_DEBRIS = key("mondas_steel_debris");
     public static final ResourceKey<PlacedFeature> MONDAS_THERMAL_MOSS_PATCH = key("mondas_thermal_moss_patch");
     public static final ResourceKey<PlacedFeature> MONDAS_THERMAL_POOL = key("mondas_thermal_pool");
+    public static final ResourceKey<PlacedFeature> FROSTWOOD_TREES = key("frostwood_trees");
+    public static final ResourceKey<PlacedFeature> RIMEBLOOM_PATCH = key("rimebloom_patch");
+    public static final ResourceKey<PlacedFeature> FROST_LICHEN_PATCH = key("frost_lichen_patch");
+    public static final ResourceKey<PlacedFeature> VENTCAP_PATCH = key("ventcap_patch");
 
     private static ResourceKey<PlacedFeature> key(String path) {
         return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, path));

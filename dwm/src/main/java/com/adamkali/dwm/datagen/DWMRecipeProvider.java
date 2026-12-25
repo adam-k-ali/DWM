@@ -194,6 +194,12 @@ public class DWMRecipeProvider extends FabricRecipeProvider {
                                 .set(DWMDataComponents.SONIC_STATE, SonicState.craftedOpenOnly())
                                 .build()
                 );
+                shapeless(RecipeCategory.MISC, Items.DYE.lightBlue())
+                        .requires(DWMBlocks.RIMEBLOOM)
+                        .group("light_blue_dye")
+                        .unlockedBy(getHasName(DWMBlocks.RIMEBLOOM), has(DWMBlocks.RIMEBLOOM))
+                        .save(output, "dwm:light_blue_dye_from_rimebloom");
+
                 shapeless(RecipeCategory.TOOLS, openOnlySonic)
                         .requires(Items.IRON_INGOT)
                         .requires(Items.REDSTONE_TORCH)
