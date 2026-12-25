@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "dwm:steel_plating",
+  "result": {
+    "id": "dwm:steel_plating_wall"
+  }
+}

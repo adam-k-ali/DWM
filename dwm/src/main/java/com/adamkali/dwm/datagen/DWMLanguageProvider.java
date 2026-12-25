@@ -584,6 +584,18 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.STEEL_PICKAXE, "Steel Pickaxe");
         addItem(t, DWMItems.STEEL_AXE, "Steel Axe");
         addItem(t, DWMItems.STEEL_HOE, "Steel Hoe");
+        addItem(t, DWMItems.STEEL_SCRAP, "Steel Scrap");
+        addItem(t, DWMItems.CYBER_COMPONENT, "Cyber Component");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING, "Steel Plating");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_STAIRS, "Steel Plating Stairs");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_SLAB, "Steel Plating Slab");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_WALL, "Steel Plating Wall");
+        addBlockAndItem(t, DWMBlocks.STEEL_CONTROL_PANEL, "Steel Control Panel");
+        addBlockAndItem(t, DWMBlocks.STEEL_GRATING, "Steel Grating");
+        addBlockAndItem(t, DWMBlocks.STEEL_PILLAR, "Steel Pillar");
+        addBlockAndItem(t, DWMBlocks.STEEL_LAMP, "Steel Lamp");
+        addBlockAndItem(t, DWMBlocks.STEEL_DOOR, "Steel Door");
+        addBlockAndItem(t, DWMBlocks.CONVERSION_CHAMBER, "Conversion Chamber");
     }
 
     private static void addDalekaniumSet(TranslationBuilder t) {

@@ -1,5 +1,6 @@
 package com.adamkali.dwm.datagen;
 
+import com.adamkali.dwm.block.ConversionChamberBlock;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -7,6 +8,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import java.util.concurrent.CompletableFuture;
 
 public class DWMLootTableProvider extends FabricBlockLootSubProvider {
@@ -79,6 +81,20 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         for (Block block : DWMBlocks.DALEKANIUM_ARCHITECTURE) {
             dropSelf(block);
         }
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            if (block == DWMBlocks.STEEL_PLATING_SLAB) {
+                add(block, createSlabItemTable(block));
+            } else if (block == DWMBlocks.STEEL_DOOR) {
+                add(block, createDoorTable(block));
+            } else {
+                dropSelf(block);
+            }
+        }
+        add(DWMBlocks.CONVERSION_CHAMBER, createSinglePropConditionTable(
+                DWMBlocks.CONVERSION_CHAMBER,
+                ConversionChamberBlock.HALF,
+                DoubleBlockHalf.LOWER
+        ));
 
         add(DWMBlocks.GALLIFREY_COAL_ORE, createOreDrop(DWMBlocks.GALLIFREY_COAL_ORE, Items.COAL));
         add(DWMBlocks.GALLIFREY_IRON_ORE, createOreDrop(DWMBlocks.GALLIFREY_IRON_ORE, Items.RAW_IRON));
