@@ -4,7 +4,7 @@
 This file applies to `com.adamkali.dwm.entity` and `com.adamkali.dwm.entity.definition` — living mobs, projectiles, seats, and the JSON attribute/AI overlay.
 
 ## Local Context
-Product behaviour for fauna is documented in `docs/feature-gallifrey-dimension.md`, `docs/feature-dalek.md`, `docs/feature-cybermen.md`, `docs/feature-weeping-angels.md`, and `docs/feature-skaro-dimension.md`. Authoring stats and AI goals is documented in `docs/feature-entity-definitions.md`.
+Product behaviour for fauna is documented in `docs/feature-gallifrey-dimension.md`, `docs/feature-dalek.md`, `docs/feature-cybermen.md`, `docs/feature-weeping-angels.md`, `docs/feature-skaro-dimension.md`, and `docs/feature-mondas-dimension.md`. Authoring stats and AI goals is documented in `docs/feature-entity-definitions.md`.
 
 ### Attributes and AI
 Do **not** hardcode `createAttributes()` values or `registerGoals()` lists on living mobs. Edit `src/main/resources/data/dwm/entity/definition/<id>.json` and the matching JSON Schema branch if you add a goal `type`. Entity classes keep a one-liner:
@@ -26,7 +26,7 @@ JSON is loaded from the jar at init (`EntityDefinitions.initialize()`). `/reload
 
 ## Commands
 - Unit tests: `./dwm/gradlew test --tests "com.adamkali.dwm.entity.*"`
-- GameTests: `./dwm/gradlew runGametest` (Broakir, Flutterwing, MewingDog, TimeLord, Thal, Dalek incl. Paradigm and mutant, Cybermen)
+- GameTests: `./dwm/gradlew runGametest` (Broakir, Flutterwing, MewingDog, MondasFauna, TimeLord, Thal, Mondasian, Dalek incl. Paradigm and mutant, Cybermen)
 - Schema: `ResourceValidationTests.validateEntityDefinitions`
 
 ## Conventions
@@ -35,7 +35,8 @@ JSON is loaded from the jar at init (`EntityDefinitions.initialize()`). `/reload
 - Custom `Goal` subclasses stay in Java; JSON only supplies constructor parameters and optional `can_use` / `filter`.
 - `look_at` / `nearest_attackable_target` accept `minecraft:player` and Dalek entity ids (Thal targets).
 - `dwm:avoid_entity` takes an entity-type **tag** (`#dwm:thal_fears`); extend the tag in `DWMEntityTagProvider` rather than editing the goal.
-- `ThalSpawnRules` is the pure spawn policy for Thals (no natural/chunk-generation spawns outside settlements); do not add Thals to biome spawner lists.
+- Mondas animals spawn through `MondasFaunaSpawnRules`, because vanilla `Animal.checkAnimalSpawnRules` needs light above 8. A Mondas `Animal` must also override `getWalkTargetValue`, or it refuses to spawn in the dark.
+- `ThalSpawnRules` is the pure spawn policy for Thals (no natural/chunk-generation spawns outside settlements); do not add Thals to biome spawner lists. `MondasianSpawnRules` is the same for Mondasians and refuges.
 
 ## Common Pitfalls
 - Changing JSON requires a process restart, not `/reload`.

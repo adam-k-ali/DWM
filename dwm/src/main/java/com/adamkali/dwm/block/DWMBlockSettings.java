@@ -1,5 +1,6 @@
 package com.adamkali.dwm.block;
 
+import com.adamkali.dwm.block.plant.VentcapBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -147,6 +148,37 @@ public class DWMBlockSettings {
     public static BlockBehaviour.Properties ashwheat() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
+                .noCollision()
+                .randomTicks()
+                .instabreak()
+                .sound(SoundType.CROP)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    /** Fresh properties for Mondas surface plants (rimebloom, frost lichen). */
+    public static BlockBehaviour.Properties mondasPlant() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.ICE)
+                .noCollision()
+                .instabreak()
+                .sound(SoundType.GRASS)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    public static BlockBehaviour.Properties ventcap() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_ORANGE)
+                .noCollision()
+                .instabreak()
+                .sound(SoundType.FUNGUS)
+                .lightLevel(state -> VentcapBlock.LIGHT_LEVEL)
+                .offsetType(BlockBehaviour.OffsetType.XZ)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    public static BlockBehaviour.Properties heatroot() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_ORANGE)
                 .noCollision()
                 .randomTicks()
                 .instabreak()

@@ -43,6 +43,7 @@
       "com.adamkali.dwm.gametest.GallifreyVanillaOresGameTests",
       "com.adamkali.dwm.gametest.SkaroDimensionGameTests",
       "com.adamkali.dwm.gametest.MondasDimensionGameTests",
+      "com.adamkali.dwm.gametest.MondasFloraGameTests",
       "com.adamkali.dwm.gametest.SkaroLandmarkGameTests",
       "com.adamkali.dwm.gametest.SkaroTrenchGameTests",
       "com.adamkali.dwm.gametest.SkaroRadiationGameTests",
@@ -64,6 +65,7 @@
       "com.adamkali.dwm.gametest.BroakirGameTests",
       "com.adamkali.dwm.gametest.FlutterwingGameTests",
       "com.adamkali.dwm.gametest.MewingDogGameTests",
+      "com.adamkali.dwm.gametest.MondasFaunaGameTests",
       "com.adamkali.dwm.gametest.TimeLordGameTests",
       "com.adamkali.dwm.gametest.ThalGameTests",
       "com.adamkali.dwm.gametest.WeepingAngelGameTests",
@@ -74,6 +76,8 @@
       "com.adamkali.dwm.gametest.DalekPopulationGameTests",
       "com.adamkali.dwm.gametest.CybermanGameTests",
       "com.adamkali.dwm.gametest.CyberPatrolGameTests",
+      "com.adamkali.dwm.gametest.MondasianGameTests",
+      "com.adamkali.dwm.gametest.MondasianRefugeGameTests",
       "com.adamkali.dwm.gametest.TardisGlobeGameTests",
       "com.adamkali.dwm.network.ChameleonGameTests"
     ]

@@ -58,7 +58,9 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "dwm:frostwood_trees",
+      "dwm:rimebloom_patch"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -74,7 +76,14 @@
   "spawners": {
     "ambient": [],
     "axolotls": [],
-    "creature": [],
+    "creature": [
+      {
+        "type": "dwm:frostback",
+        "maxCount": 6,
+        "minCount": 3,
+        "weight": 10
+      }
+    ],
     "misc": [],
     "monster": [
       {

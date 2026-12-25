@@ -19,20 +19,40 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Light:** the open surface has sky light level 4, as on an Overworld night, but is drawn brighter and in cold blue, so players can walk without a light source. Caves are dark.
   - **Beds:** set the spawn point but can't be slept in, because there is no morning.
   - **Biomes:** the four below. Frost Plains cover most of the planet, including its frozen seas. Machine Fields are the highlands, and Frostwood the damper lowlands.
-  - **Thermal Caverns** start roughly 45 blocks below the surface, under about half of the planet. A deep pit or ravine can open into them. They have thermal moss floors and shallow warm pools, and stay dark until DWM-084 adds Ventcap.
+  - **Thermal Caverns** start roughly 45 blocks below the surface, under about half of the planet. A deep pit or ravine can open into them. They have thermal moss floors and shallow warm pools, lit only by ventcaps.
   - **Ground:** vanilla stone turns to deepslate below Y 0, with vanilla caves, ores and geodes. There are no monster rooms and no surface lava lakes.
-  - **Life:** Cyberman patrols (below). There are no animals until DWM-086, and Frostwood has no trees until DWM-084.
+  - **Life:** the plants, animals and Cyberman patrols below.
   - **TARDIS:** the biome dial cycles the three surface biomes. The console reads breathable air, normal pressure, freezing temperature and low background radiation.
 - **Ground (DWM-081):** `permafrost`, `frozen_permafrost` and `thermal_moss`, the natural ground of Mondas.
   - Frozen permafrost drops permafrost unless mined with Silk Touch. Thermal moss is mined fastest with a hoe, the other two with a shovel.
   - All three count as dirt, so saplings and flowers can be planted on them.
 - **Frostwood (DWM-081):** every member that Ash has, without leaves, with the same recipes. The door uses the vanilla door shape.
-  - The sapling can be planted and potted but does not grow until DWM-084 adds the tree.
+- **Plants (DWM-084):** each grows wild only in the biomes listed under [Flora](#flora).
+  - **Frostwood trees:** bare trunks 8 to 10 blocks tall with four limbs. Saplings grow at any light level.
+  - **Frostwood saplings:** the trees have no leaves, so each Frostwood log has a 10% chance to drop a sapling as well as itself (more with Fortune). A tree is about 27 logs, so it usually gives two or three.
+  - **Rimebloom:** a small flower that can be potted and crafted into light-blue dye.
+  - **Frost lichen:** flat ground cover on any soil. Breeds Frostbacks.
+  - **Ventcap:** gives light level 10 and stands on any full block.
+  - **Heatroot:** eaten or replanted, and as filling as a carrot. It can be planted on any soil, needs no light, water or hoe, and has four stages. It only grows, with or without bone meal, while the block under it is thermal moss or touches thermal moss on one of its four sides. It does not grow wild, so players first get it from refuge farms.
+- **Animals (DWM-086):** both have models, sounds and spawn eggs, and spawn in the dark by their own rules (`MondasFaunaSpawnRules`).
+  - **Frostback:** herds of 3 to 6 on Frost Plains and in Frostwood, on permafrost or snow under open sky. It has 20 health and drops 1 to 3 mutton and up to 2 leather.
+    - It bolts from any Cyberman it can see within 24 blocks, the distance at which a CyberMondan can see a player.
+    - Some herds include a calf, with its own model. Two adults fed frost lichen breed one, and lichen helps it grow up. Using the spawn egg on an adult also gives one.
+    - It doesn't freeze in powder snow.
+  - **Lanternmoth:** groups of 2 to 4 over thermal moss in the Thermal Caverns. It has 6 health and drops nothing. Its abdomen and wing spots are drawn at full brightness but don't light the blocks around them. It counts as ambient life, like a bat, so it despawns far from players and doesn't compete with Frostbacks for the animal limit.
+- **Mondasians (DWM-088):** peaceful survivors with 20 health, three skins (farmer, elder and the less common part-converted) and a heat lamp that glows in the dark. They open doors, never fight and drop nothing.
+  - They run from any Cyberman within 12 blocks. CyberMondans hunt them, but go for players first.
+  - They live only in refuges and stay there. Residents who die are not replaced. The spawn egg and `/summon` work anywhere.
+- **Refuges (DWM-088):** `mondasian_refuge`, a village in a cavern of its own in the Thermal Caverns. Debug: `/execute in dwm:mondas run locate structure dwm:mondasian_refuge`.
+  - **Way in:** a small brick hut on the surface with a lantern on each corner. A ladder runs from it straight down to the village, with a landing and a lantern every 8 blocks. Natural caves can also open into the cavern.
+  - **Village:** four or five brick homes with two residents each, two fenced Heatroot farms and a warm pool, joined by gravel paths. The farms are where players first get Heatroot. There is no loot.
+  - **Safety:** no monsters spawn in the refuge or on the ground above it. Cybermen can still walk there.
+  - **Where:** it needs a natural cave floor in the Thermal Caverns under dry, fairly level ground. There is about one per 950 blocks.
 - **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. See [Steel](./feature-steel.md).
 - **Cyberman patrols (DWM-085):** squads of 3 to 5 CyberMondans march across the surface. The rules are in [Cyberman patrols](#cyberman-patrols), and the numbers in `CyberPatrolLogic`.
   - **Formation:** the followers walk in two files on the leader's own trail, so only the leader finds a path. A follower that ends up more than 9 blocks away, such as after a fight, finds its own way back, and the leader waits up to 15 seconds for it.
   - **Leader lost:** the next member takes over. The squad is saved with the world.
-  - **Alert:** a member's target is shared with every squadmate within 40 blocks of that target. The squad gives up 5 seconds after the last member lost sight of it.
+  - **Alert:** a member's target is shared with every squadmate within 40 blocks of that target. That includes Mondasians, but a squad hunting one turns on a player as soon as a member sees them. The squad gives up 5 seconds after the last member lost sight of it.
   - **Footsteps:** heard up to 40 blocks away.
   - **Spawning:** only under open sky, and never in the caverns. The planet is always dark, so a spawn budget (`spawn_costs`) limits how close together squads can spawn, and a chance per attempt slows how fast they are replaced. In a test of 10 minutes per biome, a player had 2 to 4 squads around them in Machine Fields, 1 to 2 on Frost Plains, and usually 1 or none in Frostwood.
   - **Despawning:** a squad stays until the player is 128 blocks away, so it never thins out one by one.
@@ -111,7 +131,7 @@ Mondas animals use their own spawn rule, because the vanilla one needs light abo
 | `mondasian_refuge` | Thermal Caverns | Medium and rare. Peaceful village with Heatroot farms and a lit shaft to the surface |
 | `conversion_facility` | Machine Fields | Large and rare. Multi-room dungeon with the best loot on Mondas |
 
-- Posts and facilities keep a minimum distance from refuges.
+- Posts and facilities keep a minimum distance from refuges: their structure sets need an `exclusion_zone` of at least 8 chunks round `dwm:mondasian_refuge` (checked by `MondasianRefugeResourceTest`).
 - Structure templates never contain live mobs.
 
 ## Ticket Ownership
@@ -123,11 +143,11 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-081](https://github.com/adam-k-ali/DWM/issues/408) | Ground blocks and the Frostwood family | 080 | Shipped |
 | [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Shipped |
 | [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Shipped |
-| [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Planned |
+| [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Shipped |
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Shipped |
-| [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Planned |
+| [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
 | [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
-| [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Planned |
+| [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Shipped |
 | [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |
 
 The first playable version is DWM-080, 081, 083, 085 and 086, plus the two dropped items from DWM-082.

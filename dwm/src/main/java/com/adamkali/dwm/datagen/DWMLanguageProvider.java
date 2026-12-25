@@ -26,6 +26,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addPetrifiedFamily(translationBuilder);
         addCitadelFamily(translationBuilder);
         addGallifreyPlants(translationBuilder);
+        addMondasPlants(translationBuilder);
         addAzbantiumSet(translationBuilder);
         addSteelSet(translationBuilder);
         addDalekaniumSet(translationBuilder);
@@ -564,6 +565,15 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add(DWMItems.ASHWHEAT_SEEDS, "Ashwheat Seeds");
     }
 
+    private static void addMondasPlants(TranslationBuilder t) {
+        addBlockAndItem(t, DWMBlocks.RIMEBLOOM, "Rimebloom");
+        t.add(DWMBlocks.POTTED_RIMEBLOOM, "Potted Rimebloom");
+        addBlockAndItem(t, DWMBlocks.FROST_LICHEN, "Frost Lichen");
+        addBlockAndItem(t, DWMBlocks.VENTCAP, "Ventcap");
+        t.add(DWMBlocks.HEATROOT, "Heatroot");
+        t.add(DWMItems.HEATROOT, "Heatroot");
+    }
+
     private static void addAzbantiumSet(TranslationBuilder t) {
         addBlockAndItem(t, DWMBlocks.AZBANTIUM_ORE, "Azbantium Ore");
         addBlockAndItem(t, DWMBlocks.AZBANTIUM_BLOCK, "Azbantium Block");
@@ -648,10 +658,16 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.FLUTTERWING_SPAWN_EGG, "Flutterwing Spawn Egg");
         t.add(DWMEntityTypes.MEWING_DOG, "Mewing Dog");
         addItem(t, DWMItems.MEWING_DOG_SPAWN_EGG, "Mewing Dog Spawn Egg");
+        t.add(DWMEntityTypes.FROSTBACK, "Frostback");
+        addItem(t, DWMItems.FROSTBACK_SPAWN_EGG, "Frostback Spawn Egg");
+        t.add(DWMEntityTypes.LANTERNMOTH, "Lanternmoth");
+        addItem(t, DWMItems.LANTERNMOTH_SPAWN_EGG, "Lanternmoth Spawn Egg");
         t.add(DWMEntityTypes.TIME_LORD, "Time Lord");
         addItem(t, DWMItems.TIME_LORD_SPAWN_EGG, "Time Lord Spawn Egg");
         t.add(DWMEntityTypes.THAL, "Thal");
         addItem(t, DWMItems.THAL_SPAWN_EGG, "Thal Spawn Egg");
+        t.add(DWMEntityTypes.MONDASIAN, "Mondasian");
+        addItem(t, DWMItems.MONDASIAN_SPAWN_EGG, "Mondasian Spawn Egg");
         t.add(DWMEntityTypes.WEEPING_ANGEL, "Weeping Angel");
         addItem(t, DWMItems.WEEPING_ANGEL_SPAWN_EGG, "Weeping Angel Spawn Egg");
         t.add(DWMEntityTypes.DALEK, "Dalek");
@@ -912,12 +928,21 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.entity.mewing_dog.ambient.subtitle", "Mewing Dog mews");
         t.add("dwm.entity.mewing_dog.hurt.subtitle", "Mewing Dog hurts");
         t.add("dwm.entity.mewing_dog.death.subtitle", "Mewing Dog dies");
+        t.add("dwm.entity.frostback.ambient.subtitle", "Frostback lows");
+        t.add("dwm.entity.frostback.hurt.subtitle", "Frostback hurts");
+        t.add("dwm.entity.frostback.death.subtitle", "Frostback dies");
+        t.add("dwm.entity.lanternmoth.ambient.subtitle", "Lanternmoth flutters");
+        t.add("dwm.entity.lanternmoth.hurt.subtitle", "Lanternmoth hurts");
+        t.add("dwm.entity.lanternmoth.death.subtitle", "Lanternmoth dies");
         t.add("dwm.entity.time_lord.ambient.subtitle", "Time Lord murmurs");
         t.add("dwm.entity.time_lord.hurt.subtitle", "Time Lord hurts");
         t.add("dwm.entity.time_lord.death.subtitle", "Time Lord dies");
         t.add("dwm.entity.thal.ambient.subtitle", "Thal murmurs");
         t.add("dwm.entity.thal.hurt.subtitle", "Thal hurts");
         t.add("dwm.entity.thal.death.subtitle", "Thal dies");
+        t.add("dwm.entity.mondasian.ambient.subtitle", "Mondasian murmurs");
+        t.add("dwm.entity.mondasian.hurt.subtitle", "Mondasian hurts");
+        t.add("dwm.entity.mondasian.death.subtitle", "Mondasian dies");
         t.add("dwm.entity.dalek.exterminate.subtitle", "Dalek: Exterminate!");
         t.add("dwm.entity.dalek.ambient.subtitle", "Dalek speaks");
         t.add("dwm.entity.dalek.hurt.subtitle", "Dalek hurts");

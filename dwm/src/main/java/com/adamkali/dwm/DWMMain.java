@@ -29,6 +29,7 @@ import com.adamkali.dwm.world.structure.DWMStructurePieceTypes;
 import com.adamkali.dwm.world.structure.DWMStructurePoolElementTypes;
 import com.adamkali.dwm.world.structure.DWMStructureTypes;
 import com.adamkali.dwm.world.DWMPlacedFeatures;
+import com.adamkali.dwm.world.DWMTrunkPlacers;
 import com.adamkali.dwm.world.event.DalekThalBattleService;
 import com.adamkali.dwm.world.radiation.RadiationExposureService;
 import com.mojang.logging.LogUtils;
@@ -61,6 +62,7 @@ public class DWMMain implements ModInitializer {
         DWMItems.initialize();
         DWMBlockEntities.initialize();
         DWMSounds.initialize();
+        DWMTrunkPlacers.initialize();
         DWMStructureProcessors.initialize();
         DWMStructureTypes.initialize();
         DWMStructurePoolElementTypes.initialize();

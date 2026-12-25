@@ -30,6 +30,7 @@
       "target": "minecraft:player",
       "must_see": true
     },
-    { "type": "dwm:squad_alert", "priority": 3 }
+    { "type": "dwm:squad_alert", "priority": 3 },
+    { "type": "minecraft:nearest_attackable_target", "priority": 4, "target": "dwm:mondasian", "must_see": true }
   ]
 }

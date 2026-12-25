@@ -155,6 +155,80 @@
       }
     ]
   },
+  "entity.frostback.ambient": {
+    "subtitle": "dwm.entity.frostback.ambient.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.ambient",
+        "type": "event",
+        "pitch": 0.65
+      }
+    ]
+  },
+  "entity.frostback.hurt": {
+    "subtitle": "dwm.entity.frostback.hurt.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.hurt",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "entity.frostback.death": {
+    "subtitle": "dwm.entity.frostback.death.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.death",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.frostback.step": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.cow.step",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.lanternmoth.ambient": {
+    "subtitle": "dwm.entity.lanternmoth.ambient.subtitle",
+    "sounds": [
+      {
+        "name": "dwm:entity/flutterwing/ambient",
+        "volume": 0.3,
+        "pitch": 1.6
+      },
+      {
+        "name": "dwm:entity/flutterwing/ambient_2",
+        "volume": 0.3,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "entity.lanternmoth.hurt": {
+    "subtitle": "dwm.entity.lanternmoth.hurt.subtitle",
+    "sounds": [
+      {
+        "name": "dwm:entity/flutterwing/hurt",
+        "volume": 0.5,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.lanternmoth.death": {
+    "subtitle": "dwm.entity.lanternmoth.death.subtitle",
+    "sounds": [
+      {
+        "name": "dwm:entity/flutterwing/death",
+        "volume": 0.5,
+        "pitch": 1.4
+      }
+    ]
+  },
   "entity.time_lord.ambient": {
     "subtitle": "dwm.entity.time_lord.ambient.subtitle",
     "sounds": [
@@ -226,6 +300,33 @@
   },
   "entity.thal.death": {
     "subtitle": "dwm.entity.thal.death.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.mondasian.ambient": {
+    "subtitle": "dwm.entity.mondasian.ambient.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.mondasian.hurt": {
+    "subtitle": "dwm.entity.mondasian.hurt.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.mondasian.death": {
+    "subtitle": "dwm.entity.mondasian.death.subtitle",
     "sounds": [
       {
         "name": "minecraft:entity.villager.death",

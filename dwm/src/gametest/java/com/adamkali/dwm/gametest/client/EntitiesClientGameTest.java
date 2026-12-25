@@ -11,6 +11,9 @@ import java.util.List;
  * Screenshots of DWM mobs lined up facing the camera (AI off, so poses are stable):
  * {@code entities_time_lords}, {@code entities_flutterwings}, {@code entities_misc},
  * {@code entities_thals} (the four Thal variants),
+ * {@code entities_mondasians} (the three Mondasian skins, and again at night for the heat lamp),
+ * {@code entities_mondas_fauna} (Frostback, its calf and a Lanternmoth, plus {@code entities_mondas_fauna_night}:
+ * only the moth's abdomen and wing spots glow),
  * {@code entities_weeping_angels} (limestone, mossy and slate statues in the rest pose),
  * {@code entities_cybermen} (CyberMondan, Cybus, Cybermaster, weapons-grade, close up, plus
  * {@code entities_cybermen_angled}: the same four turned 35 degrees to show the depth of the sculpted faces),
@@ -67,10 +70,20 @@ public class EntitiesClientGameTest implements FabricClientGameTest {
                     new Mob("thal", "Variant:\"thal_2\""),
                     new Mob("thal", "Variant:\"thal_3\""),
                     new Mob("thal", "Variant:\"thal_4\"")));
+            lineUp(context, world, 10, "entities_mondasians", CLOSE_UP, List.of(
+                    new Mob("mondasian", "Variant:\"mondasian_1\""),
+                    new Mob("mondasian", "Variant:\"mondasian_2\""),
+                    new Mob("mondasian", "Variant:\"mondasian_3\"")));
+            nightShot(context, world, "entities_mondasians_night");
             lineUp(context, world, 8, "entities_weeping_angels", List.of(
                     new Mob("weeping_angel", "Variant:\"limestone\""),
                     new Mob("weeping_angel", "Variant:\"mossy\""),
                     new Mob("weeping_angel", "Variant:\"slate\"")));
+            lineUp(context, world, 9, "entities_mondas_fauna", CLOSE_UP, List.of(
+                    new Mob("frostback", "", ANGLED),
+                    new Mob("frostback", "Age:-24000", ANGLED),
+                    new Mob("lanternmoth", "", ANGLED)));
+            nightShot(context, world, "entities_mondas_fauna_night");
             lineUp(context, world, 6, "entities_cybermen", CLOSE_UP, cybermen(FACING_CAMERA));
             lineUp(context, world, 7, "entities_cybermen_angled", CLOSE_UP, cybermen(ANGLED));
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -38,8 +39,31 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                 )
         );
         add(DWMEntityTypes.FLUTTERWING, LootTable.lootTable());
+        add(
+                DWMEntityTypes.FROSTBACK,
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(Items.MUTTON)
+                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                                        .apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot()))
+                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
+                                                this.registries,
+                                                UniformGenerator.between(0.0F, 1.0F)
+                                        ))))
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(Items.LEATHER)
+                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
+                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
+                                                this.registries,
+                                                UniformGenerator.between(0.0F, 1.0F)
+                                        ))))
+        );
+        add(DWMEntityTypes.LANTERNMOTH, LootTable.lootTable());
         add(DWMEntityTypes.TIME_LORD, LootTable.lootTable());
         add(DWMEntityTypes.THAL, LootTable.lootTable());
+        add(DWMEntityTypes.MONDASIAN, LootTable.lootTable());
         add(DWMEntityTypes.WEEPING_ANGEL, LootTable.lootTable());
         add(DWMEntityTypes.DALEK, LootTable.lootTable());
         add(DWMEntityTypes.PARADIGM_DALEK, LootTable.lootTable());

@@ -201,7 +201,7 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
     }
 
     /** The mossy cavern floor with the most open space over it near the closest caverns. */
-    private static BlockPos cavernFloor(ServerLevel level) {
+    static BlockPos cavernFloor(ServerLevel level) {
         var found = level.findClosestBiome3d(
                 b -> b.is(DWMBiomeKeys.MONDAS_THERMAL_CAVERNS), new BlockPos(0, 0, 0), SEARCH_RADIUS, 64, 64);
         if (found == null) {
