@@ -112,7 +112,7 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static ServerLevel mondas(net.minecraft.server.MinecraftServer server) {
+    static ServerLevel mondas(net.minecraft.server.MinecraftServer server) {
         ServerLevel level = server.getLevel(MondasDimensions.MONDAS_WORLD_KEY);
         if (level == null) {
             throw new AssertionError("dwm:mondas did not load");
@@ -120,7 +120,7 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
         return level;
     }
 
-    private static void view(ClientGameTestContext context, TestSingleplayerContext world, BlockPos eye, int yaw, int pitch) {
+    static void view(ClientGameTestContext context, TestSingleplayerContext world, BlockPos eye, int yaw, int pitch) {
         world.getServer().runCommand("execute in dwm:mondas run tp @a " + eye.getX() + " " + eye.getY() + " "
                 + eye.getZ() + " " + yaw + " " + pitch);
         context.waitTicks(5);
@@ -129,7 +129,7 @@ public class MondasDimensionClientGameTest implements FabricClientGameTest {
     }
 
     /** A dry surface block of {@code biome}, with the biome's own ground still around it 24 blocks out. */
-    private static BlockPos dryGround(ServerLevel level, ResourceKey<Biome> biome) {
+    static BlockPos dryGround(ServerLevel level, ResourceKey<Biome> biome) {
         for (int ring = 0; ring < 12; ring++) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockPos origin = new BlockPos(side.getStepX() * ring * 600, 80, side.getStepZ() * ring * 600);

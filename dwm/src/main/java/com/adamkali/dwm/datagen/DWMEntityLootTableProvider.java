@@ -1,6 +1,7 @@
 package com.adamkali.dwm.datagen;
 
 import com.adamkali.dwm.entity.DWMEntityTypes;
+import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricEntityLootSubProvider;
 import net.minecraft.core.HolderLookup;
@@ -10,6 +11,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.concurrent.CompletableFuture;
@@ -41,7 +44,24 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
         add(DWMEntityTypes.DALEK, LootTable.lootTable());
         add(DWMEntityTypes.PARADIGM_DALEK, LootTable.lootTable());
         add(DWMEntityTypes.DALEK_MUTANT, LootTable.lootTable());
-        add(DWMEntityTypes.CYBERMONDAN, LootTable.lootTable());
+        add(
+                DWMEntityTypes.CYBERMONDAN,
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(DWMItems.STEEL_SCRAP)
+                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
+                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
+                                                this.registries,
+                                                UniformGenerator.between(0.0F, 1.0F)
+                                        ))))
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(DWMItems.CYBER_COMPONENT))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
+                                        this.registries, 0.15F, 0.05F)))
+        );
         add(DWMEntityTypes.CYBUS_CYBERMAN, LootTable.lootTable());
         add(DWMEntityTypes.CYBERMASTER, LootTable.lootTable());
         add(DWMEntityTypes.WEAPONS_GRADE_CYBERMAN, LootTable.lootTable());

@@ -34,7 +34,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 
 ### Planned Features
 - [Skaro Dimension](./feature-skaro-dimension.md) (destination world; petrified wood, five biomes, Petrified Jungle trees, radiation/suit/meter, and Dalek patrols shipped; Thal settlements and Dalek trenches shipped; remaining flora and hostile structures still planned)
-- [Mondas Dimension](./feature-mondas-dimension.md) (destination world for the Cybermen; dark world with four biomes, ground blocks, Frostwood and steel blocks shipped; plants, mobs and structures still planned)
+- [Mondas Dimension](./feature-mondas-dimension.md) (destination world for the Cybermen; dark world with four biomes, ground blocks, Frostwood, steel blocks and Cyberman patrols shipped; plants, animals and structures still planned)
 
 ## Brand and Differentiation
 - [Branding Guidelines](./branding-guidelines.md)
