@@ -1768,6 +1768,33 @@ public class ResourceValidationTests {
         );
     }
 
+    @Test
+    public void mondasBiomesFollowContract() throws Exception {
+        Path tags = Path.of("src/main/resources/data/dwm/tags/worldgen/biome");
+        assertEquals(
+                List.of("#dwm:is_mondas_surface", "dwm:mondas_thermal_caverns"),
+                readJson(tags.resolve("is_mondas.json").toString()).getJSONArray("values").toList()
+        );
+        assertEquals(
+                List.of("dwm:mondas_frost_plains", "dwm:mondas_frostwood", "dwm:mondas_machine_fields"),
+                readJson(tags.resolve("is_mondas_surface.json").toString()).getJSONArray("values").toList()
+        );
+        for (String biome : List.of(
+                "mondas_frost_plains", "mondas_frostwood", "mondas_machine_fields", "mondas_thermal_caverns")) {
+            String path = "src/main/generated/data/dwm/worldgen/biome/" + biome + ".json";
+            JSONObject json = readJson(path);
+            // Rain or snow would mean clouds over a world that must always show its stars.
+            assertFalse(json.getBoolean("has_precipitation"), biome + " must not have weather");
+            String text = Files.readString(Path.of(path));
+            for (String foreign : List.of(
+                    "monster_room", "dwm:gallifrey", "dwm:dalek", "dwm:petrified", "dwm:azbantium", "dwm:zeiton", "dwm:ash")) {
+                assertFalse(text.contains(foreign), biome + " must not include " + foreign);
+            }
+            assertEquals(biome.equals("mondas_machine_fields"), text.contains("dwm:mondas_steel_debris"), biome + " steel debris");
+            assertEquals(biome.equals("mondas_thermal_caverns"), text.contains("dwm:mondas_thermal_pool"), biome + " warm pools");
+        }
+    }
+
     private static JSONObject readJson(String path) throws Exception {
         return new JSONObject(new JSONTokener(Files.newBufferedReader(Path.of(path))));
     }

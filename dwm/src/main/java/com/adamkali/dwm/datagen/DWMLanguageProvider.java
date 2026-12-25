@@ -671,6 +671,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add(DWMEntityTypes.DALEK_LASER, "Dalek Laser");
         t.add("dimension.dwm.gallifrey", "Gallifrey");
         t.add("dimension.dwm.skaro", "Skaro");
+        t.add("dimension.dwm.mondas", "Mondas");
+        t.add("dwm.mondas.bed.no_sleep", "Morning never comes on Mondas");
         t.add("biome.dwm.gallifrey_plains", "Gallifrey Plains");
         t.add("biome.dwm.gallifrey_forest", "Gallifrey Forest");
         t.add("tag.item.dwm.gallifrey_plants", "Gallifrey Plants");
@@ -696,6 +698,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("biome.dwm.skaro_drammankin_mire", "Drammankin Mire");
         t.add("biome.dwm.skaro_drammankin_mountains", "Drammankin Mountains");
         t.add("biome.dwm.skaro_thal_plateau", "Thal Plateau");
+        t.add("biome.dwm.mondas_frost_plains", "Frost Plains");
+        t.add("biome.dwm.mondas_frostwood", "Frostwood");
+        t.add("biome.dwm.mondas_machine_fields", "Machine Fields");
+        t.add("biome.dwm.mondas_thermal_caverns", "Thermal Caverns");
         t.add("dwm.console.biome_selector", "Biome selector");
         t.add("dwm.console.biome_selected", "Biome: %s");
         t.add("dwm.console.biome_unavailable", "No biomes available for this dimension");

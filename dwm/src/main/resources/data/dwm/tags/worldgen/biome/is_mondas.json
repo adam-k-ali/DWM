@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#dwm:is_mondas_surface",
+    "dwm:mondas_thermal_caverns"
+  ]
+}
