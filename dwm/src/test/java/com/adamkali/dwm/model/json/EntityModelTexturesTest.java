@@ -12,6 +12,8 @@ import com.adamkali.dwm.model.entity.DalekMutantModel;
 import com.adamkali.dwm.model.entity.ParadigmDalekModel;
 import com.adamkali.dwm.model.entity.TimeWarDalekModel;
 import com.adamkali.dwm.model.entity.FlutterwingModel;
+import com.adamkali.dwm.model.entity.FrostbackModel;
+import com.adamkali.dwm.model.entity.LanternmothModel;
 import com.adamkali.dwm.model.entity.ThalModel;
 import com.adamkali.dwm.model.entity.WeepingAngelModel;
 import com.adamkali.dwm.model.entity.TimeLordModel;
@@ -84,6 +86,8 @@ class EntityModelTexturesTest {
             Map.entry("TimeWarDalekModel", TimeWarDalekModel.LAYER_LOCATION),
             Map.entry("DalekMutantModel", DalekMutantModel.LAYER_LOCATION),
             Map.entry("FlutterwingModel", FlutterwingModel.LAYER_LOCATION),
+            Map.entry("FrostbackModel", FrostbackModel.LAYER_LOCATION),
+            Map.entry("LanternmothModel", LanternmothModel.LAYER_LOCATION),
             Map.entry("TimeLordModel", TimeLordModel.LAYER_LOCATION),
             Map.entry("ThalModel", ThalModel.LAYER_LOCATION),
             Map.entry("WeepingAngelModel", WeepingAngelModel.LAYER_LOCATION),
@@ -124,9 +128,10 @@ class EntityModelTexturesTest {
     );
     private static final List<ModelLayerLocation> JSON_LAYERS = jsonLayers();
 
-    /** Per-class layers plus the per-variant TARDIS layers registered in a loop via {@link TardisModels}. */
+    /** Per-class layers, the Frostback calf and the per-variant TARDIS layers registered in a loop via {@link TardisModels}. */
     private static List<ModelLayerLocation> jsonLayers() {
         List<ModelLayerLocation> layers = new ArrayList<>(JSON_LAYERS_BY_CLASS.values());
+        layers.add(FrostbackModel.CALF_LAYER_LOCATION);
         for (TardisChameleonVariant variant : TardisChameleonVariant.values()) {
             layers.add(TardisModels.layer(variant));
         }
