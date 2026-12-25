@@ -113,6 +113,11 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 }
 
                 @Override
+                public net.minecraft.world.level.storage.loot.LootTable.Builder doorDrops(Block door) {
+                    return DWMLootTableProvider.this.createDoorTable(door);
+                }
+
+                @Override
                 public net.minecraft.world.level.storage.loot.LootTable.Builder tallDoorDrops(Block door) {
                     return DWMLootTableProvider.this.createSinglePropConditionTable(
                             door,

@@ -67,6 +67,8 @@ public final class WoodFamilyDatagen {
 
         LootTable.Builder leavesDrops(net.minecraft.world.level.block.Block leaves, net.minecraft.world.level.block.Block sapling, float... chances);
 
+        LootTable.Builder doorDrops(net.minecraft.world.level.block.Block door);
+
         LootTable.Builder tallDoorDrops(net.minecraft.world.level.block.Block door);
 
         void excludeFromStrictValidation(net.minecraft.world.level.block.Block block);
@@ -88,7 +90,7 @@ public final class WoodFamilyDatagen {
         if (family.has(WoodFamilyFeature.TALL_DOOR)) {
             loot.addDrop(family.requireDoor(), loot.tallDoorDrops(family.requireDoor()));
         } else if (family.has(WoodFamilyFeature.DOOR)) {
-            loot.addDrop(family.requireDoor());
+            loot.addDrop(family.requireDoor(), loot.doorDrops(family.requireDoor()));
         }
         if (family.has(WoodFamilyFeature.TRAPDOOR)) {
             loot.addDrop(family.requireTrapdoor());
