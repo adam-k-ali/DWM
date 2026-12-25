@@ -125,6 +125,7 @@ public class DWMRecipeProvider extends FabricRecipeProvider {
                 generateAzbantiumRecipes();
                 generateEvaSuitRecipes();
                 generateSteelRecipes();
+                generateSteelBlockRecipes();
                 generateDalekaniumRecipes();
                 generateZeitonRecipes();
                 generateCircuitRecipes();
@@ -541,6 +542,75 @@ public class DWMRecipeProvider extends FabricRecipeProvider {
                         .pattern(" S")
                         .pattern(" S")
                         .unlockedBy(getHasName(DWMItems.STEEL_INGOT), has(DWMItems.STEEL_INGOT))
+                        .save(output);
+            }
+
+            private void generateSteelBlockRecipes() {
+                var plating = DWMBlocks.STEEL_PLATING;
+
+                shaped(RecipeCategory.MISC, DWMItems.STEEL_INGOT)
+                        .define('#', DWMItems.STEEL_SCRAP)
+                        .pattern("##")
+                        .pattern("##")
+                        .unlockedBy(getHasName(DWMItems.STEEL_SCRAP), has(DWMItems.STEEL_SCRAP))
+                        .save(output, DWMReference.MOD_ID + ":steel_ingot_from_steel_scrap");
+                shaped(RecipeCategory.BUILDING_BLOCKS, plating, 8)
+                        .define('#', DWMItems.STEEL_INGOT)
+                        .pattern("##")
+                        .pattern("##")
+                        .unlockedBy(getHasName(DWMItems.STEEL_INGOT), has(DWMItems.STEEL_INGOT))
+                        .save(output);
+                stoneShapes(
+                        plating,
+                        DWMBlocks.STEEL_PLATING_STAIRS,
+                        DWMBlocks.STEEL_PLATING_SLAB,
+                        DWMBlocks.STEEL_PLATING_WALL
+                );
+                shaped(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_CONTROL_PANEL, 8)
+                        .define('#', plating)
+                        .define('R', Items.REDSTONE)
+                        .pattern("###")
+                        .pattern("#R#")
+                        .pattern("###")
+                        .unlockedBy(getHasName(plating), has(plating))
+                        .save(output);
+                shaped(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_GRATING, 4)
+                        .define('#', plating)
+                        .pattern(" # ")
+                        .pattern("# #")
+                        .pattern(" # ")
+                        .unlockedBy(getHasName(plating), has(plating))
+                        .save(output);
+                stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_GRATING, plating);
+                shaped(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_PILLAR, 2)
+                        .define('#', plating)
+                        .pattern("#")
+                        .pattern("#")
+                        .unlockedBy(getHasName(plating), has(plating))
+                        .save(output);
+                stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_PILLAR, plating);
+                doorBuilder(DWMBlocks.STEEL_DOOR, Ingredient.of(DWMItems.STEEL_INGOT))
+                        .unlockedBy(getHasName(DWMItems.STEEL_INGOT), has(DWMItems.STEEL_INGOT))
+                        .save(output);
+                shaped(RecipeCategory.BUILDING_BLOCKS, DWMBlocks.STEEL_LAMP, 4)
+                        .define('#', plating)
+                        .define('G', Items.GLASS)
+                        .define('C', DWMItems.CYBER_COMPONENT)
+                        .pattern("#G#")
+                        .pattern("GCG")
+                        .pattern("#G#")
+                        .unlockedBy(getHasName(DWMItems.CYBER_COMPONENT), has(DWMItems.CYBER_COMPONENT))
+                        .save(output);
+                shaped(RecipeCategory.DECORATIONS, DWMBlocks.CONVERSION_CHAMBER)
+                        .define('I', DWMItems.STEEL_INGOT)
+                        .define('C', DWMItems.CYBER_COMPONENT)
+                        .define('L', DWMBlocks.STEEL_LAMP)
+                        .define('G', Items.GLASS)
+                        .define('P', DWMBlocks.STEEL_CONTROL_PANEL)
+                        .pattern("ICI")
+                        .pattern("LGL")
+                        .pattern("IPI")
+                        .unlockedBy(getHasName(DWMItems.CYBER_COMPONENT), has(DWMItems.CYBER_COMPONENT))
                         .save(output);
             }
 

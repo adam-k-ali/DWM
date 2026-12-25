@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "dwm:cyber_component",
+    "G": "minecraft:glass",
+    "I": "dwm:steel_ingot",
+    "L": "dwm:steel_lamp",
+    "P": "dwm:steel_control_panel"
+  },
+  "pattern": [
+    "ICI",
+    "LGL",
+    "IPI"
+  ],
+  "result": {
+    "id": "dwm:conversion_chamber"
+  }
+}
