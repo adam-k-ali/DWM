@@ -206,6 +206,7 @@ public final class SotoSkyFogRenderer {
                     atmosphere.rainGradient(),
                     atmosphere.thunderGradient()
             );
+            case STARLIT -> ARGB.opaque(atmosphere.biomeSkyColor());
             case NETHER, END -> {
                 FogColor fog = buildFogColor(atmosphere, kind);
                 yield ARGB.colorFromFloat(1.0F, fog.red(), fog.green(), fog.blue());

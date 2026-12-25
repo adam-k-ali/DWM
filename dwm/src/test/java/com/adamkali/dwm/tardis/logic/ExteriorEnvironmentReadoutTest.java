@@ -64,6 +64,19 @@ class ExteriorEnvironmentReadoutTest {
     }
 
     @Test
+    void mondas_readsFrozenBreathableAndIgnoresStorms() {
+        assertEquals(DimensionKind.MONDAS, ExteriorEnvironmentReadout.kindOf("dwm:mondas"));
+        Reading reading = ExteriorEnvironmentReadout.fromSample(new Sample(
+                false, DimensionKind.MONDAS, 63, 63, false, true, -0.5F, true,
+                DWMBiomeKeys.MONDAS_FROST_PLAINS.identifier()
+        ));
+        assertEquals(0.0F, reading.temperature());
+        assertEquals(1.0F, reading.oxygen());
+        assertEquals(0.5F, reading.pressure());
+        assertEquals(0.12F, reading.radiation());
+    }
+
+    @Test
     void radiation_usesSkaroBiomeTable() {
         assertEquals(
                 RadiationExposureLogic.THAL_PLATEAU,
