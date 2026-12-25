@@ -18,6 +18,7 @@ Enable players to quickly build coherent Doctor Who-inspired interiors and exter
   - Chronoplasm Powder variants (multiple colors)
   - Skaro petrified builder variants: stripped log/wood, planks, stairs, slab, wall (natural log/wood live in the Natural Blocks tab)
   - Silver / bronze Dalekanium panel and riveted wall (craft from matching ingots; stonecut between variants)
+  - Steel plating, control panel, grating, pillar, lamp and door, plus the conversion chamber (see [Steel](./feature-steel.md))
 - Interior decor props (placeable, craftable from white TARDIS wall):
   - Small / large TARDIS chairs (sittable: empty-hand use; sneak to stand)
   - Decorational column
