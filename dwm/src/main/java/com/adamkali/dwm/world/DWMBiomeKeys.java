@@ -18,6 +18,11 @@ public final class DWMBiomeKeys {
     public static final ResourceKey<Biome> SKARO_DRAMMANKIN_MOUNTAINS = key("skaro_drammankin_mountains");
     public static final ResourceKey<Biome> SKARO_THAL_PLATEAU = key("skaro_thal_plateau");
 
+    public static final ResourceKey<Biome> MONDAS_FROST_PLAINS = key("mondas_frost_plains");
+    public static final ResourceKey<Biome> MONDAS_FROSTWOOD = key("mondas_frostwood");
+    public static final ResourceKey<Biome> MONDAS_MACHINE_FIELDS = key("mondas_machine_fields");
+    public static final ResourceKey<Biome> MONDAS_THERMAL_CAVERNS = key("mondas_thermal_caverns");
+
     private static ResourceKey<Biome> key(String path) {
         return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, path));
     }

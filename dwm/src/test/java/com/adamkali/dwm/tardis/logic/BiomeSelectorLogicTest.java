@@ -25,6 +25,7 @@ class BiomeSelectorLogicTest {
         assertEquals(Optional.of(BiomeTags.IS_END), BiomeSelectorLogic.tagForDimension("minecraft:the_end"));
         assertEquals(Optional.of(DWMBiomeTags.IS_GALLIFREY), BiomeSelectorLogic.tagForDimension("dwm:gallifrey"));
         assertEquals(Optional.of(DWMBiomeTags.IS_SKARO), BiomeSelectorLogic.tagForDimension("dwm:skaro"));
+        assertEquals(Optional.of(DWMBiomeTags.IS_MONDAS_SURFACE), BiomeSelectorLogic.tagForDimension("dwm:mondas"));
         assertTrue(BiomeSelectorLogic.tagForDimension("dwm:tardis").isEmpty());
         assertTrue(BiomeSelectorLogic.tagForDimension(null).isEmpty());
         assertTrue(BiomeSelectorLogic.tagForDimension("").isEmpty());

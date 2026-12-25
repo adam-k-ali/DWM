@@ -14,7 +14,16 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
 - Gather a new wood family, ground blocks and plants, and build with a steel block set.
 
 ## Implemented Now
-- **Ground (DWM-081):** `permafrost`, `frozen_permafrost` and `thermal_moss`, in the creative menu until the dimension ships.
+- **Dimension (DWM-083):** `dwm:mondas`, reached by TARDIS. The planet locator finds it by itself. Debug: `/execute in dwm:mondas run tp @s ~ 128 ~`.
+  - **Sky:** time never passes. The sun and moon stay below the ground, stars are at full brightness, there are no clouds, and Overworld rain or storms never reach it. This uses dimension attributes, plus one small mixin (`LevelMondasWeatherMixin`) because vanilla has no setting that turns weather off.
+  - **Light:** the open surface has sky light level 4, as on an Overworld night, but is drawn brighter and in cold blue, so players can walk without a light source. Caves are dark.
+  - **Beds:** set the spawn point but can't be slept in, because there is no morning.
+  - **Biomes:** the four below. Frost Plains cover most of the planet, including its frozen seas. Machine Fields are the highlands, and Frostwood the damper lowlands.
+  - **Thermal Caverns** start roughly 45 blocks below the surface, under about half of the planet. A deep pit or ravine can open into them. They have thermal moss floors and shallow warm pools, and stay dark until DWM-084 adds Ventcap.
+  - **Ground:** vanilla stone turns to deepslate below Y 0, with vanilla caves, ores and geodes. There are no monster rooms and no surface lava lakes.
+  - **Life:** none yet. Spawn lists are empty until DWM-085 and DWM-086, and Frostwood has no trees until DWM-084.
+  - **TARDIS:** the biome dial cycles the three surface biomes. The console reads breathable air, normal pressure, freezing temperature and low background radiation.
+- **Ground (DWM-081):** `permafrost`, `frozen_permafrost` and `thermal_moss`, the natural ground of Mondas.
   - Frozen permafrost drops permafrost unless mined with Silk Touch. Thermal moss is mined fastest with a hoe, the other two with a shovel.
   - All three count as dirt, so saplings and flowers can be planted on them.
 - **Frostwood (DWM-081):** every member that Ash has, without leaves, with the same recipes. The door uses the vanilla door shape.
@@ -104,7 +113,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-080](https://github.com/adam-k-ali/DWM/issues/407) | This contract | | This page |
 | [DWM-081](https://github.com/adam-k-ali/DWM/issues/408) | Ground blocks and the Frostwood family | 080 | Shipped |
 | [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Shipped |
-| [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Planned |
+| [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Shipped |
 | [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Planned |
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |
 | [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Planned |
