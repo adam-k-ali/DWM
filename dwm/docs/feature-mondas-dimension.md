@@ -59,6 +59,17 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Drops:** 0 to 2 steel scrap, more with Looting. When a player makes the kill, there is a 15% chance of a cyber component, plus 5% per Looting level.
   - Spawn eggs and `/summon` give a single CyberMondan without a squad, which wanders as before.
 
+- **Homesteads (DWM-087):** `mondas_homestead`, an abandoned brick house on Frost Plains or in Frostwood, with one loot chest and no guards. Debug: `/execute in dwm:mondas run locate structure dwm:mondas_homestead`.
+  - **Two versions:** a cottage with a cold hearth and a hole in its roof, and a farmhouse with most of its roof gone, beside an empty animal pen. A few bricks, roof stairs and window panes are missing at random.
+  - **Loot:** household things such as coal, bread, string, leather and candles, sometimes a Frostwood sapling or rimebloom, and rarely a clock.
+- **Cyberman posts (DWM-087):** `cyberman_post`, a lit steel building in Machine Fields or on Frost Plains, with one loot chest. Debug: `/execute in dwm:mondas run locate structure dwm:cyberman_post`.
+  - **Two versions:** a checkpoint (a guardhouse behind a walled forecourt) and a relay (an open-sided pavilion round a signal mast). The ways in have no doors.
+  - **Guards:** 3 to 6 CyberMondans. Three posts are always manned and three have a 50% chance. Guards are placed once, never despawn and are not replaced when they die.
+  - **On guard:** each stands at its own post and looks from side to side. When one sees a player, all of them attack, by the patrol alert rule. They go back to their posts afterwards, and give up a chase more than 40 blocks from the post. They never join a patrol.
+  - **Loot:** steel scrap, steel ingots and plating, redstone, iron and copper, sometimes a cyber component, and rarely a steel pickaxe or sword.
+- **Placement of both:** they share the structure set `mondas_surface_landmarks` (spacing 16 chunks, separation 6, three homesteads to one post), so they never overlap. They need dry ground inside their own biomes that is level to within 3 blocks for a homestead and 4 for a post (structure type `dwm:level_site_jigsaw`). Much of Frost Plains is frozen sea, which has neither.
+  - The templates are Java layouts in `MondasSurfaceTemplates`; the guards are in `worldgen/template_pool/mondas/cyberman_post.json`.
+
 ## Contract
 The rules below are fixed for every Mondas ticket. Changing one means changing this page first.
 
@@ -146,7 +157,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Shipped |
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Shipped |
 | [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
-| [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
+| [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Shipped |
 | [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Shipped |
 | [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |
 

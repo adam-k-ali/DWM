@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "dwm:mondas_homestead",
+      "weight": 3
+    },
+    {
+      "structure": "dwm:cyberman_post",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 6,
+    "salt": 1580473926,
+    "exclusion_zone": {
+      "other_set": "dwm:mondasian_refuge",
+      "chunk_count": 8
+    }
+  }
+}

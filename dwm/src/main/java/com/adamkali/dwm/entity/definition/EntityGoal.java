@@ -9,6 +9,7 @@ import com.adamkali.dwm.entity.DalekPatrolGoal;
 import com.adamkali.dwm.entity.DalekRaiseAlarmGoal;
 import com.adamkali.dwm.entity.DalekTendStationGoal;
 import com.adamkali.dwm.entity.DalekShareTargetGoal;
+import com.adamkali.dwm.entity.GuardPostGoal;
 import com.adamkali.dwm.entity.SquadAlertGoal;
 import com.adamkali.dwm.entity.SquadFollowGoal;
 import com.adamkali.dwm.entity.SquadMarchGoal;
@@ -100,6 +101,7 @@ public sealed interface EntityGoal {
         DALEK_TEND_STATION("dwm:dalek_tend_station", Selector.GOAL),
         DALEK_COURIER("dwm:dalek_courier", Selector.GOAL),
         DALEK_RAISE_ALARM("dwm:dalek_raise_alarm", Selector.TARGET),
+        GUARD_POST("dwm:guard_post", Selector.GOAL),
         SQUAD_MARCH("dwm:squad_march", Selector.GOAL),
         SQUAD_FOLLOW("dwm:squad_follow", Selector.GOAL),
         SQUAD_ALERT("dwm:squad_alert", Selector.TARGET);
@@ -152,6 +154,7 @@ public sealed interface EntityGoal {
             case DALEK_TEND_STATION -> DalekTendStation.MAP_CODEC;
             case DALEK_COURIER -> DalekCourier.MAP_CODEC;
             case DALEK_RAISE_ALARM -> DalekRaiseAlarm.MAP_CODEC;
+                case GUARD_POST -> GuardPost.MAP_CODEC;
                 case SQUAD_MARCH -> SquadMarch.MAP_CODEC;
                 case SQUAD_FOLLOW -> SquadFollow.MAP_CODEC;
                 case SQUAD_ALERT -> SquadAlert.MAP_CODEC;
@@ -656,6 +659,22 @@ public sealed interface EntityGoal {
         @Override
         public Goal create(Mob mob) {
             return new DalekRaiseAlarmGoal(require(mob, DalekEntity.class, kind()), radius, lookoutRadius);
+        }
+    }
+
+    record GuardPost(double speed) implements EntityGoal {
+        static final MapCodec<GuardPost> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("speed").forGetter(GuardPost::speed)
+        ).apply(instance, GuardPost::new));
+
+        @Override
+        public Kind kind() {
+            return Kind.GUARD_POST;
+        }
+
+        @Override
+        public Goal create(Mob mob) {
+            return new GuardPostGoal(require(mob, CyberMondanEntity.class, kind()), speed);
         }
     }
 

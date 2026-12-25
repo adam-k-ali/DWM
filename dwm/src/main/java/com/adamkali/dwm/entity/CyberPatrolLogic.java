@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Collection;
 import java.util.Map;
 
-/** Numbers and pure rules for Cyberman patrols on Mondas: squad size, formation, march and spawning. */
+/** Numbers and pure rules for Cybermen on Mondas: squad size, formation, march, spawning and guard posts. */
 public final class CyberPatrolLogic {
     public static final int MIN_SQUAD = 3;
     public static final int MAX_SQUAD = 5;
@@ -55,6 +55,13 @@ public final class CyberPatrolLogic {
 
     /** Squad members stay until a player is this far away, so a squad never thins out in view. */
     public static final double DESPAWN_DISTANCE = 128.0;
+
+    /** A guard this far from its post drops its target and goes back. */
+    public static final double POST_LEASH = 40.0;
+    /** A guard this close to its post stands still. */
+    public static final double POST_ARRIVE_DISTANCE = 0.8;
+    private static final float WATCH_SWEEP_DEGREES = 30.0F;
+    private static final int WATCH_SWEEP_TICKS = 240;
 
     /**
      * How often a patrol appears in a biome. Every CyberMondan adds {@link #SPAWN_CHARGE} to its surroundings, and a
@@ -159,6 +166,15 @@ public final class CyberPatrolLogic {
         double length = MIN_LEG + 1.0 + random.nextDouble() * (MAX_LEG - MIN_LEG - 2.0);
         return from.offset(
                 (int) Math.round(Math.cos(heading) * length), 0, (int) Math.round(Math.sin(heading) * length));
+    }
+
+    public static boolean isTooFarFromPost(BlockPos pos, BlockPos post) {
+        return pos.distSqr(post) > POST_LEASH * POST_LEASH;
+    }
+
+    /** How far a guard on watch turns its head from the direction it faces, in degrees. */
+    public static float watchSweep(int tick) {
+        return WATCH_SWEEP_DEGREES * (float) Math.sin(tick * 2.0 * Math.PI / WATCH_SWEEP_TICKS);
     }
 
     public static boolean leaderWaits(double furthestMate, int waitedTicks) {
