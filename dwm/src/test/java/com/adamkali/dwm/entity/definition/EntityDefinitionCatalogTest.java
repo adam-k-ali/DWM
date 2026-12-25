@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,7 +46,7 @@ class EntityDefinitionCatalogTest {
 
     @Test
     void fileStemMatchesEntityId() {
-        assertEquals(15, definitions.size());
+        assertEquals(16, definitions.size());
         for (Map.Entry<Identifier, EntityDefinition> entry : definitions.entrySet()) {
             assertEquals(entry.getKey(), entry.getValue().entity());
         }
@@ -312,8 +313,8 @@ class EntityDefinitionCatalogTest {
         for (EntityDefinition child : List.of(mondan, weaponsGrade)) {
             assertEquals(cybus.attributeBase(), child.attributeBase());
             assertEquals(cybus.goals(), child.goals());
-            assertEquals(cybus.targets(), child.targets());
         }
+        assertEquals(cybus.targets(), weaponsGrade.targets());
         assertEquals(24.0, attribute(mondan, "max_health"));
         assertEquals(0.2, attribute(mondan, "movement_speed"));
         assertEquals(4.0, attribute(mondan, "armor"));
@@ -323,6 +324,28 @@ class EntityDefinitionCatalogTest {
         assertEquals(0.28, attribute(weaponsGrade, "movement_speed"));
         assertEquals(32.0, attribute(weaponsGrade, "follow_range"));
         assertTrue(attribute(weaponsGrade, "movement_speed") > attribute(cybus, "movement_speed"));
+    }
+
+    @Test
+    void cyberMondanHuntsPlayersThenMondasians() {
+        EntityDefinition mondan = definition("cybermondan");
+        assertEquals(definition("cybus_cyberman").targets(), mondan.targets().subList(0, 2));
+        assertEquals(3, mondan.targets().size());
+        EntityGoal.NearestAttackableTarget prey = assertInstanceOf(
+                EntityGoal.NearestAttackableTarget.class, mondan.targets().get(2).goal());
+        assertEquals(id(DWMReference.MOD_ID, "mondasian"), prey.target());
+        assertEquals(3, mondan.targets().get(2).priority());
+    }
+
+    @Test
+    void mondasianIsPeacefulAndFleesCybermen() {
+        EntityDefinition definition = definition("mondasian");
+        assertEquals(EntityAttributeBase.MOB, definition.attributeBase());
+        assertTrue(definition.targets().isEmpty());
+        assertFalse(kinds(definition.goals()).contains(EntityGoal.Kind.MELEE_ATTACK));
+        EntityGoal.AvoidEntity avoid = assertInstanceOf(EntityGoal.AvoidEntity.class, definition.goals().get(1).goal());
+        assertEquals(id(DWMReference.MOD_ID, "cybermen"), avoid.entities().location());
+        assertTrue(attribute(definition, "movement_speed") > attribute(definition("cybermondan"), "movement_speed"));
     }
 
     @Test

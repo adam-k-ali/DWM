@@ -33,13 +33,21 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Rimebloom:** a small flower that can be potted and crafted into light-blue dye.
   - **Frost lichen:** flat ground cover on any soil. Breeds Frostbacks.
   - **Ventcap:** gives light level 10 and stands on any full block.
-  - **Heatroot:** eaten or replanted, and as filling as a carrot. It can be planted on any soil, needs no light, water or hoe, and has four stages. It only grows, with or without bone meal, while the block under it is thermal moss or touches thermal moss on one of its four sides. It does not grow wild, so it is Creative-only until DWM-088 adds refuge farms.
+  - **Heatroot:** eaten or replanted, and as filling as a carrot. It can be planted on any soil, needs no light, water or hoe, and has four stages. It only grows, with or without bone meal, while the block under it is thermal moss or touches thermal moss on one of its four sides. It does not grow wild, so players first get it from refuge farms.
 - **Animals (DWM-086):** both have models, sounds and spawn eggs, and spawn in the dark by their own rules (`MondasFaunaSpawnRules`).
   - **Frostback:** herds of 3 to 6 on Frost Plains and in Frostwood, on permafrost or snow under open sky. It has 20 health and drops 1 to 3 mutton and up to 2 leather.
     - It bolts from any Cyberman it can see within 24 blocks, the distance at which a CyberMondan can see a player.
     - Some herds include a calf, with its own model. Two adults fed frost lichen breed one, and lichen helps it grow up. Using the spawn egg on an adult also gives one.
     - It doesn't freeze in powder snow.
   - **Lanternmoth:** groups of 2 to 4 over thermal moss in the Thermal Caverns. It has 6 health and drops nothing. Its abdomen and wing spots are drawn at full brightness but don't light the blocks around them. It counts as ambient life, like a bat, so it despawns far from players and doesn't compete with Frostbacks for the animal limit.
+- **Mondasians (DWM-088):** peaceful survivors with 20 health, three skins (farmer, elder and the less common part-converted) and a heat lamp that glows in the dark. They open doors, never fight and drop nothing.
+  - They run from any Cyberman within 12 blocks. CyberMondans hunt them, but go for players first.
+  - They live only in refuges and stay there. Residents who die are not replaced. The spawn egg and `/summon` work anywhere.
+- **Refuges (DWM-088):** `mondasian_refuge`, a village in a cavern of its own in the Thermal Caverns. Debug: `/execute in dwm:mondas run locate structure dwm:mondasian_refuge`.
+  - **Way in:** a small brick hut on the surface with a lantern on each corner. A ladder runs from it straight down to the village, with a landing and a lantern every 8 blocks. Natural caves can also open into the cavern.
+  - **Village:** four or five brick homes with two residents each, two fenced Heatroot farms and a warm pool, joined by gravel paths. The farms are where players first get Heatroot. There is no loot.
+  - **Safety:** no monsters spawn in the refuge or on the ground above it. Cybermen can still walk there.
+  - **Where:** it needs a natural cave floor in the Thermal Caverns under dry, fairly level ground. There is about one per 950 blocks.
 - **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. Mob drops for the last two come with DWM-085. See [Steel](./feature-steel.md).
 
 ## Contract
@@ -114,7 +122,7 @@ Mondas animals use their own spawn rule, because the vanilla one needs light abo
 | `mondasian_refuge` | Thermal Caverns | Medium and rare. Peaceful village with Heatroot farms and a lit shaft to the surface |
 | `conversion_facility` | Machine Fields | Large and rare. Multi-room dungeon with the best loot on Mondas |
 
-- Posts and facilities keep a minimum distance from refuges.
+- Posts and facilities keep a minimum distance from refuges: their structure sets need an `exclusion_zone` of at least 8 chunks round `dwm:mondasian_refuge` (checked by `MondasianRefugeResourceTest`).
 - Structure templates never contain live mobs.
 
 ## Ticket Ownership
@@ -130,7 +138,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |
 | [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
 | [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
-| [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Planned |
+| [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Shipped |
 | [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |
 
 The first playable version is DWM-080, 081, 083, 085 and 086, plus the two dropped items from DWM-082.
