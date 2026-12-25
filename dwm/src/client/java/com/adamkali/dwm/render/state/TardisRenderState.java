@@ -5,6 +5,7 @@ import net.minecraft.util.Mth;
 
 public class TardisRenderState extends EntityRenderState {
     private float doorSwingProgress;
+    private float rightDoorSwingProgress;
     /** Vertical time-rotor bob offset in model units (0 when landed). */
     private float rotorBobOffset;
     /** {@code Time_middle} Y-spin in radians (0 when landed). */
@@ -34,6 +35,14 @@ public class TardisRenderState extends EntityRenderState {
 
     public float getDoorSwingProgress() {
         return this.doorSwingProgress;
+    }
+
+    public void setRightDoorSwingProgress(float rightDoorSwingProgress) {
+        this.rightDoorSwingProgress = Mth.clamp(rightDoorSwingProgress, 0.0f, 1.0f);
+    }
+
+    public float getRightDoorSwingProgress() {
+        return this.rightDoorSwingProgress;
     }
 
     public void setRotorBobOffset(float rotorBobOffset) {

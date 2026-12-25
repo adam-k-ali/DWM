@@ -44,7 +44,7 @@ class SotoExteriorMeshCacheTest {
                 PortalStreamKind.SOTO,
                 id,
                 1,
-                new PortalShellState(TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.75f, true, 4),
+                new PortalShellState(TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.75f, true, 0.0f, false, 4),
                 PortalAtmosphere.DEFAULT
         );
         PortalSceneStore.applyMeta(payload);
@@ -73,7 +73,7 @@ class SotoExteriorMeshCacheTest {
                 PortalStreamKind.SOTO,
                 id,
                 1,
-                new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 0),
+                new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 0.0f, false, 0),
                 atmosphere
         );
         PortalSceneStore.applyMeta(payload);
@@ -90,12 +90,12 @@ class SotoExteriorMeshCacheTest {
         UUID id = UUID.randomUUID();
         SyncPortalMetaS2CPayload first = SyncPortalMetaS2CPayload.of(
                 PortalStreamKind.SOTO, id, 5,
-                new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 0),
+                new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 0.0f, false, 0),
                 PortalAtmosphere.DEFAULT
         );
         SyncPortalMetaS2CPayload older = SyncPortalMetaS2CPayload.of(
                 PortalStreamKind.SOTO, id, 4,
-                new PortalShellState(TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.0f, false, 8),
+                new PortalShellState(TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.0f, false, 0.0f, false, 8),
                 PortalAtmosphere.DEFAULT
         );
         PortalSceneStore.applyMeta(first);

@@ -72,6 +72,7 @@ public class TardisInteriorDoorBlockEntityRenderer
         BlockState blockState = entity.getBlockState();
         state.facing = blockState.getValueOrElse(TardisInteriorDoorBlock.FACING, Direction.NORTH);
         state.doorSwing = entity.getDoorSwing();
+        state.rightDoorSwing = entity.getRightDoorSwing();
         state.partialTicks = partialTicks;
         state.tardisId = entity.getTardisId();
         state.shouldRenderSoto = TardisSotoRenderer.shouldRender(state.doorSwing);
@@ -87,6 +88,7 @@ public class TardisInteriorDoorBlockEntityRenderer
     ) {
         TardisRenderState animState = new TardisRenderState();
         animState.setDoorSwingProgress(state.doorSwing);
+        animState.setRightDoorSwingProgress(state.rightDoorSwing);
 
         poseStack.pushPose();
         applyTransforms(poseStack, state.facing,

@@ -81,6 +81,7 @@ public class TardisBlockEntityRenderer implements BlockEntityRenderer<TardisBloc
 
         state.variant = Objects.requireNonNullElse(TardisLogic.getVariant(entity.getTardisId()), TardisChameleonVariant.TT_CAPSULE);
         state.doorSwing = doorState.doorSwing;
+        state.rightDoorSwing = doorState.rightDoorSwing;
         state.rotationDegrees = RotationSegment.convertToDegrees(rotation);
         state.facingRotation = rotation;
         state.partialTicks = partialTicks;
@@ -128,6 +129,7 @@ public class TardisBlockEntityRenderer implements BlockEntityRenderer<TardisBloc
 
         TardisRenderState animState = new TardisRenderState();
         animState.setDoorSwingProgress(state.doorSwing);
+        animState.setRightDoorSwingProgress(state.rightDoorSwing);
 
         if (state.shouldRenderBoti && state.tardisId != null && state.shellAlpha >= 0.999f) {
             // Shell → BOTI → doors so swung doors draw over the interior preview.

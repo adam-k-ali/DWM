@@ -52,6 +52,8 @@ public class TardisVortexPortalClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.stage(world.getServer(), "spectator", true);
             TardisSotoPortalClientGameTest.placeLandmarks(world);
             UUID id = ClientGameTestSupport.placeTardisWithOpenDoor(world.getServer(), start);
+            // The vortex is sampled across the whole doorway, so both leaves must be open.
+            ClientGameTestSupport.setRightDoorOpen(world.getServer(), id, true);
             ClientGameTestSupport.waitForInteriorReady(world.getServer(), start, id);
             view(world, id, 5.5, 5.5, 180);
             ClientGameTestSupport.toggleHud(context);

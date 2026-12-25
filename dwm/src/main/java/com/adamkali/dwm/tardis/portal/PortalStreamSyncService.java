@@ -263,14 +263,18 @@ public final class PortalStreamSyncService {
         }
     }
 
+    private static boolean isSwinging(TardisDoorState doors) {
+        return (doors.doorSwing > 0.0f && doors.doorSwing < 1.0f)
+                || (doors.rightDoorSwing > 0.0f && doors.rightDoorSwing < 1.0f);
+    }
+
     private static void markShellAnimatingDirty() {
         for (UUID tardisId : SotoExteriorIndex.registeredIds()) {
             TardisDataModel model = TardisDataLoader.get(tardisId);
             if (model == null || model.doorState == null) {
                 continue;
             }
-            float swing = model.doorState.doorSwing;
-            if (swing > 0.0f && swing < 1.0f) {
+            if (isSwinging(model.doorState)) {
                 setMetaChanged(tardisId);
             }
         }
@@ -279,8 +283,7 @@ public final class PortalStreamSyncService {
             if (model == null || model.doorState == null) {
                 continue;
             }
-            float swing = model.doorState.doorSwing;
-            if (swing > 0.0f && swing < 1.0f) {
+            if (isSwinging(model.doorState)) {
                 setMetaChanged(tardisId);
             }
         }
@@ -715,7 +718,8 @@ public final class PortalStreamSyncService {
         TardisChameleonVariant variant =
                 model.variant == null ? TardisChameleonVariant.TT_CAPSULE : model.variant;
         PortalShellState shell = new PortalShellState(
-                variant, doorState.doorSwing, doorState.isOpen, model.exteriorRotation,
+                variant, doorState.doorSwing, doorState.isOpen,
+                doorState.rightDoorSwing, doorState.rightOpen, model.exteriorRotation,
                 TardisTravelService.isInVortex(tardisId, model)
         );
 

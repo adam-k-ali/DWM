@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import java.util.UUID;
 
 public class TardisInteriorGameTests {
@@ -318,13 +319,27 @@ public class TardisInteriorGameTests {
         originDoor.setTardisId(model.uuid);
 
         Player player = context.makeMockPlayer(GameType.SURVIVAL);
-        BlockState originState = context.getLevel().getBlockState(originAbs);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(originAbs), Direction.NORTH, originAbs, false);
-        originState.useWithoutItem(context.getLevel(), player, hit);
+        // The viewer stands in the room looking north, so the origin cell (west) is the left leaf.
+        Vec3 bankCentre = Vec3.atCenterOf(originAbs).add(1.0, 0.0, 0.0);
+        Vec3 eye = bankCentre.add(0.0, 0.5, 3.0);
+        player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
 
-        if (!model.doorState.isOpen) {
-            throw new AssertionError("Interior use should open shared TardisDataModel door state");
-        }
+        clickInteriorDoor(context, originAbs, originDoor, player, bankCentre.add(-0.8, 0.0, 0.0));
+        context.assertTrue(model.doorState.isOpen && !model.doorState.rightOpen, "Left click opens the left leaf");
+        context.assertTrue(originDoor.isOpenEnoughForExit() && !originDoor.isRightOpenEnoughForExit(),
+                "Only the left leaf should be passable");
+        BlockPos rightCell = TardisInteriorDoorBlock.cellPos(originAbs, facing, DoubleBlockHalf.LOWER, 2);
+        context.assertTrue(!context.getLevel().getBlockState(rightCell)
+                .getCollisionShape(context.getLevel(), rightCell, CollisionContext.empty()).isEmpty(), "The shut right leaf stays solid");
+
+        clickInteriorDoor(context, originAbs, originDoor, player, bankCentre.add(0.8, 0.0, 0.0));
+        context.assertTrue(model.doorState.rightOpen && originDoor.isRightOpen(), "Right click opens the right leaf");
+        context.assertTrue(context.getLevel().getBlockState(rightCell)
+                .getCollisionShape(context.getLevel(), rightCell, CollisionContext.empty()).isEmpty(), "Both open leaves are passable");
+
+        clickInteriorDoor(context, originAbs, originDoor, player, bankCentre.add(0.8, 0.0, 0.0));
+        context.assertTrue(model.doorState.isOpen && !model.doorState.rightOpen && !originDoor.isRightOpen(),
+                "Right click shuts only the right leaf");
         assertBankOpen(context, originRel, facing, true);
         if (!originDoor.isOpen()) {
             throw new AssertionError("Origin BE should be open after linked toggle");
@@ -361,6 +376,22 @@ public class TardisInteriorGameTests {
         assertBankOpen(context, originRel, facing, true);
 
         context.succeed();
+    }
+
+    private static void clickInteriorDoor(
+            GameTestHelper context,
+            BlockPos originAbs,
+            TardisInteriorDoorBlockEntity originDoor,
+            Player player,
+            Vec3 aim
+    ) {
+        context.getLevel().getBlockState(originAbs).useWithoutItem(
+                context.getLevel(), player, new BlockHitResult(aim, Direction.SOUTH, originAbs, false));
+        for (int i = 0; i < 25; i++) {
+            originDoor.tick(context.getLevel(), originAbs, context.getLevel().getBlockState(originAbs), originDoor);
+            // The shared state advances once per server tick; step it directly within this one.
+            TardisLogic.updateDoorState(originDoor.getTardisId());
+        }
     }
 
     private static void placeClosedDoorBank(GameTestHelper context, BlockPos originRel, Direction facing) {

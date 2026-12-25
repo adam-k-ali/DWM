@@ -43,6 +43,12 @@ public class TardisSotoPortalClientGameTest implements FabricClientGameTest {
             context.waitTicks(40);
             ClientGameTestSupport.assertPortalsStillAvailable(context);
             ClientGameTestSupport.screenshot(context, "portal_soto_interior");
+            // The right leaf is shut above; open it to check both leaves against the preview.
+            ClientGameTestSupport.setRightDoorOpen(world.getServer(), id, true);
+            context.waitTicks(40);
+            ClientGameTestSupport.screenshot(context, "portal_soto_interior_both_open");
+            ClientGameTestSupport.setRightDoorOpen(world.getServer(), id, false);
+            context.waitTicks(40);
             lookIntoWaterPool(context, world, plot);
             TardisSotoPortalCloudsClientGameTest.run(context, world, id);
             ClientGameTestSupport.toggleHud(context);

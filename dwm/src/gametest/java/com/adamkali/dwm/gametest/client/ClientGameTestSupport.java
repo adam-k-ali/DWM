@@ -142,6 +142,20 @@ final class ClientGameTestSupport {
         });
     }
 
+    /** Opens or shuts the right leaf only; the left is set with {@link #setDoorOpen}. */
+    static void setRightDoorOpen(TestServerContext server, UUID id, boolean open) {
+        server.runOnServer(minecraft -> {
+            TardisDataModel model = TardisDataLoader.get(id);
+            if (model == null) {
+                throw new AssertionError("Missing TARDIS data for " + id);
+            }
+            model.doorState.rightOpen = open;
+            model.doorState.rightDoorSwing = open ? 1.0f : 0.0f;
+            model.setChanged();
+            PortalStreamSyncService.setMetaChanged(id);
+        });
+    }
+
     /** Waits until the interior is generated, preload jobs are done and the console room light has propagated. */
     static void waitForInteriorReady(TestServerContext server, BlockPos shellPos, UUID id) {
         waitOrFail("interior of TARDIS " + id + " to be built and lit", () -> server.waitFor(minecraft -> {

@@ -12,6 +12,8 @@ public record PortalShellState(
         TardisChameleonVariant variant,
         float doorSwing,
         boolean isOpen,
+        float rightDoorSwing,
+        boolean rightOpen,
         int exteriorRotation,
         boolean inVortex
 ) {
@@ -22,7 +24,14 @@ public record PortalShellState(
     }
 
     /** Shell standing in the world. */
-    public PortalShellState(TardisChameleonVariant variant, float doorSwing, boolean isOpen, int exteriorRotation) {
-        this(variant, doorSwing, isOpen, exteriorRotation, false);
+    public PortalShellState(
+            TardisChameleonVariant variant,
+            float doorSwing,
+            boolean isOpen,
+            float rightDoorSwing,
+            boolean rightOpen,
+            int exteriorRotation
+    ) {
+        this(variant, doorSwing, isOpen, rightDoorSwing, rightOpen, exteriorRotation, false);
     }
 }
