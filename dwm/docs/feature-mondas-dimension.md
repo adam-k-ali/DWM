@@ -2,12 +2,12 @@
 
 See also: [Docs Index](./index.md), [Cybermen](./feature-cybermen.md), [Skaro Dimension](./feature-skaro-dimension.md), [Steel](./feature-steel.md), [TARDIS Exterior Block](./feature-tardis-block.md), [Differentiation Strategy](./differentiation-strategy.md)
 
-> **Status: In progress.** Only the parts under Implemented Now are in the mod. Each ticket moves its part to [Implemented Now](#implemented-now) when it ships.
+> **Status: Shipped.** Every ticket of the epic is in the mod; see [Implemented Now](#implemented-now).
 
 ## Product Intent
 Give the Cybermen a home and players a third kind of destination. Skaro asks players to prepare for radiation. Mondas asks them to avoid being seen: it is a frozen, sunless planet where Cybermen march on the surface and the last living things survive in warm caverns below.
 
-## Player Outcomes (planned)
+## Player Outcomes
 - Reach Mondas by TARDIS and land in a chosen surface region.
 - Hear a Cyberman patrol before it sees them, then hide, run or fight.
 - Find the caverns, where peaceful people and animals are left.
@@ -67,8 +67,16 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Guards:** 3 to 6 CyberMondans. Three posts are always manned and three have a 50% chance. Guards are placed once, never despawn and are not replaced when they die.
   - **On guard:** each stands at its own post and looks from side to side. When one sees a player, all of them attack, by the patrol alert rule. They go back to their posts afterwards, and give up a chase more than 40 blocks from the post. They never join a patrol.
   - **Loot:** steel scrap, steel ingots and plating, redstone, iron and copper, sometimes a cyber component, and rarely a steel pickaxe or sword.
-- **Placement of both:** they share the structure set `mondas_surface_landmarks` (spacing 16 chunks, separation 6, three homesteads to one post), so they never overlap. They need dry ground inside their own biomes that is level to within 3 blocks for a homestead and 4 for a post (structure type `dwm:level_site_jigsaw`). Much of Frost Plains is frozen sea, which has neither.
+- **Placement of both:** together with the conversion facility they share the structure set `mondas_surface_landmarks` (spacing 16 chunks, separation 6, nine homesteads to three posts to one facility), so their buildings never overlap; the buried rooms of a facility can reach under one. They need dry ground inside their own biomes that is level to within 3 blocks for a homestead and 4 for a post (structure type `dwm:level_site_jigsaw`). Much of Frost Plains is frozen sea, which has neither.
   - The templates are Java layouts in `MondasSurfaceTemplates`; the guards are in `worldgen/template_pool/mondas/cyberman_post.json`.
+- **Conversion facility (DWM-089):** `conversion_facility`, a large dungeon under Machine Fields and the hardest place on Mondas. Debug: `/execute in dwm:mondas run locate structure dwm:conversion_facility`; the entrance is up to three chunks from the place it gives.
+  - **Way in:** a steel blockhouse with a lit mast and two guards by its open door. Stairs lead 18 blocks down to a single buried floor.
+  - **Rooms:** every facility has a passage, a hall, two wards with a side room behind each, a conversion room and a control room. The passage, wards, side rooms and conversion room come in two or three versions: a clear or gated passage, wards with beds or cells, a store, power room or barracks, and conversion chambers along the walls or in a ring. All ways between rooms are open, and every room can be reached on foot.
+  - **Guards:** 13 to 27 CyberMondans, placed once and never replaced. They behave like the guards of a post, and each room is a squad of its own, so a fight in one room doesn't wake the whole facility.
+  - **Loot:** a chest in each ward, store and conversion room and one in the control room, with steel, redstone, gold, cyber components and now and then a diamond or an enchanted steel sword or axe.
+  - **Vault:** behind the control room, closed by a steel door with a button on either side. Its chest always holds 3 to 6 cyber components, 3 to 6 diamonds and an enchanted steel tool or sword, plus a few other finds such as steel lamps, a conversion chamber or an enchanted book.
+  - **Where:** it needs dry ground in Machine Fields that is level to within 3 blocks for the blockhouse and covers every other room. It looks for such a spot up to two chunks round its own (`buried_rooms` and `search_radius` of `dwm:level_site_jigsaw`). In one test world there was about one per 1,600 blocks.
+  - The templates are Java layouts in `ConversionFacilityTemplates`; the guards are in `worldgen/template_pool/mondas/conversion_facility/`.
 
 ## Contract
 The rules below are fixed for every Mondas ticket. Changing one means changing this page first.
@@ -159,7 +167,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
 | [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Shipped |
 | [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Shipped |
-| [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |
+| [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Shipped |
 
 The first playable version is DWM-080, 081, 083, 085 and 086, plus the two dropped items from DWM-082.
 

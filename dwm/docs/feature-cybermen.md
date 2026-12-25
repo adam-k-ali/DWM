@@ -3,7 +3,7 @@
 See also: [Docs Index](./index.md), [Entity Definitions](./feature-entity-definitions.md), [JSON entity models](./entity-model-json.md), [Dalek](./feature-dalek.md)
 
 ## Product Intent
-Add the Cybermen as DWM's second hostile antagonist family. There are four types, drawn from different eras, and each has its own look and one signature ability. CyberMondans patrol [Mondas](./feature-mondas-dimension.md) and guard posts there; the other three types have no natural spawning or structures yet.
+Add the Cybermen as DWM's second hostile antagonist family. There are four types, drawn from different eras, and each has its own look and one signature ability. CyberMondans patrol [Mondas](./feature-mondas-dimension.md) and guard posts and conversion facilities there; the other three types have no natural spawning or structures yet.
 
 ## Player Outcomes
 - Spawn any of the four types from its spawn egg (Spawn Eggs tab, after the Dalek Mutant) or with `/summon dwm:<id>`.
@@ -67,7 +67,7 @@ When its target is between 6 and 24 blocks away, it dashes for 30 ticks with +15
 
 ## Spawning
 - **CyberMondan:** spawns in squads in the three surface biomes of Mondas (see [Mondas](./feature-mondas-dimension.md)).
-- **Stationed CyberMondans:** 3 to 6 guard each Cyberman post on Mondas. The structure places them once.
+- **Stationed CyberMondans:** 3 to 6 guard each Cyberman post on Mondas, and 13 to 27 each conversion facility. The structure places them once.
 - **The other three types:** no natural or biome spawning. `ResourceValidationTests.noBiomeOutsideTheMondasSurfaceSpawnsCybermen` guards both rules.
 - The spawn placement predicate is `CyberPatrolLogic.canSpawn`: vanilla `Monster.checkMonsterSpawnRules`, plus open sky and a chance per biome for natural spawns. Spawn eggs and `/summon` do not use it.
 

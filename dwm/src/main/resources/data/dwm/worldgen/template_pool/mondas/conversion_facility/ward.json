@@ -1,0 +1,65 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/ward_beds",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              1,
+              7
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              1,
+              2
+            ],
+            "facing": "south",
+            "chance": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/ward_cells",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              1,
+              12
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              1,
+              4
+            ],
+            "facing": "south",
+            "chance": 0.5
+          }
+        ]
+      }
+    }
+  ]
+}
