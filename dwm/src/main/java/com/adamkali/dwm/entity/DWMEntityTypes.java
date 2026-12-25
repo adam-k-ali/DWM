@@ -34,6 +34,8 @@ public final class DWMEntityTypes {
     public static EntityType<BroakirEntity> BROAKIR;
     public static EntityType<FlutterwingEntity> FLUTTERWING;
     public static EntityType<MewingDogEntity> MEWING_DOG;
+    public static EntityType<FrostbackEntity> FROSTBACK;
+    public static EntityType<LanternmothEntity> LANTERNMOTH;
     public static EntityType<TimeLordEntity> TIME_LORD;
     public static EntityType<ThalEntity> THAL;
     public static EntityType<DalekEntity> DALEK;
@@ -64,6 +66,8 @@ public final class DWMEntityTypes {
         BROAKIR = registerBroakir();
         FLUTTERWING = registerFlutterwing();
         MEWING_DOG = registerMewingDog();
+        FROSTBACK = registerFrostback();
+        LANTERNMOTH = registerLanternmoth();
         TIME_LORD = registerTimeLord();
         THAL = registerThal();
         DALEK = registerDalek();
@@ -188,6 +192,56 @@ public final class DWMEntityTypes {
                         .sized(0.6F, 0.85F)
                         .eyeHeight(0.68F)
                         .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    private static EntityType<FrostbackEntity> registerFrostback() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, FrostbackEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                FrostbackEntity::new,
+                                MobCategory.CREATURE,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasFaunaSpawnRules::checkFrostback
+                                        )
+                                        .defaultAttributes(FrostbackEntity::createAttributes)
+                        )
+                        .sized(1.2F, 1.6F)
+                        .eyeHeight(1.2F)
+                        .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    /**
+     * Ambient, like the bat: chunk generation only places creatures on the surface, and herds there would use
+     * up the creature cap, so a creature moth would hardly ever appear in the caverns.
+     */
+    private static EntityType<LanternmothEntity> registerLanternmoth() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, LanternmothEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                LanternmothEntity::new,
+                                MobCategory.AMBIENT,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasFaunaSpawnRules::checkLanternmoth
+                                        )
+                                        .defaultAttributes(LanternmothEntity::createAttributes)
+                        )
+                        .sized(0.7F, 0.7F)
+                        .eyeHeight(0.45F)
+                        .clientTrackingRange(8)
                         .build(key)
         );
     }
