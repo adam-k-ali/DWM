@@ -160,6 +160,7 @@ public class DWMItems {
     public static Item MEWING_DOG_SPAWN_EGG;
     public static Item TIME_LORD_SPAWN_EGG;
     public static Item THAL_SPAWN_EGG;
+    public static Item MONDASIAN_SPAWN_EGG;
     public static Item WEEPING_ANGEL_SPAWN_EGG;
     public static Item DALEK_SPAWN_EGG;
     public static Item PARADIGM_DALEK_SPAWN_EGG;
@@ -212,6 +213,11 @@ public class DWMItems {
                 SpawnEggItem::new,
                 new Item.Properties().spawnEgg(DWMEntityTypes.THAL),
                 "thal_spawn_egg"
+        );
+        MONDASIAN_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.MONDASIAN),
+                "mondasian_spawn_egg"
         );
         WEEPING_ANGEL_SPAWN_EGG = register(
                 SpawnEggItem::new,
@@ -338,6 +344,7 @@ public class DWMItems {
             content.accept(MEWING_DOG_SPAWN_EGG);
             content.accept(TIME_LORD_SPAWN_EGG);
             content.accept(THAL_SPAWN_EGG);
+            content.accept(MONDASIAN_SPAWN_EGG);
             content.accept(WEEPING_ANGEL_SPAWN_EGG);
             content.accept(DALEK_SPAWN_EGG);
             content.accept(PARADIGM_DALEK_SPAWN_EGG);

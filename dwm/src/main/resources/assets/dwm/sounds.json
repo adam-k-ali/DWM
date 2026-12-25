@@ -233,6 +233,33 @@
       }
     ]
   },
+  "entity.mondasian.ambient": {
+    "subtitle": "dwm.entity.mondasian.ambient.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.mondasian.hurt": {
+    "subtitle": "dwm.entity.mondasian.hurt.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.mondasian.death": {
+    "subtitle": "dwm.entity.mondasian.death.subtitle",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event"
+      }
+    ]
+  },
   "entity.dalek.exterminate": {
     "subtitle": "dwm.entity.dalek.exterminate.subtitle",
     "sounds": [

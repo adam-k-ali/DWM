@@ -7,5 +7,10 @@
     "minecraft:attack_damage": 5.0,
     "minecraft:knockback_resistance": 0.8,
     "minecraft:armor": 4.0
-  }
+  },
+  "targets": [
+    { "type": "minecraft:hurt_by_target", "priority": 1, "alert_others": true },
+    { "type": "minecraft:nearest_attackable_target", "priority": 2, "target": "minecraft:player", "must_see": true },
+    { "type": "minecraft:nearest_attackable_target", "priority": 3, "target": "dwm:mondasian", "must_see": true }
+  ]
 }

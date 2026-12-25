@@ -12,6 +12,7 @@ import com.adamkali.dwm.model.entity.DalekMutantModel;
 import com.adamkali.dwm.model.entity.ParadigmDalekModel;
 import com.adamkali.dwm.model.entity.TimeWarDalekModel;
 import com.adamkali.dwm.model.entity.FlutterwingModel;
+import com.adamkali.dwm.model.entity.MondasianModel;
 import com.adamkali.dwm.model.entity.ThalModel;
 import com.adamkali.dwm.model.entity.WeepingAngelModel;
 import com.adamkali.dwm.model.entity.TimeLordModel;
@@ -86,6 +87,7 @@ class EntityModelTexturesTest {
             Map.entry("FlutterwingModel", FlutterwingModel.LAYER_LOCATION),
             Map.entry("TimeLordModel", TimeLordModel.LAYER_LOCATION),
             Map.entry("ThalModel", ThalModel.LAYER_LOCATION),
+            Map.entry("MondasianModel", MondasianModel.LAYER_LOCATION),
             Map.entry("WeepingAngelModel", WeepingAngelModel.LAYER_LOCATION),
             Map.entry("DalekLaserModel", DalekLaserModel.LAYER_LOCATION),
             Map.entry("CyberMondanModel", CyberMondanModel.LAYER_LOCATION),

@@ -36,6 +36,7 @@ public final class DWMEntityTypes {
     public static EntityType<MewingDogEntity> MEWING_DOG;
     public static EntityType<TimeLordEntity> TIME_LORD;
     public static EntityType<ThalEntity> THAL;
+    public static EntityType<MondasianEntity> MONDASIAN;
     public static EntityType<DalekEntity> DALEK;
     public static EntityType<ParadigmDalekEntity> PARADIGM_DALEK;
     public static EntityType<DalekMutantEntity> DALEK_MUTANT;
@@ -66,6 +67,7 @@ public final class DWMEntityTypes {
         MEWING_DOG = registerMewingDog();
         TIME_LORD = registerTimeLord();
         THAL = registerThal();
+        MONDASIAN = registerMondasian();
         DALEK = registerDalek();
         PARADIGM_DALEK = registerParadigmDalek();
         DALEK_MUTANT = registerDalekMutant();
@@ -233,6 +235,29 @@ public final class DWMEntityTypes {
                                                 ThalSpawnRules::checkSpawnRules
                                         )
                                         .defaultAttributes(ThalEntity::createAttributes)
+                        )
+                        .sized(0.6F, 1.95F)
+                        .eyeHeight(1.62F)
+                        .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    private static EntityType<MondasianEntity> registerMondasian() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, MondasianEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                MondasianEntity::new,
+                                MobCategory.CREATURE,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasianSpawnRules::checkSpawnRules
+                                        )
+                                        .defaultAttributes(MondasianEntity::createAttributes)
                         )
                         .sized(0.6F, 1.95F)
                         .eyeHeight(1.62F)

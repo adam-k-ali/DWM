@@ -16,6 +16,8 @@ public final class DWMStructureTypes {
             register("thal_settlement", () -> ThalSettlementStructure.CODEC);
     public static final StructureType<DalekTrenchStructure> DALEK_TRENCH =
             register("dalek_trench", () -> DalekTrenchStructure.CODEC);
+    public static final StructureType<MondasianRefugeStructure> MONDASIAN_REFUGE =
+            register("mondasian_refuge", () -> MondasianRefugeStructure.CODEC);
 
     private DWMStructureTypes() {
     }
