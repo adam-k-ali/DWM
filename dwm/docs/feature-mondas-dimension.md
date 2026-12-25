@@ -2,7 +2,7 @@
 
 See also: [Docs Index](./index.md), [Cybermen](./feature-cybermen.md), [Skaro Dimension](./feature-skaro-dimension.md), [Steel](./feature-steel.md), [TARDIS Exterior Block](./feature-tardis-block.md), [Differentiation Strategy](./differentiation-strategy.md)
 
-> **Status: In progress.** Only what [Implemented Now](#implemented-now) lists is in the mod; the rest is planned. Each ticket moves its part to [Implemented Now](#implemented-now) when it ships.
+> **Status: In progress.** Only the parts under Implemented Now are in the mod. Each ticket moves its part to [Implemented Now](#implemented-now) when it ships.
 
 ## Product Intent
 Give the Cybermen a home and players a third kind of destination. Skaro asks players to prepare for radiation. Mondas asks them to avoid being seen: it is a frozen, sunless planet where Cybermen march on the surface and the last living things survive in warm caverns below.
@@ -19,6 +19,7 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - All three count as dirt, so saplings and flowers can be planted on them.
 - **Frostwood (DWM-081):** every member that Ash has, without leaves, with the same recipes. The door uses the vanilla door shape.
   - The sapling can be planted and potted but does not grow until DWM-084 adds the tree.
+- **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. Mob drops for the last two come with DWM-085. See [Steel](./feature-steel.md).
 
 ## Contract
 The rules below are fixed for every Mondas ticket. Changing one means changing this page first.
@@ -101,8 +102,8 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | Ticket | Owns | Waits for | Status |
 | --- | --- | --- | --- |
 | [DWM-080](https://github.com/adam-k-ali/DWM/issues/407) | This contract | | This page |
-| [DWM-081](https://github.com/adam-k-ali/DWM/issues/408) | Ground blocks and the Frostwood family | 080 | Implemented |
-| [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Planned |
+| [DWM-081](https://github.com/adam-k-ali/DWM/issues/408) | Ground blocks and the Frostwood family | 080 | Shipped |
+| [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Shipped |
 | [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Planned |
 | [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Planned |
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |

@@ -1,0 +1,10 @@
+{
+  "block": "dwm:steel_plating",
+  "properties": {
+    "map_color": "metal",
+    "instrument": "iron_xylophone",
+    "strength": { "destroy_time": 5.0, "explosion_resistance": 6.0 },
+    "requires_correct_tool": true,
+    "sound": "iron"
+  }
+}

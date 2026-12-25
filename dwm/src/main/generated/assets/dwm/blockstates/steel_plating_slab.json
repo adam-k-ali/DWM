@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "dwm:block/steel_plating_slab"
+    },
+    "type=double": {
+      "model": "dwm:block/steel_plating"
+    },
+    "type=top": {
+      "model": "dwm:block/steel_plating_slab_top"
+    }
+  }
+}

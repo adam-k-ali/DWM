@@ -1,6 +1,7 @@
 package com.adamkali.dwm.datagen;
 
 import com.adamkali.dwm.DWMReference;
+import com.adamkali.dwm.block.ConversionChamberBlock;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.wood.RegisteredWoodFamily;
 import com.adamkali.dwm.item.DWMItems;
@@ -8,6 +9,8 @@ import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
@@ -16,6 +19,7 @@ import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.Optional;
 
@@ -100,6 +104,7 @@ public class DWMModelProvider extends FabricModelProvider {
         for (Block block : DWMBlocks.DALEKANIUM_ARCHITECTURE) {
             registerCubeAll(blockStateModelGenerator, block);
         }
+        registerSteelBlocks(blockStateModelGenerator);
 
         registerCubeAll(blockStateModelGenerator, DWMBlocks.GALLIFREY_COAL_ORE);
         registerCubeAll(blockStateModelGenerator, DWMBlocks.GALLIFREY_IRON_ORE);
@@ -115,6 +120,8 @@ public class DWMModelProvider extends FabricModelProvider {
 
         itemModelGenerator.generateFlatItem(DWMItems.AZBANTIUM, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.STEEL_INGOT, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.STEEL_SCRAP, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.CYBER_COMPONENT, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.SILVER_DALEKANIUM_INGOT, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.BRONZE_DALEKANIUM_INGOT, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.ZEITON_CRYSTALS, ModelTemplates.FLAT_ITEM);
@@ -278,6 +285,35 @@ public class DWMModelProvider extends FabricModelProvider {
         var modelId = ModelTemplates.CUBE_BOTTOM_TOP.create(grille, textures, generator.modelOutput);
         generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(grille, BlockModelGenerators.plainVariant(modelId)));
         generator.registerSimpleItemModel(grille, modelId);
+    }
+
+    /** Steel architecture, plus the conversion chamber's hand-authored half and item models. */
+    private static void registerSteelBlocks(BlockModelGenerators generator) {
+        registerCubeFamily(
+                generator,
+                DWMBlocks.STEEL_PLATING,
+                DWMBlocks.STEEL_PLATING_STAIRS,
+                DWMBlocks.STEEL_PLATING_SLAB,
+                DWMBlocks.STEEL_PLATING_WALL
+        );
+        registerCubeAll(generator, DWMBlocks.STEEL_CONTROL_PANEL);
+        registerCubeAll(generator, DWMBlocks.STEEL_GRATING);
+        for (Block pillar : new Block[]{DWMBlocks.STEEL_PILLAR, DWMBlocks.STEEL_LAMP}) {
+            generator.createRotatedPillarWithHorizontalVariant(
+                    pillar, TexturedModel.COLUMN_ALT, TexturedModel.COLUMN_HORIZONTAL_ALT);
+            generator.registerSimpleItemModel(pillar, ModelLocationUtils.getModelLocation(pillar));
+        }
+        generator.createDoor(DWMBlocks.STEEL_DOOR);
+
+        Block chamber = DWMBlocks.CONVERSION_CHAMBER;
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(chamber)
+                .with(PropertyDispatch.initial(ConversionChamberBlock.HALF)
+                        .select(DoubleBlockHalf.LOWER, BlockModelGenerators.plainVariant(
+                                ModelLocationUtils.getModelLocation(chamber, "_lower")))
+                        .select(DoubleBlockHalf.UPPER, BlockModelGenerators.plainVariant(
+                                ModelLocationUtils.getModelLocation(chamber, "_upper"))))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        generator.registerSimpleItemModel(chamber, ModelLocationUtils.getModelLocation(chamber, "_inventory"));
     }
 
     private static void registerGallifreyGrass(BlockModelGenerators generator) {

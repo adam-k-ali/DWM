@@ -77,6 +77,8 @@ public class DWMItems {
     public static final Item AZBANTIUM = ItemDefinitions.register("azbantium");
 
     public static final Item STEEL_INGOT = ItemDefinitions.register("steel_ingot");
+    public static final Item STEEL_SCRAP = ItemDefinitions.register("steel_scrap");
+    public static final Item CYBER_COMPONENT = ItemDefinitions.register("cyber_component");
 
     public static final Item SILVER_DALEKANIUM_INGOT = ItemDefinitions.register("silver_dalekanium_ingot");
     public static final Item BRONZE_DALEKANIUM_INGOT = ItemDefinitions.register("bronze_dalekanium_ingot");
@@ -255,6 +257,8 @@ public class DWMItems {
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.INGREDIENTS).register(content -> {
             content.accept(AZBANTIUM);
             content.accept(STEEL_INGOT);
+            content.accept(STEEL_SCRAP);
+            content.accept(CYBER_COMPONENT);
             content.accept(SILVER_DALEKANIUM_INGOT);
             content.accept(BRONZE_DALEKANIUM_INGOT);
             content.accept(ZEITON_CRYSTALS);

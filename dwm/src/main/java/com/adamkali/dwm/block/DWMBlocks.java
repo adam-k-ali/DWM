@@ -31,6 +31,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -38,7 +39,9 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import java.util.EnumSet;
 import java.util.List;
@@ -355,6 +358,39 @@ public class DWMBlocks {
             Block::new,
             DWMBlockSettings.dalekaniumMetal(MapColor.COLOR_ORANGE),
             "bronze_dalekanium_riveted_wall"
+    );
+
+    /** Steel architecture. Every other steel block copies the plating's hardness, tool and sound. */
+    public static final Block STEEL_PLATING = BlockDefinitions.register("steel_plating");
+    public static final Block STEEL_PLATING_STAIRS = BlockDefinitions.register("steel_plating_stairs");
+    public static final Block STEEL_PLATING_SLAB = BlockDefinitions.register("steel_plating_slab");
+    public static final Block STEEL_PLATING_WALL = BlockDefinitions.register("steel_plating_wall");
+    public static final Block STEEL_CONTROL_PANEL = BlockDefinitions.register("steel_control_panel");
+    public static final Block STEEL_GRATING = register(
+            WaterloggedTransparentBlock::new,
+            DWMBlockSettings.steelGrating(STEEL_PLATING),
+            "steel_grating"
+    );
+    public static final Block STEEL_PILLAR = register(
+            RotatedPillarBlock::new,
+            BlockBehaviour.Properties.ofLegacyCopy(STEEL_PLATING),
+            "steel_pillar"
+    );
+    public static final Block STEEL_LAMP = register(
+            RotatedPillarBlock::new,
+            BlockBehaviour.Properties.ofLegacyCopy(STEEL_PLATING).lightLevel(state -> 14),
+            "steel_lamp"
+    );
+    /** Behaves like the iron door: it opens with redstone, not by hand. */
+    public static final Block STEEL_DOOR = register(
+            settings -> new DoorBlock(BlockSetType.IRON, settings),
+            DWMBlockSettings.steelDoor(),
+            "steel_door"
+    );
+    public static final Block CONVERSION_CHAMBER = register(
+            ConversionChamberBlock::new,
+            DWMBlockSettings.conversionChamber(STEEL_PLATING),
+            "conversion_chamber"
     );
 
     public static final Block GALLIFREY_COAL_ORE = register(Block::new, DWMBlockSettings.gallifreyVanillaOre(), "gallifrey_coal_ore");
@@ -746,6 +782,19 @@ public class DWMBlocks {
             BRONZE_DALEKANIUM_RIVETED_WALL
     );
 
+    /** Steel building blocks, in creative-tab order. The conversion chamber is separate. */
+    public static final List<Block> STEEL_BUILDING_BLOCKS = List.of(
+            STEEL_PLATING,
+            STEEL_PLATING_STAIRS,
+            STEEL_PLATING_SLAB,
+            STEEL_PLATING_WALL,
+            STEEL_CONTROL_PANEL,
+            STEEL_GRATING,
+            STEEL_PILLAR,
+            STEEL_LAMP,
+            STEEL_DOOR
+    );
+
     /** Gallifrey-stone-textured ores that drop vanilla coal / raw iron / raw gold / diamond. */
     public static final List<Block> GALLIFREY_VANILLA_ORES = List.of(
             GALLIFREY_COAL_ORE,
@@ -970,6 +1019,10 @@ public class DWMBlocks {
                 content.accept(block);
             }
 
+            for (Block block : STEEL_BUILDING_BLOCKS) {
+                content.accept(block);
+            }
+
             content.accept(AZBANTIUM_BLOCK);
 
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
@@ -1018,6 +1071,7 @@ public class DWMBlocks {
 
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.REDSTONE_BLOCKS).register(content -> {
             content.accept(TARDIS_DOOR_BUTTON);
+            content.accept(STEEL_DOOR);
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
                 content.accept(family.blocks().button());
                 content.accept(family.blocks().pressurePlate());
@@ -1034,6 +1088,8 @@ public class DWMBlocks {
             content.accept(TARDIS_BLOCK);
             content.accept(FIRST_DOCTOR_CONSOLE);
             content.accept(SERIES_7_CONSOLE);
+            content.accept(STEEL_LAMP);
+            content.accept(CONVERSION_CHAMBER);
         });
     }
 
