@@ -1,5 +1,6 @@
 package com.adamkali.dwm;
 
+import com.adamkali.dwm.entity.CyberPatrolLogic;
 import com.adamkali.dwm.entity.DalekPatrolLogic;
 import com.adamkali.dwm.entity.DalekChassis;
 import com.adamkali.dwm.entity.DalekVariant;
@@ -16,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -1356,18 +1358,55 @@ public class ResourceValidationTests {
         );
     }
 
-    /** Cybermen are spawn-egg / command only for now: no biome may carry a Cyberman spawner entry. */
+    /** Cybermen live on Mondas only, and none of them reach the caverns. */
     @Test
-    public void noBiomeSpawnsCybermen() throws Exception {
+    public void noBiomeOutsideTheMondasSurfaceSpawnsCybermen() throws Exception {
         Path biomeDir = Path.of("src/main/generated/data/dwm/worldgen/biome");
         try (var biomes = Files.list(biomeDir)) {
             for (Path biome : biomes.filter(f -> f.toString().endsWith(".json")).toList()) {
                 String json = Files.readString(biome);
                 for (String id : CYBERMEN) {
+                    if (id.equals("cybermondan") && MONDAS_PATROLS.containsKey(biome.getFileName().toString())) {
+                        continue;
+                    }
                     assertFalse(json.contains("dwm:" + id), biome.getFileName() + " must not list dwm:" + id + " spawners");
                 }
             }
         }
+    }
+
+    private static final Map<String, CyberPatrolLogic.SpawnRate> MONDAS_PATROLS = Map.of(
+            "mondas_machine_fields.json", CyberPatrolLogic.MACHINE_FIELDS,
+            "mondas_frost_plains.json", CyberPatrolLogic.FROST_PLAINS,
+            "mondas_frostwood.json", CyberPatrolLogic.FROSTWOOD);
+
+    /** The spawner places one CyberMondan, which brings its squad, so a pack here would multiply the squads. */
+    @Test
+    public void mondasSurfaceBiomesSpawnCyberPatrolsWithinTheirBudget() throws Exception {
+        for (var entry : MONDAS_PATROLS.entrySet()) {
+            JSONObject biome = readJson("src/main/generated/data/dwm/worldgen/biome/" + entry.getKey());
+            var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+            assertEquals(1, monsters.length(), entry.getKey() + " spawns CyberMondans as its only monster");
+            JSONObject spawn = monsters.getJSONObject(0);
+            assertEquals("dwm:cybermondan", spawn.getString("type"), entry.getKey());
+            assertEquals(1, spawn.getInt("minCount"), entry.getKey());
+            assertEquals(1, spawn.getInt("maxCount"), entry.getKey());
+            JSONObject cost = biome.getJSONObject("spawn_costs").getJSONObject("dwm:cybermondan");
+            assertEquals(CyberPatrolLogic.SPAWN_CHARGE, cost.getDouble("charge"), 1e-9, entry.getKey());
+            assertEquals(entry.getValue().energyBudget(), cost.getDouble("energy_budget"), 1e-9, entry.getKey());
+        }
+    }
+
+    @Test
+    public void cyberMondanDropsScrapAndSometimesAComponent() throws Exception {
+        var pools = readJson("src/main/generated/data/dwm/loot_table/entities/cybermondan.json").getJSONArray("pools");
+        assertEquals(2, pools.length());
+        assertTrue(pools.getJSONObject(0).toString().contains("dwm:steel_scrap"));
+        assertFalse(pools.getJSONObject(0).has("conditions"), "scrap needs no luck");
+        String component = pools.getJSONObject(1).toString();
+        assertTrue(component.contains("dwm:cyber_component"));
+        assertTrue(component.contains("minecraft:killed_by_player")
+                && component.contains("minecraft:random_chance_with_enchanted_bonus"), "a component is an occasional drop");
     }
 
     @Test

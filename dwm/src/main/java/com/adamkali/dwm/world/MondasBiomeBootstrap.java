@@ -1,5 +1,6 @@
 package com.adamkali.dwm.world;
 
+import com.adamkali.dwm.entity.CyberPatrolLogic;
 import com.adamkali.dwm.entity.DWMEntityTypes;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Mondas biomes: vanilla caves and ores under a frozen surface. The dark sky and cold light come from the
- * dimension type; only the Thermal Caverns override them.
+ * dimension type; only the Thermal Caverns override them. Cyberman patrols walk the surface biomes; the caverns have none.
  */
 public final class MondasBiomeBootstrap {
     /** Below the 0.15 freezing point at every height, so open water is always iced over. */
@@ -44,16 +45,19 @@ public final class MondasBiomeBootstrap {
         BiomeGenerationSettings.Builder frostPlains = basicGeneration(features, carvers);
         frostPlains.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.RIMEBLOOM_PATCH);
         frostPlains.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.FROST_LICHEN_PATCH);
-        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS, frozenBiome(frostPlains, frostbacks()));
+        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS,
+                frozenBiome(frostPlains, withPatrols(frostbacks(), CyberPatrolLogic.FROST_PLAINS)));
 
         BiomeGenerationSettings.Builder frostwood = basicGeneration(features, carvers);
         frostwood.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.FROSTWOOD_TREES);
         frostwood.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.RIMEBLOOM_PATCH);
-        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD, frozenBiome(frostwood, frostbacks()));
+        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD,
+                frozenBiome(frostwood, withPatrols(frostbacks(), CyberPatrolLogic.FROSTWOOD)));
 
         BiomeGenerationSettings.Builder machineFields = basicGeneration(features, carvers);
         machineFields.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_STEEL_DEBRIS);
-        registerable.register(DWMBiomeKeys.MONDAS_MACHINE_FIELDS, frozenBiome(machineFields, new MobSpawnSettings.Builder()));
+        registerable.register(DWMBiomeKeys.MONDAS_MACHINE_FIELDS,
+                frozenBiome(machineFields, withPatrols(new MobSpawnSettings.Builder(), CyberPatrolLogic.MACHINE_FIELDS)));
 
         BiomeGenerationSettings.Builder caverns = basicGeneration(features, carvers);
         caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_THERMAL_MOSS_PATCH);
@@ -70,6 +74,14 @@ public final class MondasBiomeBootstrap {
 
     private static Biome frozenBiome(BiomeGenerationSettings.Builder generation, MobSpawnSettings.Builder spawns) {
         return biome(FROZEN, COLD_WATER, COLD_WATER_FOG, generation, spawns).build();
+    }
+
+    /** One entry spawns a whole squad: the CyberMondan the spawner places brings the others. */
+    private static MobSpawnSettings.Builder withPatrols(MobSpawnSettings.Builder spawns, CyberPatrolLogic.SpawnRate rate) {
+        return spawns
+                .addSpawn(MobCategory.MONSTER, CyberPatrolLogic.SPAWN_WEIGHT,
+                        new MobSpawnSettings.SpawnerData(DWMEntityTypes.CYBERMONDAN, 1, 1))
+                .addMobCharge(DWMEntityTypes.CYBERMONDAN, CyberPatrolLogic.SPAWN_CHARGE, rate.energyBudget());
     }
 
     private static MobSpawnSettings.Builder frostbacks() {

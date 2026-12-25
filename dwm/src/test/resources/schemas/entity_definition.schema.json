@@ -102,6 +102,8 @@
         { "$ref": "#/definitions/goalTamablePanic" },
         { "$ref": "#/definitions/goalAvoidEntity" },
         { "$ref": "#/definitions/goalDalekHoldPost" },
+        { "$ref": "#/definitions/goalSquadMarch" },
+        { "$ref": "#/definitions/goalSquadFollow" },
         { "$ref": "#/definitions/goalDalekPatrol" },
         { "$ref": "#/definitions/goalDalekTendStation" },
         { "$ref": "#/definitions/goalDalekCourier" }
@@ -114,6 +116,7 @@
         { "$ref": "#/definitions/goalOwnerHurtByTarget" },
         { "$ref": "#/definitions/goalOwnerHurtTarget" },
         { "$ref": "#/definitions/goalResetUniversalAnger" },
+        { "$ref": "#/definitions/goalSquadAlert" },
         { "$ref": "#/definitions/goalDalekShareTarget" },
         { "$ref": "#/definitions/goalDalekRaiseAlarm" }
       ]
@@ -377,6 +380,39 @@
         "type": { "const": "dwm:dalek_hold_post" },
         "priority": { "type": "integer" },
         "speed": { "type": "number" },
+        "can_use": { "$ref": "#/definitions/canUse" }
+      }
+    },
+    "goalSquadMarch": {
+      "type": "object",
+      "required": ["type", "priority", "speed"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "dwm:squad_march" },
+        "priority": { "type": "integer" },
+        "speed": { "type": "number" },
+        "can_use": { "$ref": "#/definitions/canUse" }
+      }
+    },
+    "goalSquadFollow": {
+      "type": "object",
+      "required": ["type", "priority", "speed", "catch_up_speed"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "dwm:squad_follow" },
+        "priority": { "type": "integer" },
+        "speed": { "type": "number" },
+        "catch_up_speed": { "type": "number" },
+        "can_use": { "$ref": "#/definitions/canUse" }
+      }
+    },
+    "goalSquadAlert": {
+      "type": "object",
+      "required": ["type", "priority"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "dwm:squad_alert" },
+        "priority": { "type": "integer" },
         "can_use": { "$ref": "#/definitions/canUse" }
       }
     },

@@ -64,6 +64,7 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(MondasBlocksClientGameTest.class, MondasBlocksClientGameTest::new),
                 entry(MondasFloraClientGameTest.class, MondasFloraClientGameTest::new),
                 entry(MondasDimensionClientGameTest.class, MondasDimensionClientGameTest::new),
+                entry(MondasPatrolClientGameTest.class, MondasPatrolClientGameTest::new),
                 entry(MondasFaunaClientGameTest.class, MondasFaunaClientGameTest::new),
                 entry(MondasianRefugeClientGameTest.class, MondasianRefugeClientGameTest::new),
                 entry(SteelBlocksClientGameTest.class, SteelBlocksClientGameTest::new),

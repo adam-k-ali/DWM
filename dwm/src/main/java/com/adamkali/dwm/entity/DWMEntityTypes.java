@@ -17,7 +17,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.tags.BlockTags;
@@ -391,8 +390,8 @@ public final class DWMEntityTypes {
     }
 
     /**
-     * Cybermen are player-sized hostile humanoids. They have no biome spawner entries, so the vanilla
-     * monster placement rule only matters for spawn eggs, commands and spawners.
+     * Cybermen are player-sized hostile humanoids. Only the CyberMondan has biome spawner entries (Mondas), so
+     * {@link CyberPatrolLogic#canSpawn} is the plain vanilla monster rule for the other types.
      */
     private static <T extends CybermanEntity> EntityType<T> registerCyberman(
             Identifier id,
@@ -410,7 +409,7 @@ public final class DWMEntityTypes {
                                         .spawnPlacement(
                                                 SpawnPlacementTypes.ON_GROUND,
                                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                                Monster::checkMonsterSpawnRules
+                                                CyberPatrolLogic::canSpawn
                                         )
                                         .defaultAttributes(attributes)
                         )
