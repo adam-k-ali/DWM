@@ -58,12 +58,15 @@ class MondasNaturalBlocksTest {
 
     @Test
     void frostwoodRecipesCopyAsh() throws IOException {
-        assertFilesMirrorAsh(DATA.resolve("dwm/recipe"), 14);
+        assertFilesMirrorAsh(DATA.resolve("dwm/recipe"), 14, Set.of());
     }
 
     @Test
-    void frostwoodLootCopiesAsh() throws IOException {
-        assertFilesMirrorAsh(DATA.resolve("dwm/loot_table/blocks"), 17);
+    void frostwoodLootCopiesAshExceptLogsDropSaplings() throws IOException {
+        Path loot = DATA.resolve("dwm/loot_table/blocks");
+        assertFilesMirrorAsh(loot, 16, Set.of("ash_log.json"));
+        String log = Files.readString(loot.resolve("frostwood_log.json"));
+        assertTrue(log.contains("\"dwm:frostwood_log\"") && log.contains("\"dwm:frostwood_sapling\""));
     }
 
     @Test
@@ -105,12 +108,13 @@ class MondasNaturalBlocksTest {
         }
     }
 
-    private static void assertFilesMirrorAsh(Path directory, int expectedCount) throws IOException {
+    private static void assertFilesMirrorAsh(Path directory, int expectedCount, Set<String> except) throws IOException {
         List<Path> ashFiles;
         try (Stream<Path> files = Files.list(directory)) {
             ashFiles = files.filter(file -> {
                 String name = file.getFileName().toString();
-                return name.matches("(stripped_|potted_)?ash_.*\\.json") && !name.equals("ash_leaves.json");
+                return name.matches("(stripped_|potted_)?ash_.*\\.json") && !name.equals("ash_leaves.json")
+                        && !except.contains(name);
             }).toList();
         }
         assertEquals(expectedCount, ashFiles.size(), "Ash files in " + directory);

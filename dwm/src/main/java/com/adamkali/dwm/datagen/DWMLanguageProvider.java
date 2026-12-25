@@ -26,6 +26,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addPetrifiedFamily(translationBuilder);
         addCitadelFamily(translationBuilder);
         addGallifreyPlants(translationBuilder);
+        addMondasPlants(translationBuilder);
         addAzbantiumSet(translationBuilder);
         addSteelSet(translationBuilder);
         addDalekaniumSet(translationBuilder);
@@ -569,6 +570,15 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.WRAITHREED, "Wraithreed");
         t.add(DWMBlocks.ASHWHEAT, "Ashwheat");
         t.add(DWMItems.ASHWHEAT_SEEDS, "Ashwheat Seeds");
+    }
+
+    private static void addMondasPlants(TranslationBuilder t) {
+        addBlockAndItem(t, DWMBlocks.RIMEBLOOM, "Rimebloom");
+        t.add(DWMBlocks.POTTED_RIMEBLOOM, "Potted Rimebloom");
+        addBlockAndItem(t, DWMBlocks.FROST_LICHEN, "Frost Lichen");
+        addBlockAndItem(t, DWMBlocks.VENTCAP, "Ventcap");
+        t.add(DWMBlocks.HEATROOT, "Heatroot");
+        t.add(DWMItems.HEATROOT, "Heatroot");
     }
 
     private static void addAzbantiumSet(TranslationBuilder t) {

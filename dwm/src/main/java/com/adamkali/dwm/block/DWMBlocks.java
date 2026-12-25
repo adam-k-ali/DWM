@@ -7,7 +7,10 @@ import com.adamkali.dwm.block.plant.WraithreedBlock;
 import com.adamkali.dwm.block.plant.SaccharineCaneBlock;
 import com.adamkali.dwm.block.plant.SkaroPlantBlock;
 import com.adamkali.dwm.block.plant.AshwheatBlock;
+import com.adamkali.dwm.block.plant.FrostLichenBlock;
+import com.adamkali.dwm.block.plant.HeatrootBlock;
 import com.adamkali.dwm.block.plant.VargaPlantBlock;
+import com.adamkali.dwm.block.plant.VentcapBlock;
 import com.adamkali.dwm.block.wood.RegisteredWoodFamily;
 import com.adamkali.dwm.block.wood.WoodFamilyDefinition;
 import com.adamkali.dwm.block.wood.WoodFamilyFeature;
@@ -454,6 +457,22 @@ public class DWMBlocks {
     public static final Block ASHWHEAT = registerWithoutItem(
             AshwheatBlock::new, DWMBlockSettings.ashwheat(), "ashwheat");
 
+    public static final Block RIMEBLOOM = register(
+            props -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, 3.0F, props),
+            DWMBlockSettings.mondasPlant().offsetType(BlockBehaviour.OffsetType.XZ),
+            "rimebloom");
+    public static final Block POTTED_RIMEBLOOM = registerWithoutItem(
+            props -> new FlowerPotBlock(RIMEBLOOM, props),
+            DWMBlockSettings.gallifreyPottedPlant(),
+            "potted_rimebloom");
+    public static final Block FROST_LICHEN = register(
+            FrostLichenBlock::new, DWMBlockSettings.mondasPlant(), "frost_lichen");
+    public static final Block VENTCAP = register(
+            VentcapBlock::new, DWMBlockSettings.ventcap(), "ventcap");
+    /** Heatroot: no BlockItem of its own; {@code DWMItems.HEATROOT} is both the food and the seed. */
+    public static final Block HEATROOT = registerWithoutItem(
+            HeatrootBlock::new, DWMBlockSettings.heatroot(), "heatroot");
+
     public static final RegisteredWoodFamily ASH = WoodFamilyRegistrar.registerBlocks(
             new WoodFamilyDefinition(
                     "ash",
@@ -589,7 +608,8 @@ public class DWMBlocks {
                     EnumSet.of(
                             WoodFamilyFeature.DOOR,
                             WoodFamilyFeature.TRAPDOOR,
-                            WoodFamilyFeature.LEAFLESS
+                            WoodFamilyFeature.LEAFLESS,
+                            WoodFamilyFeature.DARK_GROWING_SAPLING
                     )
             )
     );
@@ -836,6 +856,13 @@ public class DWMBlocks {
             WRAITHREED
     );
 
+    /** Placeable Mondas plants (items); Heatroot is planted via its root. */
+    public static final List<Block> MONDAS_PLANTS = List.of(
+            RIMEBLOOM,
+            FROST_LICHEN,
+            VENTCAP
+    );
+
     /** Cross flowers that have potted variants. */
     public static final List<Block> GALLIFREY_CROSS_PLANTS = List.of(
             FLOWER_OF_REMEMBRANCE,
@@ -859,6 +886,10 @@ public class DWMBlocks {
         CompostableRegistry.INSTANCE.add(GRAVELIGHT_FUNGUS.asItem(), 0.50F);
         CompostableRegistry.INSTANCE.add(WRAITHREED.asItem(), 0.50F);
         CompostableRegistry.INSTANCE.add(com.adamkali.dwm.item.DWMItems.ASHWHEAT_SEEDS, 0.30F);
+        CompostableRegistry.INSTANCE.add(RIMEBLOOM.asItem(), 0.65F);
+        CompostableRegistry.INSTANCE.add(FROST_LICHEN.asItem(), 0.50F);
+        CompostableRegistry.INSTANCE.add(VENTCAP.asItem(), 0.65F);
+        CompostableRegistry.INSTANCE.add(com.adamkali.dwm.item.DWMItems.HEATROOT, 0.65F);
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
                 !FirstDoctorConsoleBlock.isPlayerBreakDenied(state));
@@ -1092,6 +1123,10 @@ public class DWMBlocks {
                 content.accept(plant);
             }
             content.accept(com.adamkali.dwm.item.DWMItems.ASHWHEAT_SEEDS);
+            for (Block plant : MONDAS_PLANTS) {
+                content.accept(plant);
+            }
+            content.accept(com.adamkali.dwm.item.DWMItems.HEATROOT);
         });
 
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.REDSTONE_BLOCKS).register(content -> {

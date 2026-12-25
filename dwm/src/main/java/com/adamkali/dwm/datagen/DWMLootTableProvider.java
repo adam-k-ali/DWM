@@ -2,16 +2,34 @@ package com.adamkali.dwm.datagen;
 
 import com.adamkali.dwm.block.ConversionChamberBlock;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.plant.HeatrootBlock;
 import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import java.util.concurrent.CompletableFuture;
 
 public class DWMLootTableProvider extends FabricBlockLootSubProvider {
+    /**
+     * By Fortune level. A bare tree is about 27 logs, so felling one gives two or three saplings and only about
+     * one tree in seventeen gives none.
+     */
+    private static final float[] LEAFLESS_LOG_SAPLING_CHANCES = {0.1F, 0.125F, 0.15F, 0.2F};
+
     public DWMLootTableProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
     }
@@ -77,6 +95,11 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                         .hasBlockStateProperties(DWMBlocks.ASHWHEAT)
                         .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder.properties()
                                 .hasProperty(com.adamkali.dwm.block.plant.AshwheatBlock.AGE, 7))));
+        for (Block plant : DWMBlocks.MONDAS_PLANTS) {
+            dropSelf(plant);
+        }
+        dropPottedContents(DWMBlocks.POTTED_RIMEBLOOM);
+        add(DWMBlocks.HEATROOT, createHeatrootDrops());
         for (Block potted : DWMBlocks.GALLIFREY_POTTED_PLANTS) {
             dropPottedContents(potted);
         }
@@ -133,6 +156,11 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 @Override
                 public net.minecraft.world.level.storage.loot.LootTable.Builder leavesDrops(Block leaves, Block sapling, float... chances) {
                     return DWMLootTableProvider.this.createLeavesDrops(leaves, sapling, chances);
+                }
+
+                @Override
+                public net.minecraft.world.level.storage.loot.LootTable.Builder leaflessLogDrops(Block log, Block sapling) {
+                    return DWMLootTableProvider.this.createLeaflessLogDrops(log, sapling);
                 }
 
                 @Override
@@ -310,5 +338,27 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         excludeFromStrictValidation(DWMBlocks.SERIES_7_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
         excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
+    }
+
+    /** The root itself, plus carrot-like extra roots once ripe. */
+    private LootTable.Builder createHeatrootDrops() {
+        return applyExplosionDecay(DWMBlocks.HEATROOT, LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DWMItems.HEATROOT)))
+                .withPool(LootPool.lootPool()
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(DWMBlocks.HEATROOT)
+                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(HeatrootBlock.AGE, HeatrootBlock.MAX_AGE)))
+                        .add(LootItem.lootTableItem(DWMItems.HEATROOT).apply(
+                                ApplyBonusCount.addBonusBinomialDistributionCount(fortune(), 0.5714286F, 3)))));
+    }
+
+    private LootTable.Builder createLeaflessLogDrops(Block log, Block sapling) {
+        return createSingleItemTable(log).withPool(applyExplosionCondition(sapling, LootPool.lootPool()
+                .add(LootItem.lootTableItem(sapling))
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune(), LEAFLESS_LOG_SAPLING_CHANCES))));
+    }
+
+    private Holder<Enchantment> fortune() {
+        return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
     }
 }

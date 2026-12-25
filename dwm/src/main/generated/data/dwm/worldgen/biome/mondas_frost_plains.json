@@ -58,7 +58,9 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "dwm:rimebloom_patch",
+      "dwm:frost_lichen_patch"
     ],
     [
       "minecraft:freeze_top_layer"

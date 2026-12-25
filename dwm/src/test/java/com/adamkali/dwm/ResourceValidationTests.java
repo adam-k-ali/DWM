@@ -755,6 +755,18 @@ public class ResourceValidationTests {
         assertAtlasSize(Path.of(root + "block/gravelight_fungus.png"), 16, 16);
     }
 
+    /** Mondas plants: 16×16 with hard edges. The lichen and the root crop are drawn out to their corners. */
+    @Test
+    public void mondasFloraSpritesMatchContract() throws Exception {
+        String root = "src/client/resources/assets/dwm/textures/";
+        assertPlantSprite(Path.of(root + "block/rimebloom.png"));
+        assertPlantSprite(Path.of(root + "block/ventcap.png"));
+        for (String sprite : List.of("block/frost_lichen", "block/frost_lichen_tufts", "item/heatroot",
+                "block/heatroot_stage0", "block/heatroot_stage1", "block/heatroot_stage2", "block/heatroot_stage3")) {
+            assertAtlasSize(Path.of(root + sprite + ".png"), 16, 16);
+        }
+    }
+
     private static void assertPlantSprite(Path png) throws Exception {
         assertAtlasSize(png, 16, 16);
         BufferedImage image = ImageIO.read(png.toFile());

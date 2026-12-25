@@ -90,16 +90,21 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         for (Block flower : DWMBlocks.GALLIFREY_CROSS_PLANTS) {
             smallFlowers.add(key(flower));
         }
+        smallFlowers.add(key(DWMBlocks.RIMEBLOOM));
 
         var flowers = builder(BlockTags.FLOWERS);
         for (Block flower : DWMBlocks.GALLIFREY_CROSS_PLANTS) {
             flowers.add(key(flower));
         }
+        flowers.add(key(DWMBlocks.RIMEBLOOM));
 
         var flowerPots = builder(BlockTags.FLOWER_POTS);
         for (Block potted : DWMBlocks.GALLIFREY_POTTED_PLANTS) {
             flowerPots.add(key(potted));
         }
+        flowerPots.add(key(DWMBlocks.POTTED_RIMEBLOOM));
+
+        builder(BlockTags.CROPS).add(key(DWMBlocks.HEATROOT));
 
         builder(BlockTags.MINEABLE_WITH_AXE)
                 .add(key(DWMBlocks.TOYOTA_CHALKBOARD))
