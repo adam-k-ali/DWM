@@ -1,0 +1,122 @@
+# Feature: Mondas Dimension
+
+See also: [Docs Index](./index.md), [Cybermen](./feature-cybermen.md), [Skaro Dimension](./feature-skaro-dimension.md), [Steel](./feature-steel.md), [TARDIS Exterior Block](./feature-tardis-block.md), [Differentiation Strategy](./differentiation-strategy.md)
+
+> **Status: Planned.** Nothing on this page is in the mod yet. Each ticket moves its part to [Implemented Now](#implemented-now) when it ships.
+
+## Product Intent
+Give the Cybermen a home and players a third kind of destination. Skaro asks players to prepare for radiation. Mondas asks them to avoid being seen: it is a frozen, sunless planet where Cybermen march on the surface and the last living things survive in warm caverns below.
+
+## Player Outcomes (planned)
+- Reach Mondas by TARDIS and land in a chosen surface region.
+- Hear a Cyberman patrol before it sees them, then hide, run or fight.
+- Find the caverns, where peaceful people and animals are left.
+- Gather a new wood family, ground blocks and plants, and build with a steel block set.
+
+## Implemented Now
+None.
+
+## Contract
+The rules below are fixed for every Mondas ticket. Changing one means changing this page first.
+
+### Setting
+- **Era:** late Mondas. Conversion is under way, and some people and animals are left.
+- **Travel:** TARDIS only.
+- **Cybermen:** CyberMondan only. The other three types come from elsewhere.
+- **Minecraft version:** 26.2. Mondas is ported to later versions along with Gallifrey and Skaro.
+
+### Dimension and biomes
+Dimension `dwm:mondas` is always dark: no sun or moon, stars at full brightness, and a faint cold blue light that players can walk by.
+
+| Biome | Where | Ground and look | Life |
+| --- | --- | --- | --- |
+| `dwm:mondas_frost_plains` | Surface, most common | Frozen permafrost, snow patches, frozen lakes | Frostbacks, occasional patrols |
+| `dwm:mondas_frostwood` | Surface | Permafrost under pale, leafless frozen trees | Frostbacks, rare patrols |
+| `dwm:mondas_machine_fields` | Surface, highland | Bare stone, gravel and steel plating debris | Common patrols |
+| `dwm:mondas_thermal_caverns` | Underground only | Thermal moss, warm pools, glowing fungus | Lanternmoths, Mondasians, no patrols |
+
+- `#dwm:is_mondas` lists all four biomes.
+- `#dwm:is_mondas_surface` lists the three surface biomes and feeds the TARDIS biome dial, because the TARDIS lands on the surface.
+- Underground stone is vanilla stone and deepslate, so vanilla ores work unchanged.
+- No Overworld animals or monsters, and no Gallifrey or Skaro content.
+
+### Blocks and items
+Blocks are named after what they are crafted from: "steel door", not "cyber door".
+
+| Family | IDs (`dwm:`) | Source |
+| --- | --- | --- |
+| Ground | `permafrost`, `frozen_permafrost`, `thermal_moss` | Mined on Mondas |
+| Frostwood | The same members as Ash, without leaves | Frostwood trees |
+| Steel blocks | `steel_plating` (with `_stairs`, `_slab`, `_wall`), `steel_control_panel`, `steel_grating`, `steel_pillar`, `steel_lamp`, `steel_door` | Crafted from `steel_ingot`; the lamp also needs a `cyber_component` |
+| Decoration | `conversion_chamber` | Crafted from steel, lamps, glass, a control panel and a `cyber_component` |
+| Items | `steel_scrap`, `cyber_component` | Dropped by CyberMondans; four scraps make a steel ingot |
+
+- Buildings use regular Minecraft bricks. There are no new brick variants.
+- Natural ground must not show an obvious repeat. Each ground block uses quiet grain, two or three textures and random turns through its blockstate.
+
+### Flora
+| Plant | Where | Role |
+| --- | --- | --- |
+| Frostwood tree | Frostwood | Wood; saplings grow in the dark |
+| `rimebloom` | Frost Plains, Frostwood | Flower; light-blue dye |
+| `frost_lichen` | Frost Plains | Ground cover; breeds Frostbacks |
+| `ventcap` | Thermal Caverns | Glowing fungus; the caverns' natural light |
+| `heatroot` | Refuge farms | Food crop; grows beside thermal moss without light |
+
+### Mobs
+| Mob | Where | Behaviour |
+| --- | --- | --- |
+| `frostback` | Frost Plains, Frostwood | Peaceful woolly herd animal. Flees Cybermen, so a running herd warns of a patrol |
+| `lanternmoth` | Thermal Caverns | Peaceful small glowing flyer |
+| `mondasian` | Refuges only, never in biome spawn lists | Peaceful survivor. Flees Cybermen, and Cybermen attack them |
+
+Mondas animals use their own spawn rule, because the vanilla one needs light above 8.
+
+### Cyberman patrols
+- **Squad:** 3 to 5 CyberMondans, one of them the leader.
+- **March:** the leader walks between points 24 to 48 blocks apart, and the others follow in two files.
+- **Alert:** when one sees a player, the whole squad attacks. When it loses the player, it re-forms and marches on.
+- **Warning:** footsteps carry further than the 24-block sight range.
+- **Limit:** a spawn budget caps numbers, because the planet is always dark.
+- CyberMondans spawn naturally on Mondas only, apart from whatever DWM-077 later adds to the Overworld.
+
+### Structures
+| Structure | Where | Contents |
+| --- | --- | --- |
+| `mondas_homestead` | Frost Plains, Frostwood | Small and common. Abandoned brick house, one loot chest, no guards |
+| `cyberman_post` | Machine Fields, Frost Plains | Small. Steel-plated checkpoint, 3 to 6 stationed CyberMondans, one chest |
+| `mondasian_refuge` | Thermal Caverns | Medium and rare. Peaceful village with Heatroot farms and a lit shaft to the surface |
+| `conversion_facility` | Machine Fields | Large and rare. Multi-room dungeon with the best loot on Mondas |
+
+- Posts and facilities keep a minimum distance from refuges.
+- Structure templates never contain live mobs.
+
+## Ticket Ownership
+Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
+
+| Ticket | Owns | Waits for | Status |
+| --- | --- | --- | --- |
+| [DWM-080](https://github.com/adam-k-ali/DWM/issues/407) | This contract | | This page |
+| [DWM-081](https://github.com/adam-k-ali/DWM/issues/408) | Ground blocks and the Frostwood family | 080 | Planned |
+| [DWM-082](https://github.com/adam-k-ali/DWM/issues/409) | Steel blocks, conversion chamber, scrap and component items | 080 | Planned |
+| [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Planned |
+| [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Planned |
+| [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |
+| [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Planned |
+| [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
+| [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Planned |
+| [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |
+
+The first playable version is DWM-080, 081, 083, 085 and 086, plus the two dropped items from DWM-082.
+
+[DWM-077](https://github.com/adam-k-ali/DWM/issues/379) (Cybermen world presence) keeps the Overworld tomb and the converted cow and pig.
+
+## Known Constraints
+- No cold hazard or protective clothing, no quests, trades or bosses.
+- Mondasians are not turned into Cybermen, and the conversion chamber is decoration only.
+- The biomes, plants and animals are original DWM ideas, not taken from the show.
+
+## Future Opportunities
+- The planet's propulsion unit as a surface landmark, and a full undercity.
+- Converting Mondasians into CyberMondans, and Cybermats.
+- A cold hazard with protective clothing.
