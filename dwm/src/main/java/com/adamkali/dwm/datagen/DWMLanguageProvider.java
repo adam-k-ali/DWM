@@ -658,6 +658,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.FLUTTERWING_SPAWN_EGG, "Flutterwing Spawn Egg");
         t.add(DWMEntityTypes.MEWING_DOG, "Mewing Dog");
         addItem(t, DWMItems.MEWING_DOG_SPAWN_EGG, "Mewing Dog Spawn Egg");
+        t.add(DWMEntityTypes.FROSTBACK, "Frostback");
+        addItem(t, DWMItems.FROSTBACK_SPAWN_EGG, "Frostback Spawn Egg");
+        t.add(DWMEntityTypes.LANTERNMOTH, "Lanternmoth");
+        addItem(t, DWMItems.LANTERNMOTH_SPAWN_EGG, "Lanternmoth Spawn Egg");
         t.add(DWMEntityTypes.TIME_LORD, "Time Lord");
         addItem(t, DWMItems.TIME_LORD_SPAWN_EGG, "Time Lord Spawn Egg");
         t.add(DWMEntityTypes.THAL, "Thal");
@@ -924,6 +928,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.entity.mewing_dog.ambient.subtitle", "Mewing Dog mews");
         t.add("dwm.entity.mewing_dog.hurt.subtitle", "Mewing Dog hurts");
         t.add("dwm.entity.mewing_dog.death.subtitle", "Mewing Dog dies");
+        t.add("dwm.entity.frostback.ambient.subtitle", "Frostback lows");
+        t.add("dwm.entity.frostback.hurt.subtitle", "Frostback hurts");
+        t.add("dwm.entity.frostback.death.subtitle", "Frostback dies");
+        t.add("dwm.entity.lanternmoth.ambient.subtitle", "Lanternmoth flutters");
+        t.add("dwm.entity.lanternmoth.hurt.subtitle", "Lanternmoth hurts");
+        t.add("dwm.entity.lanternmoth.death.subtitle", "Lanternmoth dies");
         t.add("dwm.entity.time_lord.ambient.subtitle", "Time Lord murmurs");
         t.add("dwm.entity.time_lord.hurt.subtitle", "Time Lord hurts");
         t.add("dwm.entity.time_lord.death.subtitle", "Time Lord dies");

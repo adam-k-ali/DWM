@@ -46,7 +46,7 @@ class EntityDefinitionCatalogTest {
 
     @Test
     void fileStemMatchesEntityId() {
-        assertEquals(14, definitions.size());
+        assertEquals(16, definitions.size());
         for (Map.Entry<Identifier, EntityDefinition> entry : definitions.entrySet()) {
             assertEquals(entry.getKey(), entry.getValue().entity());
         }
@@ -105,6 +105,28 @@ class EntityDefinitionCatalogTest {
         assertEquals(0.6, attribute(definition, "flying_speed"));
         assertEquals(0.3, attribute(definition, "movement_speed"));
         assertEquals(EntityGoal.Kind.WATER_AVOIDING_RANDOM_FLYING, definition.goals().get(2).goal().kind());
+    }
+
+    @Test
+    void frostbackFleesCybermenFromPlayerSightRange() {
+        EntityDefinition definition = definition("frostback");
+        assertEquals(EntityAttributeBase.ANIMAL, definition.attributeBase());
+        assertEquals(20.0, attribute(definition, "max_health"));
+        assertEquals(0.2, attribute(definition, "movement_speed"));
+        EntityGoal.AvoidEntity avoid = assertInstanceOf(EntityGoal.AvoidEntity.class, definition.goals().get(2).goal());
+        assertEquals(id("dwm", "cybermen"), avoid.entities().location());
+        assertEquals(24.0F, avoid.maxDistance());
+        assertTrue(definition.targets().isEmpty());
+    }
+
+    @Test
+    void lanternmothMatchesShippedStats() {
+        EntityDefinition definition = definition("lanternmoth");
+        assertEquals(EntityAttributeBase.MOB, definition.attributeBase());
+        assertEquals(6.0, attribute(definition, "max_health"));
+        assertEquals(0.5, attribute(definition, "flying_speed"));
+        assertEquals(EntityGoal.Kind.WATER_AVOIDING_RANDOM_FLYING, definition.goals().get(2).goal().kind());
+        assertTrue(definition.targets().isEmpty());
     }
 
     @Test

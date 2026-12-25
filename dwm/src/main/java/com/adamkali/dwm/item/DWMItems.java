@@ -158,6 +158,8 @@ public class DWMItems {
     public static Item BROAKIR_SPAWN_EGG;
     public static Item FLUTTERWING_SPAWN_EGG;
     public static Item MEWING_DOG_SPAWN_EGG;
+    public static Item FROSTBACK_SPAWN_EGG;
+    public static Item LANTERNMOTH_SPAWN_EGG;
     public static Item TIME_LORD_SPAWN_EGG;
     public static Item THAL_SPAWN_EGG;
     public static Item MONDASIAN_SPAWN_EGG;
@@ -203,6 +205,16 @@ public class DWMItems {
                 SpawnEggItem::new,
                 new Item.Properties().spawnEgg(DWMEntityTypes.MEWING_DOG),
                 "mewing_dog_spawn_egg"
+        );
+        FROSTBACK_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.FROSTBACK),
+                "frostback_spawn_egg"
+        );
+        LANTERNMOTH_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.LANTERNMOTH),
+                "lanternmoth_spawn_egg"
         );
         TIME_LORD_SPAWN_EGG = register(
                 SpawnEggItem::new,
@@ -342,6 +354,8 @@ public class DWMItems {
             content.accept(BROAKIR_SPAWN_EGG);
             content.accept(FLUTTERWING_SPAWN_EGG);
             content.accept(MEWING_DOG_SPAWN_EGG);
+            content.accept(FROSTBACK_SPAWN_EGG);
+            content.accept(LANTERNMOTH_SPAWN_EGG);
             content.accept(TIME_LORD_SPAWN_EGG);
             content.accept(THAL_SPAWN_EGG);
             content.accept(MONDASIAN_SPAWN_EGG);
