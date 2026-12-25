@@ -2,6 +2,8 @@ package com.adamkali.dwm.entity;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.entity.definition.EntityDefinitions;
+import com.adamkali.dwm.world.structure.GarrisonMob;
+import com.adamkali.dwm.world.structure.GarrisonPost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
@@ -29,8 +31,11 @@ import java.util.UUID;
  * <p>
  * Naturally spawned CyberMondans patrol in squads. Members know each other by a shared squad id and find each
  * other by looking around, so a squad survives saving, losing its leader and being split up.
+ * <p>
+ * The garrison of a structure is a squad too, so one sighting alerts all of it, but its members each keep a post of
+ * their own instead of marching behind a leader.
  */
-public class CyberMondanEntity extends CybermanEntity {
+public class CyberMondanEntity extends CybermanEntity implements GarrisonMob {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "cybermondan");
 
     private static final int ROLL_CALL_INTERVAL = 20;
@@ -44,6 +49,8 @@ public class CyberMondanEntity extends CybermanEntity {
     private List<CyberMondanEntity> squadmates = List.of();
     private final MarchTrail marchTrail = new MarchTrail();
     private boolean stranded;
+    private @Nullable BlockPos post;
+    private float postYaw;
 
     /** Tells a squad member's own {@code finalizeSpawn} that it already belongs to a squad. */
     private record SquadGroupData() implements SpawnGroupData {
@@ -62,7 +69,7 @@ public class CyberMondanEntity extends CybermanEntity {
     }
 
     public boolean isSquadLeader() {
-        return squad != null && squadLeader;
+        return squad != null && squadLeader && post == null;
     }
 
     public void joinSquad(UUID squad, int slot, boolean leader) {
@@ -72,14 +79,34 @@ public class CyberMondanEntity extends CybermanEntity {
         this.squadmates = List.of();
     }
 
+    @Override
+    public void takePost(GarrisonPost post, Station station) {
+        joinSquad(station.garrison(), station.index(), false);
+        guard(station.pos(), station.yaw());
+    }
+
+    /** Makes this CyberMondan stand guard at {@code post}, and return there after every chase. */
+    public void guard(BlockPos post, float yaw) {
+        this.post = post.immutable();
+        this.postYaw = yaw;
+    }
+
+    public @Nullable BlockPos getPost() {
+        return post;
+    }
+
+    float postYaw() {
+        return postYaw;
+    }
+
     /** Living members of the same squad nearby, without this one. */
     public List<CyberMondanEntity> squadmates() {
         return squadmates.stream().filter(this::isSquadmate).toList();
     }
 
-    /** The leader this member follows; null for the leader itself and for a CyberMondan without a squad. */
+    /** The leader this member follows; null for the leader itself, for a guard and for a CyberMondan without a squad. */
     public @Nullable CyberMondanEntity squadLeader() {
-        if (squadLeader) {
+        if (squadLeader || post != null) {
             return null;
         }
         return squadmates().stream().filter(CyberMondanEntity::isSquadLeader).findFirst().orElse(null);
@@ -119,6 +146,9 @@ public class CyberMondanEntity extends CybermanEntity {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (post != null && getTarget() != null && CyberPatrolLogic.isTooFarFromPost(blockPosition(), post)) {
+            setTarget(null);
+        }
         if (squad != null && tickCount % ROLL_CALL_INTERVAL == 1) {
             squadmates = level.getEntitiesOfClass(CyberMondanEntity.class,
                     getBoundingBox().inflate(CyberPatrolLogic.SQUAD_RADIUS), this::isSquadmate);
@@ -204,6 +234,10 @@ public class CyberMondanEntity extends CybermanEntity {
             output.putInt("SquadSlot", squadSlot);
             output.putBoolean("SquadLeader", squadLeader);
         }
+        if (post != null) {
+            output.store("Post", BlockPos.CODEC, post);
+            output.putFloat("PostYaw", postYaw);
+        }
     }
 
     @Override
@@ -212,5 +246,7 @@ public class CyberMondanEntity extends CybermanEntity {
         squad = input.read("Squad", UUIDUtil.CODEC).orElse(null);
         squadSlot = input.getIntOr("SquadSlot", 0);
         squadLeader = input.getBooleanOr("SquadLeader", false);
+        post = input.read("Post", BlockPos.CODEC).orElse(null);
+        postYaw = input.getFloatOr("PostYaw", 0.0F);
     }
 }
