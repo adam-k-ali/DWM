@@ -26,6 +26,13 @@ public class DWMSounds {
     public static final SoundEvent MEWING_DOG_HURT = register("entity.mewing_dog.hurt");
     public static final SoundEvent MEWING_DOG_DEATH = register("entity.mewing_dog.death");
     public static final SoundEvent MEWING_DOG_STEP = register("entity.mewing_dog.step");
+    public static final SoundEvent FROSTBACK_AMBIENT = register("entity.frostback.ambient");
+    public static final SoundEvent FROSTBACK_HURT = register("entity.frostback.hurt");
+    public static final SoundEvent FROSTBACK_DEATH = register("entity.frostback.death");
+    public static final SoundEvent FROSTBACK_STEP = register("entity.frostback.step");
+    public static final SoundEvent LANTERNMOTH_AMBIENT = register("entity.lanternmoth.ambient");
+    public static final SoundEvent LANTERNMOTH_HURT = register("entity.lanternmoth.hurt");
+    public static final SoundEvent LANTERNMOTH_DEATH = register("entity.lanternmoth.death");
     public static final SoundEvent TIME_LORD_AMBIENT = register("entity.time_lord.ambient");
     public static final SoundEvent TIME_LORD_HURT = register("entity.time_lord.hurt");
     public static final SoundEvent TIME_LORD_DEATH = register("entity.time_lord.death");

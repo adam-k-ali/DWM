@@ -1,11 +1,13 @@
 package com.adamkali.dwm.world;
 
+import com.adamkali.dwm.entity.DWMEntityTypes;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.Carvers;
 import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -16,7 +18,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Mondas biomes: vanilla caves and ores under a frozen surface. The dark sky and cold light come from the
- * dimension type; only the Thermal Caverns override them. Spawn lists stay empty until DWM-085 and DWM-086.
+ * dimension type; only the Thermal Caverns override them.
  */
 public final class MondasBiomeBootstrap {
     /** Below the 0.15 freezing point at every height, so open water is always iced over. */
@@ -39,27 +41,43 @@ public final class MondasBiomeBootstrap {
             HolderGetter<PlacedFeature> features,
             HolderGetter<ConfiguredWorldCarver<?>> carvers
     ) {
-        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS, frozenBiome(basicGeneration(features, carvers)));
-        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD, frozenBiome(basicGeneration(features, carvers)));
+        registerable.register(DWMBiomeKeys.MONDAS_FROST_PLAINS, frozenBiome(basicGeneration(features, carvers), frostbacks()));
+        registerable.register(DWMBiomeKeys.MONDAS_FROSTWOOD, frozenBiome(basicGeneration(features, carvers), frostbacks()));
 
         BiomeGenerationSettings.Builder machineFields = basicGeneration(features, carvers);
         machineFields.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_STEEL_DEBRIS);
-        registerable.register(DWMBiomeKeys.MONDAS_MACHINE_FIELDS, frozenBiome(machineFields));
+        registerable.register(DWMBiomeKeys.MONDAS_MACHINE_FIELDS, frozenBiome(machineFields, new MobSpawnSettings.Builder()));
 
         BiomeGenerationSettings.Builder caverns = basicGeneration(features, carvers);
         caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_THERMAL_MOSS_PATCH);
         caverns.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.MONDAS_THERMAL_POOL);
         registerable.register(
                 DWMBiomeKeys.MONDAS_THERMAL_CAVERNS,
-                biome(WARM, THERMAL_WATER, THERMAL_WATER_FOG, caverns)
+                biome(WARM, THERMAL_WATER, THERMAL_WATER_FOG, caverns, lanternmoths())
                         .setAttribute(EnvironmentAttributes.FOG_COLOR, THERMAL_FOG)
                         .setAttribute(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, THERMAL_AMBIENT_LIGHT)
                         .build()
         );
     }
 
-    private static Biome frozenBiome(BiomeGenerationSettings.Builder generation) {
-        return biome(FROZEN, COLD_WATER, COLD_WATER_FOG, generation).build();
+    private static Biome frozenBiome(BiomeGenerationSettings.Builder generation, MobSpawnSettings.Builder spawns) {
+        return biome(FROZEN, COLD_WATER, COLD_WATER_FOG, generation, spawns).build();
+    }
+
+    private static MobSpawnSettings.Builder frostbacks() {
+        return new MobSpawnSettings.Builder().addSpawn(
+                MobCategory.CREATURE,
+                10,
+                new MobSpawnSettings.SpawnerData(DWMEntityTypes.FROSTBACK, 3, 6)
+        );
+    }
+
+    private static MobSpawnSettings.Builder lanternmoths() {
+        return new MobSpawnSettings.Builder().addSpawn(
+                MobCategory.AMBIENT,
+                10,
+                new MobSpawnSettings.SpawnerData(DWMEntityTypes.LANTERNMOTH, 2, 4)
+        );
     }
 
     /** No monster rooms (Overworld mobs), surface lava lakes, or sand and clay disks. */
@@ -84,7 +102,8 @@ public final class MondasBiomeBootstrap {
             float temperature,
             int waterColor,
             int waterFogColor,
-            BiomeGenerationSettings.Builder generation
+            BiomeGenerationSettings.Builder generation,
+            MobSpawnSettings.Builder spawns
     ) {
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(false)
@@ -96,7 +115,7 @@ public final class MondasBiomeBootstrap {
                         .foliageColorOverride(COLD_FOLIAGE)
                         .grassColorOverride(COLD_FOLIAGE)
                         .build())
-                .mobSpawnSettings(new MobSpawnSettings.Builder().build())
+                .mobSpawnSettings(spawns.build())
                 .generationSettings(generation.build());
     }
 }

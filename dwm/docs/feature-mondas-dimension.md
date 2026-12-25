@@ -21,13 +21,19 @@ Give the Cybermen a home and players a third kind of destination. Skaro asks pla
   - **Biomes:** the four below. Frost Plains cover most of the planet, including its frozen seas. Machine Fields are the highlands, and Frostwood the damper lowlands.
   - **Thermal Caverns** start roughly 45 blocks below the surface, under about half of the planet. A deep pit or ravine can open into them. They have thermal moss floors and shallow warm pools, and stay dark until DWM-084 adds Ventcap.
   - **Ground:** vanilla stone turns to deepslate below Y 0, with vanilla caves, ores and geodes. There are no monster rooms and no surface lava lakes.
-  - **Life:** none yet. Spawn lists are empty until DWM-085 and DWM-086, and Frostwood has no trees until DWM-084.
+  - **Life:** the animals below. Patrols come with DWM-085, and Frostwood has no trees until DWM-084.
   - **TARDIS:** the biome dial cycles the three surface biomes. The console reads breathable air, normal pressure, freezing temperature and low background radiation.
 - **Ground (DWM-081):** `permafrost`, `frozen_permafrost` and `thermal_moss`, the natural ground of Mondas.
   - Frozen permafrost drops permafrost unless mined with Silk Touch. Thermal moss is mined fastest with a hoe, the other two with a shovel.
   - All three count as dirt, so saplings and flowers can be planted on them.
 - **Frostwood (DWM-081):** every member that Ash has, without leaves, with the same recipes. The door uses the vanilla door shape.
   - The sapling can be planted and potted but does not grow until DWM-084 adds the tree.
+- **Animals (DWM-086):** both have models, sounds and spawn eggs, and spawn in the dark by their own rules (`MondasFaunaSpawnRules`).
+  - **Frostback:** herds of 3 to 6 on Frost Plains and in Frostwood, on permafrost or snow under open sky. It has 20 health and drops 1 to 3 mutton and up to 2 leather.
+    - It bolts from any Cyberman it can see within 24 blocks, the distance at which a CyberMondan can see a player.
+    - Some herds include a calf, with its own model. Using the spawn egg on an adult also gives one. Frostbacks can't be bred until DWM-084 adds frost lichen.
+    - It doesn't freeze in powder snow.
+  - **Lanternmoth:** groups of 2 to 4 over thermal moss in the Thermal Caverns. It has 6 health and drops nothing. Its abdomen and wing spots are drawn at full brightness but don't light the blocks around them. It counts as ambient life, like a bat, so it despawns far from players and doesn't compete with Frostbacks for the animal limit.
 - **Steel blocks (DWM-082):** steel plating with stairs, slab and wall, control panel, grating, pillar, lamp and door, plus the conversion chamber, steel scrap and cyber component. Mob drops for the last two come with DWM-085. See [Steel](./feature-steel.md).
 
 ## Contract
@@ -116,7 +122,7 @@ Epic: [E-008](https://github.com/adam-k-ali/DWM/issues/406).
 | [DWM-083](https://github.com/adam-k-ali/DWM/issues/410) | Dimension, sky, biomes, biome dial and readout | 081 | Shipped |
 | [DWM-084](https://github.com/adam-k-ali/DWM/issues/411) | Trees, plants and the Heatroot crop | 081, 083 | Planned |
 | [DWM-085](https://github.com/adam-k-ali/DWM/issues/412) | Patrols, Cyberman spawning and drops | 082 (items), 083 | Planned |
-| [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Planned |
+| [DWM-086](https://github.com/adam-k-ali/DWM/issues/413) | Frostback and Lanternmoth | 083 | Shipped |
 | [DWM-087](https://github.com/adam-k-ali/DWM/issues/414) | Homestead, Cyberman post, stationed Cybermen | 082, 083, 085 | Planned |
 | [DWM-088](https://github.com/adam-k-ali/DWM/issues/415) | Mondasians and refuges | 082, 083, 084 | Planned |
 | [DWM-089](https://github.com/adam-k-ali/DWM/issues/416) | Conversion facility | 082, 085, 087 | Planned |

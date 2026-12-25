@@ -63,6 +63,7 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(SkaroFloraClientGameTest.class, SkaroFloraClientGameTest::new),
                 entry(MondasBlocksClientGameTest.class, MondasBlocksClientGameTest::new),
                 entry(MondasDimensionClientGameTest.class, MondasDimensionClientGameTest::new),
+                entry(MondasFaunaClientGameTest.class, MondasFaunaClientGameTest::new),
                 entry(SteelBlocksClientGameTest.class, SteelBlocksClientGameTest::new),
                 entry(TardisGlobeClientGameTest.class, TardisGlobeClientGameTest::new),
                 entry(TardisMonitorClientGameTest.class, TardisMonitorClientGameTest::new),
