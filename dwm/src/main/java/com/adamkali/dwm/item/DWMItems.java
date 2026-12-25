@@ -362,6 +362,12 @@ public class DWMItems {
             new Item.Properties().useItemDescriptionPrefix(),
             "ashwheat_seeds");
 
+    /** Eaten or replanted, like a carrot. */
+    public static final Item HEATROOT = register(
+            props -> new net.minecraft.world.item.BlockItem(DWMBlocks.HEATROOT, props),
+            new Item.Properties().food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix(),
+            "heatroot");
+
     public static Item register(Function<Item.Properties, Item> item, String id) {
         return register(item, new Item.Properties(), id);
     }

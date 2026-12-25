@@ -74,7 +74,9 @@ public final class WoodFamilyRegistrar {
             );
         }
         Block sapling = DWMBlocks.registerBlock(
-                s -> new SaplingBlock(definition.saplingGenerator(), s),
+                s -> definition.has(WoodFamilyFeature.DARK_GROWING_SAPLING)
+                        ? new DarkGrowingSaplingBlock(definition.saplingGenerator(), s)
+                        : new SaplingBlock(definition.saplingGenerator(), s),
                 settings.sapling(),
                 id + "_sapling"
         );

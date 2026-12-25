@@ -96,6 +96,7 @@ public class DWMModelProvider extends FabricModelProvider {
 
         registerGallifreyPlants(blockStateModelGenerator);
         registerSkaroPlants(blockStateModelGenerator);
+        registerMondasPlants(blockStateModelGenerator);
 
         registerCubeAll(blockStateModelGenerator, DWMBlocks.AZBANTIUM_ORE);
         registerCubeAll(blockStateModelGenerator, DWMBlocks.AZBANTIUM_BLOCK);
@@ -216,6 +217,23 @@ public class DWMModelProvider extends FabricModelProvider {
                 com.adamkali.dwm.block.plant.AshwheatBlock.AGE,
                 0, 0, 1, 1, 2, 2, 2, 3
         );
+    }
+
+    private static void registerMondasPlants(BlockModelGenerators generator) {
+        generator.createPlantWithDefaultItem(
+                DWMBlocks.RIMEBLOOM,
+                DWMBlocks.POTTED_RIMEBLOOM,
+                BlockModelGenerators.PlantType.NOT_TINTED
+        );
+        generator.createCrossBlockWithDefaultItem(DWMBlocks.VENTCAP, BlockModelGenerators.PlantType.NOT_TINTED);
+        // Hand-authored flat mat with tufts; random turns hide the repeat.
+        Block lichen = DWMBlocks.FROST_LICHEN;
+        generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(
+                lichen, BlockModelGenerators.createRotatedVariants(
+                        BlockModelGenerators.plainModel(ModelLocationUtils.getModelLocation(lichen)))));
+        generator.registerSimpleFlatItemModel(lichen);
+        generator.createCropBlock(
+                DWMBlocks.HEATROOT, com.adamkali.dwm.block.plant.HeatrootBlock.AGE, 0, 1, 2, 3);
     }
 
     /**

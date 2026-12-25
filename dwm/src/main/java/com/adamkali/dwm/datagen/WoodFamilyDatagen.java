@@ -67,6 +67,9 @@ public final class WoodFamilyDatagen {
 
         LootTable.Builder leavesDrops(net.minecraft.world.level.block.Block leaves, net.minecraft.world.level.block.Block sapling, float... chances);
 
+        /** Bare trees have no leaves to drop saplings, so their logs do. */
+        LootTable.Builder leaflessLogDrops(net.minecraft.world.level.block.Block log, net.minecraft.world.level.block.Block sapling);
+
         LootTable.Builder doorDrops(net.minecraft.world.level.block.Block door);
 
         LootTable.Builder tallDoorDrops(net.minecraft.world.level.block.Block door);
@@ -77,7 +80,6 @@ public final class WoodFamilyDatagen {
     public static void generateLoot(LootDropSink loot, RegisteredWoodFamily family, float[] saplingDropChance) {
         WoodFamilyBlocks blocks = family.blocks();
         loot.addDrop(blocks.planks());
-        loot.addDrop(blocks.log());
         loot.addDrop(blocks.wood());
         loot.addDrop(blocks.strippedLog());
         loot.addDrop(blocks.strippedWood());
@@ -100,7 +102,10 @@ public final class WoodFamilyDatagen {
         loot.addDrop(blocks.sapling());
         loot.addPottedPlantDrops(blocks.pottedSapling());
         if (blocks.leaves() != null) {
+            loot.addDrop(blocks.log());
             loot.addDrop(blocks.leaves(), loot.leavesDrops(blocks.leaves(), blocks.sapling(), saplingDropChance));
+        } else {
+            loot.addDrop(blocks.log(), loot.leaflessLogDrops(blocks.log(), blocks.sapling()));
         }
         loot.excludeFromStrictValidation(blocks.wallSign());
         loot.excludeFromStrictValidation(blocks.wallHangingSign());
