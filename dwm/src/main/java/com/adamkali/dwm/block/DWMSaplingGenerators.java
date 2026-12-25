@@ -26,6 +26,14 @@ public final class DWMSaplingGenerators {
             Optional.empty()
     );
 
+    /** No tree yet: the Frostwood tree and its growth in the dark arrive with the Mondas flora (DWM-084). */
+    public static final TreeGrower FROSTWOOD = new TreeGrower(
+            "frostwood",
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty()
+    );
+
     private DWMSaplingGenerators() {
     }
 }

@@ -99,7 +99,9 @@ public final class WoodFamilyDatagen {
         loot.addDrop(blocks.hangingSign());
         loot.addDrop(blocks.sapling());
         loot.addPottedPlantDrops(blocks.pottedSapling());
-        loot.addDrop(blocks.leaves(), loot.leavesDrops(blocks.leaves(), blocks.sapling(), saplingDropChance));
+        if (blocks.leaves() != null) {
+            loot.addDrop(blocks.leaves(), loot.leavesDrops(blocks.leaves(), blocks.sapling(), saplingDropChance));
+        }
         loot.excludeFromStrictValidation(blocks.wallSign());
         loot.excludeFromStrictValidation(blocks.wallHangingSign());
     }
@@ -122,7 +124,9 @@ public final class WoodFamilyDatagen {
         lang.addBlockAndItem(blocks.wood(), name + " Wood");
         lang.addBlockAndItem(blocks.strippedLog(), "Stripped " + name + " Log");
         lang.addBlockAndItem(blocks.strippedWood(), "Stripped " + name + " Wood");
-        lang.addBlockAndItem(blocks.leaves(), name + " Leaves");
+        if (blocks.leaves() != null) {
+            lang.addBlockAndItem(blocks.leaves(), name + " Leaves");
+        }
         lang.addBlockAndItem(blocks.sapling(), name + " Sapling");
         lang.addBlockAndItem(blocks.stairs(), name + " Stairs");
         lang.addBlockAndItem(blocks.slab(), name + " Slab");
@@ -181,7 +185,9 @@ public final class WoodFamilyDatagen {
         tags.addToTag(BlockTags.WALL_SIGNS, blocks.wallSign());
         tags.addToTag(BlockTags.CEILING_HANGING_SIGNS, blocks.hangingSign());
         tags.addToTag(BlockTags.WALL_HANGING_SIGNS, blocks.wallHangingSign());
-        tags.addToTag(BlockTags.LEAVES, blocks.leaves());
+        if (blocks.leaves() != null) {
+            tags.addToTag(BlockTags.LEAVES, blocks.leaves());
+        }
         tags.addToTag(com.adamkali.dwm.block.DWMBlockTags.SAPLINGS, blocks.sapling());
         tags.addToTag(BlockTags.FLOWER_POTS, blocks.pottedSapling());
     }

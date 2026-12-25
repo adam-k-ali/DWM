@@ -191,7 +191,12 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.ORANGE_SAND))
                 .add(key(DWMBlocks.GALLIFREY_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_COARSE_DIRT))
-                .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK));
+                .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK))
+                .add(key(DWMBlocks.PERMAFROST))
+                .add(key(DWMBlocks.FROZEN_PERMAFROST));
+
+        builder(BlockTags.MINEABLE_WITH_HOE)
+                .add(key(DWMBlocks.THERMAL_MOSS));
 
         builder(BlockTags.SAND)
                 .add(key(DWMBlocks.GALLIFREY_SAND))
@@ -232,6 +237,10 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.GALLIFREY_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_COARSE_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK));
+        var dirt = builder(BlockTags.DIRT);
+        for (Block block : DWMBlocks.MONDAS_GROUND) {
+            dirt.add(key(block));
+        }
 
         for (RegisteredWoodFamily family : DWMBlocks.WOOD_FAMILIES) {
             WoodFamilyDatagen.generateBlockTags(new WoodFamilyDatagen.BlockTagSink() {

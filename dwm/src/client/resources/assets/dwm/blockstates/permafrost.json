@@ -1,0 +1,254 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dwm:block/permafrost",
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 90,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 90,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 90,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 270,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 270,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost",
+        "x": 270,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 90,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 90,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 90,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 270,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 270,
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_1",
+        "x": 270,
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/permafrost_2"
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "y": 90
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "y": 180
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "y": 270
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 90
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 180
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 270
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "dwm:block/permafrost_2",
+        "x": 270,
+        "y": 270
+      }
+    ]
+  }
+}

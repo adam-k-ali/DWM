@@ -31,6 +31,13 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 DWMBlocks.GALLIFREY_DIRT
         ));
 
+        dropSelf(DWMBlocks.PERMAFROST);
+        add(DWMBlocks.FROZEN_PERMAFROST, createSingleItemTableWithSilkTouch(
+                DWMBlocks.FROZEN_PERMAFROST,
+                DWMBlocks.PERMAFROST
+        ));
+        dropSelf(DWMBlocks.THERMAL_MOSS);
+
         for (Block block : DWMBlocks.ORANGE_SAND_FAMILY) {
             if (block == DWMBlocks.ORANGE_SANDSTONE_SLAB
                     || block == DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB

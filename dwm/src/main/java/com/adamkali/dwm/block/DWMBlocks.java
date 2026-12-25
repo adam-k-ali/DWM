@@ -292,6 +292,12 @@ public class DWMBlocks {
     public static final Block SMOOTH_ORANGE_SANDSTONE_STAIRS = BlockDefinitions.register("smooth_orange_sandstone_stairs");
     public static final Block SMOOTH_ORANGE_SANDSTONE_SLAB = BlockDefinitions.register("smooth_orange_sandstone_slab");
 
+    /** Mondas ground. Blockstates pick from several textures and turns so large areas show no repeat. */
+    public static final Block PERMAFROST = BlockDefinitions.register("permafrost");
+    /** The Mondas grass equivalent: drops permafrost unless mined with Silk Touch. */
+    public static final Block FROZEN_PERMAFROST = BlockDefinitions.register("frozen_permafrost");
+    public static final Block THERMAL_MOSS = BlockDefinitions.register("thermal_moss");
+
     /** Skaro petrified wood — mineralized trunks (nonflammable, pickaxe). */
     public static final Block PETRIFIED_LOG = register(
             RotatedPillarBlock::new,
@@ -514,7 +520,46 @@ public class DWMBlocks {
     public static final Block CARDINAL_HANGING_SIGN = CARDINAL.blocks().hangingSign();
     public static final Block CARDINAL_WALL_HANGING_SIGN = CARDINAL.blocks().wallHangingSign();
 
-    public static final List<RegisteredWoodFamily> WOOD_FAMILIES = List.of(ASH, DARK_ASH, CARDINAL);
+    /** Mondas wood. Its trees are bare, so the family has no leaves block. */
+    public static final RegisteredWoodFamily FROSTWOOD = WoodFamilyRegistrar.registerBlocks(
+            new WoodFamilyDefinition(
+                    "frostwood",
+                    "Frostwood",
+                    MapColor.COLOR_LIGHT_BLUE,
+                    MapColor.COLOR_LIGHT_GRAY,
+                    DWMWoodTypes.FROSTWOOD,
+                    DWMWoodTypes.FROSTWOOD_SET,
+                    DWMSaplingGenerators.FROSTWOOD,
+                    DWMBlockTags.FROSTWOOD_LOGS,
+                    DWMItemTags.FROSTWOOD_LOGS,
+                    EnumSet.of(
+                            WoodFamilyFeature.DOOR,
+                            WoodFamilyFeature.TRAPDOOR,
+                            WoodFamilyFeature.LEAFLESS
+                    )
+            )
+    );
+    public static final Block FROSTWOOD_PLANKS = FROSTWOOD.blocks().planks();
+    public static final Block FROSTWOOD_LOG = FROSTWOOD.blocks().log();
+    public static final Block FROSTWOOD_WOOD = FROSTWOOD.blocks().wood();
+    public static final Block STRIPPED_FROSTWOOD_LOG = FROSTWOOD.blocks().strippedLog();
+    public static final Block STRIPPED_FROSTWOOD_WOOD = FROSTWOOD.blocks().strippedWood();
+    public static final Block FROSTWOOD_SAPLING = FROSTWOOD.blocks().sapling();
+    public static final Block POTTED_FROSTWOOD_SAPLING = FROSTWOOD.blocks().pottedSapling();
+    public static final Block FROSTWOOD_STAIRS = FROSTWOOD.blocks().stairs();
+    public static final Block FROSTWOOD_SLAB = FROSTWOOD.blocks().slab();
+    public static final Block FROSTWOOD_FENCE = FROSTWOOD.blocks().fence();
+    public static final Block FROSTWOOD_FENCE_GATE = FROSTWOOD.blocks().fenceGate();
+    public static final Block FROSTWOOD_BUTTON = FROSTWOOD.blocks().button();
+    public static final Block FROSTWOOD_PRESSURE_PLATE = FROSTWOOD.blocks().pressurePlate();
+    public static final Block FROSTWOOD_DOOR = FROSTWOOD.requireDoor();
+    public static final Block FROSTWOOD_TRAPDOOR = FROSTWOOD.requireTrapdoor();
+    public static final Block FROSTWOOD_SIGN = FROSTWOOD.blocks().sign();
+    public static final Block FROSTWOOD_WALL_SIGN = FROSTWOOD.blocks().wallSign();
+    public static final Block FROSTWOOD_HANGING_SIGN = FROSTWOOD.blocks().hangingSign();
+    public static final Block FROSTWOOD_WALL_HANGING_SIGN = FROSTWOOD.blocks().wallHangingSign();
+
+    public static final List<RegisteredWoodFamily> WOOD_FAMILIES = List.of(ASH, DARK_ASH, CARDINAL, FROSTWOOD);
 
     public static final List<Block> ASH_LOGS = ASH.logs();
     public static final List<Block> ASH_WOOD_BUILDING_BLOCKS = ASH.buildingBlocks();
@@ -525,6 +570,9 @@ public class DWMBlocks {
     public static final List<Block> CARDINAL_LOGS = CARDINAL.logs();
     public static final List<Block> CARDINAL_WOOD_BUILDING_BLOCKS = CARDINAL.buildingBlocks();
     public static final List<Block> CARDINAL_WOOD_FAMILY = CARDINAL.familyBlocks();
+    public static final List<Block> FROSTWOOD_LOGS = FROSTWOOD.logs();
+    public static final List<Block> FROSTWOOD_WOOD_BUILDING_BLOCKS = FROSTWOOD.buildingBlocks();
+    public static final List<Block> FROSTWOOD_WOOD_FAMILY = FROSTWOOD.familyBlocks();
 
     /** Building / stone-like Gallifrey blocks (excludes dirt/sand terrain). */
     public static final List<Block> GALLIFREY_STONE_BUILDING_BLOCKS = List.of(
@@ -621,6 +669,13 @@ public class DWMBlocks {
             SMOOTH_ORANGE_SANDSTONE,
             SMOOTH_ORANGE_SANDSTONE_STAIRS,
             SMOOTH_ORANGE_SANDSTONE_SLAB
+    );
+
+    /** Mondas natural ground, surface first. */
+    public static final List<Block> MONDAS_GROUND = List.of(
+            FROZEN_PERMAFROST,
+            PERMAFROST,
+            THERMAL_MOSS
     );
 
     /** Natural-tab petrified trunks (axis pillars). */
@@ -933,6 +988,9 @@ public class DWMBlocks {
             content.accept(GALLIFREY_COBBLESTONE);
             content.accept(GALLIFREY_MOSSY_COBBLESTONE);
             content.accept(GALLIFREY_STONE);
+            for (Block block : MONDAS_GROUND) {
+                content.accept(block);
+            }
             for (Block block : PETRIFIED_NATURAL_BLOCKS) {
                 content.accept(block);
             }
@@ -944,7 +1002,9 @@ public class DWMBlocks {
             }
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
                 content.accept(family.blocks().log());
-                content.accept(family.blocks().leaves());
+                if (family.blocks().leaves() != null) {
+                    content.accept(family.blocks().leaves());
+                }
                 content.accept(family.blocks().sapling());
             }
             for (Block plant : GALLIFREY_PLANTS) {

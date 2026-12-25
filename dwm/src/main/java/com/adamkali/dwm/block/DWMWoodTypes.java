@@ -28,6 +28,11 @@ public final class DWMWoodTypes {
     public static final WoodType CARDINAL = new WoodTypeBuilder()
             .register(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "cardinal"), CARDINAL_SET);
 
+    public static final BlockSetType FROSTWOOD_SET = new BlockSetTypeBuilder()
+            .register(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "frostwood"));
+    public static final WoodType FROSTWOOD = new WoodTypeBuilder()
+            .register(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "frostwood"), FROSTWOOD_SET);
+
     private DWMWoodTypes() {
     }
 

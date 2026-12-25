@@ -26,7 +26,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class ResourceValidationTests {
     /** Wood type path ids registered in {@link com.adamkali.dwm.block.DWMWoodTypes}. */
-    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal", "frostwood"};
+
+    /** Families whose door is hand-authored block geometry; Frostwood uses the vanilla door model and a flat icon. */
+    private static final String[] CUSTOM_DOOR_WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+
+    /** Families with bare trees and so no leaves block. */
+    private static final Set<String> LEAFLESS_WOOD_TYPE_IDS = Set.of("frostwood");
 
     /** Suffixes for datagen-owned wood family item defs under {@code assets/dwm/items/}. */
     private static final String[] WOOD_ITEM_SUFFIXES = {
@@ -333,6 +339,9 @@ public class ResourceValidationTests {
         assertTrue(Files.isDirectory(itemsDir), "Expected generated items dir at " + itemsDir);
         for (String woodTypeId : WOOD_TYPE_IDS) {
             for (String suffix : WOOD_ITEM_SUFFIXES) {
+                if ("leaves".equals(suffix) && LEAFLESS_WOOD_TYPE_IDS.contains(woodTypeId)) {
+                    continue;
+                }
                 Path item = itemsDir.resolve(woodTypeId + "_" + suffix + ".json");
                 assertTrue(
                         Files.isRegularFile(item) && Files.size(item) > 0,
@@ -357,7 +366,7 @@ public class ResourceValidationTests {
     public void customDoorItemModelsAre3dBlockTextured() throws Exception {
         Path itemsDir = Path.of("src/main/generated/assets/dwm/items");
         Path modelsDir = Path.of("src/main/generated/assets/dwm/models");
-        for (String woodTypeId : WOOD_TYPE_IDS) {
+        for (String woodTypeId : CUSTOM_DOOR_WOOD_TYPE_IDS) {
             Path itemDef = itemsDir.resolve(woodTypeId + "_door.json");
             assertTrue(Files.isRegularFile(itemDef), "Missing generated door item def: " + itemDef);
             JSONObject def = readJson(itemDef);
