@@ -15,7 +15,8 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 
 /**
  * S2C portal shell + atmosphere metadata (shared by BOTI and SOTO).
- * formatVersion 1 = shell + atmosphere; 2 adds the atmosphere's lightmap inputs and cardinal light type.
+ * formatVersion 1 = shell + atmosphere; 2 adds the atmosphere's lightmap inputs and cardinal light type;
+ * 3 adds {@code inVortex}.
  */
 public record SyncPortalMetaS2CPayload(
         byte formatVersion,
@@ -26,9 +27,10 @@ public record SyncPortalMetaS2CPayload(
         float doorSwing,
         boolean isOpen,
         int exteriorRotation,
+        boolean inVortex,
         PortalAtmosphere atmosphere
 ) implements CustomPacketPayload {
-    public static final byte FORMAT_VERSION = 2;
+    public static final byte FORMAT_VERSION = 3;
 
     public static final CustomPacketPayload.Type<SyncPortalMetaS2CPayload> ID =
             new CustomPacketPayload.Type<>(DWMPacketIds.SYNC_PORTAL_META_PACKET_ID);
@@ -45,6 +47,7 @@ public record SyncPortalMetaS2CPayload(
         buf.writeFloat(payload.doorSwing);
         buf.writeBoolean(payload.isOpen);
         ByteBufCodecs.VAR_INT.encode(buf, payload.exteriorRotation);
+        buf.writeBoolean(payload.inVortex);
         encodeAtmosphere(payload.atmosphere(), buf);
     }
 
@@ -57,6 +60,7 @@ public record SyncPortalMetaS2CPayload(
         float doorSwing = buf.readFloat();
         boolean isOpen = buf.readBoolean();
         int exteriorRotation = ByteBufCodecs.VAR_INT.decode(buf);
+        boolean inVortex = buf.readBoolean();
         PortalAtmosphere atmosphere = decodeAtmosphere(buf);
         return new SyncPortalMetaS2CPayload(
                 formatVersion,
@@ -67,6 +71,7 @@ public record SyncPortalMetaS2CPayload(
                 doorSwing,
                 isOpen,
                 exteriorRotation,
+                inVortex,
                 atmosphere
         );
     }
@@ -122,6 +127,7 @@ public record SyncPortalMetaS2CPayload(
                 shell.doorSwing(),
                 shell.isOpen(),
                 shell.exteriorRotation(),
+                shell.inVortex(),
                 atmosphere == null ? PortalAtmosphere.DEFAULT : atmosphere
         );
     }
@@ -135,7 +141,7 @@ public record SyncPortalMetaS2CPayload(
     }
 
     public PortalShellState shellState() {
-        return new PortalShellState(variant(), doorSwing, isOpen, exteriorRotation);
+        return new PortalShellState(variant(), doorSwing, isOpen, exteriorRotation, inVortex);
     }
 
     @Override

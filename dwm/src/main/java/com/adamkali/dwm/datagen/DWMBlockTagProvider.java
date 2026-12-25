@@ -164,9 +164,23 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         for (Block block : DWMBlocks.PETRIFIED_FAMILY) {
             pickaxe.add(key(block));
         }
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            pickaxe.add(key(block));
+        }
+        pickaxe.add(key(DWMBlocks.CONVERSION_CHAMBER));
 
-        builder(BlockTags.NEEDS_STONE_TOOL)
+        var needsStone = builder(BlockTags.NEEDS_STONE_TOOL)
                 .add(key(DWMBlocks.GALLIFREY_IRON_ORE));
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            // The door drops with any tool, like the iron door.
+            if (block != DWMBlocks.STEEL_DOOR) {
+                needsStone.add(key(block));
+            }
+        }
+        needsStone.add(key(DWMBlocks.CONVERSION_CHAMBER));
+
+        builder(BlockTags.DOORS)
+                .add(key(DWMBlocks.STEEL_DOOR));
 
         var needsIron = builder(BlockTags.NEEDS_IRON_TOOL)
                 .add(key(DWMBlocks.GALLIFREY_GOLD_ORE))
@@ -213,13 +227,15 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         stairs.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_STAIRS));
         stairs.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_STAIRS));
         stairs.add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS));
+        stairs.add(key(DWMBlocks.STEEL_PLATING_STAIRS));
 
         var slabs = builder(BlockTags.SLABS)
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.PETRIFIED_SLAB))
-                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB));
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB))
+                .add(key(DWMBlocks.STEEL_PLATING_SLAB));
         for (Block slab : DWMBlocks.GALLIFREY_STONE_SLABS) {
             slabs.add(key(slab));
         }
@@ -231,6 +247,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         walls.add(key(DWMBlocks.GALLIFREY_MOSSY_COBBLESTONE_WALL));
         walls.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_WALL));
         walls.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_WALL));
+        walls.add(key(DWMBlocks.STEEL_PLATING_WALL));
 
         builder(BlockTags.PLANKS)
                 .add(key(DWMBlocks.PETRIFIED_PLANKS));

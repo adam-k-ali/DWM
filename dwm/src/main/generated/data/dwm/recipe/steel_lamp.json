@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "dwm:steel_plating",
+    "C": "dwm:cyber_component",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "#G#",
+    "GCG",
+    "#G#"
+  ],
+  "result": {
+    "count": 4,
+    "id": "dwm:steel_lamp"
+  }
+}

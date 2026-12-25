@@ -793,6 +793,18 @@ public class ResourceValidationTests {
                 "steel_pickaxe",
                 "steel_axe",
                 "steel_hoe",
+                "steel_scrap",
+                "cyber_component",
+                "steel_plating",
+                "steel_plating_stairs",
+                "steel_plating_slab",
+                "steel_plating_wall",
+                "steel_control_panel",
+                "steel_grating",
+                "steel_pillar",
+                "steel_lamp",
+                "steel_door",
+                "conversion_chamber",
         };
         for (String id : ids) {
             Path item = itemsDir.resolve(id + ".json");

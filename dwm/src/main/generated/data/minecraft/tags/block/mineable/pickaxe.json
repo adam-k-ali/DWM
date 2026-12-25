@@ -83,6 +83,16 @@
     "dwm:petrified_planks",
     "dwm:petrified_stairs",
     "dwm:petrified_slab",
-    "dwm:petrified_wall"
+    "dwm:petrified_wall",
+    "dwm:steel_plating",
+    "dwm:steel_plating_stairs",
+    "dwm:steel_plating_slab",
+    "dwm:steel_plating_wall",
+    "dwm:steel_control_panel",
+    "dwm:steel_grating",
+    "dwm:steel_pillar",
+    "dwm:steel_lamp",
+    "dwm:steel_door",
+    "dwm:conversion_chamber"
   ]
 }

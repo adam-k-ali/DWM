@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "dwm:block/steel_lamp_top",
+    "side": "dwm:block/steel_lamp"
+  }
+}
