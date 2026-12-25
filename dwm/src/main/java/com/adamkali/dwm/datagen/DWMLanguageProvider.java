@@ -673,6 +673,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.TIME_LORD_SPAWN_EGG, "Time Lord Spawn Egg");
         t.add(DWMEntityTypes.THAL, "Thal");
         addItem(t, DWMItems.THAL_SPAWN_EGG, "Thal Spawn Egg");
+        t.add(DWMEntityTypes.MONDASIAN, "Mondasian");
+        addItem(t, DWMItems.MONDASIAN_SPAWN_EGG, "Mondasian Spawn Egg");
         t.add(DWMEntityTypes.WEEPING_ANGEL, "Weeping Angel");
         addItem(t, DWMItems.WEEPING_ANGEL_SPAWN_EGG, "Weeping Angel Spawn Egg");
         t.add(DWMEntityTypes.DALEK, "Dalek");
@@ -945,6 +947,9 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.entity.thal.ambient.subtitle", "Thal murmurs");
         t.add("dwm.entity.thal.hurt.subtitle", "Thal hurts");
         t.add("dwm.entity.thal.death.subtitle", "Thal dies");
+        t.add("dwm.entity.mondasian.ambient.subtitle", "Mondasian murmurs");
+        t.add("dwm.entity.mondasian.hurt.subtitle", "Mondasian hurts");
+        t.add("dwm.entity.mondasian.death.subtitle", "Mondasian dies");
         t.add("dwm.entity.dalek.exterminate.subtitle", "Dalek: Exterminate!");
         t.add("dwm.entity.dalek.ambient.subtitle", "Dalek speaks");
         t.add("dwm.entity.dalek.hurt.subtitle", "Dalek hurts");

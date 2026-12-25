@@ -111,7 +111,15 @@ public final class StructureGameTestSupport {
     public static void placeThalPieces(ServerLevel level, PiecesContainer pieces, int centreX, int centreZ, int floorY) {
         Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
                 .getValueOrThrow(ThalSettlementStructure.KEY);
-        ChunkPos startChunk = ChunkPos.containing(new BlockPos(centreX, floorY, centreZ));
+        placePieces(level, structure, pieces, new BlockPos(centreX, floorY, centreZ));
+    }
+
+    /**
+     * Registers a start of {@code structure} in the chunk of {@code origin}, then places {@code pieces} chunk by
+     * chunk as world generation does.
+     */
+    public static void placePieces(ServerLevel level, Structure structure, PiecesContainer pieces, BlockPos origin) {
+        ChunkPos startChunk = ChunkPos.containing(origin);
         BoundingBox box = pieces.calculateBoundingBox();
         List<ChunkPos> chunks = new ArrayList<>();
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
