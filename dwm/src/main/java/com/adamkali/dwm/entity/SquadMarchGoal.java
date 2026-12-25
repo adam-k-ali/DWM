@@ -54,6 +54,7 @@ public class SquadMarchGoal extends Goal {
     @Override
     public void stop() {
         cyberman.getNavigation().stop();
+        cyberman.setStranded(false);
         waypoint = null;
     }
 
@@ -95,7 +96,15 @@ public class SquadMarchGoal extends Goal {
         } else {
             ticksSinceProgress++;
         }
-        if (distance <= ARRIVE_DISTANCE || ticksSinceProgress > STUCK_TICKS) {
+        if (distance <= ARRIVE_DISTANCE) {
+            cyberman.setStranded(false);
+            waypoint = null;
+            return;
+        }
+        if (ticksSinceProgress > STUCK_TICKS) {
+            // Something is in the way, so the patrol turns round, and may jump down to get off a ledge.
+            cyberman.setStranded(true);
+            heading += Math.PI;
             waypoint = null;
             return;
         }

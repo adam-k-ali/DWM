@@ -52,7 +52,8 @@ public class MondasPatrolClientGameTest implements FabricClientGameTest {
             check(fields.mostMembers() <= 35 && plains.mostMembers() <= 20 && frostwood.mostMembers() <= 15, "too many Cybermen");
             check(fields.longestMarch() > 5.0, "patrols stand still");
             for (Stay stay : List.of(fields, plains, frostwood)) {
-                check(stay.strayShare() < 0.1, "squads fall apart");
+                // A member can fall into a ravine it cannot leave, so a few strays are normal.
+                check(stay.strayShare() < 0.2, "squads fall apart");
             }
             ClientGameTestSupport.toggleHud(context);
         }

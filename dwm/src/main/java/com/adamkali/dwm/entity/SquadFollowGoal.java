@@ -18,12 +18,15 @@ public class SquadFollowGoal extends Goal {
     private static final double LAGGING = 1.2;
     private static final double REGROUPED_DISTANCE = 4.0;
     private static final int REPATH_INTERVAL = 20;
+    private static final int STRANDED_TICKS = 100;
 
     private final CyberMondanEntity cyberman;
     private final double speed;
     private final double catchUpSpeed;
     private boolean regrouping;
     private int repathIn;
+    private double closest;
+    private int ticksSinceProgress;
 
     public SquadFollowGoal(CyberMondanEntity cyberman, double speed, double catchUpSpeed) {
         this.cyberman = cyberman;
@@ -51,6 +54,7 @@ public class SquadFollowGoal extends Goal {
 
     @Override
     public void stop() {
+        cyberman.setStranded(false);
         cyberman.getNavigation().stop();
     }
 
@@ -61,13 +65,22 @@ public class SquadFollowGoal extends Goal {
             return;
         }
         double distance = cyberman.distanceTo(leader);
-        if (distance > CyberPatrolLogic.REGROUP_DISTANCE) {
+        if (distance > CyberPatrolLogic.REGROUP_DISTANCE && !regrouping) {
             regrouping = true;
+            closest = distance;
+            ticksSinceProgress = 0;
         } else if (distance < REGROUPED_DISTANCE && regrouping) {
             regrouping = false;
+            cyberman.setStranded(false);
             cyberman.getNavigation().stop();
         }
         if (regrouping) {
+            if (distance < closest - 1.0) {
+                closest = distance;
+                ticksSinceProgress = 0;
+            } else if (++ticksSinceProgress > STRANDED_TICKS) {
+                cyberman.setStranded(true);
+            }
             if (--repathIn <= 0) {
                 repathIn = REPATH_INTERVAL;
                 cyberman.getNavigation().moveTo(leader, catchUpSpeed);

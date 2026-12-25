@@ -117,6 +117,22 @@ public class CyberPatrolGameTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 800)
+    public void strandedMemberJumpsDownToItsSquad(GameTestHelper context) {
+        BlockPos centre = floor(context, 3);
+        List<CyberMondanEntity> squad = squad(context, centre, 3);
+        CyberMondanEntity stranded = squad.getLast();
+        BlockPos ledge = centre.offset(15, 7, 0);
+        context.getLevel().setBlock(ledge, Blocks.STONE.defaultBlockState(), 2);
+        stranded.snapTo(ledge.getX() + 0.5, ledge.getY() + 1.0, ledge.getZ() + 0.5, 0.0F, 0.0F);
+        context.succeedWhen(() -> {
+            context.assertTrue(stranded.getY() < centre.getY() + 1.0 && stranded.distanceTo(squad.getFirst()) < 6.0,
+                    "A member on a ledge should jump down and rejoin its squad");
+            context.assertTrue(stranded.isAlive(), "The jump must not kill it");
+            clear(context, centre, squad);
+        });
+    }
+
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void onlyNaturalSpawnsBringASquad(GameTestHelper context) {
         EntityDefinitionGameTestSupport.spawnOnGrass(context, DWMEntityTypes.CYBERMONDAN).discard();

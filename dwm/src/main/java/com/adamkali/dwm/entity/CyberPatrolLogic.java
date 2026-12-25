@@ -42,6 +42,9 @@ public final class CyberPatrolLogic {
     public static final double WAIT_DISTANCE = 11.0;
     public static final int MAX_WAIT_TICKS = 300;
 
+    /** A stranded member may jump down this far to get back: costly, but less than half its health. */
+    public static final int STRANDED_FALL_DISTANCE = 10;
+
     /** Alerted members keep up the chase this far from the player; the squad column is longer than one sight range. */
     public static final double ALERT_RADIUS = 40.0;
     /** The squad gives up this long after its last member lost sight of the target. */

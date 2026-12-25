@@ -43,6 +43,7 @@ public class CyberMondanEntity extends CybermanEntity {
     /** Result of the last roll call; members that died or left since are filtered out on use. */
     private List<CyberMondanEntity> squadmates = List.of();
     private final MarchTrail marchTrail = new MarchTrail();
+    private boolean stranded;
 
     /** Tells a squad member's own {@code finalizeSpawn} that it already belongs to a squad. */
     private record SquadGroupData() implements SpawnGroupData {
@@ -90,6 +91,16 @@ public class CyberMondanEntity extends CybermanEntity {
 
     int fileIndex() {
         return CyberPatrolLogic.fileIndex(member(), squadmates().stream().map(CyberMondanEntity::member).toList());
+    }
+
+    /** Set by the squad goals while this member can't walk where it needs to go, such as from a ledge. */
+    void setStranded(boolean stranded) {
+        this.stranded = stranded;
+    }
+
+    @Override
+    public int getMaxFallDistance() {
+        return stranded ? CyberPatrolLogic.STRANDED_FALL_DISTANCE : super.getMaxFallDistance();
     }
 
     MarchTrail marchTrail() {
