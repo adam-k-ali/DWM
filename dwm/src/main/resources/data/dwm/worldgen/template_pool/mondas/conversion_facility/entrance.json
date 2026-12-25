@@ -1,0 +1,44 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/entrance",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              19,
+              15
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              12,
+              19,
+              15
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              9
+            ],
+            "facing": "east",
+            "chance": 0.5
+          }
+        ]
+      }
+    }
+  ]
+}
