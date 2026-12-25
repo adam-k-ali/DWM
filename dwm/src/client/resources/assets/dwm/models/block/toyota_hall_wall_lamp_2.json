@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "dwm:block/toyota_hall_wall",
+    "wall": "dwm:block/toyota_hall_wall"
+  },
+  "elements": [
+    {"from": [0, 0, 15], "to": [16, 16, 16], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#wall", "cullface": "south"}}},
+    {"from": [0, 0, 4], "to": [16, 1, 16], "faces": {"west": {"uv": [4, 15, 16, 16], "texture": "#wall", "cullface": "west"}, "east": {"uv": [4, 15, 16, 16], "texture": "#wall", "cullface": "east"}, "down": {"uv": [0, 4, 16, 16], "texture": "#wall", "cullface": "down"}}},
+    {"from": [0, 1, 3], "to": [16, 4, 16], "faces": {"west": {"uv": [3, 12, 16, 15], "texture": "#wall", "cullface": "west"}, "east": {"uv": [3, 12, 16, 15], "texture": "#wall", "cullface": "east"}}},
+    {"from": [0, 4, 2], "to": [16, 8, 16], "faces": {"west": {"uv": [2, 8, 16, 12], "texture": "#wall", "cullface": "west"}, "east": {"uv": [2, 8, 16, 12], "texture": "#wall", "cullface": "east"}}},
+    {"from": [0, 8, 1], "to": [16, 11, 16], "faces": {"west": {"uv": [1, 5, 16, 8], "texture": "#wall", "cullface": "west"}, "east": {"uv": [1, 5, 16, 8], "texture": "#wall", "cullface": "east"}}},
+    {"from": [0, 11, 0], "to": [16, 14, 16], "faces": {"west": {"uv": [0, 2, 16, 5], "texture": "#wall", "cullface": "west"}, "east": {"uv": [0, 2, 16, 5], "texture": "#wall", "cullface": "east"}}},
+    {"from": [0, 14, -1], "to": [16, 16, 0], "faces": {"west": {"uv": [15, 0, 16, 2], "texture": "#wall"}, "east": {"uv": [15, 0, 16, 2], "texture": "#wall"}, "up": {"uv": [0, 15, 16, 16], "texture": "#wall"}}},
+    {"from": [0, 14, 0], "to": [16, 16, 16], "faces": {"west": {"uv": [0, 0, 16, 2], "texture": "#wall", "cullface": "west"}, "east": {"uv": [0, 0, 16, 2], "texture": "#wall", "cullface": "east"}, "up": {"uv": [0, 0, 16, 16], "texture": "#wall", "cullface": "up"}}},
+    {"from": [0, 0.5723, 6], "to": [16, 17.3353, 9], "rotation": {"origin": [8, -12, 6], "axis": "x", "angle": -17.354}, "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#wall"}, "west": {"uv": [6, 0, 9, 16], "texture": "#wall"}, "east": {"uv": [6, 0, 9, 16], "texture": "#wall"}}}
+  ]
+}

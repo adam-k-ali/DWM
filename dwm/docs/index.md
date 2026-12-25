@@ -29,6 +29,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [TARDIS Architectural Reconfiguration System](./feature-tardis-ars.md)
 - [Time Rotor Column](./feature-time-rotor-column.md)
 - [Series 7 Console](./feature-series-7-console.md)
+- [Toyota Hallway Blocks](./feature-toyota-hallway.md)
 
 ### Experimental Features
 - [TARDIS Chameleon System](./feature-chameleon-system.md) (config-gated and disabled by default)
