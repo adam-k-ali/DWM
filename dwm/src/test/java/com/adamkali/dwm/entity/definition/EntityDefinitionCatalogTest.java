@@ -336,6 +336,7 @@ class EntityDefinitionCatalogTest {
         assertEquals(List.of(
                 EntityGoal.Kind.FLOAT,
                 EntityGoal.Kind.MELEE_ATTACK,
+                EntityGoal.Kind.GUARD_POST,
                 EntityGoal.Kind.SQUAD_MARCH,
                 EntityGoal.Kind.SQUAD_FOLLOW,
                 EntityGoal.Kind.WATER_AVOIDING_RANDOM_STROLL,

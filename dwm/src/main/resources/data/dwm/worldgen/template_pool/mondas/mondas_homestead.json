@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "dwm:mondas/homestead/cottage",
+        "projection": "rigid",
+        "processors": "dwm:mondas/homestead"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "dwm:mondas/homestead/farmstead",
+        "projection": "rigid",
+        "processors": "dwm:mondas/homestead"
+      }
+    }
+  ]
+}

@@ -1,11 +1,20 @@
 package com.adamkali.dwm.world.structure;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.nio.file.Path;
@@ -21,10 +30,17 @@ import java.util.Map;
  * <p>Layers run bottom-up (y = 0 first). Each layer lists rows north to south (z), and each row
  * lists cells west to east (x). A space is structure void (the cell is left out, so terrain stays);
  * every other character must be in the legend, including air for cells that should be carved.
+ *
+ * <p>World generation places templates without shape updates, so fences, panes, bars and walls stay single posts
+ * unless the template already has them joined up. {@code joined} works those connections out.
  */
-public record TemplateLayout(String path, List<List<String>> layers, Map<Character, Cell> legend) {
+public record TemplateLayout(String path, List<List<String>> layers, Map<Character, Cell> legend, boolean joined) {
     /** Template paths live under {@code data/dwm/structure/}. */
     public static final Path STRUCTURE_ROOT = Path.of("src/main/resources/data/dwm/structure");
+
+    private static final Map<Direction, EnumProperty<WallSide>> WALL_SIDES = Map.of(
+            Direction.NORTH, WallBlock.NORTH, Direction.EAST, WallBlock.EAST,
+            Direction.SOUTH, WallBlock.SOUTH, Direction.WEST, WallBlock.WEST);
 
     public record Cell(BlockState state, CompoundTag nbt) {
     }
@@ -68,7 +84,7 @@ public record TemplateLayout(String path, List<List<String>> layers, Map<Charact
                     }
                     CompoundTag block = new CompoundTag();
                     block.put("pos", intList(x, y, z));
-                    block.putInt("state", palette.computeIfAbsent(cell.state(), state -> palette.size()));
+                    block.putInt("state", palette.computeIfAbsent(joined ? joinedState(x, y, z) : cell.state(), state -> palette.size()));
                     if (cell.nbt() != null) {
                         block.put("nbt", cell.nbt().copy());
                     }
@@ -91,6 +107,38 @@ public record TemplateLayout(String path, List<List<String>> layers, Map<Charact
         return template.save(new CompoundTag());
     }
 
+    private BlockState joinedState(int x, int y, int z) {
+        BlockState state = stateAt(x, y, z);
+        if (state.getBlock() instanceof CrossCollisionBlock) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), joins(x, y, z, side));
+            }
+        } else if (state.getBlock() instanceof WallBlock) {
+            boolean northSouth = joins(x, y, z, Direction.NORTH) && joins(x, y, z, Direction.SOUTH);
+            boolean eastWest = joins(x, y, z, Direction.EAST) && joins(x, y, z, Direction.WEST);
+            state = state.setValue(WallBlock.UP, northSouth == eastWest);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                state = state.setValue(WALL_SIDES.get(side), joins(x, y, z, side) ? WallSide.LOW : WallSide.NONE);
+            }
+        }
+        return state;
+    }
+
+    /** Joins the same kind of block and full blocks, as vanilla does. */
+    private boolean joins(int x, int y, int z, Direction side) {
+        BlockState neighbour = stateAt(x + side.getStepX(), y, z + side.getStepZ());
+        return neighbour.is(stateAt(x, y, z).getBlock())
+                || neighbour.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side.getOpposite());
+    }
+
+    /** Air outside the template and where it leaves the terrain alone. */
+    private BlockState stateAt(int x, int y, int z) {
+        if (x < 0 || z < 0 || x >= sizeX() || z >= sizeZ() || layers.get(y).get(z).charAt(x) == ' ') {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return legend.get(layers.get(y).get(z).charAt(x)).state();
+    }
+
     private static ListTag intList(int... values) {
         ListTag list = new ListTag();
         for (int value : values) {
@@ -108,6 +156,8 @@ public record TemplateLayout(String path, List<List<String>> layers, Map<Charact
         private final Map<Character, Cell> legend = new LinkedHashMap<>();
         private final List<List<String>> layers = new ArrayList<>();
 
+        private boolean joined;
+
         private Builder(String path) {
             this.path = path;
         }
@@ -120,6 +170,12 @@ public record TemplateLayout(String path, List<List<String>> layers, Map<Charact
             if (symbol == ' ' || legend.putIfAbsent(symbol, new Cell(state, nbt)) != null) {
                 throw new IllegalArgumentException(path + ": legend symbol '" + symbol + "' is reserved or reused");
             }
+            return this;
+        }
+
+        /** Joins fences, panes, bars and walls to their neighbours; see {@link TemplateLayout}. */
+        public Builder joined() {
+            joined = true;
             return this;
         }
 
@@ -145,7 +201,7 @@ public record TemplateLayout(String path, List<List<String>> layers, Map<Charact
                     }
                 }
             }
-            return new TemplateLayout(path, List.copyOf(layers), Map.copyOf(legend));
+            return new TemplateLayout(path, List.copyOf(layers), Map.copyOf(legend), joined);
         }
     }
 }

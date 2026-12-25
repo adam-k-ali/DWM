@@ -102,6 +102,7 @@
         { "$ref": "#/definitions/goalTamablePanic" },
         { "$ref": "#/definitions/goalAvoidEntity" },
         { "$ref": "#/definitions/goalDalekHoldPost" },
+        { "$ref": "#/definitions/goalGuardPost" },
         { "$ref": "#/definitions/goalSquadMarch" },
         { "$ref": "#/definitions/goalSquadFollow" },
         { "$ref": "#/definitions/goalDalekPatrol" },
@@ -378,6 +379,17 @@
       "additionalProperties": false,
       "properties": {
         "type": { "const": "dwm:dalek_hold_post" },
+        "priority": { "type": "integer" },
+        "speed": { "type": "number" },
+        "can_use": { "$ref": "#/definitions/canUse" }
+      }
+    },
+    "goalGuardPost": {
+      "type": "object",
+      "required": ["type", "priority", "speed"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "dwm:guard_post" },
         "priority": { "type": "integer" },
         "speed": { "type": "number" },
         "can_use": { "$ref": "#/definitions/canUse" }

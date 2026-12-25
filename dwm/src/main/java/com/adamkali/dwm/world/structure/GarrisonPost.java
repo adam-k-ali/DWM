@@ -11,12 +11,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * One garrison Dalek of a {@link GarrisonedPoolElement}. Positions are template-local (before the piece's
- * rotation); {@code facing} is the direction the Dalek looks along at its post.
+ * One garrison mob of a {@link GarrisonedPoolElement}. Positions are template-local (before the piece's
+ * rotation); {@code facing} is the direction the mob looks along at its post. {@code job}, {@code variant},
+ * {@code radius} and {@code workSpots} are for Daleks; other mobs leave them out.
  *
- * @param entity    Dalek entity type id ({@code dwm:dalek} or {@code dwm:paradigm_dalek})
- * @param job       job the Dalek performs
- * @param pos       template-local post, the block the Dalek stands in
+ * @param entity    entity type id, such as {@code dwm:dalek} or {@code dwm:cybermondan}
+ * @param job       job a Dalek performs
+ * @param pos       template-local post, the block the mob stands in
  * @param facing    local horizontal facing at the post
  * @param chance    probability in {@code [0, 1]} that the post is manned
  * @param variant   Dalek variant id; random for the entity's family when absent
@@ -42,7 +43,7 @@ public record GarrisonPost(
 
     public static final Codec<GarrisonPost> CODEC = RecordCodecBuilder.create(i -> i.group(
             Identifier.CODEC.fieldOf("entity").forGetter(GarrisonPost::entity),
-            Codec.STRING.xmap(DalekJob::byId, DalekJob::getSerializedName).fieldOf("job").forGetter(GarrisonPost::job),
+            Codec.STRING.xmap(DalekJob::byId, DalekJob::getSerializedName).optionalFieldOf("job", DalekJob.NONE).forGetter(GarrisonPost::job),
             BlockPos.CODEC.fieldOf("pos").forGetter(GarrisonPost::pos),
             HORIZONTAL.optionalFieldOf("facing", Direction.SOUTH).forGetter(GarrisonPost::facing),
             Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(GarrisonPost::chance),

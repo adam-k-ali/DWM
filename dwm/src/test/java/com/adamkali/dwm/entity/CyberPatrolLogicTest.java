@@ -117,6 +117,26 @@ class CyberPatrolLogicTest {
         assertMoreOften(CyberPatrolLogic.FROST_PLAINS, CyberPatrolLogic.FROSTWOOD);
     }
 
+    @Test
+    void guardsGoBackOnlyWhenTheyHaveLeftTheirPostWellBehind() {
+        BlockPos post = new BlockPos(10, 70, 10);
+        assertFalse(CyberPatrolLogic.isTooFarFromPost(post.east(40), post));
+        assertTrue(CyberPatrolLogic.isTooFarFromPost(post.east(41), post));
+        assertTrue(CyberPatrolLogic.POST_LEASH > SIGHT_RANGE * MAX_SIGHT_BONUS, "a guard must be able to reach what it sees");
+    }
+
+    @Test
+    void guardsLookToBothSides() {
+        float left = 0.0F;
+        float right = 0.0F;
+        for (int tick = 0; tick < 1000; tick++) {
+            left = Math.min(left, CyberPatrolLogic.watchSweep(tick));
+            right = Math.max(right, CyberPatrolLogic.watchSweep(tick));
+        }
+        assertEquals(-30.0F, left, 0.1F);
+        assertEquals(30.0F, right, 0.1F);
+    }
+
     private static void assertMoreOften(SpawnRate more, SpawnRate less) {
         assertTrue(more.energyBudget() > less.energyBudget() && more.chance() > less.chance());
         assertTrue(less.energyBudget() > 0.0 && less.chance() > 0.0F);

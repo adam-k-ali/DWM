@@ -78,6 +78,7 @@
       "com.adamkali.dwm.gametest.CyberPatrolGameTests",
       "com.adamkali.dwm.gametest.MondasianGameTests",
       "com.adamkali.dwm.gametest.MondasianRefugeGameTests",
+      "com.adamkali.dwm.gametest.MondasSurfaceLandmarkGameTests",
       "com.adamkali.dwm.gametest.TardisGlobeGameTests",
       "com.adamkali.dwm.network.ChameleonGameTests"
     ]

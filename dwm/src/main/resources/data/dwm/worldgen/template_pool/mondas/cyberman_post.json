@@ -1,0 +1,141 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/cyberman_post/checkpoint",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              4,
+              1,
+              14
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              8,
+              1,
+              14
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              6,
+              1,
+              4
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              10
+            ],
+            "facing": "west",
+            "chance": 0.5
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              9,
+              1,
+              10
+            ],
+            "facing": "east",
+            "chance": 0.5
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              9,
+              1,
+              4
+            ],
+            "facing": "west",
+            "chance": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/cyberman_post/relay",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              10
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              7,
+              1,
+              10
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              0
+            ],
+            "facing": "north"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              7,
+              1,
+              0
+            ],
+            "facing": "north",
+            "chance": 0.5
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              5
+            ],
+            "facing": "west",
+            "chance": 0.5
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              7,
+              1,
+              5
+            ],
+            "facing": "east",
+            "chance": 0.5
+          }
+        ]
+      }
+    }
+  ]
+}
