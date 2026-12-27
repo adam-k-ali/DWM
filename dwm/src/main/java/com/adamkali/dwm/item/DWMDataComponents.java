@@ -7,6 +7,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
 import org.jspecify.annotations.NonNull;
 
 import java.util.UUID;
@@ -35,6 +36,17 @@ public final class DWMDataComponents {
             "radiation_level",
             DataComponentType.<Integer>builder()
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build()
+    );
+
+    /**
+     * Present on a satchel while its screen is open, so the held item shows the open bag. Not saved, so a crash
+     * cannot leave a satchel stuck open.
+     */
+    public static final @NonNull DataComponentType<Unit> SATCHEL_OPEN = register(
+            "satchel_open",
+            DataComponentType.<Unit>builder()
+                    .networkSynchronized(Unit.STREAM_CODEC)
                     .build()
     );
 

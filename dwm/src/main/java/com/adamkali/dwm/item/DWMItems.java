@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Function;
 
@@ -75,6 +76,15 @@ public class DWMItems {
             ArtronCapacitorItem::new,
             new Item.Properties().rarity(Rarity.RARE),
             "artron_capacitor"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item SATCHEL = register(
+            SatchelItem::new,
+            new Item.Properties()
+                    .stacksTo(1)
+                    .rarity(Rarity.RARE)
+                    .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY),
+            "satchel"
     );
     public static final Item LASER_GUN = register(
             LaserGunItem::new,
@@ -309,6 +319,7 @@ public class DWMItems {
             content.accept(TARDIS_KEY);
             content.accept(STATTENHEIM_REMOTE);
             content.accept(RADIATION_METER);
+            content.accept(SATCHEL);
             content.accept(ARTRON_CELL);
             content.accept(ARTRON_CAPACITOR);
             content.accept(CIRCUIT_STABILISERS);

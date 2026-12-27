@@ -1,5 +1,7 @@
 package com.adamkali.dwm;
 
+import com.adamkali.dwm.gui.SatchelScreen;
+import com.adamkali.dwm.inventory.DWMMenuTypes;
 import com.adamkali.dwm.item.FieldGuideItem;
 import com.adamkali.dwm.item.SonicScrewdriverItem;
 import com.adamkali.dwm.network.ClientPayloadTypeRegistry;
@@ -28,6 +30,7 @@ import com.adamkali.dwm.sound.TardisHumController;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.resources.Identifier;
 
@@ -68,6 +71,7 @@ public class DWMClient implements ClientModInitializer {
                 SonicPingClientFx.clientTick(client.level);
             }
         });
+        MenuScreens.register(DWMMenuTypes.SATCHEL, SatchelScreen::new);
         TardisHumController.initialize();
         ConsoleControlHud.initialize();
         ConsoleHitboxDebugRenderer.initialize();

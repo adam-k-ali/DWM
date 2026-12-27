@@ -228,6 +228,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.key.tooltip.bound", "Bound to a TARDIS");
         t.add("dwm.tardis.claimed", "This TARDIS is yours");
         addItem(t, DWMItems.STATTENHEIM_REMOTE, "Stattenheim Remote");
+        addItem(t, DWMItems.SATCHEL, "Satchel");
         addItem(t, DWMItems.ARTRON_CELL, "Artron Cell");
         addItem(t, DWMItems.ARTRON_CAPACITOR, "Artron Capacitor");
         addItem(t, DWMItems.LASER_GUN, "Dalek Laser Gun");
