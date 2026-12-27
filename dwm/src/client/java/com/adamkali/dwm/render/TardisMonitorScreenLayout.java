@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public final class TardisMonitorScreenLayout {
     /** Most content lines a page may produce (title and page dots are extra). */
-    public static final int MAX_LINES = 5;
+    public static final int MAX_LINES = 6;
 
     static final int TITLE_COLOR = 0xFFF2B84B;
     static final int TEXT_COLOR = 0xFFCFF6F2;
@@ -155,6 +155,8 @@ public final class TardisMonitorScreenLayout {
     private static List<Line> systems(TardisMonitorReadout readout) {
         List<Line> lines = new ArrayList<>();
         lines.add(artronLine(readout));
+        lines.add(Line.text(Component.translatable(
+                "dwm.monitor.capacitors", readout.artronCapacitors(), ArtronLogic.MAX_CAPACITORS), TEXT_COLOR));
         String doorsKey = readout.doorsLocked()
                 ? "dwm.monitor.doors.locked"
                 : readout.doorsOpen() ? "dwm.monitor.doors.open" : "dwm.monitor.doors.closed";
@@ -171,9 +173,9 @@ public final class TardisMonitorScreenLayout {
     }
 
     private static Line artronLine(TardisMonitorReadout readout) {
-        int percent = ArtronLogic.percent(readout.artron());
+        int percent = ArtronLogic.percent(readout.artron(), readout.artronCapacity());
         return Line.bar(Component.translatable("dwm.monitor.artron", percent),
-                ArtronLogic.needleFrom(readout.artron()), artronColor(percent));
+                ArtronLogic.needleFrom(readout.artron(), readout.artronCapacity()), artronColor(percent));
     }
 
     static int artronColor(int percent) {
@@ -204,11 +206,11 @@ public final class TardisMonitorScreenLayout {
         if (!readout.linked()) {
             return List.of(Line.text(Component.literal("--"), DIM_COLOR));
         }
-        int percent = ArtronLogic.percent(readout.artron());
+        int percent = ArtronLogic.percent(readout.artron(), readout.artronCapacity());
         return List.of(
                 Line.text(Component.translatable("dwm.monitor.wing.artron"), TITLE_COLOR),
                 Line.text(Component.literal(percent + "%"), artronColor(percent)),
-                Line.bar(Component.empty(), ArtronLogic.needleFrom(readout.artron()), artronColor(percent))
+                Line.bar(Component.empty(), ArtronLogic.needleFrom(readout.artron(), readout.artronCapacity()), artronColor(percent))
         );
     }
 

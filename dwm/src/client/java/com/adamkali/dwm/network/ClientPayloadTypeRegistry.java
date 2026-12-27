@@ -3,6 +3,7 @@ package com.adamkali.dwm.network;
 import com.adamkali.dwm.ClientTardis;
 import com.adamkali.dwm.gui.ArsMapState;
 import com.adamkali.dwm.gui.ArsScreen;
+import com.adamkali.dwm.item.ArtronCapacitorItem;
 import com.adamkali.dwm.render.chalkboard.ChalkTextures;
 import com.adamkali.dwm.network.OpenChalkboardScreen;
 import com.adamkali.dwm.gui.ChalkboardScreen;
@@ -42,6 +43,7 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(TravelAudioS2CPayload.ID, ClientPayloadTypeRegistry::travelAudio);
         ClientPlayNetworking.registerGlobalReceiver(SonicPingRevealS2CPayload.ID, ClientPayloadTypeRegistry::sonicPingReveal);
         ClientPlayNetworking.registerGlobalReceiver(SonicScanS2CPayload.ID, ClientPayloadTypeRegistry::sonicScan);
+        ClientPlayNetworking.registerGlobalReceiver(SyncArtronCapacitorsS2CPayload.ID, ClientPayloadTypeRegistry::syncArtronCapacitors);
         ClientSessionCleanup<Connection> sessions = new ClientSessionCleanup<>(ClientPayloadTypeRegistry::clearSessionState);
         ClientPlayConnectionEvents.INIT.register((handler, client) -> sessions.started(handler.getConnection()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sessions.ended(handler.getConnection()));
@@ -57,6 +59,7 @@ public class ClientPayloadTypeRegistry {
         TardisDataLoader.clearCache();
         SonicPingClientFx.clear();
         SonicScanHud.clear();
+        ArtronCapacitorItem.fittedCount = () -> 0;
     }
 
     private static void openTardisChameleonScreen(OpenTardisChameleonScreen payload, ClientPlayNetworking.Context context) {
@@ -187,6 +190,13 @@ public class ClientPayloadTypeRegistry {
                     payload.tardisId(), payload.pos(), client.level.getGameTime());
             SonicPingClientFx.playCue(client.level, payload.pos());
         });
+    }
+
+    private static void syncArtronCapacitors(
+            SyncArtronCapacitorsS2CPayload payload,
+            ClientPlayNetworking.Context context
+    ) {
+        context.client().execute(() -> ArtronCapacitorItem.fittedCount = payload::fitted);
     }
 
     private static void sonicScan(SonicScanS2CPayload payload, ClientPlayNetworking.Context context) {

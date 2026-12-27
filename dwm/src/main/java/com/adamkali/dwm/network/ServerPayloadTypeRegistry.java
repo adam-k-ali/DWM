@@ -60,6 +60,7 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.clientboundPlay().register(TravelAudioS2CPayload.ID, TravelAudioS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SonicPingRevealS2CPayload.ID, SonicPingRevealS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SonicScanS2CPayload.ID, SonicScanS2CPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SyncArtronCapacitorsS2CPayload.ID, SyncArtronCapacitorsS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenArsScreen.ID, OpenArsScreen.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenChalkboardScreen.ID, OpenChalkboardScreen.CODEC);
 
@@ -76,6 +77,7 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.serverboundPlay().register(SaveChalkboardC2SPayload.ID, SaveChalkboardC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(CloseChalkboardC2SPayload.ID, CloseChalkboardC2SPayload.CODEC);
 
+        SyncArtronCapacitorsS2CPayload.registerJoinSync();
         ServerPlayNetworking.registerGlobalReceiver(UpdateTardisChameleonC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> safelyHandleChameleonUpdate(payload, context.player()));
         });

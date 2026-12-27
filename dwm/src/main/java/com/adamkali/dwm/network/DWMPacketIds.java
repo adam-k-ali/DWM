@@ -16,6 +16,7 @@ public class DWMPacketIds {
     public static final Identifier SELECT_PLAYER_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "select_player");
     public static final Identifier SELECT_SONIC_FIELD_MODE_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "select_sonic_field_mode");
     public static final Identifier SONIC_PING_REVEAL_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_ping_reveal");
+    public static final Identifier SYNC_ARTRON_CAPACITORS_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sync_artron_capacitors");
     public static final Identifier SONIC_SCAN_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_scan");
 
     public static final Identifier OPEN_ARS_SCREEN_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "open_ars_screen");

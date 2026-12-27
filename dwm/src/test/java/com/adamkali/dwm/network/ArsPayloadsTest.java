@@ -32,7 +32,7 @@ class ArsPayloadsTest {
         OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(
                 new OpenArsScreen.PlacedPiece(STRAIGHT, 2, 1, 1),
                 new OpenArsScreen.PlacedPiece(LIBRARY, 4, 0, 3)
-        ), 375, false);
+        ), 375, 750, false);
 
         OpenArsScreen decoded = roundTrip(OpenArsScreen.CODEC, payload);
 
@@ -42,7 +42,7 @@ class ArsPayloadsTest {
 
     @Test
     void openArsScreen_roundTripsEmptyLayout() {
-        OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(), 0, true);
+        OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(), 0, 500, true);
 
         OpenArsScreen decoded = roundTrip(OpenArsScreen.CODEC, payload);
         assertEquals(payload, decoded);
@@ -53,6 +53,7 @@ class ArsPayloadsTest {
     void openArsScreen_ofSkipsUnparseableSavedIdsAndCarriesArtron() {
         TardisDataModel model = new TardisDataModel();
         model.artron = 120;
+        model.artronCapacitors = 1;
         model.getArsPieces().add(new ArsPlacedPiece(STRAIGHT.toString(), 2, 1, 1));
         model.getArsPieces().add(new ArsPlacedPiece("Not An Id!", 3, 1, 0));
         model.getArsPieces().add(new ArsPlacedPiece(null, 3, 2, 0));
@@ -64,6 +65,7 @@ class ArsPayloadsTest {
         assertEquals(id, payload.tardisId());
         assertEquals(List.of(new OpenArsScreen.PlacedPiece(STRAIGHT, 2, 1, 1)), payload.layout());
         assertEquals(120, payload.artron());
+        assertEquals(750, payload.artronCapacity());
         assertTrue(payload.refresh());
         assertEquals(List.of(new ArsPlacedPiece(STRAIGHT.toString(), 2, 1, 1)), payload.placedPieces());
     }

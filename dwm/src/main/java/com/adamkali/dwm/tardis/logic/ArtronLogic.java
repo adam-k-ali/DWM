@@ -9,11 +9,17 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Single persisted artron tank: missing/null Gson means full; found Type 40s start low.
+ * Holds {@link #CAPACITY}, plus {@link #CAPACITOR_BONUS} for each fitted Artron Capacitor.
  */
 public final class ArtronLogic {
+    /** Tank size with no Artron Capacitors fitted; see {@link #capacity(TardisDataModel)}. */
     public static final int CAPACITY = 500;
+    public static final int CAPACITOR_BONUS = 250;
+    public static final int MAX_CAPACITORS = 2;
+    public static final int MAX_CAPACITY = CAPACITY + MAX_CAPACITORS * CAPACITOR_BONUS;
     public static final int FOUND_START = 30;
     public static final int FILL_AMOUNT = 25;
+    public static final int CELL_FILL_AMOUNT = 250;
     public static final int SAME_WORLD_COST = 10;
     public static final int DIMENSION_CHANGE_COST = 30;
 
@@ -22,6 +28,8 @@ public final class ArtronLogic {
     public static final String ARTRON_FULL_KEY = "dwm.console.artron_full";
     public static final String ARTRON_USE_CRYSTALS_KEY = "dwm.console.artron_use_crystals";
     public static final String NOT_ENOUGH_KEY = "dwm.console.not_enough_artron";
+    public static final String CAPACITOR_FITTED_KEY = "dwm.console.capacitor_fitted";
+    public static final String CAPACITOR_LIMIT_KEY = "dwm.console.capacitor_limit";
 
     private ArtronLogic() {
     }
@@ -31,28 +39,71 @@ public final class ArtronLogic {
      */
     public static int read(@Nullable TardisDataModel model) {
         if (model == null || model.artron == null) {
-            return CAPACITY;
+            return capacity(model);
         }
-        return Mth.clamp(model.artron, 0, CAPACITY);
+        return Mth.clamp(model.artron, 0, capacity(model));
+    }
+
+    /** Fitted Artron Capacitors, 0 to {@link #MAX_CAPACITORS}. Missing Gson field (older saves) means none. */
+    public static int capacitors(@Nullable TardisDataModel model) {
+        if (model == null || model.artronCapacitors == null) {
+            return 0;
+        }
+        return Mth.clamp(model.artronCapacitors, 0, MAX_CAPACITORS);
+    }
+
+    /** Tank size of {@code model}, including its fitted Artron Capacitors. */
+    public static int capacity(@Nullable TardisDataModel model) {
+        return capacityFor(capacitors(model));
+    }
+
+    public static int capacityFor(int capacitors) {
+        return CAPACITY + Mth.clamp(capacitors, 0, MAX_CAPACITORS) * CAPACITOR_BONUS;
+    }
+
+    /** Tank size received from the network or a save, limited to sizes a tank can have. */
+    public static int clampCapacity(int capacity) {
+        return Mth.clamp(capacity, CAPACITY, MAX_CAPACITY);
+    }
+
+    /**
+     * Fits one Artron Capacitor. The new space arrives empty, so the artron in the tank does not change.
+     *
+     * @return {@code false} when there is no model or it already has {@link #MAX_CAPACITORS}
+     */
+    public static boolean tryFitCapacitor(@Nullable TardisDataModel model) {
+        int fitted = capacitors(model);
+        if (model == null || fitted >= MAX_CAPACITORS) {
+            return false;
+        }
+        // Read before growing the tank: a missing artron field means full, which must not fill the new space.
+        int artron = read(model);
+        model.artronCapacitors = fitted + 1;
+        write(model, artron);
+        return true;
     }
 
     public static float needle(@Nullable TardisDataModel model) {
-        return needleFrom(read(model));
+        return needleFrom(read(model), capacity(model));
     }
 
-    public static float needleFrom(int artron) {
-        return Mth.clamp(artron, 0, CAPACITY) / (float) CAPACITY;
+    public static float needleFrom(int artron, int capacity) {
+        return capacity <= 0 ? 0.0F : Mth.clamp(artron, 0, capacity) / (float) capacity;
     }
 
-    public static int percent(int artron) {
-        return Math.round(needleFrom(artron) * 100.0F);
+    public static int percent(int artron, int capacity) {
+        return Math.round(needleFrom(artron, capacity) * 100.0F);
     }
 
-    public static Component reservesMessage(int artron) {
+    public static Component reservesMessage(@Nullable TardisDataModel model) {
+        return reservesMessage(read(model), capacity(model));
+    }
+
+    public static Component reservesMessage(int artron, int capacity) {
         if (artron <= 0) {
             return Component.translatable(ARTRON_EMPTY_KEY);
         }
-        return Component.translatable(ARTRON_KEY, percent(artron));
+        return Component.translatable(ARTRON_KEY, percent(artron, capacity));
     }
 
     public static String spendRefuseKey(int artron) {
@@ -95,14 +146,14 @@ public final class ArtronLogic {
     }
 
     /**
-     * Returns {@code amount} artron to the tank, clamped to {@link #CAPACITY}, and marks the model
+     * Returns {@code amount} artron to the tank, clamped to the tank size, and marks the model
      * changed. A {@code null} model or a non-positive amount is a no-op.
      */
     public static void refund(@Nullable TardisDataModel model, int amount) {
         if (model == null || amount <= 0) {
             return;
         }
-        write(model, (int) Math.min((long) CAPACITY, (long) read(model) + amount));
+        write(model, (int) Math.min((long) capacity(model), (long) read(model) + amount));
     }
 
     /**
@@ -134,14 +185,20 @@ public final class ArtronLogic {
         if (held == HeldFuel.POWDER) {
             return FillResult.POWDER_HINT;
         }
-        if (held != HeldFuel.CRYSTALS) {
+        int amount = switch (held) {
+            case CRYSTALS -> FILL_AMOUNT;
+            case CELL -> CELL_FILL_AMOUNT;
+            case NONE, POWDER -> 0;
+        };
+        if (amount == 0) {
             return FillResult.READ;
         }
         int current = read(model);
-        if (current >= CAPACITY) {
+        int capacity = capacity(model);
+        if (current >= capacity) {
             return FillResult.ALREADY_FULL;
         }
-        write(model, Math.min(CAPACITY, current + FILL_AMOUNT));
+        write(model, Math.min(capacity, current + amount));
         return FillResult.FILLED;
     }
 
@@ -155,18 +212,22 @@ public final class ArtronLogic {
         if (stack.getItem() == DWMItems.ZEITON_CRYSTALS) {
             return HeldFuel.CRYSTALS;
         }
+        if (stack.getItem() == DWMItems.ARTRON_CELL) {
+            return HeldFuel.CELL;
+        }
         return HeldFuel.NONE;
     }
 
     private static void write(TardisDataModel model, int artron) {
-        model.artron = Mth.clamp(artron, 0, CAPACITY);
+        model.artron = Mth.clamp(artron, 0, capacity(model));
         model.setChanged();
     }
 
     public enum HeldFuel {
         NONE,
         POWDER,
-        CRYSTALS
+        CRYSTALS,
+        CELL
     }
 
     public enum FillResult {

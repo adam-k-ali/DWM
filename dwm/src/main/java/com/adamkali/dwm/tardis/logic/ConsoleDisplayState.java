@@ -24,16 +24,21 @@ public record ConsoleDisplayState(
         boolean lockZ,
         ExteriorEnvironmentReadout.Reading reading,
         int artron,
+        int artronCapacity,
         RotorColour rotorColour
 ) {
     public ConsoleDisplayState {
         variant = variant == null ? TardisChameleonVariant.TT_CAPSULE : variant;
         reading = reading == null ? ExteriorEnvironmentReadout.Reading.none() : reading;
-        artron = Mth.clamp(artron, 0, ArtronLogic.CAPACITY);
+        artronCapacity = ArtronLogic.clampCapacity(artronCapacity);
+        artron = Mth.clamp(artron, 0, artronCapacity);
         rotorColour = rotorColour == null ? RotorColour.DEFAULT : rotorColour;
     }
 
-    /** A display with the default {@link RotorColour}; only the Series 7 console draws the colour. */
+    /**
+     * A display with the basic tank size and the default {@link RotorColour}; only the Series 7 console draws the
+     * colour.
+     */
     public ConsoleDisplayState(
             TardisChameleonVariant variant,
             boolean stabilisersEnabled,
@@ -46,7 +51,7 @@ public record ConsoleDisplayState(
             int artron
     ) {
         this(variant, stabilisersEnabled, cloaked, doorsLocked, lockX, lockY, lockZ, reading, artron,
-                RotorColour.DEFAULT);
+                ArtronLogic.CAPACITY, RotorColour.DEFAULT);
     }
 
     public static ConsoleDisplayState defaults() {
@@ -80,6 +85,7 @@ public record ConsoleDisplayState(
                     false,
                     safeReading,
                     ArtronLogic.CAPACITY,
+                    ArtronLogic.CAPACITY,
                     RotorColour.DEFAULT
             );
         }
@@ -93,6 +99,7 @@ public record ConsoleDisplayState(
                 model.lockZ,
                 safeReading,
                 ArtronLogic.read(model),
+                ArtronLogic.capacity(model),
                 RotorColour.DEFAULT
         );
     }
@@ -119,6 +126,7 @@ public record ConsoleDisplayState(
                 lockZ,
                 nextReading == null ? ExteriorEnvironmentReadout.Reading.none() : nextReading,
                 artron,
+                artronCapacity,
                 rotorColour
         );
     }
@@ -134,6 +142,7 @@ public record ConsoleDisplayState(
                 lockZ,
                 reading,
                 artron,
+                artronCapacity,
                 nextColour
         );
     }
@@ -153,6 +162,7 @@ public record ConsoleDisplayState(
         output.putFloat("syncedTemperature", noSignal ? 0.0F : reading.temperature());
         output.putFloat("syncedRadiation", noSignal ? 0.0F : reading.radiation());
         output.putInt("syncedArtron", artron);
+        output.putInt("syncedArtronCapacity", artronCapacity);
         output.putString("rotor_colour", rotorColour.getSerializedName());
     }
 
@@ -177,6 +187,7 @@ public record ConsoleDisplayState(
                 input.getBooleanOr("syncedLockZ", false),
                 reading,
                 input.getIntOr("syncedArtron", ArtronLogic.CAPACITY),
+                input.getIntOr("syncedArtronCapacity", ArtronLogic.CAPACITY),
                 RotorColour.fromName(input.getStringOr("rotor_colour", ""))
         );
     }
@@ -211,6 +222,7 @@ public record ConsoleDisplayState(
                 && lockY == other.lockY
                 && lockZ == other.lockZ
                 && artron == other.artron
+                && artronCapacity == other.artronCapacity
                 && variant == other.variant
                 && rotorColour == other.rotorColour
                 && Objects.equals(reading, other.reading);
@@ -219,6 +231,7 @@ public record ConsoleDisplayState(
     @Override
     public int hashCode() {
         return Objects.hash(
-                variant, stabilisersEnabled, cloaked, doorsLocked, lockX, lockY, lockZ, reading, artron, rotorColour);
+                variant, stabilisersEnabled, cloaked, doorsLocked, lockX, lockY, lockZ, reading, artron,
+                artronCapacity, rotorColour);
     }
 }

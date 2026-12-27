@@ -190,6 +190,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.sonic.recipe_hint.prime", "Craft redstone + gunpowder, use on the sonic");
         t.add("dwm.sonic.recipe_hint.disrupt", "Craft redstone + slimeball, use on the sonic");
         t.add("dwm.sonic.recipe_hint.shear", "Craft redstone + iron nugget, use on the sonic");
+        t.add("dwm.artron_cell.tooltip.amount", "Restores %s artron");
+        t.add("dwm.artron_cell.tooltip.use", "Use on the TARDIS refueler");
+        t.add("dwm.artron_capacitor.tooltip.amount", "+%s artron capacity");
+        t.add("dwm.artron_capacitor.tooltip.fitted", "Fitted: %s of %s");
         t.add("dwm.sonic.recipe_hint.tardis_pair", "Use on your TARDIS to pair");
         t.add("dwm.sonic.tardis_not_recognised", "This TARDIS does not recognise you");
         t.add("dwm.sonic.tardis_paired", "Screwdriver paired with this TARDIS");
@@ -224,6 +228,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.key.tooltip.bound", "Bound to a TARDIS");
         t.add("dwm.tardis.claimed", "This TARDIS is yours");
         addItem(t, DWMItems.STATTENHEIM_REMOTE, "Stattenheim Remote");
+        addItem(t, DWMItems.ARTRON_CELL, "Artron Cell");
+        addItem(t, DWMItems.ARTRON_CAPACITOR, "Artron Capacitor");
         addItem(t, DWMItems.LASER_GUN, "Dalek Laser Gun");
         t.add("item.dwm.laser_gun.tooltip", "Fires a Dalek laser bolt");
         addItem(t, DWMItems.FIELD_GUIDE, "Field Guide");
@@ -444,6 +450,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.monitor.locks", "Locks: %s");
         t.add("dwm.monitor.locks_none", "None");
         t.add("dwm.monitor.artron", "Artron %s%%");
+        t.add("dwm.monitor.capacitors", "Capacitors: %s of %s");
         t.add("dwm.monitor.doors.open", "Doors: Open");
         t.add("dwm.monitor.doors.closed", "Doors: Closed");
         t.add("dwm.monitor.doors.locked", "Doors: Locked");
@@ -774,6 +781,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.console.artron", "Artron reserves: %s%%");
         t.add("dwm.console.artron_empty", "Artron reserves: empty");
         t.add("dwm.console.artron_full", "Artron reserves already full");
+        t.add("dwm.console.capacitor_fitted", "Artron capacity raised to %s");
+        t.add("dwm.console.capacitor_limit", "This TARDIS already has %s capacitors");
         t.add("dwm.console.artron_use_crystals", "Use Zeiton Crystals to refuel");
         t.add("dwm.console.not_enough_artron", "Not enough artron");
         t.add("dwm.console.refueler", "Refueler");

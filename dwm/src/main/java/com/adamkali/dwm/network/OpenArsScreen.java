@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * grow or jettison request. A refresh only updates an ARS screen already open for that TARDIS; it never opens one
  * (the player may have closed the screen before the reply arrived).
  */
-public record OpenArsScreen(UUID tardisId, List<PlacedPiece> layout, int artron, boolean refresh)
+public record OpenArsScreen(UUID tardisId, List<PlacedPiece> layout, int artron, int artronCapacity, boolean refresh)
         implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<OpenArsScreen> ID =
             new CustomPacketPayload.Type<>(DWMPacketIds.OPEN_ARS_SCREEN_ID);
@@ -38,6 +38,7 @@ public record OpenArsScreen(UUID tardisId, List<PlacedPiece> layout, int artron,
             DWMPacketCodecs.UUID_PACKET_CODEC, OpenArsScreen::tardisId,
             PIECE_CODEC.apply(ByteBufCodecs.list()), OpenArsScreen::layout,
             ByteBufCodecs.VAR_INT, OpenArsScreen::artron,
+            ByteBufCodecs.VAR_INT, OpenArsScreen::artronCapacity,
             ByteBufCodecs.BOOL, OpenArsScreen::refresh,
             OpenArsScreen::new
     );
@@ -52,7 +53,7 @@ public record OpenArsScreen(UUID tardisId, List<PlacedPiece> layout, int artron,
      */
     public static OpenArsScreen of(UUID tardisId, @Nullable TardisDataModel model, boolean refresh) {
         if (model == null) {
-            return new OpenArsScreen(tardisId, List.of(), 0, refresh);
+            return new OpenArsScreen(tardisId, List.of(), 0, ArtronLogic.CAPACITY, refresh);
         }
         List<PlacedPiece> pieces = new ArrayList<>(model.getArsPieces().size());
         for (ArsPlacedPiece piece : model.getArsPieces()) {
@@ -65,7 +66,7 @@ public record OpenArsScreen(UUID tardisId, List<PlacedPiece> layout, int artron,
             }
             pieces.add(new PlacedPiece(id, piece.cellX, piece.cellZ, piece.rotation));
         }
-        return new OpenArsScreen(tardisId, pieces, ArtronLogic.read(model), refresh);
+        return new OpenArsScreen(tardisId, pieces, ArtronLogic.read(model), ArtronLogic.capacity(model), refresh);
     }
 
     /** The layout as {@link ArsPlacedPiece}s, for {@code ArsLayoutLogic}. */

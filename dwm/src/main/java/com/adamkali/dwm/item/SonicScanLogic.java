@@ -47,7 +47,7 @@ public final class SonicScanLogic {
                 DoorLockLogic.isLocked(model),
                 CloakLogic.isCloaked(model),
                 phase,
-                ArtronLogic.percent(artron),
+                ArtronLogic.percent(artron, ArtronLogic.capacity(model)),
                 artron <= 0
         );
     }

@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -62,6 +63,18 @@ public class DWMItems {
             StattenheimRemoteItem::new,
             new Item.Properties().stacksTo(1),
             "stattenheim_remote"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item ARTRON_CELL = register(
+            ArtronCellItem::new,
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON),
+            "artron_cell"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item ARTRON_CAPACITOR = register(
+            ArtronCapacitorItem::new,
+            new Item.Properties().rarity(Rarity.RARE),
+            "artron_capacitor"
     );
     public static final Item LASER_GUN = register(
             LaserGunItem::new,
@@ -296,6 +309,8 @@ public class DWMItems {
             content.accept(TARDIS_KEY);
             content.accept(STATTENHEIM_REMOTE);
             content.accept(RADIATION_METER);
+            content.accept(ARTRON_CELL);
+            content.accept(ARTRON_CAPACITOR);
             content.accept(CIRCUIT_STABILISERS);
             content.accept(CIRCUIT_WAYPOINTS);
             content.accept(CIRCUIT_FAST_RETURN);

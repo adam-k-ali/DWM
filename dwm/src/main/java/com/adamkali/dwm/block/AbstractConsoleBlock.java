@@ -2,9 +2,11 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.advancement.DWMCriteria;
 import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
+import com.adamkali.dwm.item.DWMItems;
 import com.adamkali.dwm.network.OpenArsScreen;
 import com.adamkali.dwm.network.OpenPlayerLocatorScreen;
 import com.adamkali.dwm.network.OpenWaypointScreen;
+import com.adamkali.dwm.network.SyncArtronCapacitorsS2CPayload;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
@@ -516,6 +518,9 @@ public abstract class AbstractConsoleBlock extends BaseEntityBlock {
             player.sendOverlayMessage(Component.translatable("dwm.console.refueler_unavailable"));
             return InteractionResult.CONSUME;
         }
+        if (player.getMainHandItem().is(DWMItems.ARTRON_CAPACITOR)) {
+            return handleCapacitor(player, serverWorld, tardisId, model);
+        }
         ArtronLogic.FillResult fill = ArtronLogic.tryFill(
                 model, player.getMainHandItem(), player.getAbilities().instabuild);
         return switch (fill) {
@@ -529,17 +534,43 @@ public abstract class AbstractConsoleBlock extends BaseEntityBlock {
             }
             case FILLED -> {
                 FirstDoctorConsoleSync.syncFromModel(serverWorld.getServer(), tardisId);
-                player.sendOverlayMessage(ArtronLogic.reservesMessage(ArtronLogic.read(model)));
+                player.sendOverlayMessage(ArtronLogic.reservesMessage(model));
                 if (player instanceof ServerPlayer serverPlayer) {
                     DWMCriteria.TARDIS_REFUEL.trigger(serverPlayer);
                 }
                 yield InteractionResult.SUCCESS;
             }
             case READ -> {
-                player.sendOverlayMessage(ArtronLogic.reservesMessage(ArtronLogic.read(model)));
+                player.sendOverlayMessage(ArtronLogic.reservesMessage(model));
                 yield InteractionResult.SUCCESS;
             }
         };
+    }
+
+    /** Fits a held Artron Capacitor. The refueler is open to everyone, but only the owner may upgrade the tank. */
+    private static InteractionResult handleCapacitor(
+            Player player,
+            ServerLevel serverWorld,
+            UUID tardisId,
+            TardisDataModel model
+    ) {
+        if (!ConsolePilotLogic.canPilot(model, player.getUUID())) {
+            player.sendOverlayMessage(Component.translatable(ConsolePilotLogic.NOT_OWNER_KEY));
+            return InteractionResult.CONSUME;
+        }
+        if (!ArtronLogic.tryFitCapacitor(model)) {
+            player.sendOverlayMessage(Component.translatable(
+                    ArtronLogic.CAPACITOR_LIMIT_KEY, ArtronLogic.MAX_CAPACITORS));
+            return InteractionResult.CONSUME;
+        }
+        player.getMainHandItem().consume(1, player);
+        FirstDoctorConsoleSync.syncFromModel(serverWorld.getServer(), tardisId);
+        player.sendOverlayMessage(Component.translatable(
+                ArtronLogic.CAPACITOR_FITTED_KEY, ArtronLogic.capacity(model)));
+        if (player instanceof ServerPlayer serverPlayer) {
+            SyncArtronCapacitorsS2CPayload.sendTo(serverPlayer);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     private static InteractionResult handleTelepathic(

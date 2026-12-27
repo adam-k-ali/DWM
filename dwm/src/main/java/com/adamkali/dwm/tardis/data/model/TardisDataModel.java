@@ -100,11 +100,14 @@ public class TardisDataModel {
     public @Nullable UUID ownerUuid;
 
     /**
-     * Artron tank 0–{@link com.adamkali.dwm.tardis.logic.ArtronLogic#CAPACITY}. Boxed so Gson
+     * Artron tank 0–{@link com.adamkali.dwm.tardis.logic.ArtronLogic#capacity}. Boxed so Gson
      * loads of older saves (missing field) stay full via null — see
      * {@link com.adamkali.dwm.tardis.logic.ArtronLogic}.
      */
     public Integer artron;
+
+    /** Fitted Artron Capacitors; null (older saves) means none. */
+    public @Nullable Integer artronCapacitors;
 
     /**
      * Circuit fitted flags. Boxed so Gson loads of older saves (missing field) stay
@@ -295,6 +298,7 @@ public class TardisDataModel {
                 + ", travelDestinationMode=" + travelDestinationMode
                 + ", ownerUuid=" + ownerUuid
                 + ", artron=" + artron
+                + ", artronCapacitors=" + artronCapacitors
                 + ", planetLocatorFitted=" + planetLocatorFitted
                 + ", waypointsFitted=" + waypointsFitted
                 + ", playerLocatorFitted=" + playerLocatorFitted
@@ -347,6 +351,7 @@ public class TardisDataModel {
                     && Objects.equals(this.travelTargetPlayerUuid, other.travelTargetPlayerUuid)
                     && Objects.equals(this.ownerUuid, other.ownerUuid)
                     && Objects.equals(this.artron, other.artron)
+                    && Objects.equals(this.artronCapacitors, other.artronCapacitors)
                     && Objects.equals(this.planetLocatorFitted, other.planetLocatorFitted)
                     && Objects.equals(this.waypointsFitted, other.waypointsFitted)
                     && Objects.equals(this.playerLocatorFitted, other.playerLocatorFitted)
