@@ -17,8 +17,10 @@ import com.adamkali.dwm.render.portal.PortalSceneStore;
 import com.adamkali.dwm.sound.TardisTravelSoundController;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.mojang.logging.LogUtils;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.Connection;
 import org.slf4j.Logger;
 
 public class ClientPayloadTypeRegistry {
@@ -40,15 +42,21 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(TravelAudioS2CPayload.ID, ClientPayloadTypeRegistry::travelAudio);
         ClientPlayNetworking.registerGlobalReceiver(SonicPingRevealS2CPayload.ID, ClientPayloadTypeRegistry::sonicPingReveal);
         ClientPlayNetworking.registerGlobalReceiver(SonicScanS2CPayload.ID, ClientPayloadTypeRegistry::sonicScan);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            PortalSceneStore.invalidateAll();
-            ChalkTextures.clear();
-            PortalRenderTarget.closeGlobal();
-            TardisTravelSoundController.stopAll();
-            TardisDataLoader.clearCache();
-            SonicPingClientFx.clear();
-            SonicScanHud.clear();
-        });
+        ClientSessionCleanup<Connection> sessions = new ClientSessionCleanup<>(ClientPayloadTypeRegistry::clearSessionState);
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> sessions.started(handler.getConnection()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sessions.ended(handler.getConnection()));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> sessions.drain());
+    }
+
+    /** Drops everything the last world left on the client. Frees GPU objects, so client thread only. */
+    private static void clearSessionState() {
+        PortalSceneStore.invalidateAll();
+        ChalkTextures.clear();
+        PortalRenderTarget.closeGlobal();
+        TardisTravelSoundController.stopAll();
+        TardisDataLoader.clearCache();
+        SonicPingClientFx.clear();
+        SonicScanHud.clear();
     }
 
     private static void openTardisChameleonScreen(OpenTardisChameleonScreen payload, ClientPlayNetworking.Context context) {
