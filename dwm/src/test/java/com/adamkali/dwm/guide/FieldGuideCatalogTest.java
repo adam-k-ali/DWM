@@ -16,12 +16,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FieldGuideCatalogTest {
@@ -124,6 +128,62 @@ class FieldGuideCatalogTest {
     }
 
     @Test
+    void everyChapterAndPageHasAnIconWithAnItemModel() {
+        for (FieldGuideChapter chapter : catalog) {
+            assertItemModelExists(chapter.icon().orElseThrow(() -> new AssertionError("No icon: " + chapter.id())));
+        }
+        for (FieldGuidePage page : FieldGuideCatalog.allPages(catalog)) {
+            assertItemModelExists(page.icon().orElseThrow(() -> new AssertionError("No icon: " + page.id())));
+        }
+    }
+
+    @Test
+    void seeAlsoLinksPointToOtherPages() {
+        for (FieldGuidePage page : FieldGuideCatalog.allPages(catalog)) {
+            for (Identifier link : page.seeAlso()) {
+                assertNotNull(FieldGuideCatalog.pageById(catalog, link), page.id() + " links to missing " + link);
+                assertNotEquals(page.id(), link);
+            }
+        }
+    }
+
+    @Test
+    void neighbourCrossesChaptersAndStopsAtTheCovers() {
+        FieldGuidePage lastOfFirst = catalog.getFirst().pages().getLast();
+        FieldGuidePage firstOfSecond = catalog.get(1).pages().getFirst();
+        assertEquals(firstOfSecond, FieldGuideCatalog.neighbour(catalog, lastOfFirst, 1));
+        assertEquals(lastOfFirst, FieldGuideCatalog.neighbour(catalog, firstOfSecond, -1));
+        assertNull(FieldGuideCatalog.neighbour(catalog, catalog.getFirst().pages().getFirst(), -1));
+        assertNull(FieldGuideCatalog.neighbour(catalog, catalog.getLast().pages().getLast(), 1));
+    }
+
+    @Test
+    void searchMatchesPageAndChapterTitlesIgnoringCase() {
+        assertEquals(List.of(id("roundel")), searchIds(" PAGE.ROUNDEL "));
+        List<Identifier> sonicChapter = catalog.stream()
+                .filter(chapter -> chapter.id().equals(id("sonic")))
+                .flatMap(chapter -> chapter.pages().stream())
+                .map(FieldGuidePage::id)
+                .toList();
+        assertEquals(sonicChapter, searchIds("chapter.sonic"));
+        assertTrue(searchIds("no such topic").isEmpty());
+        assertTrue(searchIds("  ").isEmpty());
+    }
+
+    private static List<Identifier> searchIds(String query) {
+        return FieldGuideCatalog.search(catalog, query, key -> key).stream().map(FieldGuidePage::id).toList();
+    }
+
+    private static void assertItemModelExists(Identifier item) {
+        String file = "assets/" + item.getNamespace() + "/items/" + item.getPath() + ".json";
+        assertTrue(
+                Files.exists(PROJECT_ROOT.resolve("src/main/generated").resolve(file))
+                        || Files.exists(PROJECT_ROOT.resolve("src/client/resources").resolve(file)),
+                "No item model for icon " + item
+        );
+    }
+
+    @Test
     void registryKeysUseVanillaNamespaceForDatapackFolder() {
         assertEquals(Identifier.DEFAULT_NAMESPACE, FieldGuideRegistries.BOOK.identifier().getNamespace());
         assertEquals(Identifier.DEFAULT_NAMESPACE, FieldGuideRegistries.CHAPTER.identifier().getNamespace());
@@ -167,10 +227,13 @@ class FieldGuideCatalogTest {
         FieldGuideChapterData chapter = new FieldGuideChapterData(
                 new FieldGuideIdRef(chapterId),
                 "dwm.guide.chapter.quick_start",
+                Optional.empty(),
                 List.of(new FieldGuideIdRef(pageId))
         );
         FieldGuidePageData page = new FieldGuidePageData(
                 new FieldGuideIdRef(pageId),
+                Optional.empty(),
+                List.of(),
                 List.of(new FieldGuideContent.Crafting(List.of(id("tardis_key")), false))
         );
 

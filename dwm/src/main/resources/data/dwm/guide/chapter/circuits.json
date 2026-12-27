@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:circuits" },
   "titleKey": "dwm.guide.chapter.circuits",
+  "icon": "dwm:circuit_planet_locator",
   "pages": [
     { "id": "dwm:install_circuits" },
     { "id": "dwm:landing_kit" },

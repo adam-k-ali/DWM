@@ -4,140 +4,118 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 /**
- * Book chrome metrics, page insets, colours, and stack gaps for the Field Guide.
+ * Field Guide metrics and colours, in GUI pixels relative to the top-left corner of the open book.
  */
 @Environment(EnvType.CLIENT)
 public final class FieldGuideBookLayout {
-    public static final int BOOK_WIDTH = 390;
-    public static final int BOOK_HEIGHT = 220;
+    /** One leaf of the vanilla {@code textures/gui/book.png}; the left leaf is the same art mirrored. */
+    public static final int LEAF_WIDTH = 146;
+    public static final int LEAF_HEIGHT = 180;
+    public static final int LEAF_TEXTURE_X = 20;
+    public static final int LEAF_TEXTURE_Y = 1;
+    public static final int BOOK_WIDTH = LEAF_WIDTH * 2;
 
-    public static final int LEFT_PAGE_X = 16;
-    public static final int LEFT_PAGE_WIDTH = 158;
-    public static final int RIGHT_PAGE_X = 207;
-    public static final int RIGHT_PAGE_WIDTH = 166;
-    public static final int GUTTER_X = 190;
-    public static final int GUTTER_WIDTH = 10;
-
-    public static final int HEADER_Y = 14;
-    public static final int HEADER_HEIGHT = 22;
-    public static final int INDEX_HEADER_Y = 44;
-    public static final int RIGHT_PAGE_TOP = 20;
-    public static final int RIGHT_INDICATOR_Y = 203;
-
-    public static final int STACK_GAP = 4;
-    public static final int CHAPTER_BUTTON_GAP = 1;
-    public static final int SECTION_GAP = 8;
-    public static final int HAIRLINE_HEIGHT = 1;
     public static final int LINE_HEIGHT = 9;
-    public static final int PATTERN_MAX_LINES = 2;
+    public static final int SLOT_SIZE = 18;
+    public static final int HEADER_Y = 14;
+    /** Lowest y that content may reach before it touches the page arrows. */
+    public static final int CONTENT_BOTTOM = 154;
+    public static final int ARROW_Y = 156;
+    public static final int FOOTER_Y = 186;
+    public static final int FOOTER_HEIGHT = 20;
 
-    public static final int CHAPTER_ENTRY_HEIGHT = 14;
-    public static final int PAGE_ENTRY_HEIGHT = 11;
-    public static final int PAGE_ENTRY_INDENT = 8;
+    public static final int TAB_X = -27;
+    public static final int TAB_Y = 10;
+    public static final int TAB_WIDTH = 35;
+    public static final int TAB_HEIGHT = 27;
+    public static final int TAB_SELECTED_SHIFT = 5;
 
-    public static final int STATION_TAB_WIDTH = 42;
-    public static final int STATION_TAB_HEIGHT = 9;
-    public static final int STATION_TAB_GAP = 2;
+    // Contents spread
+    public static final int CONTENTS_LEFT_X = 14;
+    public static final int CONTENTS_RIGHT_X = 160;
+    public static final int CONTENTS_WIDTH = 118;
+    public static final int CONTENTS_RULE_Y = 25;
+    public static final int SEARCH_Y = 30;
+    public static final int SEARCH_HEIGHT = 18;
+    public static final int CHAPTER_LIST_Y = 54;
+    public static final int CHAPTER_ROW_HEIGHT = 16;
+    public static final int LIST_Y = 30;
+    public static final int TOPIC_ROW_HEIGHT = 18;
+    public static final int VISIBLE_TOPICS = 6;
+    public static final int RESULT_ROW_HEIGHT = 22;
+    public static final int VISIBLE_RESULTS = 5;
+    public static final int CONTINUE_Y = 146;
 
-    public static final int VARIANT_SLOT_SIZE = 18;
-    public static final int VARIANT_ICON_PAD = 1;
-    public static final int VARIANT_ICON_GAP = 3;
+    // Topic spread
+    public static final int TOPIC_LEFT_X = 16;
+    public static final int TOPIC_RIGHT_X = 162;
+    public static final int TOPIC_WIDTH = 114;
+    public static final int TITLE_Y = 26;
+    public static final int TOPIC_RULE_Y = 37;
+    public static final int BODY_Y = 42;
+    public static final int SEE_ALSO_ROW_HEIGHT = 16;
+    public static final int MAX_SEE_ALSO = 2;
+    public static final int ARROW_BACK_X = TOPIC_LEFT_X;
+    public static final int ARROW_FORWARD_X = 253;
 
-    public static final int PAGE_BACK_X = RIGHT_PAGE_X + 3;
-    public static final int PAGE_FORWARD_X = RIGHT_PAGE_X + RIGHT_PAGE_WIDTH - 26;
-    public static final int PAGE_BUTTON_Y = 194;
+    // Recipe page
+    public static final int RECIPE_Y = 26;
+    public static final int VARIANT_STEP = 21;
+    public static final int VISIBLE_VARIANTS = 5;
+    public static final int SELECTOR_HEIGHT = 15;
+    public static final int GRID_HEIGHT = SLOT_SIZE * 3;
+    public static final int RECIPE_ARROW_X = 60;
+    public static final int RECIPE_RESULT_X = 90;
 
-    public static final int DONE_BUTTON_WIDTH = 200;
-    public static final int DONE_BUTTON_Y_OFFSET = BOOK_HEIGHT + 6;
-
-    public static final int COVER_COLOR = 0xFF5A3928;
-    public static final int COVER_EDGE_COLOR = 0xFF2F2018;
-    public static final int PAGE_COLOR = 0xFFF2E5C4;
-    public static final int PAGE_INSET_COLOR = 0xFFE8D5A8;
-    public static final int GUTTER_COLOR = 0xFF7B573D;
-    public static final int HEADER_COLOR = 0xFF273C59;
-    public static final int ACCENT_COLOR = 0xFFC79A45;
     public static final int TEXT_COLOR = 0xFF342D25;
-    public static final int MUTED_TEXT_COLOR = 0xFF756A5A;
+    public static final int MUTED_COLOR = 0xFF756A5A;
     public static final int TITLE_COLOR = 0xFF1D2735;
-    public static final int INDEX_HEADER_COLOR = 0xFF614A2C;
-    public static final int CHAPTER_SELECTED_COLOR = 0xFF213B61;
-    public static final int CHAPTER_UNSELECTED_COLOR = 0xFF6F6556;
-    public static final int PAGE_SELECTED_COLOR = 0xFF213B61;
-    public static final int PAGE_UNSELECTED_COLOR = 0xFF51493E;
-    public static final int LEFT_HAIRLINE_COLOR = 0xFFBCA477;
+    public static final int LINK_COLOR = 0xFF213B61;
+    public static final int ACCENT_COLOR = 0xFFC79A45;
+    public static final int READ_COLOR = 0xFF2F6A1E;
+    public static final int MISSING_COLOR = 0xFF9B2C1F;
+    public static final int ROW_HOVER_COLOR = 0x14213B61;
+    public static final int ROW_SELECTED_COLOR = 0x29213B61;
+    public static final int SLOT_HOVER_COLOR = 0x80FFFFFF;
+    public static final int SLOT_MISSING_COLOR = 0x47FF0000;
 
     private FieldGuideBookLayout() {
     }
 
+    /**
+     * Centres the book, but keeps the chapter tabs on screen at the narrowest GUI widths.
+     */
     public static int bookLeft(int screenWidth) {
-        return screenWidth / 2 - BOOK_WIDTH / 2;
+        int tabRoom = TAB_SELECTED_SHIFT - TAB_X;
+        int centred = (screenWidth - BOOK_WIDTH) / 2;
+        return Math.max(centred, Math.min(tabRoom, screenWidth - BOOK_WIDTH));
     }
 
     public static int bookTop(int screenHeight) {
-        return Math.max(8, (screenHeight - BOOK_HEIGHT - 26) / 2);
+        return Math.max(2, (screenHeight - FOOTER_Y - FOOTER_HEIGHT - 14) / 2);
     }
 
-    public static int doneButtonTop(int bookTop) {
-        return bookTop + DONE_BUTTON_Y_OFFSET;
+    /** Y of the "See also" heading; the links sit under it, ending just above the page arrow. */
+    public static int seeAlsoY(int links) {
+        return 136 - links * SEE_ALSO_ROW_HEIGHT;
     }
 
-    public static int rightPageContentHeight() {
-        return PAGE_BUTTON_Y - RIGHT_PAGE_TOP;
+    /** Body lines that fit under the title on the left page. */
+    public static int leftBodyRows(int seeAlsoLinks) {
+        int bottom = seeAlsoLinks == 0 ? CONTENT_BOTTOM : seeAlsoY(seeAlsoLinks) - 2;
+        return (bottom - BODY_Y) / LINE_HEIGHT;
+    }
+
+    /** Body lines that fit on a right page with no recipe. */
+    public static int rightBodyRows() {
+        return (CONTENT_BOTTOM - HEADER_Y) / LINE_HEIGHT;
     }
 
     /**
-     * Body lines that fit on the right page after chrome, optional recipe, and pattern footnote.
-     *
-     * @param variantIcons number of grouped result icons; a strip is shown only when this is greater than 1
-     * @param pathToggle   whether a Vanilla/Zeiton path row is shown under the icons
+     * Columns needed to list ingredients between {@code top} and the page arrows; 1 leaves room for names.
      */
-    public static int bodyMaxRows(boolean recipe, int variantIcons, boolean pathToggle, boolean pattern) {
-        int children = 4;
-        int intrinsic = LINE_HEIGHT * 2 + HAIRLINE_HEIGHT;
-        if (recipe) {
-            children += 2;
-            intrinsic += recipeHeaderHeight(variantIcons, pathToggle);
-            intrinsic += FieldGuideRecipePanel.PANEL_HEIGHT;
-        }
-        if (pattern) {
-            children += 1;
-            intrinsic += PATTERN_MAX_LINES * LINE_HEIGHT;
-        }
-        int reserved = intrinsic + (children - 1) * STACK_GAP;
-        return Math.max(1, (rightPageContentHeight() - reserved) / LINE_HEIGHT);
-    }
-
-    public static int variantColumns() {
-        return Math.max(1, (RIGHT_PAGE_WIDTH + VARIANT_ICON_GAP) / (VARIANT_SLOT_SIZE + VARIANT_ICON_GAP));
-    }
-
-    public static int variantRowCount(int iconCount) {
-        if (iconCount <= 0) {
-            return 0;
-        }
-        return (iconCount + variantColumns() - 1) / variantColumns();
-    }
-
-    public static int variantStripHeight(int iconCount) {
-        int rows = variantRowCount(iconCount);
-        if (rows == 0) {
-            return 0;
-        }
-        return rows * VARIANT_SLOT_SIZE + (rows - 1) * VARIANT_ICON_GAP;
-    }
-
-    public static int recipeHeaderHeight(int variantIcons, boolean pathToggle) {
-        int height = LINE_HEIGHT;
-        int extraRows = 0;
-        if (variantIcons > 1) {
-            height += variantStripHeight(variantIcons);
-            extraRows++;
-        }
-        if (pathToggle) {
-            height += STATION_TAB_HEIGHT;
-            extraRows++;
-        }
-        return height + extraRows * STACK_GAP;
+    public static int ingredientColumns(int top, int ingredients) {
+        int rows = Math.max(1, (CONTENT_BOTTOM - top) / SLOT_SIZE);
+        return Math.max(1, (ingredients + rows - 1) / rows);
     }
 }

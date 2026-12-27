@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:install_circuits" },
+  "icon": "dwm:circuit_stabilisers",
+  "seeAlso": [{ "id": "dwm:landing_kit" }],
   "content": [
     {
       "type": "text",
