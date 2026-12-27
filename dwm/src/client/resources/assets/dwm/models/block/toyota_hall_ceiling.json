@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "dwm:block/toyota_hall_ceiling",
+    "ceiling": "dwm:block/toyota_hall_ceiling"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#ceiling", "cullface": "up"}, "north": {"uv": [0, 0, 16, 16], "texture": "#ceiling", "cullface": "north"}, "south": {"uv": [0, 0, 16, 16], "texture": "#ceiling", "cullface": "south"}, "west": {"uv": [0, 0, 16, 16], "texture": "#ceiling", "cullface": "west"}, "east": {"uv": [0, 0, 16, 16], "texture": "#ceiling", "cullface": "east"}}},
+    {"from": [0, -2, 0], "to": [16, 0, 16], "faces": {"down": {"uv": [0, 0, 16, 16], "texture": "#ceiling"}, "north": {"uv": [0, 0, 16, 2], "texture": "#ceiling"}, "south": {"uv": [0, 0, 16, 2], "texture": "#ceiling"}, "west": {"uv": [0, 0, 16, 2], "texture": "#ceiling"}, "east": {"uv": [0, 0, 16, 2], "texture": "#ceiling"}}}
+  ]
+}
