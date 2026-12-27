@@ -53,6 +53,7 @@
       "com.adamkali.dwm.gametest.SteelBlocksGameTests",
       "com.adamkali.dwm.gametest.SatchelGameTests",
       "com.adamkali.dwm.gametest.SonicInteractionGameTests",
+      "com.adamkali.dwm.gametest.SonicSurveyGameTests",
       "com.adamkali.dwm.gametest.SonicTardisGameTests",
       "com.adamkali.dwm.gametest.StattenheimRemoteGameTests",
       "com.adamkali.dwm.gametest.ConsoleControlInteractionGameTests",

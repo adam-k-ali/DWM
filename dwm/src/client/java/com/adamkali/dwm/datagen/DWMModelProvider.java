@@ -174,6 +174,7 @@ public class DWMModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_PRIME, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_DISRUPT, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_SHEAR, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_SURVEY, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.ARTRON_CELL, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.ARTRON_CAPACITOR, ModelTemplates.FLAT_ITEM);
         generateSatchel(itemModelGenerator);

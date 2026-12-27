@@ -14,6 +14,7 @@ import com.adamkali.dwm.render.SonicFieldModeHud;
 import com.adamkali.dwm.render.SonicFieldModeHudController;
 import com.adamkali.dwm.render.SonicPingClientFx;
 import com.adamkali.dwm.render.SonicScanHud;
+import com.adamkali.dwm.render.SonicSurveyClientFx;
 import com.adamkali.dwm.render.TardisTransitionFade;
 import com.adamkali.dwm.render.TardisBlockSpecialRenderer;
 import com.adamkali.dwm.render.TardisCompactScannerSpecialRenderer;
@@ -69,6 +70,7 @@ public class DWMClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level != null) {
                 SonicPingClientFx.clientTick(client.level);
+                SonicSurveyClientFx.clientTick(client.level);
             }
         });
         MenuScreens.register(DWMMenuTypes.SATCHEL, SatchelScreen::new);

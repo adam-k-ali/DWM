@@ -55,6 +55,11 @@ public class DWMItems {
     public static final Item SONIC_SETTING_SHEAR = register(
             props -> new SonicSettingItem(SonicFieldMode.SHEAR, props),
             "sonic_setting_shear");
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item SONIC_SETTING_SURVEY = register(
+            props -> new SonicSettingItem(SonicFieldMode.SURVEY, props),
+            new Item.Properties().rarity(Rarity.RARE),
+            "sonic_setting_survey");
     public static final Item TARDIS_KEY = register(
             TardisKeyItem::new,
             new Item.Properties().stacksTo(1),
@@ -316,6 +321,7 @@ public class DWMItems {
             content.accept(SONIC_SETTING_PRIME);
             content.accept(SONIC_SETTING_DISRUPT);
             content.accept(SONIC_SETTING_SHEAR);
+            content.accept(SONIC_SETTING_SURVEY);
             content.accept(TARDIS_KEY);
             content.accept(STATTENHEIM_REMOTE);
             content.accept(RADIATION_METER);

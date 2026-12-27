@@ -60,6 +60,7 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.clientboundPlay().register(TravelAudioS2CPayload.ID, TravelAudioS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SonicPingRevealS2CPayload.ID, SonicPingRevealS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SonicScanS2CPayload.ID, SonicScanS2CPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SonicSurveyS2CPayload.ID, SonicSurveyS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SyncArtronCapacitorsS2CPayload.ID, SyncArtronCapacitorsS2CPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenArsScreen.ID, OpenArsScreen.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenChalkboardScreen.ID, OpenChalkboardScreen.CODEC);

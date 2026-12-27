@@ -12,7 +12,8 @@ class SonicFieldModeTest {
         assertEquals(SonicFieldMode.PRIME, SonicFieldMode.SHATTER.step(1));
         assertEquals(SonicFieldMode.DISRUPT, SonicFieldMode.PRIME.step(1));
         assertEquals(SonicFieldMode.SHEAR, SonicFieldMode.DISRUPT.step(1));
-        assertEquals(SonicFieldMode.SEAL, SonicFieldMode.SHEAR.step(1));
+        assertEquals(SonicFieldMode.SURVEY, SonicFieldMode.SHEAR.step(1));
+        assertEquals(SonicFieldMode.SEAL, SonicFieldMode.SURVEY.step(1));
         assertEquals(SonicFieldMode.SCAN, SonicFieldMode.SEAL.step(1));
         assertEquals(SonicFieldMode.PING, SonicFieldMode.SCAN.step(1));
         assertEquals(SonicFieldMode.OPEN, SonicFieldMode.PING.step(1));
@@ -23,7 +24,8 @@ class SonicFieldModeTest {
         assertEquals(SonicFieldMode.PING, SonicFieldMode.OPEN.step(-1));
         assertEquals(SonicFieldMode.SCAN, SonicFieldMode.PING.step(-1));
         assertEquals(SonicFieldMode.SEAL, SonicFieldMode.SCAN.step(-1));
-        assertEquals(SonicFieldMode.SHEAR, SonicFieldMode.SEAL.step(-1));
+        assertEquals(SonicFieldMode.SURVEY, SonicFieldMode.SEAL.step(-1));
+        assertEquals(SonicFieldMode.SHEAR, SonicFieldMode.SURVEY.step(-1));
         assertEquals(SonicFieldMode.DISRUPT, SonicFieldMode.SHEAR.step(-1));
         assertEquals(SonicFieldMode.PRIME, SonicFieldMode.DISRUPT.step(-1));
         assertEquals(SonicFieldMode.SHATTER, SonicFieldMode.PRIME.step(-1));
@@ -52,13 +54,14 @@ class SonicFieldModeTest {
     }
 
     @Test
-    void cycleOrder_isDeclarationOrderWithEightModes() {
+    void cycleOrder_isDeclarationOrderWithNineModes() {
         SonicFieldMode[] order = SonicFieldMode.cycleOrder();
-        assertEquals(8, order.length);
+        assertEquals(9, order.length);
         assertEquals(SonicFieldMode.OPEN, order[0]);
-        assertEquals(SonicFieldMode.SEAL, order[5]);
-        assertEquals(SonicFieldMode.SCAN, order[6]);
-        assertEquals(SonicFieldMode.PING, order[7]);
+        assertEquals(SonicFieldMode.SURVEY, order[5]);
+        assertEquals(SonicFieldMode.SEAL, order[6]);
+        assertEquals(SonicFieldMode.SCAN, order[7]);
+        assertEquals(SonicFieldMode.PING, order[8]);
     }
 
     @Test

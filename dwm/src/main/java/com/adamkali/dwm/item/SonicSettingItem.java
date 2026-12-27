@@ -1,6 +1,7 @@
 package com.adamkali.dwm.item;
 
 import com.adamkali.dwm.advancement.DWMCriteria;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -8,11 +9,15 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.NonNull;
 
+import java.util.function.Consumer;
+
 /**
- * Craftable field-mode setting. Use while a sonic is in the other hand to install.
+ * Field-mode setting. All are craftable except Survey, which is a rescue reward. Use while a sonic is in the other hand to install.
  */
 public class SonicSettingItem extends Item {
     private final SonicFieldMode mode;
@@ -67,6 +72,23 @@ public class SonicSettingItem extends Item {
             triggerInstall(serverPlayer);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void appendHoverText(
+            @NonNull ItemStack stack,
+            @NonNull TooltipContext context,
+            @NonNull TooltipDisplay display,
+            @NonNull Consumer<Component> tooltip,
+            @NonNull TooltipFlag flag
+    ) {
+        // Survey has no recipe to teach players how it is used, so its tooltip does.
+        if (mode == SonicFieldMode.SURVEY) {
+            tooltip.accept(Component.translatable("dwm.sonic_setting_survey.tooltip.effect")
+                    .withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("dwm.sonic_setting_survey.tooltip.use")
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private void triggerInstall(ServerPlayer player) {

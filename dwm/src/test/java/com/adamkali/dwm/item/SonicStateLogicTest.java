@@ -102,7 +102,7 @@ class SonicStateLogicTest {
     void copySemantics_missingMeansFullyUnlocked() {
         // Missing component is modelled as fullyUnlocked for gameplay reads
         SonicState missingEquivalent = SonicState.fullyUnlocked();
-        assertEquals(8, missingEquivalent.unlockedCount());
+        assertEquals(SonicFieldMode.values().length, missingEquivalent.unlockedCount());
         assertEquals(SonicFieldMode.OPEN, missingEquivalent.selected());
     }
 
@@ -144,13 +144,13 @@ class SonicStateLogicTest {
         SonicState full = SonicState.fullyUnlocked();
         assertFalse(full.tardisPaired());
         assertFalse(SonicStateLogic.needsHandshake(full));
-        assertEquals(8, full.unlockedCount());
+        assertEquals(SonicFieldMode.values().length, full.unlockedCount());
     }
 
     @Test
     void pair_onFullyUnlocked_onlySetsTardisPaired() {
         SonicState paired = SonicStateLogic.pair(SonicState.fullyUnlocked());
         assertTrue(paired.tardisPaired());
-        assertEquals(8, paired.unlockedCount());
+        assertEquals(SonicFieldMode.values().length, paired.unlockedCount());
     }
 }

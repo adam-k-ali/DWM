@@ -1,7 +1,9 @@
 package com.adamkali.dwm.item;
 
 import com.adamkali.dwm.actions.SonicActions;
+import com.adamkali.dwm.sound.DWMSounds;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -59,14 +61,23 @@ public class SonicScrewdriverItem extends Item {
     ) {
         if (!player.isShiftKeyDown()) {
             ItemStack stack = player.getItemInHand(hand);
-            if (SonicStateLogic.selected(stack) != SonicFieldMode.PING) {
+            SonicFieldMode selected = SonicStateLogic.selected(stack);
+            if (selected != SonicFieldMode.PING && selected != SonicFieldMode.SURVEY) {
                 return InteractionResult.PASS;
+            }
+            if (selected == SonicFieldMode.SURVEY) {
+                level.playSound(player, player.blockPosition(), DWMSounds.SONIC_SCREWDRIVER,
+                        SoundSource.PLAYERS, 1.0F, 1.0F);
             }
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
             if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                SonicPingLogic.tryPing(serverPlayer, stack);
+                if (selected == SonicFieldMode.SURVEY) {
+                    SonicSurveyLogic.trySurvey(serverPlayer, stack);
+                } else {
+                    SonicPingLogic.tryPing(serverPlayer, stack);
+                }
             }
             return InteractionResult.CONSUME;
         }

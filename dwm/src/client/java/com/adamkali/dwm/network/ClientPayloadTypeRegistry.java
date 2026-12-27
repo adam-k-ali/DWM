@@ -12,6 +12,7 @@ import com.adamkali.dwm.gui.TardisChameleonGui;
 import com.adamkali.dwm.gui.WaypointScreen;
 import com.adamkali.dwm.render.SonicPingClientFx;
 import com.adamkali.dwm.render.SonicScanHud;
+import com.adamkali.dwm.render.SonicSurveyClientFx;
 import com.adamkali.dwm.render.portal.PortalPerfStats;
 import com.adamkali.dwm.render.portal.PortalRenderTarget;
 import com.adamkali.dwm.render.portal.PortalSceneStore;
@@ -43,6 +44,7 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(TravelAudioS2CPayload.ID, ClientPayloadTypeRegistry::travelAudio);
         ClientPlayNetworking.registerGlobalReceiver(SonicPingRevealS2CPayload.ID, ClientPayloadTypeRegistry::sonicPingReveal);
         ClientPlayNetworking.registerGlobalReceiver(SonicScanS2CPayload.ID, ClientPayloadTypeRegistry::sonicScan);
+        ClientPlayNetworking.registerGlobalReceiver(SonicSurveyS2CPayload.ID, ClientPayloadTypeRegistry::sonicSurvey);
         ClientPlayNetworking.registerGlobalReceiver(SyncArtronCapacitorsS2CPayload.ID, ClientPayloadTypeRegistry::syncArtronCapacitors);
         ClientSessionCleanup<Connection> sessions = new ClientSessionCleanup<>(ClientPayloadTypeRegistry::clearSessionState);
         ClientPlayConnectionEvents.INIT.register((handler, client) -> sessions.started(handler.getConnection()));
@@ -59,6 +61,7 @@ public class ClientPayloadTypeRegistry {
         TardisDataLoader.clearCache();
         SonicPingClientFx.clear();
         SonicScanHud.clear();
+        SonicSurveyClientFx.clear();
         ArtronCapacitorItem.fittedCount = () -> 0;
     }
 
@@ -189,6 +192,14 @@ public class ClientPayloadTypeRegistry {
             SonicPingClientFx.begin(
                     payload.tardisId(), payload.pos(), client.level.getGameTime());
             SonicPingClientFx.playCue(client.level, payload.pos());
+        });
+    }
+
+    private static void sonicSurvey(SonicSurveyS2CPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().level != null) {
+                SonicSurveyClientFx.begin(context.client().level, payload.hits());
+            }
         });
     }
 
