@@ -1,12 +1,13 @@
-"""Series 7 interior police box doors, matched to the show photos of the set.
+"""Series 7 interior police box doors, in neutral white.
 
-- A wide pale-mint portal frame, 1 px proud of the wall, with thin teal Gallifreyan circles and arcs and darker
-  teal returns. Its top band sits above the bank, in front of the wall block over the doors. The opening is square.
+- A wide white portal frame, 1 px proud of the wall, with thin grey Gallifreyan circles and arcs and darker
+  grey returns. Its top band sits above the bank, in front of the wall block over the doors. The opening is square.
 - A dark glossy tunnel: one angled wall per side (part rotation), narrowing towards the doors, with bold rounded
-  horizontal ribs; a flat ribbed ceiling; a dark floor. About 11 px deep, so the open leaves tuck inside it.
+  horizontal ribs over a plain base with low light strips (emissive); a flat ribbed ceiling; a dark floor.
+  About 11 px deep, so the open leaves tuck inside it.
 - The lit POLICE PUBLIC CALL BOX sign over the doors, back to front as seen from inside (emissive).
 - Leaves from the 2014 exterior door model (windows over three panels), scaled 2x and turned to face out; the
-  exterior face keeps the exterior texture. The room face is pale duck-egg with frosted, glowing panes, thin
+  exterior face keeps the exterior texture. The room face is white with frosted panes, thin grey
   glazing bars, a rim latch at the top of the centre join and the back of the phone cabinet.
 - Dark wall panel either side of the frame, matching the room's wall panel block.
 
@@ -26,7 +27,7 @@ CX = 8.0           # bank centre
 LEAF_W = 10.0      # leaf width: the exterior leaf (5 px) at its 2x block scale
 LEAF_TOP = 4.0     # leaf top, under the sign
 DOOR_Z = 3.0       # room face of the closed leaves
-CEIL = 0.5         # tunnel ceiling (y down): a flat ceiling just inside the bank
+CEIL = 0.25        # tunnel ceiling (y down): a flat ceiling just inside the bank
 FLOOR = 47.5       # tunnel floor surface
 MOUTH_HW = 14.5    # tunnel half width at the room face
 BACK_HW = 12.0     # tunnel half width at the doors (open leaves sit at 10 .. 11.25)
@@ -34,18 +35,21 @@ FRAME_W = 5.0      # portal frame face width
 FRAME_TOP = -5.0   # portal frame top band reaches above the bank
 ROOM_Z = -8.0
 
-# show-photo colours
-MINT = (214, 228, 224)
-MINT_EDGE = (150, 192, 186)
-TEAL_LINE = (60, 124, 122)
-TEAL_RETURN = (84, 136, 132)
-DOOR = (190, 222, 214)
-DOOR_L = (208, 234, 228)
-DOOR_D = (160, 194, 186)
-FROST = (246, 252, 251)
-FROST_ALPHA = 225
+# neutral whites and greys for the frame and leaves
+WHITE = (240, 241, 243)
+WHITE_EDGE = (196, 199, 204)
+LINE_GREY = (122, 127, 135)
+RETURN_GREY = (142, 147, 155)
+DOOR = (222, 224, 227)
+DOOR_L = (236, 237, 239)
+DOOR_D = (186, 189, 194)
+FROST = (255, 255, 255)
+FROST_ALPHA = 240
 GLASS = (70, 112, 126)
 GLASS_ALPHA = 120
+PLINTH = 2.25      # plain base under the ribs, so 15 whole ribs fit
+STRIP = (255, 255, 255)
+JOIN = (108, 112, 119)
 RIB = ((156, 162, 164), (112, 118, 122), (78, 83, 88), (52, 56, 60), (32, 34, 38))
 FLOOR_C = (58, 61, 66)
 FLOOR_L = (70, 73, 78)
@@ -133,10 +137,10 @@ RINGS += [(CX - 5.0, -9.0, 7.2), (CX + 5.0, -9.0, 7.2)]
 
 
 def frame_face(hi, fr, origin, size):
-    """Pale mint face, darkening to teal at the outer edge, with thin teal rings and arcs; teal returns."""
+    """White face, shading to grey at the outer edge, with thin grey rings and arcs; grey returns."""
     for name, rect in fr.items():
         if name != "north":
-            fill(hi, rect, TEAL_RETURN)
+            fill(hi, rect, RETURN_GREY)
     x0, y0, w, h = rect_px(fr["north"])
     tile = Image.new("RGBA", (w, h))
     tp = tile.load()
@@ -145,17 +149,18 @@ def frame_face(hi, fr, origin, size):
         for j in range(h):
             gx, gy = ox + (i + 0.5) / HI, oy + (j + 0.5) / HI
             # distance from the opening: 0 at the inner edge, 1 at the outer edge
-            if gy < CEIL:
-                t = (CEIL - gy) / (CEIL - FRAME_TOP)
-            else:
-                t = (abs(gx - CX) - MOUTH_HW) / FRAME_W
-            c = mix(MINT, MINT_EDGE, max(0.0, min(1.0, t)) ** 1.6)
+            # the larger of the two distances, so the corners mitre
+            t = max((CEIL - gy) / (CEIL - FRAME_TOP), (abs(gx - CX) - MOUTH_HW) / FRAME_W)
+            c = mix(WHITE, WHITE_EDGE, max(0.0, min(1.0, t)) ** 1.6)
+            in_ring = any(math.hypot(gx - cx, gy - cy) < r for (cx, cy, r) in RINGS if 1.2 < r < 2.0)
             for (cx, cy, r) in RINGS:
+                if r > 5.0 and in_ring:
+                    continue
                 if abs(math.hypot(gx - cx, gy - cy) - r) < 0.13:
-                    c = TEAL_LINE
+                    c = LINE_GREY
                     break
             if t > 0.93:
-                c = TEAL_RETURN
+                c = RETURN_GREY
             tp[i, j] = c + (255,)
     hi.paste(tile, (x0, y0))
 
@@ -173,6 +178,9 @@ def ribbed(face_names, along):
             tp = tile.load()
             for i in range(w):
                 for j in range(h):
+                    if along == "h" and j >= h - round(PLINTH * HI):
+                        tp[i, j] = RIB[1 if j == h - round(PLINTH * HI) else 3] + (255,)
+                        continue
                     k = (j if along == "h" else i) % pitch
                     band = 0 if k < 2 else 1 if k < 5 else 2 if k < 8 else 3 if k < 10 else 4
                     tp[i, j] = RIB[band] + (255,)
@@ -186,6 +194,9 @@ def tunnel_floor(hi, fr, origin, size):
     x0, y0, w, h = rect_px(fr["up"])
     for i in range(0, w, 8):
         fill(hi, ((x0 + i) / HI, y0 / HI, 0.25, h / HI), FLOOR_L)
+    # threshold plate across the mouth
+    fill(hi, (x0 / HI, (y0 + h) / HI - 1.5, w / HI, 1.5), RIB[1])
+    fill(hi, (x0 / HI, (y0 + h) / HI - 1.5, w / HI, 0.25), RIB[0])
 
 
 WALL_PANEL = Image.open(ASSETS / "textures/block/toyota_wall_panel.png").convert("RGBA")
@@ -206,15 +217,15 @@ def wall_panel(hi, fr, origin, size):
     hi.paste(tile, (x0, y0))
 
 
-BIG = {  # 5 x 7
-    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
-    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
-    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
-    "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
-    "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
-    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
-    "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+BIG = {  # 5 x 9
+    "P": ["11110", "10001", "10001", "10001", "11110", "10000", "10000", "10000", "10000"],
+    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "L": ["10000"] * 8 + ["11111"],
+    "I": ["11111"] + ["00100"] * 7 + ["11111"],
+    "C": ["01110", "10001", "10000", "10000", "10000", "10000", "10000", "10001", "01110"],
+    "E": ["11111", "10000", "10000", "10000", "11110", "10000", "10000", "10000", "11111"],
+    "B": ["11110", "10001", "10001", "10001", "11110", "10001", "10001", "10001", "11110"],
+    "X": ["10001", "10001", "10001", "01010", "00100", "01010", "10001", "10001", "10001"],
 }
 SMALL = {  # 3 x 5
     "P": ["110", "101", "110", "100", "100"], "U": ["101", "101", "101", "101", "111"],
@@ -240,23 +251,27 @@ def sign(hi, fr, origin, size):
     for name, rect in fr.items():
         fill(hi, rect, SIGN_EDGE)
     x0, y0, w, h = rect_px(fr["north"])
-    tile = Image.new("RGBA", (w, h), SIGN_BG + (255,))
+    tile = Image.new("RGBA", (w, h), SIGN_EDGE + (255,))
     tp = tile.load()
-    for i in range(w):
-        tp[i, 0] = tp[i, h - 1] = SIGN_EDGE + (255,)
-    for j in range(h):
-        tp[0, j] = tp[1, j] = tp[w - 1, j] = tp[w - 2, j] = SIGN_EDGE + (255,)
+    # the tunnel walls hide 2 columns at each end: the visible border is column 2, the field starts at 3
+    for i in range(3, w - 3):
+        for j in range(1, h - 1):
+            tp[i, j] = SIGN_BG + (255,)
     big_w = lambda word: len(word) * 6 - 1
     small_w = lambda word: len(word) * 4 - 1
-    total = big_w("POLICE") + 5 + small_w("PUBLIC") + 5 + big_w("BOX")
+    gap = 5
+    total = big_w("POLICE") + gap + small_w("PUBLIC") + gap + big_w("BOX")
     x = (w - total) // 2
-    by = (h - 7) // 2
-    x = text(tp, "POLICE", BIG, x, by) + 4
-    sy = (h - 11) // 2
-    text(tp, "PUBLIC", SMALL, x, sy)
-    text(tp, "CALL", SMALL, x + (small_w("PUBLIC") - small_w("CALL")) // 2, sy + 6)
-    x += small_w("PUBLIC") + 5
-    text(tp, "BOX", BIG, x, by)
+    assert h == 15 and x >= 5, (w, h, x)
+    text(tp, "POLICE", BIG, x, 3)
+    x += big_w("POLICE") + gap
+    text(tp, "PUBLIC", SMALL, x, 2)
+    text(tp, "CALL", SMALL, x + (small_w("PUBLIC") - small_w("CALL")) // 2, 8)
+    x += small_w("PUBLIC") + gap
+    text(tp, "BOX", BIG, x, 3)
+    lit = [(i, j) for i in range(w) for j in range(h) if tp[i, j][:3] == SIGN_TEXT]
+    assert min(i for i, _ in lit) >= 4 and max(i for i, _ in lit) <= w - 5
+    assert min(j for _, j in lit) == 2 and max(j for _, j in lit) == h - 3
     hi.paste(tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (x0, y0))
 
 
@@ -317,7 +332,7 @@ def put_ext(hi, rect, src_rect, alpha=None):
     hi.paste(tile, (x, y))
 
 
-def leaf_painter(kind, c):
+def leaf_painter(kind, c, dark=None):
     (eu, ev), (ew, eh, ed) = c["uv"], c["size"]
     src = float_faces(eu, ev, ew, eh, ed)
 
@@ -335,8 +350,8 @@ def leaf_painter(kind, c):
             x, y, w, h = fr["north"]
             fill(hi, fr["north"], FROST, FROST_ALPHA)
             for fx in (0.75 / 2.75, 1.75 / 2.75):
-                fill(hi, (x + w * fx, y, 0.5, h), DOOR_L)
-            fill(hi, (x, y + h * (1.75 / 3.75), w, 0.5), DOOR_L)
+                fill(hi, (x + w * fx, y, 0.5, h), DOOR_D)
+            fill(hi, (x, y + h * (1.75 / 3.75), w, 0.5), DOOR_D)
             return
         if kind == "panel":
             x, y, w, h = fr["north"]
@@ -346,9 +361,26 @@ def leaf_painter(kind, c):
             fill(hi, (x, y + h - 0.25, w, 0.25), DOOR_D)
             fill(hi, (x + w - 0.25, y, 0.25, h), DOOR_D)
         else:
+            x, y, w, h = fr["north"]
             fill(hi, fr["north"], DOOR_L)
+            if dark == "left":
+                fill(hi, (x, y, 0.25, h), JOIN)
+            if dark == "right":
+                fill(hi, (x + w - 0.25, y, 0.25, h), JOIN)
+        # edges: white on the room half, the exterior's own colour on the outer half
         for name in ("west", "east", "down", "up"):
-            fill(hi, fr[name], DOOR_D)
+            put_ext(hi, fr[name], src[name])
+        half = 0.5
+        for name in ("west", "east", "down", "up"):
+            x, y, w, h = fr[name]
+            if kind == "panel":
+                fill(hi, fr[name], DOOR_D)
+            elif name == "west":
+                fill(hi, (x + w - half, y, half, h), DOOR_D)
+            elif name == "east":
+                fill(hi, (x, y, half, h), DOOR_D)
+            else:
+                fill(hi, (x, y + h - half, w, half), DOOR_D)
     return p
 
 
@@ -368,7 +400,11 @@ def leaf(mirror):
         y0 = LEAF_TOP + SCALE * (py_ + oy - EXT_TOP)
         z0, d = DEPTH[k]
         size = (SCALE * sw, SCALE * sh, d)
-        out.append(cube((x0 - hinge, y0, z0), size, f"leaf_{k}_{c['uv'][0]}_{c['uv'][1]}_{size}", leaf_painter(k, c)))
+        dark = None
+        if k == "frame" and size[1] > 40:     # full-height stiles: a shadow line at the join and at the hinge
+            dark = "left" if min(abs(x0 - CX), abs(x0 - CX + LEAF_W)) < 0.01 else "right"
+        out.append(cube((x0 - hinge, y0, z0), size, f"leaf_{k}_{c['uv'][0]}_{c['uv'][1]}_{size}_{dark}",
+                        leaf_painter(k, c, dark)))
         if tuple(c["uv"]) == NOTICE_UV:
             notice = (x0 - hinge, y0, size)
     if notice:
@@ -400,7 +436,9 @@ def main():
         inner = "east" if sign_ < 0 else "west"
         children.append({
             "name": name, "pivot": [CX + sign_ * MOUTH_HW, 0.0, ROOM_Z], "rotation": [0.0, -sign_ * angle, 0.0],
-            "cubes": [cube((x_out, CEIL, 0.0), (1.0, wall_h, length), f"{name}_wall", ribbed([inner], "h"))],
+            "cubes": [cube((x_out, CEIL, 0.0), (1.0, wall_h, length), f"{name}_wall", ribbed([inner], "h")),
+                      cube((0.0 if sign_ < 0 else -0.5, FLOOR - 1.0, 0.5), (0.5, 0.5, 9.5), "foot_light",
+                           solid(STRIP), emissive=True)],
         })
     # flat ribbed ceiling and dark floor (the walls hide whatever runs past them at the back)
     jambs.append(cube((CX - MOUTH_HW, CEIL - 1.0, ROOM_Z), (2 * MOUTH_HW, 1.0, depth), "ceiling", ribbed(["down"], "v")))
@@ -410,7 +448,7 @@ def main():
     for sign_ in (-1, 1):
         x0 = CX - BACK_HW - 0.5 if sign_ < 0 else CX + LEAF_W
         jambs.append(cube((x0, CEIL, post_z), (BACK_HW + 0.5 - LEAF_W, FLOOR - CEIL, post_d), "door_post",
-                          raised(DOOR_L, DOOR_L, DOOR_D)))
+                          raised(DOOR_D, DOOR, JOIN)))
     jambs.append(cube((CX - BACK_HW - 0.5, CEIL, post_z - 0.01), (2 * BACK_HW + 1.0, LEAF_TOP - CEIL, post_d),
                       "sign", sign, emissive=True))
     # portal frame, 1 px proud of the wall: two sides and a top band above the bank
@@ -451,16 +489,16 @@ def main():
 
 
 def frame_block_texture():
-    """The Toyota door frame block: the portal's mint face with teal rings, for builders extending the frame."""
-    img = Image.new("RGBA", (16, 16), MINT + (255,))
+    """The Toyota door frame block: the portal's white face with grey rings, for builders extending the frame."""
+    img = Image.new("RGBA", (16, 16), WHITE + (255,))
     p = img.load()
     for i in range(16):
         for j in range(16):
             d = math.hypot(i - 7.5, j - 7.5)
             if abs(d - 5.0) < 0.5 or abs(d - 2.5) < 0.45 or abs(math.hypot(i + 4, j - 18) - 13.5) < 0.5:
-                p[i, j] = TEAL_LINE + (255,)
+                p[i, j] = LINE_GREY + (255,)
             elif i in (0, 15) or j in (0, 15):
-                p[i, j] = MINT_EDGE + (255,)
+                p[i, j] = WHITE_EDGE + (255,)
     img.save(ASSETS / "textures/block/toyota_door_frame.png")
 
 
