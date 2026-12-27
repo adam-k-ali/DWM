@@ -5,6 +5,7 @@ import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -175,6 +176,10 @@ class FieldGuideCatalogTest {
     }
 
     private static void assertItemModelExists(Identifier item) {
+        if (item.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+            assertTrue(BuiltInRegistries.ITEM.containsKey(item), "Unknown vanilla item for icon " + item);
+            return;
+        }
         String file = "assets/" + item.getNamespace() + "/items/" + item.getPath() + ".json";
         assertTrue(
                 Files.exists(PROJECT_ROOT.resolve("src/main/generated").resolve(file))

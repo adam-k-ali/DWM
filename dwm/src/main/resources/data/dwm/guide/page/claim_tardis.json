@@ -1,6 +1,6 @@
 {
   "page": { "id": "dwm:claim_tardis" },
-  "icon": "dwm:steel_door",
+  "icon": "minecraft:iron_door",
   "content": [
     {
       "type": "text",
