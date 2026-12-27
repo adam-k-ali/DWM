@@ -21,6 +21,8 @@ public final class FieldGuideSelectorWidget extends Button {
             Identifier.withDefaultNamespace("widget/tab_selected_highlighted"),
             Identifier.withDefaultNamespace("widget/tab_highlighted")
     );
+    /** The unselected tab sprite starts with this many empty rows. */
+    private static final int UNSELECTED_TOP = 4;
     private static final int SELECTED_TEXT = 0xFFFFFFFF;
     private static final int UNSELECTED_TEXT = 0xFFE0E0E0;
     private static final int HOVERED_TEXT = 0xFFFFFFA0;
@@ -54,7 +56,14 @@ public final class FieldGuideSelectorWidget extends Button {
                 height
         );
         int color = selected ? SELECTED_TEXT : highlighted ? HOVERED_TEXT : UNSELECTED_TEXT;
-        graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2 + 1, color);
+        int top = selected ? 0 : UNSELECTED_TOP;
+        graphics.centeredText(
+                font,
+                getMessage(),
+                getX() + width / 2,
+                getY() + top + (height - top - 8) / 2 + 1,
+                color
+        );
     }
 
     @Override

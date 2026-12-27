@@ -33,7 +33,7 @@ The guide is an open book built from vanilla GUI art: two leaves of `book.png`, 
   - Left page: total topics read, a search box, and the chapter list. A chapter gets a tick once all its topics are read.
   - Right page: the chapter's topics with icons and read ticks, and **Continue reading**, which opens the first unread topic. Typing in the search box replaces this with matching topics; titles and chapter names are searched. Lists that do not fit scroll with the mouse wheel.
 - **Topic spread:**
-  - Left page: a link back to the contents, the topic's position in its chapter, the text, and up to two **See also** links.
+  - Left page: a link back to the contents, the text, up to two **See also** links, and the topic's position in its chapter at the foot of the page.
   - Right page: the recipe. Topics without one use both pages for text. Text that does not fit continues on another spread, and the recipe stays in view.
   - **Ingredients** lists what the recipe needs and how many the player holds. Missing ingredients are red.
   - Clicking an ingredient opens the topic that teaches it. If there is none, its own recipe is shown in place with a **Back** link. Ingredients nothing crafts are not clickable.

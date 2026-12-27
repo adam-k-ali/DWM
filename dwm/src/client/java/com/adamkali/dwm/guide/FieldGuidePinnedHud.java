@@ -10,7 +10,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -67,43 +66,34 @@ public final class FieldGuidePinnedHud {
                 null
         );
         graphics.fakeItem(view.result(), x, y);
-        drawName(graphics, font, view.result().getHoverName(), x + TEXT_X, y + 4, WIDTH - TEXT_X, TITLE_COLOR);
+        FieldGuideItemName.draw(
+                graphics,
+                font,
+                view.result().getHoverName(),
+                Component.empty(),
+                x + TEXT_X,
+                y,
+                WIDTH - TEXT_X,
+                TITLE_COLOR,
+                TITLE_COLOR,
+                true
+        );
         for (FieldGuideRecipes.Ingredient ingredient : view.ingredients()) {
             y += ROW_HEIGHT;
             int have = ingredient.have(inventory);
-            String count = have + "/" + ingredient.needed();
-            int countX = x + WIDTH - font.width(count);
             graphics.fakeItem(ingredient.shown(), x, y);
-            drawName(
+            FieldGuideItemName.draw(
                     graphics,
                     font,
                     ingredient.shown().getHoverName(),
+                    Component.literal(have + "/" + ingredient.needed()),
                     x + TEXT_X,
-                    y + 4,
-                    countX - x - TEXT_X - 4,
-                    NAME_COLOR
+                    y,
+                    WIDTH - TEXT_X,
+                    NAME_COLOR,
+                    have >= ingredient.needed() ? READY_COLOR : MISSING_COLOR,
+                    true
             );
-            graphics.text(font, count, countX, y + 4, have >= ingredient.needed() ? READY_COLOR : MISSING_COLOR);
         }
-    }
-
-    private static void drawName(
-            GuiGraphicsExtractor graphics,
-            Font font,
-            Component name,
-            int x,
-            int y,
-            int maxWidth,
-            int color
-    ) {
-        graphics.text(
-                font,
-                font.width(name) > maxWidth
-                        ? ComponentRenderUtils.clipText(name, font, maxWidth)
-                        : name.getVisualOrderText(),
-                x,
-                y,
-                color
-        );
     }
 }

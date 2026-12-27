@@ -4,6 +4,7 @@ import com.adamkali.dwm.guide.FieldGuideBodyPaginator;
 import com.adamkali.dwm.guide.FieldGuideBookLayout;
 import com.adamkali.dwm.guide.FieldGuideCatalog;
 import com.adamkali.dwm.guide.FieldGuideChapter;
+import com.adamkali.dwm.guide.FieldGuideItemName;
 import com.adamkali.dwm.guide.FieldGuidePage;
 import com.adamkali.dwm.guide.FieldGuideProgress;
 import com.adamkali.dwm.guide.FieldGuideRecipeGridBuilder;
@@ -346,13 +347,13 @@ public class FieldGuideScreen extends Screen {
                 FieldGuideCatalog.pageIndexInChapter(chapter, page) + 1,
                 chapter.pages().size()
         );
-        rightAligned(position, left, FieldGuideBookLayout.TOPIC_WIDTH, FieldGuideBookLayout.HEADER_Y);
+        rightAligned(position, left, FieldGuideBookLayout.TOPIC_WIDTH, FieldGuideBookLayout.PAGE_NUMBER_Y);
         addLink(
                 Component.translatable("dwm.guide.back_to", Component.translatable(chapter.titleKey())),
                 ItemStack.EMPTY,
                 left,
                 FieldGuideBookLayout.HEADER_Y,
-                FieldGuideBookLayout.TOPIC_WIDTH - font.width(position) - 4,
+                FieldGuideBookLayout.CONTENTS_WIDTH,
                 FieldGuideBookLayout.LINE_HEIGHT,
                 button -> openContents(chapter)
         );
@@ -460,7 +461,15 @@ public class FieldGuideScreen extends Screen {
             buildVariantPicker(groups, y - 1);
             y += 22;
         }
-        if (variants || browsing) {
+        if (browsing) {
+            List<FormattedCharSequence> name = font.split(
+                    view.result().getHoverName(),
+                    FieldGuideBookLayout.TOPIC_WIDTH
+            );
+            name = name.subList(0, Math.min(2, name.size()));
+            lines(name, x, y, FieldGuideBookLayout.TITLE_COLOR);
+            y += name.size() * FieldGuideBookLayout.LINE_HEIGHT + 4;
+        } else if (variants) {
             clipped(
                     view.result().getHoverName(),
                     x,
@@ -646,27 +655,28 @@ public class FieldGuideScreen extends Screen {
             addRenderableWidget(ingredientSlot(ingredient.options(), slotX, slotY)
                     .count(ingredient.needed())
                     .missingWhen(() -> have(ingredient) < ingredient.needed()));
-            int textY = slotY + 5;
             decorations.add((graphics, mouseX, mouseY, delta) -> {
                 int have = have(ingredient);
                 Component count = Component.literal("×" + have);
-                int countX = columns == 1
-                        ? slotX + listWidth - font.width(count)
-                        : slotX + FieldGuideBookLayout.SLOT_SIZE + 2;
                 int color = have < ingredient.needed()
                         ? FieldGuideBookLayout.MISSING_COLOR
                         : FieldGuideBookLayout.MUTED_COLOR;
-                graphics.text(font, count, bookLeft + countX, bookTop + textY, color, false);
+                int textX = bookLeft + slotX + FieldGuideBookLayout.SLOT_SIZE + 2;
                 if (columns == 1) {
-                    int nameX = slotX + FieldGuideBookLayout.SLOT_SIZE + 3;
-                    drawClipped(
+                    FieldGuideItemName.draw(
                             graphics,
+                            font,
                             ingredient.shown().getHoverName(),
-                            nameX,
-                            textY,
-                            countX - nameX - 3,
-                            FieldGuideBookLayout.TEXT_COLOR
+                            count,
+                            textX,
+                            bookTop + slotY,
+                            listWidth - FieldGuideBookLayout.SLOT_SIZE - 2,
+                            FieldGuideBookLayout.TEXT_COLOR,
+                            color,
+                            false
                     );
+                } else {
+                    graphics.text(font, count, textX, bookTop + slotY + 5, color, false);
                 }
             });
         }

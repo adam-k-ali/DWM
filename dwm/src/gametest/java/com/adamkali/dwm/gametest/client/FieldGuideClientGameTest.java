@@ -47,9 +47,10 @@ public class FieldGuideClientGameTest implements FabricClientGameTest {
             click(context, "dwm.guide.chapter.sonic");
             click(context, "dwm.guide.page.tardis_settings.title");
             shoot(context, "text_only");
+            click(context, "dwm.guide.chapter.sonic");
+            shoot(context, "contents_read");
 
             context.setScreen(() -> null);
-            ClientGameTestSupport.clearToasts(context);
             shoot(context, "pinned_hud");
             context.runOnClient(client -> FieldGuideProgress.get().reset());
         }
@@ -62,6 +63,7 @@ public class FieldGuideClientGameTest implements FabricClientGameTest {
 
     private static void shoot(ClientGameTestContext context, String name) {
         context.waitTicks(10);
+        ClientGameTestSupport.clearToasts(context);
         ClientGameTestSupport.screenshot(context, "field_guide_" + name);
     }
 }

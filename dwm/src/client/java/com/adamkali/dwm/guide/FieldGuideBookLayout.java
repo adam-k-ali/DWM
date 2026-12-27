@@ -21,6 +21,7 @@ public final class FieldGuideBookLayout {
     /** Lowest y that content may reach before it touches the page arrows. */
     public static final int CONTENT_BOTTOM = 154;
     public static final int ARROW_Y = 156;
+    public static final int PAGE_NUMBER_Y = 159;
     public static final int FOOTER_Y = 186;
     public static final int FOOTER_HEIGHT = 20;
 
