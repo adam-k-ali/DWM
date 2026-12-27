@@ -88,7 +88,6 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.guide.see_also", "See also");
         t.add("dwm.guide.recipe.shaped", "Shaped");
         t.add("dwm.guide.recipe.shapeless", "Shapeless");
-        t.add("dwm.guide.recipe.station_shape", "%s · %s");
         t.add("dwm.guide.recipe.ingredients", "Ingredients");
         t.add("dwm.guide.recipe.have", "Have");
         t.add("dwm.guide.recipe.view", "Click to view recipe");

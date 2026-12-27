@@ -429,7 +429,7 @@ public class FieldGuideScreen extends Screen {
                 !browsing && selectedStation == FieldGuideRecipes.Station.CRAFTING ? craftingGroups(page) : List.of();
         boolean variants = groups.size() > 1;
 
-        buildRecipeHeader(recipe, browsing, variants ? groups.size() : 0);
+        buildRecipeHeader(recipe, browsing);
         if (recipe.isEmpty()) {
             lines(
                     font.split(
@@ -512,7 +512,7 @@ public class FieldGuideScreen extends Screen {
         }
     }
 
-    private void buildRecipeHeader(Optional<FieldGuideRecipes.View> recipe, boolean browsing, int variantCount) {
+    private void buildRecipeHeader(Optional<FieldGuideRecipes.View> recipe, boolean browsing) {
         int x = FieldGuideBookLayout.TOPIC_RIGHT_X;
         FieldGuideRecipes.Station station = recipe.map(FieldGuideRecipes.View::station).orElse(selectedStation);
         Component shape = station == FieldGuideRecipes.Station.CRAFTING && recipe.isPresent()
@@ -539,17 +539,6 @@ public class FieldGuideScreen extends Screen {
                     x,
                     FieldGuideBookLayout.TOPIC_WIDTH,
                     FieldGuideBookLayout.HEADER_Y
-            );
-        } else if (variantCount > 0) {
-            Component label = recipe.isPresent()
-                    ? Component.translatable("dwm.guide.recipe.station_shape", station.label(), shape)
-                    : station.label();
-            header(
-                    x,
-                    FieldGuideBookLayout.TOPIC_WIDTH,
-                    label,
-                    FieldGuideBookLayout.MUTED_COLOR,
-                    Component.translatable("dwm.guide.progress", selectedGroupIndex + 1, variantCount)
             );
         } else {
             header(
@@ -657,7 +646,7 @@ public class FieldGuideScreen extends Screen {
                     .missingWhen(() -> have(ingredient) < ingredient.needed()));
             decorations.add((graphics, mouseX, mouseY, delta) -> {
                 int have = have(ingredient);
-                Component count = Component.literal("×" + have);
+                Component count = Component.literal(String.valueOf(have));
                 int color = have < ingredient.needed()
                         ? FieldGuideBookLayout.MISSING_COLOR
                         : FieldGuideBookLayout.MUTED_COLOR;

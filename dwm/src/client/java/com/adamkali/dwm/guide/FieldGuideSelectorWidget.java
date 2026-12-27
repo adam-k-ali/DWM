@@ -21,9 +21,9 @@ public final class FieldGuideSelectorWidget extends Button {
             Identifier.withDefaultNamespace("widget/tab_selected_highlighted"),
             Identifier.withDefaultNamespace("widget/tab_highlighted")
     );
-    /** The unselected tab sprite starts with this many empty rows. */
-    private static final int UNSELECTED_TOP = 4;
-    private static final int SELECTED_TEXT = 0xFFFFFFFF;
+    /** Rows above the fill of the unselected tab sprite: four empty, then its border. */
+    private static final int UNSELECTED_TOP = 6;
+    private static final int CAP_HEIGHT = 7;
     private static final int UNSELECTED_TEXT = 0xFFE0E0E0;
     private static final int HOVERED_TEXT = 0xFFFFFFA0;
 
@@ -55,14 +55,18 @@ public final class FieldGuideSelectorWidget extends Button {
                 width,
                 height
         );
-        int color = selected ? SELECTED_TEXT : highlighted ? HOVERED_TEXT : UNSELECTED_TEXT;
+        // The selected sprite has no fill, so its label sits directly on the page and needs ink colours.
+        int color = selected
+                ? FieldGuideBookLayout.TITLE_COLOR
+                : highlighted ? HOVERED_TEXT : UNSELECTED_TEXT;
         int top = selected ? 0 : UNSELECTED_TOP;
-        graphics.centeredText(
+        graphics.text(
                 font,
                 getMessage(),
-                getX() + width / 2,
-                getY() + top + (height - top - 8) / 2 + 1,
-                color
+                getX() + (width - font.width(getMessage())) / 2,
+                getY() + top + (height - top - CAP_HEIGHT) / 2,
+                color,
+                !selected
         );
     }
 

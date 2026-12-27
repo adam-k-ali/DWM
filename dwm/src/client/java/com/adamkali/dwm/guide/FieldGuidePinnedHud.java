@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class FieldGuidePinnedHud {
     private static final Identifier ELEMENT_ID =
             Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "field_guide_pinned_recipe");
-    private static final int WIDTH = 120;
+    private static final int WIDTH = 124;
     private static final int ROW_HEIGHT = 18;
     private static final int EDGE_INSET = 8;
     private static final int TOP = 60;
