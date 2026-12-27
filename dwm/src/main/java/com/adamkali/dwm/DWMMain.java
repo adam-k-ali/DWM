@@ -14,6 +14,7 @@ import com.adamkali.dwm.entity.WeepingAngelDisplacement;
 import com.adamkali.dwm.entity.definition.EntityDefinitions;
 import com.adamkali.dwm.guide.FieldGuideGrant;
 import com.adamkali.dwm.guide.FieldGuideRegistries;
+import com.adamkali.dwm.inventory.DWMMenuTypes;
 import com.adamkali.dwm.item.DWMDataComponents;
 import com.adamkali.dwm.item.DWMItems;
 import com.adamkali.dwm.item.definition.ItemDefinitions;
@@ -59,6 +60,7 @@ public class DWMMain implements ModInitializer {
         EntityDefinitions.initialize();
         DWMEntityTypes.initialize();
         DWMDataComponents.initialize();
+        DWMMenuTypes.initialize();
         DWMItems.initialize();
         DWMBlockEntities.initialize();
         DWMSounds.initialize();

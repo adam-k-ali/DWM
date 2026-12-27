@@ -5,6 +5,7 @@ import com.adamkali.dwm.analytics.AnalyticsManager;
 import com.adamkali.dwm.analytics.DWMStatistics;
 import com.adamkali.dwm.item.SonicFieldMode;
 import com.adamkali.dwm.item.SonicStateLogic;
+import com.adamkali.dwm.item.SonicSurveyLogic;
 import com.adamkali.dwm.item.SonicTardisLogic;
 import com.adamkali.dwm.sound.DWMSounds;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Objects;
@@ -166,6 +168,7 @@ public class SonicActions {
                 "block", blockClicked.getName().toString()
         );
         if (!actionExists) {
+            surveyIfSelected(context.getPlayer(), context.getItemInHand());
             return;
         }
         if (level.isClientSide()) {
@@ -200,6 +203,7 @@ public class SonicActions {
                 "entity_type", entity.getType().toString()
         );
         if (!actionExists) {
+            surveyIfSelected(player, itemStack);
             return;
         }
         if (!gateMode(player, itemStack, gated.requiredMode())) {
@@ -207,6 +211,15 @@ public class SonicActions {
         }
         player.awardStat(DWMStatistics.SONIC_SCREWDRIVER_USE);
         gated.action().perform(entity, player, serverWorld, hand);
+    }
+
+    /** Survey needs no target, so aiming at a block or mob the sonic has no action for still sends the pulse. */
+    private static void surveyIfSelected(@Nullable Player player, ItemStack stack) {
+        if (player instanceof ServerPlayer serverPlayer
+                && !player.isShiftKeyDown()
+                && SonicStateLogic.selected(stack) == SonicFieldMode.SURVEY) {
+            SonicSurveyLogic.trySurvey(serverPlayer, stack);
+        }
     }
 
     /**

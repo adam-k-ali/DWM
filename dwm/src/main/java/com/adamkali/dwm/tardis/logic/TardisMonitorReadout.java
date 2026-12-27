@@ -42,6 +42,7 @@ public record TardisMonitorReadout(
         boolean lockY,
         boolean lockZ,
         int artron,
+        int artronCapacitors,
         boolean doorsOpen,
         boolean doorsLocked,
         boolean cloaked,
@@ -59,7 +60,8 @@ public record TardisMonitorReadout(
         destinationMode = destinationMode == null ? DestinationMode.BIOME : destinationMode;
         destinationDimension = destinationDimension == null ? "" : destinationDimension;
         destinationDetail = destinationDetail == null ? "" : destinationDetail;
-        artron = Mth.clamp(artron, 0, ArtronLogic.CAPACITY);
+        artronCapacitors = Mth.clamp(artronCapacitors, 0, ArtronLogic.MAX_CAPACITORS);
+        artron = Mth.clamp(artron, 0, ArtronLogic.capacityFor(artronCapacitors));
         variant = variant == null ? TardisChameleonVariant.TT_CAPSULE : variant;
         circuitsFitted = Mth.clamp(circuitsFitted, 0, CIRCUIT_COUNT);
         reading = reading == null ? ExteriorEnvironmentReadout.Reading.none() : reading;
@@ -72,10 +74,14 @@ public record TardisMonitorReadout(
                 TardisTravelPhase.IDLE, 0.0F,
                 DestinationMode.BIOME, "", "",
                 true, false, false, false,
-                0, false, false, false,
+                0, 0, false, false, false,
                 TardisChameleonVariant.TT_CAPSULE, 0,
                 ExteriorEnvironmentReadout.Reading.none()
         );
+    }
+
+    public int artronCapacity() {
+        return ArtronLogic.capacityFor(artronCapacitors);
     }
 
     public boolean hasExterior() {
@@ -118,6 +124,7 @@ public record TardisMonitorReadout(
                 model.lockY,
                 model.lockZ,
                 ArtronLogic.read(model),
+                ArtronLogic.capacitors(model),
                 model.doorState != null && model.doorState.isOpen,
                 model.doorsLocked,
                 model.cloaked,
@@ -223,6 +230,7 @@ public record TardisMonitorReadout(
         output.putBoolean("monitorLockY", lockY);
         output.putBoolean("monitorLockZ", lockZ);
         output.putInt("monitorArtron", artron);
+        output.putInt("monitorArtronCapacitors", artronCapacitors);
         output.putBoolean("monitorDoorsOpen", doorsOpen);
         output.putBoolean("monitorDoorsLocked", doorsLocked);
         output.putBoolean("monitorCloaked", cloaked);
@@ -267,6 +275,7 @@ public record TardisMonitorReadout(
                 input.getBooleanOr("monitorLockY", false),
                 input.getBooleanOr("monitorLockZ", false),
                 input.getIntOr("monitorArtron", 0),
+                input.getIntOr("monitorArtronCapacitors", 0),
                 input.getBooleanOr("monitorDoorsOpen", false),
                 input.getBooleanOr("monitorDoorsLocked", false),
                 input.getBooleanOr("monitorCloaked", false),

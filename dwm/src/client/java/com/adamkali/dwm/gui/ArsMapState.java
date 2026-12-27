@@ -9,6 +9,7 @@ import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
 import com.adamkali.dwm.tardis.interior.ars.ArsPieceDefinition;
 import com.adamkali.dwm.tardis.interior.ars.ArsPieceKind;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
+import com.adamkali.dwm.tardis.logic.ArtronLogic;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,6 +30,7 @@ import java.util.function.Function;
 public final class ArsMapState {
     private List<ArsPlacedPiece> layout = List.of();
     private int artron;
+    private int artronCapacity = ArtronLogic.CAPACITY;
     private @Nullable Identifier selectedPiece;
     private int rotation;
     private @Nullable ArsCell selectedCell;
@@ -264,9 +266,15 @@ public final class ArsMapState {
     }
 
     /** Replaces the layout and artron from a server snapshot, keeping palette selection, rotation and the view. */
-    public void update(List<ArsPlacedPiece> layout, int artron, Function<Identifier, ArsPieceDefinition> definitions) {
+    public void update(
+            List<ArsPlacedPiece> layout,
+            int artron,
+            int artronCapacity,
+            Function<Identifier, ArsPieceDefinition> definitions
+    ) {
         this.layout = List.copyOf(layout);
         this.artron = artron;
+        this.artronCapacity = artronCapacity;
         if (selectedPiece != null && definitions.apply(selectedPiece) == null) {
             selectedPiece = null;
         }
@@ -281,6 +289,10 @@ public final class ArsMapState {
 
     public int artron() {
         return artron;
+    }
+
+    public int artronCapacity() {
+        return artronCapacity;
     }
 
     public @Nullable Identifier selectedPiece() {

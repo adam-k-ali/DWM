@@ -4,6 +4,7 @@ import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.block.ConversionChamberBlock;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.wood.RegisteredWoodFamily;
+import com.adamkali.dwm.item.DWMDataComponents;
 import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -11,12 +12,14 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -171,6 +174,10 @@ public class DWMModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_PRIME, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_DISRUPT, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_SHEAR, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.SONIC_SETTING_SURVEY, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.ARTRON_CELL, ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(DWMItems.ARTRON_CAPACITOR, ModelTemplates.FLAT_ITEM);
+        generateSatchel(itemModelGenerator);
         itemModelGenerator.generateFlatItem(DWMItems.BROAKIR_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.FLUTTERWING_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(DWMItems.MEWING_DOG_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
@@ -422,6 +429,17 @@ public class DWMModelProvider extends FabricModelProvider {
                 DWMBlocks.SMOOTH_ORANGE_SANDSTONE,
                 ModelLocationUtils.getModelLocation(DWMBlocks.SMOOTH_ORANGE_SANDSTONE)
         );
+    }
+
+    /** Swaps to the open bag while the satchel's screen is open. */
+    private static void generateSatchel(ItemModelGenerators generator) {
+        generator.itemModelOutput.accept(DWMItems.SATCHEL, ItemModelUtils.conditional(
+                new HasComponent(DWMDataComponents.SATCHEL_OPEN, false),
+                ItemModelUtils.plainModel(
+                        generator.createFlatItemModel(DWMItems.SATCHEL, "_open", ModelTemplates.FLAT_ITEM)),
+                ItemModelUtils.plainModel(
+                        generator.createFlatItemModel(DWMItems.SATCHEL, ModelTemplates.FLAT_ITEM))
+        ));
     }
 
     /** Petrified log/wood pillars + planks stairs/slab/wall (stone-like builder set). */

@@ -1,5 +1,6 @@
 package com.adamkali.dwm.gui;
 
+import com.adamkali.dwm.tardis.logic.ArtronLogic;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
@@ -194,7 +195,7 @@ class ArsMapStateTest {
     void update_keepsTheView() {
         ArsMapState state = new ArsMapState();
         state.panCells(-5, 9, 20);
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ArtronLogic.CAPACITY, DEFS);
         assertEquals(-100, state.scrollX(), 1e-9);
         assertEquals(180, state.scrollY(), 1e-9);
     }
@@ -220,7 +221,7 @@ class ArsMapStateTest {
     @Test
     void click_withPaletteGrowsOnlyWhereTheRulesAllow() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(), 100, DEFS);
+        state.update(List.of(), 100, ArtronLogic.CAPACITY, DEFS);
         state.togglePalette(STRAIGHT);
 
         // Rotation 0 runs north-south and does not meet the east root link.
@@ -242,7 +243,7 @@ class ArsMapStateTest {
     @Test
     void click_reportsMissingArtronUnlessInstabuild() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 10, DEFS);
+        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 10, ArtronLogic.CAPACITY, DEFS);
         state.togglePalette(LIBRARY);
 
         assertEquals(PlaceResult.NOT_ENOUGH_ARTRON, state.click(new ArsCell(5, 5), false, DEFS, false).refusal());
@@ -252,7 +253,7 @@ class ArsMapStateTest {
     @Test
     void click_withoutPaletteSelectsAndClearsPlacedPiece() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ArtronLogic.CAPACITY, DEFS);
 
         assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(6, 4), false, DEFS, false).kind());
         assertEquals(new ArsPlacedPiece(CROSS.toString(), 6, 4, 0), state.selectedPlaced(DEFS).orElseThrow());
@@ -270,7 +271,7 @@ class ArsMapStateTest {
     @Test
     void rightClick_selectsPlacedPieceAndDropsPaletteSelection() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ArtronLogic.CAPACITY, DEFS);
         state.togglePalette(BEDROOM);
 
         assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(5, 4), true, DEFS, false).kind());
@@ -281,7 +282,7 @@ class ArsMapStateTest {
     @Test
     void togglePalette_switchesBetweenPlacingAndJettisoning() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ArtronLogic.CAPACITY, DEFS);
         state.click(new ArsCell(6, 4), false, DEFS, false);
 
         state.togglePalette(BEDROOM);
@@ -295,7 +296,7 @@ class ArsMapStateTest {
     @Test
     void update_keepsPaletteAndRotationButDropsVanishedSelections() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ArtronLogic.CAPACITY, DEFS);
         state.click(new ArsCell(7, 5), false, DEFS, false);
         state.togglePalette(LIBRARY);
         state.rotateClockwise();
@@ -304,19 +305,19 @@ class ArsMapStateTest {
         state.togglePalette(LIBRARY);
         assertEquals(LIBRARY, state.selectedPiece());
 
-        state.update(layout(), 60, DEFS);
+        state.update(layout(), 60, ArtronLogic.CAPACITY, DEFS);
         assertEquals(LIBRARY, state.selectedPiece());
         assertEquals(2, state.rotation());
         assertEquals(60, state.artron());
 
         // Palette entry whose definition disappeared (datapack reload) is dropped.
-        state.update(layout(), 60, id -> LIBRARY.equals(id) ? null : DEFS.apply(id));
+        state.update(layout(), 60, ArtronLogic.CAPACITY, id -> LIBRARY.equals(id) ? null : DEFS.apply(id));
         assertNull(state.selectedPiece());
 
         // A jettison selection survives only while a piece still covers that cell.
         state.click(new ArsCell(7, 5), false, DEFS, false);
         assertEquals(new ArsCell(7, 5), state.selectedCell());
-        state.update(layout().subList(0, 2), 60, DEFS);
+        state.update(layout().subList(0, 2), 60, ArtronLogic.CAPACITY, DEFS);
         assertNull(state.selectedCell());
     }
 
@@ -347,7 +348,7 @@ class ArsMapStateTest {
     @Test
     void ghostAt_needsAPaletteSelectionAndAKnownDefinition() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(), 0, DEFS);
+        state.update(List.of(), 0, ArtronLogic.CAPACITY, DEFS);
         assertTrue(state.ghostAt(new ArsCell(2, 1), DEFS).isEmpty());
         state.togglePalette(STRAIGHT);
         assertTrue(state.ghostAt(null, DEFS).isEmpty());

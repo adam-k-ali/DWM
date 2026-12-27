@@ -85,7 +85,7 @@ final class ConsoleWidgets {
                         EntityModelTextures.get(RadiationReaderModel.LAYER_LOCATION),
                         display -> needle(display.reading(), ExteriorEnvironmentReadout.Reading::radiation)),
                 widget(LookTarget.REFUELER, readerModel, ReaderModel.REFUELER_TEXTURE,
-                        display -> ArtronLogic.needleFrom(display.artron())),
+                        display -> ArtronLogic.needleFrom(display.artron(), display.artronCapacity())),
                 widget(LookTarget.TELEPATHIC_CIRCUIT,
                         new TelepathicCircuitModel(context.bakeLayer(TelepathicCircuitModel.LAYER_LOCATION)),
                         EntityModelTextures.get(TelepathicCircuitModel.LAYER_LOCATION), null),

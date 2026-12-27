@@ -1,5 +1,7 @@
 package com.adamkali.dwm;
 
+import com.adamkali.dwm.gui.SatchelScreen;
+import com.adamkali.dwm.inventory.DWMMenuTypes;
 import com.adamkali.dwm.item.FieldGuideItem;
 import com.adamkali.dwm.item.SonicScrewdriverItem;
 import com.adamkali.dwm.network.ClientPayloadTypeRegistry;
@@ -12,6 +14,7 @@ import com.adamkali.dwm.render.SonicFieldModeHud;
 import com.adamkali.dwm.render.SonicFieldModeHudController;
 import com.adamkali.dwm.render.SonicPingClientFx;
 import com.adamkali.dwm.render.SonicScanHud;
+import com.adamkali.dwm.render.SonicSurveyClientFx;
 import com.adamkali.dwm.render.TardisTransitionFade;
 import com.adamkali.dwm.render.TardisBlockSpecialRenderer;
 import com.adamkali.dwm.render.TardisCompactScannerSpecialRenderer;
@@ -28,6 +31,7 @@ import com.adamkali.dwm.sound.TardisHumController;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.resources.Identifier;
 
@@ -66,8 +70,10 @@ public class DWMClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level != null) {
                 SonicPingClientFx.clientTick(client.level);
+                SonicSurveyClientFx.clientTick(client.level);
             }
         });
+        MenuScreens.register(DWMMenuTypes.SATCHEL, SatchelScreen::new);
         TardisHumController.initialize();
         ConsoleControlHud.initialize();
         ConsoleHitboxDebugRenderer.initialize();

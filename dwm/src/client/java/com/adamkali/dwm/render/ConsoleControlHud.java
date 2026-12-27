@@ -86,8 +86,9 @@ public final class ConsoleControlHud {
             case PRESSURE_READER -> readerLabel(display, ExteriorEnvironmentReadout.Reading::pressure, "dwm.console.pressure");
             case TEMPERATURE_READER -> readerLabel(display, ExteriorEnvironmentReadout.Reading::temperature, "dwm.console.temperature");
             case RADIATION_READER -> readerLabel(display, ExteriorEnvironmentReadout.Reading::radiation, "dwm.console.radiation");
-            case REFUELER -> ArtronLogic.reservesMessage(
-                    display == null ? ArtronLogic.CAPACITY : display.artron());
+            case REFUELER -> display == null
+                    ? ArtronLogic.reservesMessage(ArtronLogic.CAPACITY, ArtronLogic.CAPACITY)
+                    : ArtronLogic.reservesMessage(display.artron(), display.artronCapacity());
             case TELEPATHIC_CIRCUIT -> Component.translatable("dwm.console.telepathic_circuit");
             case CLOAK -> Component.translatable(
                     display != null && display.cloaked()

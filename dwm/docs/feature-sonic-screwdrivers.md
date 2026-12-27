@@ -31,13 +31,15 @@ Pane colours: light blue → Second, clear → Third, gray → Fourth, red → F
 
 Sonics `stacksTo(1)`. Missing `sonic_state` (legacy / `/give` / creative) = all field modes unlocked. Crafted = Open only.
 
+`sonic_setting_survey` has no recipe. It is a [rescue reward](./feature-rescue-rewards.md).
+
 ## Installing a setting
 
 Hold a setting in one hand and a sonic in the other, then use the setting. Consumes on success. Overlay names the mode. Already installed: overlay, do not consume. Seal / Scan / Ping cannot be installed from items.
 
 ## Selecting a mode
 
-Carousel order: **Open → Shatter → Prime → Disrupt → Shear → Seal → Scan → Ping** (all modes visible; locked ones greyed).
+Carousel order: **Open → Shatter → Prime → Disrupt → Shear → Survey → Seal → Scan → Ping** (all modes visible; locked ones greyed).
 
 - **Active-mode indicator:** while a sonic is held, a compact Gallifreyan panel in the top-right shows its currently active mode. It hides while the carousel is open.
 - **HUD carousel:** sneak-use the sonic **in the air**. A row of target icons appears above the hotbar. Scroll or arrow keys move the highlight; release sneak to activate the focused mode. Locked field modes show recipe hints; locked TARDIS modes show **Use on your TARDIS to pair**. Releasing on a locked preview keeps the current mode and shows a not-installed overlay.
@@ -45,7 +47,7 @@ Carousel order: **Open → Shatter → Prime → Disrupt → Shear → Seal → 
 
 Action bar on confirm: `Setting: …`.
 
-Unsneak use-in-air with **Ping** selected locates a cloaked TARDIS. Other selected modes `PASS` with no overlay.
+Unsneak use-in-air with **Ping** selected locates a cloaked TARDIS, and with **Survey** selected sends a survey pulse. Other selected modes `PASS` with no overlay.
 
 ## Field modes
 
@@ -56,8 +58,11 @@ Unsneak use-in-air with **Ping** selected locates a cloaked TARDIS. Other select
 | Prime | Prime TNT |
 | Disrupt | 1 damage to slimes |
 | Shear | Shear sheep when ready |
+| Survey | No target. Outlines every ore and chest within 8 blocks, through walls |
 
-Unknown blocks: whir only, no overlay. Known targets always get a readable overlay on failure:
+**Survey** sends one pulse per use, in the air or at any block or mob the sonic has no action for. Outlines are coloured by ore, last 5 seconds, are visible only to the player who sent the pulse, and disappear early for a block that is mined. The overlay sums up the result, such as `Survey: ores and a chest nearby`. The setting then recharges for 30 seconds (`Survey recharging: Ns`), even if it found nothing. Ores are matched by tag, so ores from other mods in `c:ores` count.
+
+Unknown blocks: whir only, no overlay (except with Survey selected). Known targets always get a readable overlay on failure:
 
 - Wrong setting (installed but not selected): `Wrong setting — Needs …`
 - Not installed: `Setting not installed — Needs … setting`

@@ -11,7 +11,6 @@ import com.adamkali.dwm.tardis.interior.ars.ArsPieceDefinition;
 import com.adamkali.dwm.tardis.interior.ars.ArsRegistries;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
-import com.adamkali.dwm.tardis.logic.ArtronLogic;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -135,7 +134,7 @@ public class ArsScreen extends Screen {
     /** Applies a fresh server snapshot without closing the screen; palette selection and rotation survive. */
     public void update(OpenArsScreen payload) {
         loadDefinitions();
-        state.update(payload.placedPieces(), payload.artron(), lookup);
+        state.update(payload.placedPieces(), payload.artron(), payload.artronCapacity(), lookup);
         updateButtons();
     }
 
@@ -661,8 +660,8 @@ public class ArsScreen extends Screen {
         int y = panelTop + DETAIL_TOP + 4;
         boolean instabuild = instabuild();
         Component artron = instabuild
-                ? Component.translatable("dwm.gui.ars.artron_free", state.artron(), ArtronLogic.CAPACITY)
-                : Component.translatable("dwm.gui.ars.artron", state.artron(), ArtronLogic.CAPACITY);
+                ? Component.translatable("dwm.gui.ars.artron_free", state.artron(), state.artronCapacity())
+                : Component.translatable("dwm.gui.ars.artron", state.artron(), state.artronCapacity());
         graphics.text(font, artron, x, y, WHITE, false);
         y += 12;
 

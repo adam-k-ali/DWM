@@ -18,8 +18,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Function;
 
@@ -53,6 +55,11 @@ public class DWMItems {
     public static final Item SONIC_SETTING_SHEAR = register(
             props -> new SonicSettingItem(SonicFieldMode.SHEAR, props),
             "sonic_setting_shear");
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item SONIC_SETTING_SURVEY = register(
+            props -> new SonicSettingItem(SonicFieldMode.SURVEY, props),
+            new Item.Properties().rarity(Rarity.RARE),
+            "sonic_setting_survey");
     public static final Item TARDIS_KEY = register(
             TardisKeyItem::new,
             new Item.Properties().stacksTo(1),
@@ -62,6 +69,27 @@ public class DWMItems {
             StattenheimRemoteItem::new,
             new Item.Properties().stacksTo(1),
             "stattenheim_remote"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item ARTRON_CELL = register(
+            ArtronCellItem::new,
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON),
+            "artron_cell"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item ARTRON_CAPACITOR = register(
+            ArtronCapacitorItem::new,
+            new Item.Properties().rarity(Rarity.RARE),
+            "artron_capacitor"
+    );
+    /** Rescue reward: deliberately has no recipe. */
+    public static final Item SATCHEL = register(
+            SatchelItem::new,
+            new Item.Properties()
+                    .stacksTo(1)
+                    .rarity(Rarity.RARE)
+                    .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY),
+            "satchel"
     );
     public static final Item LASER_GUN = register(
             LaserGunItem::new,
@@ -293,9 +321,13 @@ public class DWMItems {
             content.accept(SONIC_SETTING_PRIME);
             content.accept(SONIC_SETTING_DISRUPT);
             content.accept(SONIC_SETTING_SHEAR);
+            content.accept(SONIC_SETTING_SURVEY);
             content.accept(TARDIS_KEY);
             content.accept(STATTENHEIM_REMOTE);
             content.accept(RADIATION_METER);
+            content.accept(SATCHEL);
+            content.accept(ARTRON_CELL);
+            content.accept(ARTRON_CAPACITOR);
             content.accept(CIRCUIT_STABILISERS);
             content.accept(CIRCUIT_WAYPOINTS);
             content.accept(CIRCUIT_FAST_RETURN);

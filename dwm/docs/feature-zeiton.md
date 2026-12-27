@@ -17,7 +17,7 @@ Give Gallifrey a common energy gem—and rare Overworld traces—so later TARDIS
 - Ore generation in all Gallifrey biomes replacing `#dwm:gallifrey_ore_replaceables` (Gallifrey stone)
 - Rare Overworld traces replacing `#minecraft:stone_ore_replaceables` (no deepslate variant)
 - Localization, recipes, tags, and loot via datagen
-- **TARDIS fuel:** Zeiton Crystals used on the Panel 5 refueler add 25 artron (tank 0–500). Powder is not fuel — convert 4 powder → 1 crystal first.
+- **TARDIS fuel:** Zeiton Crystals used on the Panel 5 refueler add 25 artron (tank 0–500, or up to 1,000 with [Artron Capacitors](./feature-rescue-rewards.md)). Powder is not fuel — convert 4 powder → 1 crystal first.
 - **Late console circuits:** Zeiton powder (2) or crystals (player locator) are cheaper alternatives to the ferrite+vanilla recipes. Zeiton is not required to leave the Overworld — planet locator is ferrite + ender pearl.
 
 ## How It Works In-Game
@@ -25,7 +25,7 @@ Give Gallifrey a common energy gem—and rare Overworld traces—so later TARDIS
 2. Ore drops Zeiton Crystals (Fortune applies; Silk Touch keeps the ore for smelting/blasting).
 3. Shapeless: 1 crystal → 4 powder; 4 powder → 1 crystal.
 4. Shapeless: 1 iron ingot + 1 redstone → Ferrite Powder.
-5. Use Zeiton Crystals on the TARDIS Panel 5 refueler to add 25 artron (clamp 500). Powder is for late circuit crafts (or convert 4 → 1 crystal for the tank).
+5. Use Zeiton Crystals on the TARDIS Panel 5 refueler to add 25 artron (clamped to the tank size). Powder is for late circuit crafts (or convert 4 → 1 crystal for the tank).
 
 Overworld traces are a lucky find, not a reliable farm. Gallifrey remains the place to stockpile Zeiton.
 

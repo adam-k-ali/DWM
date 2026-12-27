@@ -50,6 +50,7 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(ChalkboardClientGameTest.class, ChalkboardClientGameTest::new),
                 entry(FieldGuideClientGameTest.class, FieldGuideClientGameTest::new),
                 entry(SonicHudClientGameTest.class, SonicHudClientGameTest::new),
+                entry(RescueRewardsClientGameTest.class, RescueRewardsClientGameTest::new),
                 entry(DalekOutpostClientGameTest.class, DalekOutpostClientGameTest::new),
                 entry(DalekTrenchClientGameTest.class, DalekTrenchClientGameTest::new),
                 entry(TardisBotiPortalClientGameTest.class, TardisBotiPortalClientGameTest::new),

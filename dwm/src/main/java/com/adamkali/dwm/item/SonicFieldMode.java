@@ -1,5 +1,6 @@
 package com.adamkali.dwm.item;
 
+import com.adamkali.dwm.block.DWMBlocks;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,6 +15,7 @@ public enum SonicFieldMode implements StringRepresentable {
     PRIME("prime", "Prime"),
     DISRUPT("disrupt", "Disrupt"),
     SHEAR("shear", "Shear"),
+    SURVEY("survey", "Survey"),
     SEAL("seal", "Seal"),
     SCAN("scan", "Scan"),
     PING("ping", "Ping");
@@ -93,6 +95,7 @@ public enum SonicFieldMode implements StringRepresentable {
             case PRIME -> new ItemStack(Items.TNT);
             case DISRUPT -> new ItemStack(Items.SLIME_BALL);
             case SHEAR -> new ItemStack(Items.SHEARS);
+            case SURVEY -> new ItemStack(DWMBlocks.ZEITON_ORE);
             case SEAL -> new ItemStack(DWMItems.TARDIS_KEY);
             case SCAN -> new ItemStack(Items.COMPASS);
             case PING -> new ItemStack(Items.ENDER_EYE);
@@ -106,6 +109,7 @@ public enum SonicFieldMode implements StringRepresentable {
             case PRIME -> "dwm.sonic.recipe_hint.prime";
             case DISRUPT -> "dwm.sonic.recipe_hint.disrupt";
             case SHEAR -> "dwm.sonic.recipe_hint.shear";
+            case SURVEY -> "dwm.sonic.recipe_hint.survey";
             case SEAL, SCAN, PING -> "dwm.sonic.recipe_hint.tardis_pair";
         };
     }

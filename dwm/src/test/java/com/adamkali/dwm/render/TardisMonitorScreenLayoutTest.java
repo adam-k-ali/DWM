@@ -90,9 +90,17 @@ class TardisMonitorScreenLayoutTest {
                 MonitorPage.SYSTEMS, readout(TardisTravelPhase.IDLE, DestinationMode.BIOME, "", reading()));
         TardisMonitorScreenLayout.Line artron = lines.getFirst();
         assertTrue(artron.hasBar());
-        assertEquals(ArtronLogic.needleFrom(250), artron.bar(), 1e-4F);
+        assertEquals(ArtronLogic.needleFrom(250, ArtronLogic.CAPACITY), artron.bar(), 1e-4F);
         assertEquals("dwm.monitor.circuits", key(lines.getLast().text()));
         assertEquals(TardisMonitorScreenLayout.WARN_COLOR, lines.getLast().color());
+    }
+
+    @Test
+    void systems_showsCapacitorsUnderTheArtronBar() {
+        List<TardisMonitorScreenLayout.Line> lines = TardisMonitorScreenLayout.lines(
+                MonitorPage.SYSTEMS, readout(TardisTravelPhase.IDLE, DestinationMode.BIOME, "", reading()));
+        assertEquals("dwm.monitor.capacitors", key(lines.get(1).text()));
+        assertTrue(lines.size() <= TardisMonitorScreenLayout.MAX_LINES);
     }
 
     @Test
@@ -155,7 +163,7 @@ class TardisMonitorScreenLayoutTest {
                 phase, phase == TardisTravelPhase.IN_FLIGHT ? 1.0F : phase.isTraveling() ? 0.5F : 0.0F,
                 mode, "minecraft:overworld", detail,
                 true, false, false, false,
-                250, false, false, false,
+                250, 0, false, false, false,
                 TardisChameleonVariant.TT_CAPSULE, TardisMonitorReadout.CIRCUIT_COUNT - 1,
                 reading);
     }

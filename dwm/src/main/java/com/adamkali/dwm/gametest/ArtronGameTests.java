@@ -100,6 +100,77 @@ public class ArtronGameTests {
         context.succeed();
     }
 
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void cellOnRefueler_addsTwoHundredFiftyForAnyone(GameTestHelper context) {
+        Setup setup = arrangeConsole(context);
+        setup.model().artron = 100;
+        ItemStack cells = new ItemStack(DWMItems.ARTRON_CELL, 3);
+        Player visitor = holding(context, cells);
+
+        refuel(context, setup, visitor);
+        assertTank(setup, 350, 500);
+        refuel(context, setup, visitor);
+        assertTank(setup, 500, 500);
+        refuel(context, setup, visitor);
+        if (cells.getCount() != 1) {
+            throw new AssertionError("A full tank must keep the last cell, remaining " + cells.getCount());
+        }
+        context.succeed();
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void capacitorOnRefueler_ownerFitsTwo(GameTestHelper context) {
+        Setup setup = arrangeConsole(context);
+        ItemStack capacitors = new ItemStack(DWMItems.ARTRON_CAPACITOR, 3);
+        Player owner = holding(context, capacitors);
+        setup.model().setOwner(owner.getUUID());
+
+        refuel(context, setup, owner);
+        assertTank(setup, 500, 750);
+        refuel(context, setup, owner);
+        assertTank(setup, 500, 1000);
+        refuel(context, setup, owner);
+        assertTank(setup, 500, 1000);
+        if (capacitors.getCount() != 1) {
+            throw new AssertionError("The third capacitor must be kept, remaining " + capacitors.getCount());
+        }
+        context.succeed();
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void capacitorOnRefueler_refusesVisitors(GameTestHelper context) {
+        Setup setup = arrangeConsole(context);
+        setup.model().setOwner(UUID.randomUUID());
+        ItemStack capacitor = new ItemStack(DWMItems.ARTRON_CAPACITOR);
+
+        refuel(context, setup, holding(context, capacitor));
+        assertTank(setup, 500, 500);
+        if (capacitor.isEmpty()) {
+            throw new AssertionError("A refused capacitor must be kept");
+        }
+        context.succeed();
+    }
+
+    private static Player holding(GameTestHelper context, ItemStack stack) {
+        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return player;
+    }
+
+    private static void refuel(GameTestHelper context, Setup setup, Player player) {
+        FirstDoctorConsoleBlock.activateControl(
+                LookTarget.REFUELER, context.getLevel(), setup.consoleAbs(), player);
+    }
+
+    private static void assertTank(Setup setup, int artron, int capacity) {
+        int actual = ArtronLogic.read(setup.model());
+        int actualCapacity = ArtronLogic.capacity(setup.model());
+        if (actual != artron || actualCapacity != capacity) {
+            throw new AssertionError("Expected tank " + artron + "/" + capacity
+                    + ", got " + actual + "/" + actualCapacity);
+        }
+    }
+
     private static Setup arrangeConsole(GameTestHelper context) {
         TardisDataLoader.tardisSaveDirectory = context.getLevel().getServer()
                 .getWorldPath(LevelResource.ROOT)

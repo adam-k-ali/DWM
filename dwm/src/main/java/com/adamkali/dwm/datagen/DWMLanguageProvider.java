@@ -105,7 +105,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
                 "Sneak-use the sonic in the air to open the field-mode carousel. Scroll or press the arrow keys to move the highlight, then release sneak to select. While you hold a sonic, a compact indicator in the corner shows the active setting.");
         t.add("dwm.guide.page.field_settings.title", "Field Settings");
         t.add("dwm.guide.page.field_settings.body",
-                "Shatter, Prime, Disrupt, and Shear are craftable setting items. Hold a setting in one hand and a sonic in the other, then use the setting to install it. Open is unlocked when you craft the sonic.");
+                "Shatter, Prime, Disrupt, and Shear are craftable setting items. Hold a setting in one hand and a sonic in the other, then use the setting to install it. Open is unlocked when you craft the sonic. Survey, which outlines ores and chests through walls, cannot be crafted.");
         t.add("dwm.guide.page.tardis_settings.title", "TARDIS Settings");
         t.add("dwm.guide.page.tardis_settings.body",
                 "Use your sonic on your TARDIS exterior, interior doors, or console to pair it. Pairing unlocks Seal, Scan, and Ping — there are no extra setting crafts. Seal locks or unlocks your own closed doors from the field (companions still need a bound key). Scan is a pocket readout of the linked exterior and ship status. Ping locates your cloaked shell within 32 blocks; the Stattenheim remote relocates it.");
@@ -166,11 +166,13 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.SONIC_SETTING_PRIME, "Prime Setting");
         addItem(t, DWMItems.SONIC_SETTING_DISRUPT, "Disrupt Setting");
         addItem(t, DWMItems.SONIC_SETTING_SHEAR, "Shear Setting");
+        addItem(t, DWMItems.SONIC_SETTING_SURVEY, "Survey Setting");
         t.add("dwm.sonic.mode.open", "Open");
         t.add("dwm.sonic.mode.shatter", "Shatter");
         t.add("dwm.sonic.mode.prime", "Prime");
         t.add("dwm.sonic.mode.disrupt", "Disrupt");
         t.add("dwm.sonic.mode.shear", "Shear");
+        t.add("dwm.sonic.mode.survey", "Survey");
         t.add("dwm.sonic.mode.seal", "Seal");
         t.add("dwm.sonic.mode.scan", "Scan");
         t.add("dwm.sonic.mode.ping", "Ping");
@@ -190,6 +192,20 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.sonic.recipe_hint.prime", "Craft redstone + gunpowder, use on the sonic");
         t.add("dwm.sonic.recipe_hint.disrupt", "Craft redstone + slimeball, use on the sonic");
         t.add("dwm.sonic.recipe_hint.shear", "Craft redstone + iron nugget, use on the sonic");
+        t.add("dwm.sonic.recipe_hint.survey", "Answer a call from a quiet outpost");
+        t.add("dwm.sonic.survey.nothing", "Survey: nothing nearby");
+        t.add("dwm.sonic.survey.ores", "Survey: ores nearby");
+        t.add("dwm.sonic.survey.chest", "Survey: a chest nearby");
+        t.add("dwm.sonic.survey.chests", "Survey: chests nearby");
+        t.add("dwm.sonic.survey.ores_and_chest", "Survey: ores and a chest nearby");
+        t.add("dwm.sonic.survey.ores_and_chests", "Survey: ores and chests nearby");
+        t.add("dwm.sonic.survey.recharging", "Survey recharging: %ss");
+        t.add("dwm.sonic_setting_survey.tooltip.effect", "Outlines ores and chests");
+        t.add("dwm.sonic_setting_survey.tooltip.use", "Hold with a sonic to fit");
+        t.add("dwm.artron_cell.tooltip.amount", "Restores %s artron");
+        t.add("dwm.artron_cell.tooltip.use", "Use on the TARDIS refueler");
+        t.add("dwm.artron_capacitor.tooltip.amount", "+%s artron capacity");
+        t.add("dwm.artron_capacitor.tooltip.fitted", "Fitted: %s of %s");
         t.add("dwm.sonic.recipe_hint.tardis_pair", "Use on your TARDIS to pair");
         t.add("dwm.sonic.tardis_not_recognised", "This TARDIS does not recognise you");
         t.add("dwm.sonic.tardis_paired", "Screwdriver paired with this TARDIS");
@@ -224,6 +240,9 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.key.tooltip.bound", "Bound to a TARDIS");
         t.add("dwm.tardis.claimed", "This TARDIS is yours");
         addItem(t, DWMItems.STATTENHEIM_REMOTE, "Stattenheim Remote");
+        addItem(t, DWMItems.SATCHEL, "Satchel");
+        addItem(t, DWMItems.ARTRON_CELL, "Artron Cell");
+        addItem(t, DWMItems.ARTRON_CAPACITOR, "Artron Capacitor");
         addItem(t, DWMItems.LASER_GUN, "Dalek Laser Gun");
         t.add("item.dwm.laser_gun.tooltip", "Fires a Dalek laser bolt");
         addItem(t, DWMItems.FIELD_GUIDE, "Field Guide");
@@ -444,6 +463,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.monitor.locks", "Locks: %s");
         t.add("dwm.monitor.locks_none", "None");
         t.add("dwm.monitor.artron", "Artron %s%%");
+        t.add("dwm.monitor.capacitors", "Capacitors: %s of %s");
         t.add("dwm.monitor.doors.open", "Doors: Open");
         t.add("dwm.monitor.doors.closed", "Doors: Closed");
         t.add("dwm.monitor.doors.locked", "Doors: Locked");
@@ -774,6 +794,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.console.artron", "Artron reserves: %s%%");
         t.add("dwm.console.artron_empty", "Artron reserves: empty");
         t.add("dwm.console.artron_full", "Artron reserves already full");
+        t.add("dwm.console.capacitor_fitted", "Artron capacity raised to %s");
+        t.add("dwm.console.capacitor_limit", "This TARDIS already has %s capacitors");
         t.add("dwm.console.artron_use_crystals", "Use Zeiton Crystals to refuel");
         t.add("dwm.console.not_enough_artron", "Not enough artron");
         t.add("dwm.console.refueler", "Refueler");

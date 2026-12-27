@@ -230,7 +230,8 @@ public class Series7ConsoleBlockEntityRenderer
                 state.animator.value("lit", state.display.doorsLocked() ? 1.0F : 0.0F, state.timeTicks,
                         Series7ControlAnimator.Curve.EASE_IN_OUT_CUBIC)));
         control(context, list, "gauge", LookTarget.REFUELER, (state, anim) -> anim.setNeedle(
-                state.animator.value("gauge", ArtronLogic.needleFrom(state.display.artron()), state.timeTicks,
+                state.animator.value("gauge", ArtronLogic.needleFrom(
+                                state.display.artron(), state.display.artronCapacity()), state.timeTicks,
                         Series7ControlAnimator.Curve.DAMPED_SPRING)));
         control(context, list, "redlever", LookTarget.ARS, STATIC);
         control(context, list, "dial", LookTarget.CHAMELEON_CIRCUIT, (state, anim) -> anim.setChannel(
