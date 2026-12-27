@@ -35,25 +35,43 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class TardisLogic {
+    /** Toggles the left leaf: opens it from closed, or closes every open leaf. */
     public static InteractionResult toggleDoor(UUID tardisId) {
+        return toggleDoor(tardisId, DoorLeafLogic.Aim.LEFT);
+    }
+
+    /** Toggles the leaves for a player looking at {@code aim}; see {@link DoorLeafLogic}. */
+    public static InteractionResult toggleDoor(UUID tardisId, DoorLeafLogic.Aim aim) {
         TardisDataModel tardis = TardisDataLoader.get(tardisId);
         if (tardis == null) {
             return InteractionResult.FAIL;
         }
 
-        float doorSwing = tardis.doorState.doorSwing;
-        if (doorSwing > 0.0f && doorSwing < 1.0f) {
+        TardisDoorState doors = tardis.doorState;
+        DoorLeafLogic.Leaves current = new DoorLeafLogic.Leaves(doors.isOpen, doors.rightOpen);
+        DoorLeafLogic.Leaves next = DoorLeafLogic.next(current, aim);
+        if ((next.left() != current.left() && isMidSwing(doors.doorSwing))
+                || (next.right() != current.right() && isMidSwing(doors.rightDoorSwing))) {
             return InteractionResult.PASS;
         }
 
-        if (DoorLockLogic.blocksOpen(tardis, tardis.doorState.isOpen)) {
+        if (DoorLockLogic.isLocked(tardis) && DoorLeafLogic.opensAny(current, next)) {
             return InteractionResult.FAIL;
         }
 
-        tardis.doorState.isOpen = !tardis.doorState.isOpen;
+        doors.isOpen = next.left();
+        doors.rightOpen = next.right();
         tardis.setChanged();
         PortalStreamSyncService.setMetaChanged(tardisId);
         return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isMidSwing(float swing) {
+        return swing > 0.0f && swing < 1.0f;
+    }
+
+    private static float stepSwing(float swing, boolean open) {
+        return open ? Math.min(swing + 0.05f, 1f) : Math.max(swing - 0.05f, 0f);
     }
 
     public static TardisDoorState getDoorState(UUID tardisId) {
@@ -86,13 +104,9 @@ public class TardisLogic {
             }
             tardis.lastDoorSwingServerTick = tick;
         }
-        float doorSwing = tardis.doorState.doorSwing;
-        if (tardis.doorState.isOpen) {
-            doorSwing = Math.min(doorSwing + 0.05f, 1f);
-        } else {
-            doorSwing = Math.max(doorSwing - 0.05f, 0f);
-        }
-        tardis.doorState.doorSwing = doorSwing;
+        TardisDoorState doors = tardis.doorState;
+        doors.doorSwing = stepSwing(doors.doorSwing, doors.isOpen);
+        doors.rightDoorSwing = stepSwing(doors.rightDoorSwing, doors.rightOpen);
         tardis.setChanged();
     }
 
@@ -111,6 +125,8 @@ public class TardisLogic {
         }
         tardis.doorState.isOpen = false;
         tardis.doorState.doorSwing = 0.0f;
+        tardis.doorState.rightOpen = false;
+        tardis.doorState.rightDoorSwing = 0.0f;
         tardis.setChanged();
         PortalStreamSyncService.setMetaChanged(tardisId);
         if (server != null) {

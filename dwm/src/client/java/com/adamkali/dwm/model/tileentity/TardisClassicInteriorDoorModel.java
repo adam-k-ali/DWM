@@ -23,6 +23,7 @@ public class TardisClassicInteriorDoorModel extends JsonEntityModel<TardisRender
 
     private static final AnimationVariables<TardisRenderState> VARIABLES = AnimationVariables.<TardisRenderState>builder()
             .add("door_progress", TardisRenderState::getDoorSwingProgress)
+            .add("right_door_progress", TardisRenderState::getRightDoorSwingProgress)
             .build();
 
     /** Door swing comes from the JSON {@code animation} ({@code door_progress}, 0-1). */

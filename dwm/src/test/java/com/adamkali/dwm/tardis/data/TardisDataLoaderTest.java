@@ -112,13 +112,15 @@ public class TardisDataLoaderTest {
         TardisDataLoader.tardisSaveDirectory = null;
         UUID uuid = UUID.randomUUID();
 
-        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.5f, true);
+        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.FIRST_DOCTOR_BOX, 0.5f, true, 0.25f, true);
 
         TardisDataModel model = TardisDataLoader.get(uuid);
         assertNotNull(model);
         assertEquals(TardisChameleonVariant.FIRST_DOCTOR_BOX, model.variant);
         assertTrue(model.doorState.isOpen);
         assertEquals(0.5f, model.doorState.doorSwing, 0.001f);
+        assertTrue(model.doorState.rightOpen);
+        assertEquals(0.25f, model.doorState.rightDoorSwing, 0.001f);
         assertFalse(model.needsSaving(), "Client shell seed must not mark dirty for persistence");
     }
 
@@ -126,16 +128,27 @@ public class TardisDataLoaderTest {
     void applyClientShell_NoOpsWhenSaveDirectorySet() {
         UUID uuid = UUID.randomUUID();
 
-        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.FIRST_DOCTOR_BOX, 1.0f, true);
+        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.FIRST_DOCTOR_BOX, 1.0f, true, 0.0f, false);
 
         assertNull(TardisDataLoader.get(uuid), "Integrated/server cache must not be overwritten by client meta");
+    }
+
+    @Test
+    void doorStateSavedBeforeTheRightLeaf_loadsWithItShut() {
+        var doors = new com.google.gson.Gson().fromJson(
+                "{\"isOpen\":true,\"doorSwing\":1.0}",
+                com.adamkali.dwm.tardis.data.model.TardisDoorState.class);
+
+        assertTrue(doors.isOpen);
+        assertFalse(doors.rightOpen);
+        assertEquals(0.0f, doors.rightDoorSwing, 0.0f);
     }
 
     @Test
     void clearCache_RemovesCachedModels() {
         TardisDataLoader.tardisSaveDirectory = null;
         UUID uuid = UUID.randomUUID();
-        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.TT_CAPSULE, 0.0f, false);
+        TardisDataLoader.applyClientShell(uuid, TardisChameleonVariant.TT_CAPSULE, 0.0f, false, 0.0f, false);
 
         TardisDataLoader.clearCache();
 

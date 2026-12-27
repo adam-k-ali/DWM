@@ -36,10 +36,7 @@ class SyncPortalMetaS2CPayloadTest {
                 0x112233,
                 0x445566
         );
-        PortalShellState shell = new PortalShellState(
-                TardisChameleonVariant.FOURTH_DOCTOR_BOX,
-                0.8f,
-                true,
+        PortalShellState shell = new PortalShellState(TardisChameleonVariant.FOURTH_DOCTOR_BOX, 0.8f, true, 0.25f, true,
                 12
         );
 
@@ -82,7 +79,7 @@ class SyncPortalMetaS2CPayloadTest {
                 0xFFD88C,
                 CardinalLighting.Type.NETHER
         );
-        PortalShellState shell = new PortalShellState(TardisChameleonVariant.FOURTH_DOCTOR_BOX, 0.5f, true, 4);
+        PortalShellState shell = new PortalShellState(TardisChameleonVariant.FOURTH_DOCTOR_BOX, 0.5f, true, 0.25f, true, 4);
         SyncPortalMetaS2CPayload sent = SyncPortalMetaS2CPayload.of(PortalStreamKind.BOTI, id, 3, shell, atmosphere);
 
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
@@ -92,6 +89,8 @@ class SyncPortalMetaS2CPayloadTest {
         assertEquals(0, buf.readableBytes());
         assertEquals(SyncPortalMetaS2CPayload.FORMAT_VERSION, received.formatVersion());
         assertEquals(atmosphere, received.atmosphere());
+        assertEquals(shell.rightDoorSwing(), received.rightDoorSwing(), 1e-6f);
+        assertEquals(shell.rightOpen(), received.rightOpen());
         assertEquals(CardinalLighting.Type.NETHER, received.atmosphere().cardinalLighting());
         assertEquals(0.35f, received.atmosphere().skyLightFactor(), 1e-6f);
         assertEquals(0x302821, received.atmosphere().ambientLightColor());
@@ -100,7 +99,7 @@ class SyncPortalMetaS2CPayloadTest {
     @Test
     void codec_roundTripsInVortex() {
         for (boolean inVortex : new boolean[]{true, false}) {
-            PortalShellState shell = new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 4, inVortex);
+            PortalShellState shell = new PortalShellState(TardisChameleonVariant.TT_CAPSULE, 1.0f, true, 0.0f, false, 4, inVortex);
             SyncPortalMetaS2CPayload sent = SyncPortalMetaS2CPayload.of(
                     PortalStreamKind.SOTO, UUID.randomUUID(), 3, shell, PortalAtmosphere.DEFAULT);
 

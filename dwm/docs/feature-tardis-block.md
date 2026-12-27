@@ -17,7 +17,9 @@ Make the TARDIS a tangible world object that is expressive, interactive, and per
 ## Implemented Now
 - Placeable `tardis_block` with block entity backing data; available in the Functional Blocks creative tab.
 - Persistent per-instance identity data (including UUID and variant metadata).
-- Interactive door state: exterior and interior share {@code TardisDataModel.doorState}; clicking either side opens/closes both.
+- Interactive door state: exterior and interior share `TardisDataModel.doorState`, so a leaf opened on one side is open on the other.
+- Police box exteriors and the interior doors have two leaves, and a click moves the one the player is looking at. The left leaf (the same physical leaf inside and out; seen from outside it is on the viewer's right) opens first. Looking at the right leaf, or at the seam between them, opens both from closed. With both open, the left leaf or the seam closes both and the right leaf closes on its own. The TT Capsule has a single door outside, which opens or shuts both leaves inside.
+- Walking through needs only the left leaf open. Inside, a shut right leaf still blocks its half of the doorway.
 - Custom client rendering for TARDIS model presentation.
 - Exterior BOTI (bigger on the inside): deferred portal FBO composites a hitch-fixed console-room look-in through the chameleon door aperture when `doorSwing >= 0.15`.
 - Interior SOTO (smaller on the outside): deferred portal FBO composites a hitch-fixed exterior look-out through the classic interior door aperture when interior `doorSwing >= 0.15`.

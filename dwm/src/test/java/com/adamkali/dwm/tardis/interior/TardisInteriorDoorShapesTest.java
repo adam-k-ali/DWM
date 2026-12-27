@@ -80,4 +80,21 @@ class TardisInteriorDoorShapesTest {
         assertEquals(new BlockPos(6, 2, 0), TardisInteriorDoorBlock.cellPos(
                 origin, Direction.SOUTH, DoubleBlockHalf.UPPER, 2));
     }
+
+    @Test
+    void rightHalf_splitsTheMiddleCellOfTheBank() {
+        for (net.minecraft.core.Direction facing : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var along = facing.getCounterClockWise().getUnitVec3();
+            org.junit.jupiter.api.Assertions.assertTrue(TardisInteriorDoorShapes.rightHalf(facing, 0).isEmpty());
+            var middle = TardisInteriorDoorShapes.rightHalf(facing, 1).bounds().getCenter();
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    0.25, middle.subtract(0.5, 0.5, 0.5).dot(along), 1.0e-6, facing.toString());
+            var origin = net.minecraft.core.BlockPos.ZERO;
+            var centre = net.minecraft.world.phys.Vec3.atCenterOf(origin).add(along);
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    TardisInteriorDoorShapes.isOnLeftHalf(centre.add(along.scale(-0.5)), origin, facing));
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    TardisInteriorDoorShapes.isOnLeftHalf(centre.add(along.scale(0.5)), origin, facing));
+        }
+    }
 }
