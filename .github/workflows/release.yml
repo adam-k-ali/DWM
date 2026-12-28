@@ -2,17 +2,61 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
-  # Also allow explicit dispatch (e.g. after Create Release Tag pushes with GITHUB_TOKEN,
-  # which does not re-trigger workflows on tag push).
+    branches:
+      - main
+  # Manual retry when a release failed before its GitHub Release was created. Run it on main.
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  plan:
+    name: Check for a new version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      mod_version: ${{ steps.plan.outputs.mod_version }}
+      should_release: ${{ steps.plan.outputs.should_release }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compare version with existing tags
+        id: plan
+        run: |
+          set -euo pipefail
+          prop() { awk -F= -v key="$1" '$1 == key { print $2; exit }' dwm/gradle.properties | tr -d '[:space:]'; }
+          MINECRAFT_VERSION=$(prop minecraft_version)
+          MOD_VERSION=$(prop mod_version)
+          if [ -z "$MINECRAFT_VERSION" ] || [ -z "$MOD_VERSION" ]; then
+            echo "minecraft_version or mod_version missing from dwm/gradle.properties" >&2
+            exit 1
+          fi
+          TAG="v${MINECRAFT_VERSION}-${MOD_VERSION}"
+          EXISTING=$(git ls-remote --tags origin "refs/tags/${TAG}")
+          if [ -z "$EXISTING" ]; then
+            SHOULD_RELEASE=true
+            echo "Tag ${TAG} does not exist yet; releasing."
+          else
+            SHOULD_RELEASE=false
+            echo "Tag ${TAG} already exists; nothing to release."
+          fi
+          {
+            echo "tag=${TAG}"
+            echo "mod_version=${MOD_VERSION}"
+            echo "should_release=${SHOULD_RELEASE}"
+          } >> "$GITHUB_OUTPUT"
+
   release:
+    needs: plan
+    if: needs.plan.outputs.should_release == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -29,15 +73,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Resolve mod version
-        id: version
-        working-directory: dwm
-        run: |
-          chmod +x ./gradlew
-          MOD_VERSION=$(./gradlew properties -q | awk '/^mod_version:/ { print $2; exit }')
-          echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-
       - name: Build
         working-directory: dwm
         run: |
@@ -50,8 +85,8 @@ jobs:
       - name: Generate release notes
         id: notes
         env:
-          TAG: ${{ github.ref_name }}
-          MOD_VERSION: ${{ steps.version.outputs.mod_version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          MOD_VERSION: ${{ needs.plan.outputs.mod_version }}
         run: |
           python3 <<'PY'
           import json
@@ -154,12 +189,13 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
+          name: ${{ needs.plan.outputs.tag }}
+          tag_name: ${{ needs.plan.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           body_path: release-notes.md
           files: |
-            dwm/build/libs/dwm-${{ steps.version.outputs.mod_version }}.jar
-            dwm/build/libs/dwm-${{ steps.version.outputs.mod_version }}-sources.jar
+            dwm/build/libs/dwm-${{ needs.plan.outputs.mod_version }}.jar
+            dwm/build/libs/dwm-${{ needs.plan.outputs.mod_version }}-sources.jar
           fail_on_unmatched_files: true
           draft: false
           prerelease: false
@@ -168,7 +204,7 @@ jobs:
         id: modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MOD_VERSION: ${{ steps.version.outputs.mod_version }}
+          MOD_VERSION: ${{ needs.plan.outputs.mod_version }}
         run: |
           set -euo pipefail
           if [ -z "${MODRINTH_TOKEN:-}" ]; then
@@ -198,7 +234,7 @@ jobs:
         id: curseforge
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          MOD_VERSION: ${{ steps.version.outputs.mod_version }}
+          MOD_VERSION: ${{ needs.plan.outputs.mod_version }}
         run: |
           set -euo pipefail
           if [ -z "${CURSEFORGE_TOKEN:-}" ]; then
