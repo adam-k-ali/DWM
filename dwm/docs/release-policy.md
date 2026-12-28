@@ -74,7 +74,16 @@ Ship a patch immediately for:
 ### Between releases
 
 - Keep `mod_version` and `version.json` promos on the **last published** release until you intentionally cut the next one.
-- Do not bump promos on routine `main` merges; the release workflow publishes a GitHub Release only on version tags.
+- Do not bump promos on routine `develop` merges; a release is published only when `main` receives a version that has no tag yet.
+
+## Branches
+
+| Branch | Holds | Receives |
+| --- | --- | --- |
+| `develop` | Work for the next release | Feature, fix and release-prep pull requests |
+| `main` | The released version | A `develop` → `main` release pull request, or a hotfix |
+
+Merge into `main` with a **merge commit**, never squash or rebase. For a hotfix, branch from `main`, bump the patch version, merge into `main`, then merge `main` back into `develop` through a temporary branch (the repo auto-deletes merged head branches, so never open a pull request with `main` as its head).
 
 ## Source of truth
 
@@ -84,15 +93,17 @@ Ship a patch immediately for:
 
 ## Distribution checklist
 
-1. On `main`, bump `mod_version` in `gradle.properties` (and `minecraft_version` if needed).
+1. On a branch from `develop`, bump `mod_version` in `gradle.properties` (and `minecraft_version` if needed).
 2. Run `./dwm/gradlew syncVersionJson`, then fill `summary` and `added` / `changed` / `removed` for the new version in `version.json`.
-3. Confirm `./dwm/gradlew build` is green.
-4. Commit, merge to `main`, then create and push tag `v{minecraft_version}-{mod_version}` (manually, or via the **Create Release Tag** workflow, which tags `promos.latest` from `version.json` on `main` if that tag is missing).
+3. Confirm `./dwm/gradlew build` is green, then merge into `develop`.
+4. Open a pull request from `develop` into `main` and merge it with a **merge commit**. The push to `main` starts the release, which creates tag `v{minecraft_version}-{mod_version}`.
 5. Confirm the **Release** GitHub Actions workflow succeeds:
    - GitHub Release with remapped JAR (+ sources JAR) and notes from `version.json` (`summary` + detailed lists)
    - Modrinth version upload (Fabric + Minecraft from the tag; Fabric API dependency)
    - CurseForge file upload (project `355957`; Fabric + Client/Server + Minecraft from the tag; Fabric API required dependency)
    - Discord `#releases` embed (summary + Modrinth and CurseForge links)
+
+If the release fails part-way, use **Re-run failed jobs** on that run. Once the GitHub Release exists, a new run skips that version. A re-run repeats every publish step, so check which uploads already succeeded first.
 
 ### Required GitHub Actions secrets
 
@@ -106,9 +117,8 @@ Ship a patch immediately for:
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | `pull_request`, push to `main` | `./dwm/gradlew build` (compile + unit tests + version sync check) |
-| [`.github/workflows/create-release-tag.yml`](../../.github/workflows/create-release-tag.yml) | `workflow_dispatch` | Create and push `v*` tag from `version.json` `promos.latest` if missing; then dispatch Release |
-| [`.github/workflows/release.yml`](../../.github/workflows/release.yml) | push of tags `v*`, or `workflow_dispatch` | Build; publish GitHub Release, Modrinth version, CurseForge file, and Discord announcement from `version.json` |
-| [`.github/workflows/sync-modrinth-project.yml`](../../.github/workflows/sync-modrinth-project.yml) | `workflow_dispatch` | PATCH Modrinth project listing from [`metadata/`](../metadata/) (Modrinth only; CurseForge listing stays manual) |
+| [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | `pull_request`, push to `main` or `develop` | `./dwm/gradlew build` (compile + unit tests + version sync check) |
+| [`.github/workflows/release.yml`](../../.github/workflows/release.yml) | push to `main`, or `workflow_dispatch` on `main` | If the version has no tag: build; publish GitHub Release (creating the tag), Modrinth version, CurseForge file, and Discord announcement from `version.json` |
+| [`.github/workflows/sync-modrinth-project.yml`](../../.github/workflows/sync-modrinth-project.yml) | `workflow_dispatch` | PATCH Modrinth project listing from [`metadata/`](../metadata/) on `main` (Modrinth only; CurseForge listing stays manual) |
 
-CircleCI is retired; do not add draft GitHub releases on every `main` merge.
+CircleCI is retired; do not add draft GitHub releases on every merge.

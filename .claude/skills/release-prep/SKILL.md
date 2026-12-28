@@ -5,7 +5,7 @@ description: >-
   prepare a release, bump mod_version, write release notes, or update
   version.json / Modrinth metadata: bumps gradle.properties, syncs promos via
   Gradle, fills the changelog entry from shipped changes, verifies, and opens a
-  PR. Never tags, pushes tags, or triggers release workflows.
+  PR into develop. Never tags, merges into main, or triggers release workflows.
 ---
 
 # Release Prep (DWM)
@@ -22,14 +22,14 @@ Prepare the metadata PR for a release, following [dwm/docs/release-policy.md](..
 | `dwm/version.json` | new `{minecraft_version}` → `{mod_version}` entry + promos |
 | `dwm/metadata/modrinth.json`, `dwm/metadata/modrinth-body.md` | only if headline features changed |
 
-**Out of scope:** creating/pushing the `v{mc}-{mod}` tag, dispatching **Create Release Tag** / **Release** / **Sync Modrinth Project** workflows. Do those only on explicit instruction.
+**Out of scope:** creating/pushing the `v{mc}-{mod}` tag, merging into `main` (that publishes the release), dispatching **Release** / **Sync Modrinth Project** workflows. Do those only on explicit instruction.
 
 ## Workflow
 
 1. **Establish the release**
    - Read `minecraft_version` and `mod_version` from `dwm/gradle.properties`; list the last tag with `git tag --sort=-v:refname | head -3` (format `v{mc}-{mod}`).
    - Confirm the target version with the user if not given. Suggest the SemVer bump from the policy: patch = fixes/polish, minor = new player-facing features or content (default), major = breaking world/save/API.
-   - Require a clean working tree. Branch from up-to-date `main` as `chore/version-{mod}-release-notes`.
+   - Require a clean working tree. Branch from up-to-date `develop` as `chore/version-{mod}-release-notes`.
 
 2. **Check the release is warranted** against the policy's "enough" list. Docs/CI/refactor/tooling-only or config-gated-off work is not enough; hotfix exceptions (crash on load, data loss, soft-lock, severe desync) release anytime. Flag it to the user if the bar is not met.
 
@@ -56,8 +56,8 @@ Prepare the metadata PR for a release, following [dwm/docs/release-policy.md](..
 
 9. **Hand off**
    - Commit atomically: `chore(dwm): cut v{mc}-{mod} release notes` (Conventional Commits; include attribution lines from the session).
-   - Open the PR with the three sections from `.github/pull_request_template.md`; label per AGENTS.md (`enhancement` for a feature release, `bug` for a hotfix).
-   - Tell the user the remaining human steps: merge to `main` → create tag `v{mc}-{mod}` (manually or via **Create Release Tag**) → confirm the **Release** workflow publishes GitHub, Modrinth, CurseForge, Discord.
+   - Open the PR into `develop` with the three sections from `.github/pull_request_template.md`; label per AGENTS.md (`enhancement` for a feature release, `bug` for a hotfix).
+   - Tell the user the remaining human steps: merge into `develop` → open a `develop` → `main` PR and merge it with a merge commit (this publishes and creates tag `v{mc}-{mod}`) → confirm the **Release** workflow publishes GitHub, Modrinth, CurseForge, Discord.
 
 ## Guardrails
 

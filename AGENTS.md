@@ -128,7 +128,7 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
 
 ## Releases / CI
 - CI runs on GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); CircleCI is retired.
-- DWM releases are intentional git tags `v{minecraft}-{mod}` — see [dwm/docs/release-policy.md](dwm/docs/release-policy.md).
+- A push to `main` whose `v{minecraft}-{mod}` tag does not exist yet publishes that release and creates the tag — see [dwm/docs/release-policy.md](dwm/docs/release-policy.md). Do not push release tags by hand.
 - Do not bump `mod_version` or `version.json` promos except when cutting a release; use `./dwm/gradlew syncVersionJson` at cut time.
 - The release workflow publishes the GitHub Release, Modrinth version, CurseForge file, and Discord `#releases` announcement from `dwm/version.json` (`summary` + changelog lists). Requires `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, and `DISCORD_WEBHOOK_URL` secrets.
 - Modrinth project listing fields live in `dwm/metadata/`; sync with the manual **Sync Modrinth Project** workflow.
@@ -148,6 +148,13 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
 - Handoff notes include what changed, what was validated, and any follow-up automation tasks.
 
 ## Git Conventions
+
+### Branches
+
+- `develop` is the integration branch. Branch from it and open pull requests into it.
+- `main` holds the released version. Only two kinds of pull request target it: a release (`develop` → `main`) and a hotfix.
+- Merge a pull request into `main` with a **merge commit**, never squash or rebase, so `main` and `develop` keep a shared history.
+- Hotfix: branch from `main`, bump the patch version, open the pull request into `main`, then merge `main` back into `develop` through a temporary branch (the repo auto-deletes merged head branches, so never open a pull request with `main` as its head).
 
 ### Commits
 
