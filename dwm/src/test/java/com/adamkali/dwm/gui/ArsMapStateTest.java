@@ -116,6 +116,35 @@ class ArsMapStateTest {
     }
 
     @Test
+    void choosingRoom_picksAnotherRoomAndChecksTheLayoutAgainstIt() {
+        ArsMapState state = new ArsMapState();
+        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
+        state.togglePalette(CROSS);
+        state.toggleChoosingRoom();
+        assertTrue(state.choosingRoom());
+        assertNull(state.selectedPiece());
+
+        state.toggleRoom(ConsoleRoomType.FIRST_DOCTOR);
+        assertNull(state.selectedRoom(), "the current room cannot be picked");
+        assertNull(state.roomChangeCheck(DEFS));
+        state.toggleRoom(ConsoleRoomType.TOYOTA);
+        assertEquals(ArsLayoutLogic.RoomChangeResult.PIECE_IN_THE_WAY, state.roomChangeCheck(DEFS));
+
+        // Clicking the piece in the way selects it for jettisoning, back among the pieces.
+        assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(5, 4), false, DEFS, false).kind());
+        assertFalse(state.choosingRoom());
+        assertNull(state.selectedRoom());
+
+        state.toggleChoosingRoom();
+        state.toggleRoom(ConsoleRoomType.TOYOTA);
+        state.update(List.of(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
+        assertEquals(ArsLayoutLogic.RoomChangeResult.OK, state.roomChangeCheck(DEFS));
+        state.update(List.of(), 100, ConsoleRoomType.TOYOTA, DEFS);
+        assertNull(state.selectedRoom(), "the pick is done once the TARDIS has the room");
+        assertTrue(state.choosingRoom());
+    }
+
+    @Test
     void toyotaRoom_linksAndJettisonChecksUseItsDoorways() {
         ArsMapState state = new ArsMapState();
         List<ArsPlacedPiece> layout = List.of(

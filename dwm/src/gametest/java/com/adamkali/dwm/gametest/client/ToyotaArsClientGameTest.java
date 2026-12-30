@@ -6,7 +6,6 @@ import com.adamkali.dwm.gui.ArsScreen;
 import com.adamkali.dwm.network.ArsGrowC2SPayload;
 import com.adamkali.dwm.network.ServerPayloadTypeRegistry;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
-import com.adamkali.dwm.tardis.interior.ConsoleRoomChangeService;
 import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
@@ -18,14 +17,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The ARS screen in a TARDIS changed to the Toyota room while the screen is open: the map switches to the new room, and
- * a piece clicked onto its east doorway grows there. Screenshots: {@code toyota_ars_map}, {@code toyota_ars_ghost},
+ * The owner changes to the Toyota room on the ARS screen: blocked by a corridor, then confirmed once that is jettisoned.
+ * The open screen's map switches to the new room, and a piece clicked onto its east doorway grows there. Screenshots:
+ * {@code ars_room_list}, {@code _blocked}, {@code _picked}, {@code _confirm} and {@code _changed}, {@code toyota_ars_map}, {@code toyota_ars_ghost},
  * {@code toyota_ars_refused}, {@code toyota_ars_layout}, {@code toyota_ars_world_east} and {@code _west}.
  */
 @ClientGameTestCategory(GameTestCategory.TARDIS_EXTERIOR)
@@ -62,11 +63,41 @@ public class ToyotaArsClientGameTest implements FabricClientGameTest {
             context.waitForScreen(ArsScreen.class);
             ArsScreen screen = context.computeOnClient(client -> (ArsScreen) client.gui.screen());
 
-            server.runOnServer(minecraft -> {
-                var changed = ConsoleRoomChangeService.change(minecraft, id, ConsoleRoomType.TOYOTA);
-                check(changed.success(), "change refused: " + changed.translationKey());
-            });
+            // A corridor on the First Doctor room's east side stands where the Toyota room goes.
+            check(server.computeOnServer(minecraft -> ServerPayloadTypeRegistry.safelyHandleArsGrow(
+                    new ArsGrowC2SPayload(id, STRAIGHT, 5, 4, 1), minecraft.getPlayerList().getPlayers().getFirst())),
+                    "corridor refused");
+            context.waitFor(client -> screen.state().layout().size() == 1, 100);
+            context.clickScreenButton("dwm.gui.ars.choose_room");
+            context.waitTicks(2);
+            ClientGameTestSupport.screenshot(context, "ars_room_list");
+            click(context, context.computeOnClient(client -> screen.roomRowCenter(ConsoleRoomType.TOYOTA)));
+            check(context.computeOnClient(client -> screen.state().selectedRoom()) == ConsoleRoomType.TOYOTA, "Toyota not picked");
+            ClientGameTestSupport.screenshot(context, "ars_room_blocked");
+            // Clicking the piece in the way goes back to the pieces with it selected.
+            click(context, context.computeOnClient(client -> screen.cellCenter(new ArsCell(5, 4))));
+            check(!context.computeOnClient(client -> screen.state().choosingRoom()), "still choosing a room");
+            context.clickScreenButton("dwm.gui.ars.jettison");
+            context.waitFor(client -> screen.state().layout().isEmpty(), 100);
+
+            context.clickScreenButton("dwm.gui.ars.choose_room");
+            click(context, context.computeOnClient(client -> screen.roomRowCenter(ConsoleRoomType.TOYOTA)));
+            ClientGameTestSupport.screenshot(context, "ars_room_picked");
+            context.clickScreenButton("dwm.gui.ars.change_room");
+            context.waitForScreen(PopupScreen.class);
+            context.waitTicks(2);
+            ClientGameTestSupport.screenshot(context, "ars_room_confirm");
+            context.clickScreenButton("gui.cancel");
+            context.waitForScreen(ArsScreen.class);
+            context.waitTicks(10);
+            check(server.computeOnServer(minecraft -> TardisDataLoader.get(id).getConsoleRoom()) == ConsoleRoomType.FIRST_DOCTOR,
+                    "changed after Cancel");
+            context.clickScreenButton("dwm.gui.ars.change_room");
+            context.waitForScreen(PopupScreen.class);
+            context.clickScreenButton("dwm.gui.ars.confirm_room.yes");
             context.waitFor(client -> screen.state().consoleRoom() == ConsoleRoomType.TOYOTA, 100);
+            ClientGameTestSupport.screenshot(context, "ars_room_changed");
+            context.clickScreenButton("dwm.gui.ars.back_to_pieces");
             moveCursor(context, new int[]{-1000, -1000});
             context.waitTicks(20);
             check(context.computeOnClient(client -> client.gui.screen()) == screen, "the room change closed the ARS screen");

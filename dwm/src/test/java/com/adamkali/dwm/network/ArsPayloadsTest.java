@@ -17,6 +17,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArsPayloadsTest {
@@ -103,6 +104,19 @@ class ArsPayloadsTest {
             assertEquals(payload, decoded);
             assertEquals(ArsJettisonC2SPayload.ID, decoded.type());
         }
+    }
+
+    @Test
+    void changeConsoleRoomPayload_roundTripsAnyShortIdAndRefusesALongOne() {
+        UUID id = UUID.randomUUID();
+        for (String room : List.of(ConsoleRoomType.TOYOTA.id(), "no such room")) {
+            ChangeConsoleRoomC2SPayload payload = new ChangeConsoleRoomC2SPayload(id, room);
+            ChangeConsoleRoomC2SPayload decoded = roundTrip(ChangeConsoleRoomC2SPayload.CODEC, payload);
+            assertEquals(payload, decoded);
+            assertEquals(ChangeConsoleRoomC2SPayload.ID, decoded.type());
+        }
+        assertThrows(RuntimeException.class, () -> roundTrip(ChangeConsoleRoomC2SPayload.CODEC,
+                new ChangeConsoleRoomC2SPayload(id, "x".repeat(65))));
     }
 
     private static <T> T roundTrip(StreamCodec<RegistryFriendlyByteBuf, T> codec, T value) {

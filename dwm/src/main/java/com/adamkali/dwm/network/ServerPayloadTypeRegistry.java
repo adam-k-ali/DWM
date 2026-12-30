@@ -13,6 +13,8 @@ import com.adamkali.dwm.tardis.boti.BotiPlotIndex;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.block.chalkboard.ChalkboardServer;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomChangeService;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.CircuitFittedLogic;
 import com.adamkali.dwm.tardis.logic.ConsolePilotLogic;
@@ -78,6 +80,7 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.serverboundPlay().register(SelectSonicFieldModeC2SPayload.ID, SelectSonicFieldModeC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ArsGrowC2SPayload.ID, ArsGrowC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ArsJettisonC2SPayload.ID, ArsJettisonC2SPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ChangeConsoleRoomC2SPayload.ID, ChangeConsoleRoomC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SaveChalkboardC2SPayload.ID, SaveChalkboardC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(CloseChalkboardC2SPayload.ID, CloseChalkboardC2SPayload.CODEC);
 
@@ -116,6 +119,9 @@ public class ServerPayloadTypeRegistry {
         });
         ServerPlayNetworking.registerGlobalReceiver(ArsJettisonC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> safelyHandleArsJettison(payload, context.player()));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(ChangeConsoleRoomC2SPayload.ID, (payload, context) -> {
+            context.server().execute(() -> safelyHandleConsoleRoomChange(payload, context.player()));
         });
         ServerPlayNetworking.registerGlobalReceiver(SaveChalkboardC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> ChalkboardServer.handleSave(context.player(), payload));
@@ -349,7 +355,7 @@ public class ServerPayloadTypeRegistry {
                 player.getAbilities().instabuild,
                 player
         );
-        return finishArsAction(payload.tardisId(), result, player);
+        return result != null && finishArsAction(payload.tardisId(), result.success(), result.message(), player);
     }
 
     /**
@@ -367,7 +373,7 @@ public class ServerPayloadTypeRegistry {
                 player.blockPosition(),
                 player
         );
-        return finishArsAction(payload.tardisId(), result, player);
+        return result != null && finishArsAction(payload.tardisId(), result.success(), result.message(), player);
     }
 
     /**
@@ -417,6 +423,47 @@ public class ServerPayloadTypeRegistry {
     }
 
     /**
+     * Changes the sender's console room and refreshes their screen. Returns whether the room was changed.
+     */
+    public static boolean safelyHandleConsoleRoomChange(ChangeConsoleRoomC2SPayload payload, @Nullable ServerPlayer player) {
+        if (payload == null || player == null) {
+            return false;
+        }
+        ConsoleRoomChangeService.Result result = handleConsoleRoomChange(
+                player.level().getServer(),
+                payload,
+                player.getUUID(),
+                player.level().dimension(),
+                player.blockPosition(),
+                player
+        );
+        return result != null && finishArsAction(payload.tardisId(), result.success(), result.message(), player);
+    }
+
+    /**
+     * Decision core of {@link #safelyHandleConsoleRoomChange}: the same sender checks as {@link #handleArsGrow}, and
+     * the room id must be known; then {@link ConsoleRoomChangeService#change} decides.
+     */
+    static @Nullable ConsoleRoomChangeService.Result handleConsoleRoomChange(
+            @Nullable MinecraftServer server,
+            ChangeConsoleRoomC2SPayload payload,
+            @Nullable UUID playerUuid,
+            @Nullable ResourceKey<Level> dimension,
+            @Nullable BlockPos position,
+            @Nullable ServerPlayer player
+    ) {
+        ConsoleRoomType room = payload == null ? null : ConsoleRoomType.byId(payload.roomId());
+        if (room == null) {
+            return null;
+        }
+        if (!validateConsoleAction(payload.tardisId(), playerUuid, player)
+                || !requireInsideTardis(payload.tardisId(), dimension, position, player)) {
+            return null;
+        }
+        return ConsoleRoomChangeService.change(server, payload.tardisId(), room);
+    }
+
+    /**
      * The sender must stand in {@code dwm:tardis} inside {@code tardisId}'s interior plot window: the ARS edits that
      * world, so a request from anywhere else (or for another TARDIS's plot) is refused.
      */
@@ -441,14 +488,11 @@ public class ServerPayloadTypeRegistry {
      * moves) and re-sends the layout as a refresh, so an ARS screen still open refreshes (also after a refusal);
      * a refresh never reopens a closed screen.
      */
-    private static boolean finishArsAction(UUID tardisId, @Nullable ArsService.Result result, ServerPlayer player) {
-        if (result == null) {
-            return false;
-        }
-        player.sendOverlayMessage(result.message());
+    private static boolean finishArsAction(UUID tardisId, boolean success, Component message, ServerPlayer player) {
+        player.sendOverlayMessage(message);
         FirstDoctorConsoleSync.syncFromModel(player.level().getServer(), tardisId);
         ServerPlayNetworking.send(player, OpenArsScreen.of(tardisId, TardisDataLoader.get(tardisId), true));
-        return result.success();
+        return success;
     }
 
     private static boolean requireCircuit(UUID tardisId, TardisCircuit circuit) {

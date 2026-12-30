@@ -19,7 +19,7 @@ chamber itself, laid out on a grid so pieces join cleanly and can be removed aga
 - **Growing and jettisoning** pieces in the interior (`ArsService`, `ArsRoomPlacer`), with a console lobby and
   console doorway on each side, and the ops command `/tardis ars`.
 - **Console control and ARS screen:** the owner opens a pannable map of the plot from the First Doctor console, grows
-  pieces from a palette and jettisons them.
+  pieces from a palette, jettisons them, and changes the console room.
 - **Plot migration:** interiors built on the old 64-block plots are copied to the new plots the first time a world
   loads (see [Plot Migration](#plot-migration)).
 
@@ -88,17 +88,23 @@ Interactions:
 - **Jettison:** with nothing selected in the palette, click a placed piece (or right-click it at any time) to
   select it. The readout shows its name, the refund and whether it can be removed; **Jettison** asks the server to
   remove it and is disabled, with the reason as its tooltip, when the rules refuse.
+- **Change the console room:** **Console Room** swaps the palette for the list of [console rooms](#console-room-types),
+  with the TARDIS's own marked *Current*. Picking another outlines its cells on the map, green when it fits and red
+  with the reason otherwise; clicking a placed piece goes back to the palette with that piece selected, ready to
+  jettison. **Change Console Room** asks for confirmation, because everything in the old room is destroyed. It is
+  free. **Rooms** goes back to the palette.
 - **Done** or `Esc` closes the screen. After every request the server shows the result as an overlay and re-sends
   the layout as a refresh: an ARS screen still open for that TARDIS updates in place, keeping the palette
   selection and rotation, and a refresh never reopens the screen once it has been closed. Only the console
   control opens it.
 
 ### Server checks
-The screen only sends requests (`ArsGrowC2SPayload`, `ArsJettisonC2SPayload`); the server re-checks everything:
+The screen only sends requests (`ArsGrowC2SPayload`, `ArsJettisonC2SPayload`, `ChangeConsoleRoomC2SPayload`); the server re-checks everything:
 the TARDIS must exist, the sender must own it, it must not be in flight, and the sender must be standing in
 `dwm:tardis` inside that TARDIS's interior plot window (*Stand inside this TARDIS to reconfigure it*). Cells, rotation
 and piece id are then passed to `ArsService`, which applies the layout rules, so out-of-range values and unknown
-pieces are refused rather than trusted. Building is free when the sender is in creative. The layout and artron are
+pieces are refused rather than trusted. A room id goes to `ConsoleRoomChangeService` the same way; an unknown one is
+ignored. Building is free when the sender is in creative. The layout and artron are
 sent back with `OpenArsScreen` (piece definitions come from the synced registry).
 
 ## Plot Migration
@@ -206,8 +212,8 @@ joined to the remaining pieces, and players and mobs who were inside are moved t
 to disk at once. Should a crash still leave the blocks of one room with the saved type of the other,
 `/tardis rebuild` clears both and places the saved one.
 
-There is no player control for this yet, only the ops command `/tardis room <room>` (stand inside the interior). It is
-free. `OpenArsScreen` carries the room type, so the ARS map draws the room the TARDIS has and checks placements against
+The owner changes the room on the [ARS screen](#console-control-and-ars-screen); ops can also use
+`/tardis room <room>` (stand inside the interior). It is free. `OpenArsScreen` carries the room type, so the ARS map draws the room the TARDIS has and checks placements against
 its cells and doorways. A room change also refreshes an ARS screen left open by anyone inside.
 
 ## Piece Definition JSON
@@ -310,5 +316,4 @@ Templates are not built in game. They are described in Java in the test source s
 - Pieces share a single floor; there are no multi-level layouts.
 
 ## Future Opportunities
-- Choosing the console room on the ARS screen.
 - More rooms as plain data and templates.

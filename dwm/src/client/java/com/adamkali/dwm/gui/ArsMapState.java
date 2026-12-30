@@ -34,6 +34,8 @@ public final class ArsMapState {
     private @Nullable Identifier selectedPiece;
     private int rotation;
     private @Nullable ArsCell selectedCell;
+    private boolean choosingRoom;
+    private @Nullable ConsoleRoomType selectedRoom;
     private double scrollX;
     private double scrollY;
 
@@ -299,6 +301,9 @@ public final class ArsMapState {
         if (selectedCell != null && selectedPlaced(definitions).isEmpty()) {
             selectedCell = null;
         }
+        if (selectedRoom == consoleRoom) {
+            selectedRoom = null;
+        }
     }
 
     public List<ArsPlacedPiece> layout() {
@@ -344,6 +349,35 @@ public final class ArsMapState {
 
     public void clearPalette() {
         selectedPiece = null;
+    }
+
+    /** Whether the side panel lists console rooms instead of ARS pieces. */
+    public boolean choosingRoom() {
+        return choosingRoom;
+    }
+
+    /** Switches the side panel between pieces and console rooms, dropping every selection. */
+    public void toggleChoosingRoom() {
+        choosingRoom = !choosingRoom;
+        selectedRoom = null;
+        selectedPiece = null;
+        selectedCell = null;
+    }
+
+    /** The console room picked to change to; never the one the TARDIS has. */
+    public @Nullable ConsoleRoomType selectedRoom() {
+        return selectedRoom;
+    }
+
+    /** Picks a console room, or clears the pick when it is already picked or is the TARDIS's own. */
+    public void toggleRoom(ConsoleRoomType room) {
+        selectedRoom = room == selectedRoom || room == consoleRoom ? null : room;
+    }
+
+    /** {@link ArsLayoutLogic#canChangeRoom} for the picked room, or {@code null} with none picked. */
+    public ArsLayoutLogic.@Nullable RoomChangeResult roomChangeCheck(Function<Identifier, ArsPieceDefinition> definitions) {
+        return selectedRoom == null ? null
+                : ArsLayoutLogic.canChangeRoom(consoleRoom, selectedRoom, layout, definitions);
     }
 
     /** Turns the ghost a quarter turn clockwise. */
@@ -398,6 +432,9 @@ public final class ArsMapState {
             selectedPiece = null;
         }
         if (ArsLayoutLogic.pieceAt(layout, definitions, cell.x(), cell.z()).isPresent()) {
+            // While choosing a room this is how to get at a piece in its way, so go back to the pieces.
+            choosingRoom = false;
+            selectedRoom = null;
             selectedCell = cell;
             return Click.of(ClickKind.SELECTED);
         }
