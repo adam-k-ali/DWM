@@ -3,6 +3,7 @@ package com.adamkali.dwm.tardis.logic;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
@@ -130,6 +131,32 @@ class ConsoleDisplayStateTest {
         ConsoleDisplayState read = ConsoleDisplayState.read(
                 TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, new CompoundTag()));
         assertEquals(RotorColour.ORANGE, read.rotorColour());
+    }
+
+    @Test
+    void travelling_followsEveryPhaseButIdle() {
+        TardisDataModel model = new TardisDataModel();
+        for (TardisTravelPhase phase : TardisTravelPhase.values()) {
+            model.setTravelPhase(phase);
+            assertEquals(phase != TardisTravelPhase.IDLE,
+                    ConsoleDisplayState.from(model, ExteriorEnvironmentReadout.Reading.none()).travelling(), phase.name());
+        }
+        assertFalse(ConsoleDisplayState.defaults().travelling());
+    }
+
+    @Test
+    void travelling_isPartOfTheSnapshotAndSurvivesNbt() {
+        TardisDataModel model = new TardisDataModel();
+        ConsoleDisplayState landed = ConsoleDisplayState.from(model, ExteriorEnvironmentReadout.Reading.none());
+        model.setTravelPhase(TardisTravelPhase.IN_FLIGHT);
+        ConsoleDisplayState flying = landed.refreshedFrom(model, landed.reading());
+        assertNotEquals(landed, flying);
+        assertTrue(flying.withRotorColour(RotorColour.TURQUOISE).withReading(landed.reading()).travelling());
+
+        TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        flying.write(output);
+        assertTrue(ConsoleDisplayState.read(TagValueInput.create(
+                ProblemReporter.DISCARDING, RegistryAccess.EMPTY, output.buildResult())).travelling());
     }
 
     @Test

@@ -2,14 +2,22 @@ package com.adamkali.dwm.gametest.client;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import com.adamkali.dwm.block.entities.Series7ConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.TimeRotorCrownBlockEntity;
 import com.adamkali.dwm.render.chalkboard.ChalkTextures;
+import com.adamkali.dwm.tardis.data.TardisDataLoader;
+import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 
 /**
  * The Toyota console room ({@code dwm:toyota_console_room}) placed whole, photographed from the entrance, from the
- * walkway, up at the ceiling cone and from the door side. Screenshots: {@code toyota_room_*}.
+ * walkway, up at the ceiling cone and from the door side, then the rotor crown turning in
+ * flight and stopping on landing. Screenshots: {@code toyota_room_*}.
  */
 @ClientGameTestCategory(GameTestCategory.WORLDGEN)
 public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
@@ -55,6 +63,7 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
                 context.waitTicks(20);
                 ClientGameTestSupport.screenshot(context, shot.name());
             }
+            photographCrownInFlight(context, server);
             // Swing the doors open into the room so their exterior faces show (toyota_room_doors_open).
             BlockPos door = ORIGIN.offset(10, 5, 1);
             server.runOnServer(s -> {
@@ -83,5 +92,42 @@ public class ToyotaConsoleRoomClientGameTest implements FabricClientGameTest {
         if (leaked != 0) {
             throw new AssertionError(leaked + " chalkboard texture(s) left after leaving the world");
         }
+    }
+
+    /** Flies the room's console: two shots of the turning rings a few ticks apart, then one after landing. */
+    private static void photographCrownInFlight(ClientGameTestContext context, TestServerContext server) {
+        BlockPos console = ORIGIN.offset(11, 5, 11);
+        BlockPos crown = console.above(Series7ConsoleBlockEntity.COLUMN_OFFSET_Y);
+        UUID tardisId = server.computeOnServer(s -> {
+            TardisDataModel model = TardisDataLoader.create();
+            model.setTravelPhase(TardisTravelPhase.IN_FLIGHT);
+            ((Series7ConsoleBlockEntity) s.overworld().getBlockEntity(console)).setTardisId(model.uuid);
+            return model.uuid;
+        });
+        server.runCommand("tp @a 8 108.5 0");
+        context.waitTicks(10);
+        context.getInput().lookAt(new BlockPos(0, 109, 0));
+        context.waitTicks(90);
+        float first = crownRadians(context, crown);
+        ClientGameTestSupport.screenshot(context, "toyota_room_crown_flight_1");
+        context.waitTicks(4);
+        float second = crownRadians(context, crown);
+        ClientGameTestSupport.screenshot(context, "toyota_room_crown_flight_2");
+        if (first == second) {
+            throw new AssertionError("The crown did not turn in flight");
+        }
+        server.runOnServer(s -> TardisDataLoader.get(tardisId).setTravelPhase(TardisTravelPhase.IDLE));
+        context.waitTicks(80);
+        float stopped = crownRadians(context, crown);
+        ClientGameTestSupport.screenshot(context, "toyota_room_crown_landed");
+        context.waitTicks(10);
+        if (stopped != crownRadians(context, crown)) {
+            throw new AssertionError("The crown is still turning after landing");
+        }
+    }
+
+    private static float crownRadians(ClientGameTestContext context, BlockPos pos) {
+        return context.computeOnClient(client -> ((TimeRotorCrownBlockEntity) client.level.getBlockEntity(pos))
+                .spin().radiansAt(client.level.getGameTime(), 0.0F));
     }
 }
