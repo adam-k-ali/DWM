@@ -200,8 +200,10 @@ floor, below the console deck.
 no console room yet or already has that room, when a piece stands on a cell the new room needs, or when a piece would
 no longer be reachable. Going from First Doctor to Toyota, that means jettisoning whatever stands on cells (5, 3..5);
 going back, whatever is only reachable through the Toyota east doorway. Otherwise every block, container and
-non-living entity in the room's cells (armour stands too) is destroyed with no drops, the new room is placed and joined to the remaining
-pieces, and players and mobs who were inside are moved to its entrance.
+non-living entity in the room's cells (armour stands too) is destroyed with no drops, the new room is placed and
+joined to the remaining pieces, and players and mobs who were inside are moved to its entrance. The room type is saved
+to disk at once. Should a crash still leave the blocks of one room with the saved type of the other,
+`/tardis rebuild` clears both and places the saved one.
 
 There is no player control for this yet, only the ops command `/tardis room <room>` (stand inside the interior). It is
 free. Until the ARS screen knows about room types, its map draws the First Doctor room for every TARDIS, so with a

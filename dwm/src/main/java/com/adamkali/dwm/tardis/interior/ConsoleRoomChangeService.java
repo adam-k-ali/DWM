@@ -91,6 +91,8 @@ public final class ConsoleRoomChangeService {
                 occupant.teleportTo(entrance.getX() + 0.5, entrance.getY(), entrance.getZ() + 0.5);
             }
         }
+        // Chunks are saved as they change but models only with the world: save now so a crash cannot part the two.
+        TardisDataLoader.persist(model);
         return new Result(true, CHANGED_KEY, to);
     }
 

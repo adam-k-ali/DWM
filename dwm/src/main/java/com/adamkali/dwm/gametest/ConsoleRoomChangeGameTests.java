@@ -16,6 +16,9 @@ import com.adamkali.dwm.tardis.interior.ars.ArsGeometry;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +77,9 @@ public class ConsoleRoomChangeGameTests {
         ConsoleRoomChangeService.Result result = plot.change(ConsoleRoomType.TOYOTA);
 
         check(result.success(), "refused: " + result.translationKey());
-        check(plot.model().getConsoleRoom() == ConsoleRoomType.TOYOTA, "type not saved");
+        check(plot.model().getConsoleRoom() == ConsoleRoomType.TOYOTA, "type not set");
+        String saved = readSave(plot.model());
+        check(saved.contains("\"" + ConsoleRoomType.TOYOTA.id() + "\""), "type not saved to disk: " + saved);
         ConsoleRoomType toyota = ConsoleRoomType.TOYOTA;
         check(plot.local(toyota.console()).is(DWMBlocks.SERIES_7_CONSOLE), "console: " + plot.local(toyota.console()));
         check(plot.level().getBlockEntity(plot.anchor().offset(toyota.console())) instanceof AbstractConsoleBlockEntity console
@@ -158,6 +163,35 @@ public class ConsoleRoomChangeGameTests {
         check(at(plot, 47, 2, 33).isAir(), "lobby left behind");
         check(plot.change(ConsoleRoomType.FIRST_DOCTOR).success(), "change back refused");
         context.succeed();
+    }
+
+    /** A crash can keep the new room's blocks with the old room type, or the reverse: a rebuild must repair both. */
+    @GameTest(structure = STRUCTURE)
+    public void rebuild_ReplacesARoomThatDoesNotMatchTheSavedType(GameTestHelper context) {
+        Plot plot = plot(context);
+        plot.grow("corridor_straight", 2, 4, 1);
+        Map<BlockPos, BlockState> firstDoctor = snapshot(plot);
+        check(plot.change(ConsoleRoomType.TOYOTA).success(), "change refused");
+        Map<BlockPos, BlockState> toyota = snapshot(plot);
+
+        plot.model().setConsoleRoom(ConsoleRoomType.FIRST_DOCTOR);
+        check(TardisInteriorService.regenerateInterior(plot.level(), plot.anchor(), plot.model().uuid) != null,
+                "rebuild to First Doctor refused");
+        assertSame(firstDoctor, snapshot(plot));
+
+        plot.model().setConsoleRoom(ConsoleRoomType.TOYOTA);
+        check(TardisInteriorService.regenerateInterior(plot.level(), plot.anchor(), plot.model().uuid) != null,
+                "rebuild to Toyota refused");
+        assertSame(toyota, snapshot(plot));
+        context.succeed();
+    }
+
+    private static String readSave(TardisDataModel model) {
+        try {
+            return Files.readString(TardisDataLoader.tardisSaveDirectory.resolve(model.uuid + ".json"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static void assertSame(Map<BlockPos, BlockState> expected, Map<BlockPos, BlockState> actual) {
