@@ -153,6 +153,18 @@ public class TardisDataLoader {
         }
     }
 
+    /**
+     * Saves and then forgets every cached model when a server stops, so the next singleplayer world in this session
+     * cannot see (or restore) this world's TARDISes.
+     */
+    public static void unload() {
+        if (tardisSaveDirectory == null) {
+            return;
+        }
+        save();
+        tardisData.clear();
+    }
+
     public static TardisDataModel create() {
         TardisDataModel model = new TardisDataModel();
         tardisData.put(model.uuid, model);
