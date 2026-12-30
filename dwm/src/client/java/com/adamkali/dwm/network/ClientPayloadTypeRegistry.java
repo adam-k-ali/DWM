@@ -1,6 +1,9 @@
 package com.adamkali.dwm.network;
 
 import com.adamkali.dwm.ClientTardis;
+import com.adamkali.dwm.network.TardisAdminListS2CPayload;
+import com.adamkali.dwm.network.TardisAdminDetailS2CPayload;
+import com.adamkali.dwm.gui.TardisAdminScreen;
 import com.adamkali.dwm.gui.ArsMapState;
 import com.adamkali.dwm.gui.ArsScreen;
 import com.adamkali.dwm.render.chalkboard.ChalkTextures;
@@ -27,6 +30,8 @@ public class ClientPayloadTypeRegistry {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void initialize() {
+        ClientPlayNetworking.registerGlobalReceiver(TardisAdminListS2CPayload.ID, ClientPayloadTypeRegistry::tardisAdminList);
+        ClientPlayNetworking.registerGlobalReceiver(TardisAdminDetailS2CPayload.ID, ClientPayloadTypeRegistry::tardisAdminDetail);
         ClientPlayNetworking.registerGlobalReceiver(OpenTardisChameleonScreen.ID, ClientPayloadTypeRegistry::openTardisChameleonScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenWaypointScreen.ID, ClientPayloadTypeRegistry::openWaypointScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenPlayerLocatorScreen.ID, ClientPayloadTypeRegistry::openPlayerLocatorScreen);
@@ -67,6 +72,24 @@ public class ClientPayloadTypeRegistry {
             }
             ClientTardis clientTardis = new ClientTardis(payload.tardisId());
             context.client().setScreenAndShow(new TardisChameleonGui(clientTardis));
+        });
+    }
+
+    private static void tardisAdminList(TardisAdminListS2CPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().gui.screen() instanceof TardisAdminScreen screen) {
+                screen.updateEntries(payload.entries());
+            } else if (payload.open() && context.client().level != null) {
+                context.client().setScreenAndShow(new TardisAdminScreen(payload.entries()));
+            }
+        });
+    }
+
+    private static void tardisAdminDetail(TardisAdminDetailS2CPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().gui.screen() instanceof TardisAdminScreen screen) {
+                screen.updateDetail(payload);
+            }
         });
     }
 
