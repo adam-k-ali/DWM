@@ -1,5 +1,6 @@
 package com.adamkali.dwm.command;
 
+import com.adamkali.dwm.network.TardisAdminNetworking;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
@@ -31,7 +32,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Registers {@code /tardis rebuild}, {@code /tardis restore}, ops {@code /tardis claim} and ops {@code /tardis ars place|remove}.
+ * Registers {@code /tardis rebuild}, {@code /tardis restore}, ops {@code /tardis admin} (moderation console), ops
+ * {@code /tardis claim} and ops {@code /tardis ars place|remove}.
  */
 public final class TardisCommands {
     private TardisCommands() {
@@ -53,6 +55,10 @@ public final class TardisCommands {
                                                 UuidArgument.getUuid(ctx, "uuid")
                                         ))
                                 )
+                        )
+                        .then(Commands.literal("admin")
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .executes(ctx -> openAdminConsole(ctx.getSource()))
                         )
                         .then(Commands.literal("restore")
                                 .executes(ctx -> restoreOwned(ctx.getSource()))
@@ -103,6 +109,15 @@ public final class TardisCommands {
                                 )
                         )
         );
+    }
+
+    private static int openAdminConsole(CommandSourceStack source) throws CommandSyntaxException {
+        // The command's requirement covers the source only; "execute as" can run it for a non-operator.
+        if (!TardisAdminNetworking.open(source.getPlayerOrException())) {
+            source.sendFailure(Component.translatable("dwm.admin.result.not_operator"));
+            return 0;
+        }
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int rebuildOwned(CommandSourceStack source) throws CommandSyntaxException {

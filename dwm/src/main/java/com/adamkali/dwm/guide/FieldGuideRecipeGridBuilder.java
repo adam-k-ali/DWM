@@ -8,8 +8,11 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Maps recipe display data to a 3×3 crafting grid for Field Guide previews.
@@ -20,7 +23,19 @@ public final class FieldGuideRecipeGridBuilder {
     private FieldGuideRecipeGridBuilder() {
     }
 
-    public record GridSlot(int column, int row, ItemStack stack) {
+    /**
+     * One occupied grid cell. {@code options} holds every item the slot accepts (tags resolve to several).
+     */
+    public record GridSlot(int column, int row, List<ItemStack> options) {
+        public GridSlot {
+            options = List.copyOf(options);
+        }
+    }
+
+    /**
+     * An ingredient and how many of it the recipe needs.
+     */
+    public record Tally<T>(T ingredient, int count) {
     }
 
     public record CraftingPreview(List<GridSlot> slots, ItemStack result) {
@@ -41,26 +56,43 @@ public final class FieldGuideRecipeGridBuilder {
         return Optional.empty();
     }
 
-    static CraftingPreview buildShaped(int width, int height, List<ItemStack> ingredients, ItemStack result) {
+    /**
+     * Collapses repeated ingredients into counts, keeping first-seen order.
+     *
+     * @param key identity used to decide that two ingredients are the same
+     */
+    public static <T, K> List<Tally<T>> tally(List<T> ingredients, Function<T, K> key) {
+        Map<K, Tally<T>> tallies = new LinkedHashMap<>();
+        for (T ingredient : ingredients) {
+            tallies.merge(
+                    key.apply(ingredient),
+                    new Tally<>(ingredient, 1),
+                    (seen, next) -> new Tally<>(seen.ingredient(), seen.count() + 1)
+            );
+        }
+        return List.copyOf(tallies.values());
+    }
+
+    static CraftingPreview buildShaped(int width, int height, List<List<ItemStack>> ingredients, ItemStack result) {
         List<GridSlot> slots = new ArrayList<>();
         for (int index = 0; index < ingredients.size(); index++) {
-            ItemStack stack = ingredients.get(index);
-            if (stack.isEmpty()) {
+            List<ItemStack> options = ingredients.get(index);
+            if (options.isEmpty()) {
                 continue;
             }
-            addShapedSlot(slots, width, height, index, stack);
+            addShapedSlot(slots, width, height, index, options);
         }
         return new CraftingPreview(slots, result);
     }
 
-    static CraftingPreview buildShapeless(List<ItemStack> ingredients, ItemStack result) {
+    static CraftingPreview buildShapeless(List<List<ItemStack>> ingredients, ItemStack result) {
         List<GridSlot> slots = new ArrayList<>();
         int slot = 0;
-        for (ItemStack stack : ingredients) {
-            if (stack.isEmpty()) {
+        for (List<ItemStack> options : ingredients) {
+            if (options.isEmpty()) {
                 continue;
             }
-            addShapelessSlot(slots, slot, stack);
+            addShapelessSlot(slots, slot, options);
             slot++;
             if (slot >= GRID_SIZE * GRID_SIZE) {
                 break;
@@ -78,7 +110,7 @@ public final class FieldGuideRecipeGridBuilder {
             if (!occupied.test(index)) {
                 continue;
             }
-            addShapedSlot(slots, width, height, index, ItemStack.EMPTY);
+            addShapedSlot(slots, width, height, index, List.of());
         }
         return slots;
     }
@@ -89,25 +121,32 @@ public final class FieldGuideRecipeGridBuilder {
     static List<GridSlot> shapelessSlotLayout(int ingredientCount) {
         List<GridSlot> slots = new ArrayList<>();
         for (int slot = 0; slot < ingredientCount && slot < GRID_SIZE * GRID_SIZE; slot++) {
-            addShapelessSlot(slots, slot, ItemStack.EMPTY);
+            addShapelessSlot(slots, slot, List.of());
         }
         return slots;
     }
 
-    private static void addShapedSlot(List<GridSlot> slots, int width, int height, int index, ItemStack stack) {
+    private static void addShapedSlot(List<GridSlot> slots, int width, int height, int index, List<ItemStack> options) {
         int column = index % width;
         int row = index / width;
         if (row >= height) {
             return;
         }
-        slots.add(new GridSlot(column, row, stack));
+        slots.add(new GridSlot(column, row, options));
     }
 
-    private static void addShapelessSlot(List<GridSlot> slots, int slotIndex, ItemStack stack) {
-        slots.add(new GridSlot(slotIndex % GRID_SIZE, slotIndex / GRID_SIZE, stack));
+    private static void addShapelessSlot(List<GridSlot> slots, int slotIndex, List<ItemStack> options) {
+        slots.add(new GridSlot(slotIndex % GRID_SIZE, slotIndex / GRID_SIZE, options));
     }
 
-    private static List<ItemStack> resolveStacks(List<SlotDisplay> ingredients, ContextMap context) {
-        return ingredients.stream().map(display -> display.resolveForFirstStack(context)).toList();
+    private static List<List<ItemStack>> resolveStacks(List<SlotDisplay> ingredients, ContextMap context) {
+        return ingredients.stream().map(display -> options(display, context)).toList();
+    }
+
+    /**
+     * Every non-empty stack a slot accepts; empty when the slot is unused.
+     */
+    public static List<ItemStack> options(SlotDisplay display, ContextMap context) {
+        return display.resolveForStacks(context).stream().filter(stack -> !stack.isEmpty()).toList();
     }
 }

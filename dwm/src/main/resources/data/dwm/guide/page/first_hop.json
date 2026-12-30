@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:first_hop" },
+  "icon": "dwm:first_doctor_console",
   "content": [
     {
       "type": "text",

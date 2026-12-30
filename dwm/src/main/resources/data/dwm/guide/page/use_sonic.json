@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:use_sonic" },
+  "icon": "dwm:sonic_fifth_doctor",
+  "seeAlso": [{ "id": "dwm:field_settings" }],
   "content": [
     {
       "type": "text",

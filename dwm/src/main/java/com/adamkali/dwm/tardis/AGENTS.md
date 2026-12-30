@@ -10,6 +10,7 @@ TARDIS gameplay spans persistence, server-authoritative logic, world placement, 
 | Package | Responsibility |
 |---------|----------------|
 | `tardis.logic` | Server-side rules and orchestration (`TardisLogic`, travel, locks, circuits, landing). Prefer extracting testable pure logic here. |
+| `tardis.admin` | Operator console (`/tardis admin`): read-only mapping/filtering (`TardisAdminLogic`) and permission-gated actions (`TardisAdminService`). |
 | `tardis.data` / `data.model` | Persistence (`TardisDataLoader`, JSON on disk) and immutable-ish state models (`TardisDataModel`, waypoints, door/travel phase). |
 | `tardis.interior` | Interior dimension layout, plot allocation, room placement, deferred approach preload (`TardisInteriorService`, `TardisInteriorPreloadService`, `FirstDoctorConsoleRoomLayout`). |
 | `tardis.portal` | Portal stream sampling/sync between exterior aperture and interior view (`PortalStreamSyncService`). |

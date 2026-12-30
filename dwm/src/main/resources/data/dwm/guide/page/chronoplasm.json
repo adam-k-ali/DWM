@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:chronoplasm" },
+  "icon": "dwm:white_chronoplasm_powder",
   "content": [
     {
       "type": "text",

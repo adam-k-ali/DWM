@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:quick_start" },
   "titleKey": "dwm.guide.chapter.quick_start",
+  "icon": "dwm:tardis_block",
   "pages": [
     { "id": "dwm:find_tardis" },
     { "id": "dwm:claim_tardis" },

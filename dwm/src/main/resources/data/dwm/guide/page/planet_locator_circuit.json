@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:planet_locator_circuit" },
+  "icon": "dwm:circuit_planet_locator",
   "content": [
     {
       "type": "text",
