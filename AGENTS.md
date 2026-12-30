@@ -18,6 +18,7 @@
 - `dwm/tools/`: Offline Poetry Python tooling — [`palette/`](dwm/tools/palette/) (family colour docs/GUI) and [`sfx/`](dwm/tools/sfx/) (TARDIS/entity SFX); not part of Gradle build.
 - `dwm/metadata/`: Modrinth listing for DWM (`modrinth.json`, `modrinth-body.md`).
 - `dwm/version.json`: DWM release changelog and Modrinth/CurseForge promos — synced via `./dwm/gradlew syncVersionJson`.
+- `wiki/`: Player-facing wiki published with GitHub Pages — build with `python3 wiki/build.py`; stats, recipes and loot are read from the mod data, the rest is hand-written. Update it when player-visible behaviour changes (see [`wiki/README.md`](wiki/README.md)).
 - `.claude/skills/`: Agent skills (`review-pr`, `refine`, `minecraft-sprite-style`).
 - `dwm/minecraft-sources/`: Generated Fabric Loom named Minecraft sources (gitignored `.java`; run `./dwm/gradlew unpackMinecraftSources`). See **Reading Minecraft sources**.
 
