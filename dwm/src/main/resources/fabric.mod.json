@@ -30,7 +30,6 @@
       "com.adamkali.dwm.gametest.TardisDoorGameTests",
       "com.adamkali.dwm.gametest.TardisInteriorGameTests",
       "com.adamkali.dwm.gametest.TardisArsGameTests",
-      "com.adamkali.dwm.gametest.ConsoleRoomChangeGameTests",
       "com.adamkali.dwm.gametest.TardisPlotMigrationGameTests",
       "com.adamkali.dwm.gametest.TardisLandingGameTests",
       "com.adamkali.dwm.gametest.TardisRestoreGameTests",
@@ -86,7 +85,8 @@
       "com.adamkali.dwm.gametest.TardisGlobeGameTests",
       "com.adamkali.dwm.gametest.ToyotaHallGameTests",
       "com.adamkali.dwm.network.ChameleonGameTests",
-      "com.adamkali.dwm.gametest.RotorCrownGameTests"
+      "com.adamkali.dwm.gametest.RotorCrownGameTests",
+      "com.adamkali.dwm.gametest.ConsoleRoomChangeGameTests"
     ]
   },
   "mixins": [
