@@ -13,6 +13,7 @@ import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.tardis.TardisExteriorFacing;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
+import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -21,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -52,6 +54,7 @@ public class TardisAdminGameTests {
         ServerPlayer admin = operator(context);
         TardisDataModel model = placeTardis(context, new BlockPos(1, 2, 1));
         BlockPos shell = new BlockPos(model.exteriorX, model.exteriorY, model.exteriorZ);
+        floor(context, shell.relative(TardisExteriorFacing.doorDirection(model.exteriorRotation)));
 
         send(admin, TardisAdminActionC2SPayload.of(Action.TELEPORT_EXTERIOR, model.uuid));
         context.assertTrue(admin.level().dimension().equals(context.getLevel().dimension()), "should be outside");
@@ -70,6 +73,7 @@ public class TardisAdminGameTests {
         TardisExteriorLocation recorded =
                 new TardisExteriorLocation(dimension, there.getX(), there.getY(), there.getZ(), 0);
         model.getLocationHistory().add(recorded);
+        floor(context, there.relative(TardisExteriorFacing.doorDirection(0)));
         Vec3 before = admin.position();
 
         TardisExteriorLocation forged =
@@ -81,6 +85,35 @@ public class TardisAdminGameTests {
         send(admin, new TardisAdminActionC2SPayload(Action.TELEPORT_HISTORY, model.uuid, null, "", recorded));
         context.assertTrue(admin.blockPosition().equals(there.relative(TardisExteriorFacing.doorDirection(0))),
                 "should arrive beside the recorded location");
+        context.succeed();
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void waypointTeleportChecksTheLandingSpot(GameTestHelper context) {
+        ServerPlayer admin = operator(context);
+        TardisDataModel model = placeTardis(context, new BlockPos(1, 2, 1));
+        BlockPos there = context.absolutePos(new BlockPos(5, 3, 5));
+        BlockPos door = there.relative(TardisExteriorFacing.doorDirection(0));
+        TardisWaypoint safe = waypoint(model, there);
+        // Far above the test area: nothing to stand on anywhere near.
+        TardisWaypoint midair = waypoint(model, there.above(100));
+        floor(context, door);
+
+        Vec3 before = admin.position();
+        context.assertTrue(!TardisAdminService.teleportToWaypoint(admin, model.uuid, UUID.randomUUID()).success(),
+                "an unknown waypoint must be refused");
+        context.assertTrue(!TardisAdminService.teleportToWaypoint(admin, model.uuid, midair.id).success(),
+                "nowhere to stand must be refused");
+        context.assertTrue(before.equals(admin.position()), "a refusal must not move the operator");
+
+        send(admin, new TardisAdminActionC2SPayload(Action.TELEPORT_WAYPOINT, model.uuid, safe.id, "", null));
+        context.assertTrue(admin.blockPosition().equals(door), "should arrive at the waypoint's door");
+
+        // Built over since it was saved: move to footing nearby instead of inside the block.
+        context.getLevel().setBlockAndUpdate(door, Blocks.STONE.defaultBlockState());
+        send(admin, new TardisAdminActionC2SPayload(Action.TELEPORT_WAYPOINT, model.uuid, safe.id, "", null));
+        context.assertTrue(!admin.blockPosition().equals(door), "must not arrive inside a block");
+        context.assertTrue(context.getLevel().noCollision(admin), "should arrive in open space");
         context.succeed();
     }
 
@@ -116,6 +149,17 @@ public class TardisAdminGameTests {
         context.assertTrue(before.equals(admin.position()), "a refusal must not move the operator");
         model.setTravelPhase(TardisTravelPhase.IDLE);
         context.succeed();
+    }
+
+    private static void floor(GameTestHelper context, BlockPos standing) {
+        context.getLevel().setBlockAndUpdate(standing.below(), Blocks.STONE.defaultBlockState());
+    }
+
+    private static TardisWaypoint waypoint(TardisDataModel model, BlockPos pos) {
+        TardisWaypoint waypoint = new TardisWaypoint(UUID.randomUUID(), "Test", model.exteriorDimension,
+                pos.getX(), pos.getY(), pos.getZ(), 0);
+        model.getWaypoints().add(waypoint);
+        return waypoint;
     }
 
     private static ServerPlayer operator(GameTestHelper context) {

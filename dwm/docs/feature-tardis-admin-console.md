@@ -30,3 +30,10 @@ The open screen re-reads the selected TARDIS every two seconds and the list ever
 Changes are saved immediately and written to the server log with the operator's name.
 
 Owner names come from the server's player cache; an owner it no longer remembers shows as **Unknown player**.
+
+## Safety
+
+- Changing the search, filter or page moves the selection to a row you can see, and the rebuild confirmation names
+  the TARDIS by owner and short id.
+- Teleporting beside a shell, history entry or waypoint looks for footing within 3 blocks. If there is none, the
+  console refuses; spectators are sent to the recorded spot regardless.

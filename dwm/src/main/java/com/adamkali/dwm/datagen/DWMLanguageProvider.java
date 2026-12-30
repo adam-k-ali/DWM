@@ -891,6 +891,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.gui.admin.previous_page", "<");
         t.add("dwm.gui.admin.next_page", ">");
         t.add("dwm.gui.admin.page", "%s / %s");
+        t.add("dwm.gui.admin.no_matches", "No matches");
         t.add("dwm.gui.admin.doors", "Doors");
         t.add("dwm.gui.admin.locked", "Locked");
         t.add("dwm.gui.admin.unlocked", "Unlocked");
@@ -912,9 +913,11 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.gui.admin.clear_owner.title", "Clear owner?");
         t.add("dwm.gui.admin.clear_owner.message", "%s loses this TARDIS. The next player without one to walk in will claim it.");
         t.add("dwm.gui.admin.rebuild.title", "Rebuild console room?");
-        t.add("dwm.gui.admin.rebuild.message", "Blocks inside the console room are cleared and replaced. Players standing in it are moved to the entrance. Owner and waypoints are kept.");
+        t.add("dwm.gui.admin.rebuild.message", "%s · %s\nBlocks inside the console room are cleared and replaced. Players standing in it are moved to the entrance. Owner and waypoints are kept.");
         t.add("dwm.gui.admin.delete_waypoint.title", "Delete waypoint?");
         t.add("dwm.gui.admin.delete_waypoint.message", "\"%s\" is removed from this TARDIS. This cannot be undone.");
+        t.add("dwm.admin.result.unsafe", "Nowhere safe to stand. Use spectator mode to go anyway.");
+        t.add("dwm.admin.result.teleported_nearby", "Teleported to the nearest safe spot.");
         t.add("dwm.admin.result.not_operator", "Only operators can use the TARDIS console");
         t.add("dwm.gui.admin.unavailable_in_flight", "Unavailable while the TARDIS is in flight");
         t.add("dwm.admin.result.teleported", "Teleported.");

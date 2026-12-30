@@ -1,5 +1,8 @@
 package com.adamkali.dwm.tardis.admin;
 
+import java.util.function.Predicate;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
@@ -29,6 +32,8 @@ public final class TardisAdminLogic {
     public static final int PAGE_SIZE = 50;
     /** Longest search text the server accepts. */
     public static final int MAX_QUERY_LENGTH = 64;
+    /** How far from a recorded spot, in each direction, the operator may be moved to find footing. */
+    public static final int STAND_SEARCH_RADIUS = 3;
 
     private TardisAdminLogic() {
     }
@@ -76,6 +81,21 @@ public final class TardisAdminLogic {
                 (int) all.stream().filter(e -> e.ownerUuid() != null).count(),
                 (int) all.stream().filter(TardisAdminEntry::inFlight).count()
         );
+    }
+
+    /**
+     * The spot nearest {@code preferred} that {@code canStand} accepts, never inside the shell at {@code shell}.
+     * Empty when nothing within {@link #STAND_SEARCH_RADIUS} will do.
+     */
+    public static Optional<BlockPos> nearestStandable(BlockPos preferred, BlockPos shell, Predicate<BlockPos> canStand) {
+        int r = STAND_SEARCH_RADIUS;
+        return BlockPos.betweenClosedStream(preferred.offset(-r, -r, -r), preferred.offset(r, r, r))
+                .map(BlockPos::immutable)
+                .sorted(Comparator.<BlockPos>comparingDouble(pos -> pos.distSqr(preferred))
+                        .thenComparingInt(pos -> Math.abs(pos.getY() - preferred.getY())))
+                .filter(pos -> !pos.equals(shell) && !pos.equals(shell.above()))
+                .filter(canStand)
+                .findFirst();
     }
 
     public static TardisAdminDetail detail(TardisDataModel model, Function<UUID, @Nullable String> names) {

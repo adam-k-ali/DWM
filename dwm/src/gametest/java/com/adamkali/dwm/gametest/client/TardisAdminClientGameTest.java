@@ -26,7 +26,8 @@ import java.util.UUID;
  * The operator console opened with {@code /tardis admin}: list, overview, history, waypoints, then a confirmed
  * waypoint deletion, going inside, rebuilding the console room and going back outside. Screenshots: {@code tardis_admin_overview},
  * {@code tardis_admin_history}, {@code tardis_admin_waypoints}, {@code tardis_admin_rebuild},
- * {@code tardis_admin_set_owner}, {@code tardis_admin_in_flight}, {@code tardis_admin_page_two}, {@code tardis_admin_search}.
+ * {@code tardis_admin_set_owner}, {@code tardis_admin_in_flight}, {@code tardis_admin_page_two}, {@code tardis_admin_search},
+ * {@code tardis_admin_no_matches}.
  */
 @ClientGameTestCategory(GameTestCategory.ITEMS_UI)
 public class TardisAdminClientGameTest implements FabricClientGameTest {
@@ -49,6 +50,10 @@ public class TardisAdminClientGameTest implements FabricClientGameTest {
                 UUID first = null;
                 for (int i = 0; i < 3; i++) {
                     BlockPos pos = new BlockPos(-4 + 4 * i, ClientGameTestSupport.CAMERA_Y, 8);
+                    // Footing around the box, so "Go outside" has somewhere safe to arrive.
+                    for (BlockPos floor : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1))) {
+                        level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+                    }
                     level.setBlock(pos, DWMBlocks.TARDIS_BLOCK.defaultBlockState(), 3);
                     UUID id = ((TardisBlockEntity) level.getBlockEntity(pos)).getTardisId();
                     TardisDataModel model = TardisDataLoader.getOrCreate(id);
@@ -88,13 +93,23 @@ public class TardisAdminClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.screenshot(context, "tardis_admin_page_two");
             context.clickScreenButton("dwm.gui.admin.previous_page");
             context.waitFor(client -> screen(client.gui.screen()).shownPage() == 0);
-            context.runOnClient(client -> client.gui.screen().children().stream()
-                    .filter(EditBox.class::isInstance)
-                    .map(EditBox.class::cast)
+
+            // Searching away from the selected TARDIS must move the selection, never leave actions on a hidden one.
+            UUID other = server.computeOnServer(minecraft -> TardisDataLoader.cachedModels().stream()
+                    .filter(model -> model.ownerUuid == null)
                     .findFirst()
                     .orElseThrow()
-                    .setValue(tardisId.toString()));
-            context.waitFor(client -> screen(client.gui.screen()).shownIds().equals(List.of(tardisId)));
+                    .uuid);
+            search(context, other.toString());
+            context.waitFor(client -> other.equals(screen(client.gui.screen()).selectedId()));
+            search(context, "nobody");
+            context.waitFor(client -> screen(client.gui.screen()).shownIds().isEmpty()
+                    && screen(client.gui.screen()).selectedId() == null);
+            context.waitTicks(5);
+            ClientGameTestSupport.screenshot(context, "tardis_admin_no_matches");
+            search(context, tardisId.toString());
+            context.waitFor(client -> screen(client.gui.screen()).shownIds().equals(List.of(tardisId))
+                    && screen(client.gui.screen()).hasDetail());
             context.waitTicks(5);
             ClientGameTestSupport.screenshot(context, "tardis_admin_search");
 
@@ -179,6 +194,15 @@ public class TardisAdminClientGameTest implements FabricClientGameTest {
         context.waitForScreen(TardisAdminScreen.class);
         context.runOnClient(client -> screen(client.gui.screen()).select(tardisId));
         context.waitFor(client -> screen(client.gui.screen()).hasDetail());
+    }
+
+    private static void search(ClientGameTestContext context, String text) {
+        context.runOnClient(client -> client.gui.screen().children().stream()
+                .filter(EditBox.class::isInstance)
+                .map(EditBox.class::cast)
+                .findFirst()
+                .orElseThrow()
+                .setValue(text));
     }
 
     private static void showOverview(ClientGameTestContext context) {

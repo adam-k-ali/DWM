@@ -23,6 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,7 +32,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -129,17 +133,46 @@ public final class TardisAdminService {
         return Result.fail("stale");
     }
 
-    /** Puts the operator just outside the door of a shell at {@code location}. */
+    /**
+     * Puts the operator just outside the door of a shell at {@code location}. The spot may have been built over or
+     * dug out since it was recorded, so anyone but a spectator is moved to the nearest footing, or not at all.
+     */
     private static Result teleportBeside(ServerPlayer admin, TardisExteriorLocation location) {
         ServerLevel level = level(admin.level().getServer(), location.dimension);
         if (level == null) {
             return Result.fail("unknown_dimension", String.valueOf(location.dimension));
         }
-        BlockPos pos = new BlockPos(location.x, location.y, location.z)
-                .relative(TardisExteriorFacing.doorDirection(location.rotation));
+        BlockPos shell = new BlockPos(location.x, location.y, location.z);
+        BlockPos door = shell.relative(TardisExteriorFacing.doorDirection(location.rotation));
+        BlockPos pos = admin.isSpectator()
+                ? door
+                : TardisAdminLogic.nearestStandable(door, shell, spot -> canStand(level, spot)).orElse(null);
+        if (pos == null) {
+            return Result.fail("unsafe");
+        }
         TardisTeleport.teleport(admin, level, pos,
                 TardisExteriorFacing.exitYaw(admin.getYRot(), location.rotation));
-        return Result.ok("teleported");
+        return Result.ok(pos.equals(door) ? "teleported" : "teleported_nearby");
+    }
+
+    private static boolean canStand(ServerLevel level, BlockPos pos) {
+        if (level.isOutsideBuildHeight(pos) || level.isOutsideBuildHeight(pos.above())) {
+            return false;
+        }
+        BlockState floor = level.getBlockState(pos.below());
+        return floor.isFaceSturdy(level, pos.below(), Direction.UP)
+                && !floor.is(Blocks.MAGMA_BLOCK)
+                && isOpen(level, pos)
+                && isOpen(level, pos.above());
+    }
+
+    /** Room for a body, with nothing that burns, drowns or smothers it. */
+    private static boolean isOpen(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getCollisionShape(level, pos).isEmpty()
+                && state.getFluidState().isEmpty()
+                && !state.is(BlockTags.FIRE)
+                && !state.is(Blocks.POWDER_SNOW);
     }
 
     private static @Nullable ServerLevel level(MinecraftServer server, @Nullable String dimensionId) {

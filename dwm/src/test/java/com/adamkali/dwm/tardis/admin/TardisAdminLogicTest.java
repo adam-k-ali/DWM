@@ -9,6 +9,7 @@ import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -116,6 +118,35 @@ class TardisAdminLogicTest {
         TardisAdminPage none = TardisAdminLogic.page(all, Filter.ALL, "nobody", 0);
         assertTrue(none.entries().isEmpty());
         assertEquals(1, none.pageCount());
+    }
+
+    @Test
+    void standingSpotIsTheNearestAcceptableOneOutsideTheShell() {
+        BlockPos shell = new BlockPos(0, 64, 0);
+        BlockPos door = shell.north();
+
+        assertEquals(Optional.of(door), TardisAdminLogic.nearestStandable(door, shell, pos -> true));
+        assertEquals(Optional.of(door.above(2)),
+                TardisAdminLogic.nearestStandable(door, shell, pos -> pos.equals(door.above(2)) || pos.getX() == 3));
+        assertEquals(Optional.empty(),
+                TardisAdminLogic.nearestStandable(door, shell, pos -> pos.equals(shell)), "never inside the shell");
+        assertEquals(Optional.empty(), TardisAdminLogic.nearestStandable(
+                door, shell, pos -> pos.getY() > door.getY() + TardisAdminLogic.STAND_SEARCH_RADIUS));
+    }
+
+    @Test
+    void repliesGoStaleAsSoonAsTheOperatorChangesTheList() {
+        TardisAdminListRequests requests = new TardisAdminListRequests();
+        int sent = requests.nextId();
+        assertTrue(requests.isCurrent(sent));
+        assertFalse(requests.takeOperatorChange(), "a refresh is not the operator's change");
+
+        requests.operatorChanged();
+        assertFalse(requests.isCurrent(sent), "stale before the new request is even sent");
+
+        assertTrue(requests.isCurrent(requests.nextId()));
+        assertTrue(requests.takeOperatorChange());
+        assertFalse(requests.takeOperatorChange(), "only the first reply moves the selection");
     }
 
     @Test

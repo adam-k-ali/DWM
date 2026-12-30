@@ -8,6 +8,7 @@ import com.adamkali.dwm.network.TardisAdminListS2CPayload;
 import com.adamkali.dwm.tardis.TardisExteriorFacing;
 import com.adamkali.dwm.tardis.admin.TardisAdminDetail;
 import com.adamkali.dwm.tardis.admin.TardisAdminEntry;
+import com.adamkali.dwm.tardis.admin.TardisAdminListRequests;
 import com.adamkali.dwm.tardis.admin.TardisAdminLogic;
 import com.adamkali.dwm.tardis.admin.TardisAdminLogic.Filter;
 import com.adamkali.dwm.tardis.admin.TardisAdminPage;
@@ -71,7 +72,7 @@ public class TardisAdminScreen extends Screen {
 
     private TardisAdminPage page;
     private int requestedPage;
-    private int requestId;
+    private final TardisAdminListRequests requests = new TardisAdminListRequests();
     private int searchDelay;
     private @Nullable Button previousPage;
     private @Nullable Button nextPage;
@@ -128,6 +129,7 @@ public class TardisAdminScreen extends Screen {
         search.setResponder(value -> {
             query = value;
             requestedPage = 0;
+            requests.operatorChanged();
             searchDelay = SEARCH_DELAY_TICKS;
         });
         addRenderableWidget(search);
@@ -189,21 +191,24 @@ public class TardisAdminScreen extends Screen {
 
     public void updatePage(TardisAdminListS2CPayload payload) {
         // A reply to an earlier search or page is out of date.
-        if (payload.requestId() != requestId) {
+        if (!requests.isCurrent(payload.requestId())) {
             return;
         }
         TardisAdminPage updated = payload.page();
         requestedPage = updated.page();
-        if (updated.equals(page)) {
-            return;
+        if (!updated.equals(page)) {
+            boolean turned = updated.page() != page.page();
+            page = updated;
+            fillList();
+            if (turned && list != null) {
+                list.setScrollAmount(0);
+            }
+            updatePager();
         }
-        boolean turned = updated.page() != page.page();
-        page = updated;
-        fillList();
-        if (turned && list != null) {
-            list.setScrollAmount(0);
+        // Never leave actions pointing at a TARDIS the operator has searched or paged away from.
+        if (requests.takeOperatorChange() && selectedId != null && !shownIds().contains(selectedId)) {
+            deselect();
         }
-        updatePager();
         selectFirstIfNone();
     }
 
@@ -215,12 +220,13 @@ public class TardisAdminScreen extends Screen {
 
     private void showPage(int number) {
         requestedPage = number;
+        requests.operatorChanged();
         requestList();
     }
 
     private void requestList() {
         searchDelay = 0;
-        ClientPlayNetworking.send(new TardisAdminListC2SPayload(filter, query, requestedPage, ++requestId));
+        ClientPlayNetworking.send(new TardisAdminListC2SPayload(filter, query, requestedPage, requests.nextId()));
     }
 
     private void updatePager() {
@@ -285,17 +291,30 @@ public class TardisAdminScreen extends Screen {
         if (tardisId.equals(selectedId)) {
             return;
         }
+        reset(tardisId);
+        if (list != null) {
+            list.highlight(tardisId);
+        }
+        send(TardisAdminActionC2SPayload.of(Action.DETAIL, tardisId));
+        refreshDetail();
+    }
+
+    private void deselect() {
+        reset(null);
+        refreshDetail();
+    }
+
+    private void reset(@Nullable UUID tardisId) {
         selectedId = tardisId;
         detail = null;
         status = null;
         scroll = 0;
         assigningOwner = false;
         ownerDraft = "";
-        if (list != null) {
-            list.highlight(tardisId);
-        }
-        send(TardisAdminActionC2SPayload.of(Action.DETAIL, tardisId));
-        refreshDetail();
+    }
+
+    public @Nullable UUID selectedId() {
+        return selectedId;
     }
 
     public void showTab(Tab value) {
@@ -481,7 +500,8 @@ public class TardisAdminScreen extends Screen {
 
         Button rebuild = Button.builder(Component.translatable("dwm.gui.admin.rebuild"), button -> confirm(
                         Component.translatable("dwm.gui.admin.rebuild.title"),
-                        Component.translatable("dwm.gui.admin.rebuild.message"),
+                        Component.translatable("dwm.gui.admin.rebuild.message",
+                                ownerName(shown.entry()), shown.entry().shortId()),
                         TardisAdminActionC2SPayload.of(Action.REBUILD, selectedId)))
                 .bounds(rightLeft + 2 * ownerWidth + 4, y, rightWidth - 2 * ownerWidth - 4, 18)
                 .build();
@@ -548,11 +568,18 @@ public class TardisAdminScreen extends Screen {
                     page.page() + 1, page.pageCount()), left + 6 + listWidth / 2, top + panelHeight - 17, LABEL);
         }
 
+        if (page.entries().isEmpty() && page.total() > 0) {
+            graphics.centeredText(font, Component.translatable("dwm.gui.admin.no_matches"),
+                    left + 6 + listWidth / 2, top + 64, LABEL);
+        }
+
         if (detail == null) {
-            graphics.text(font, Component.translatable(page.total() == 0
-                            ? "dwm.gui.admin.empty"
-                            : "dwm.gui.admin.loading"),
-                    rightLeft, contentTop, LABEL, false);
+            if (page.total() == 0 || selectedId != null) {
+                graphics.text(font, Component.translatable(page.total() == 0
+                                ? "dwm.gui.admin.empty"
+                                : "dwm.gui.admin.loading"),
+                        rightLeft, contentTop, LABEL, false);
+            }
             return;
         }
         drawDetail(graphics, detail);
