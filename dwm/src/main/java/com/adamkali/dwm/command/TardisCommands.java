@@ -9,6 +9,7 @@ import com.adamkali.dwm.tardis.interior.ars.ArsRegistries;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.FirstHourLogic;
 import com.adamkali.dwm.tardis.logic.TardisOwnershipLogic;
+import com.adamkali.dwm.tardis.logic.TardisRestoreLogic;
 import com.adamkali.dwm.tardis.logic.TardisTravelService;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -25,11 +26,12 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Registers {@code /tardis rebuild}, ops {@code /tardis claim} and ops {@code /tardis ars place|remove}.
+ * Registers {@code /tardis rebuild}, {@code /tardis restore}, ops {@code /tardis claim} and ops {@code /tardis ars place|remove}.
  */
 public final class TardisCommands {
     private TardisCommands() {
@@ -47,6 +49,16 @@ public final class TardisCommands {
                                 .then(Commands.argument("uuid", UuidArgument.uuid())
                                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(ctx -> rebuildByUuid(
+                                                ctx.getSource(),
+                                                UuidArgument.getUuid(ctx, "uuid")
+                                        ))
+                                )
+                        )
+                        .then(Commands.literal("restore")
+                                .executes(ctx -> restoreOwned(ctx.getSource()))
+                                .then(Commands.argument("uuid", UuidArgument.uuid())
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                        .executes(ctx -> restoreByUuid(
                                                 ctx.getSource(),
                                                 UuidArgument.getUuid(ctx, "uuid")
                                         ))
@@ -126,6 +138,71 @@ public final class TardisCommands {
                 true
         );
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static int restoreOwned(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Optional<TardisDataModel> owned = TardisDataLoader.findOwnedBy(player.getUUID());
+        if (owned.isEmpty()) {
+            source.sendFailure(Component.translatable("dwm.command.tardis.restore.no_owned"));
+            return 0;
+        }
+        return restore(source, player, owned.get());
+    }
+
+    private static int restoreByUuid(CommandSourceStack source, UUID tardisId) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        TardisDataModel model = TardisDataLoader.get(tardisId);
+        if (model == null) {
+            source.sendFailure(Component.translatable("dwm.command.tardis.restore.unknown", tardisId.toString()));
+            return 0;
+        }
+        return restore(source, player, model);
+    }
+
+    private static int restore(CommandSourceStack source, ServerPlayer player, TardisDataModel model) {
+        // Inside the TARDIS dimension there is nowhere to stand a shell, so use its saved exterior.
+        TardisRestoreLogic.Result result = TardisDimensions.isTardisWorld(player.level())
+                ? TardisRestoreLogic.restoreAtSavedLocation(source.getServer(), model)
+                : TardisRestoreLogic.restoreNear(
+                        source.getServer(),
+                        model,
+                        (ServerLevel) player.level(),
+                        player.blockPosition(),
+                        player.getDirection()
+                );
+        return switch (result) {
+            case RESTORED, RESET, PRESENT -> {
+                String key = switch (result) {
+                    case RESTORED -> "dwm.command.tardis.restore.success";
+                    case RESET -> "dwm.command.tardis.restore.reset";
+                    default -> "dwm.command.tardis.restore.present";
+                };
+                source.sendSuccess(
+                        () -> Component.translatable(
+                                key,
+                                model.exteriorX,
+                                model.exteriorY,
+                                model.exteriorZ,
+                                model.exteriorDimension
+                        ),
+                        result != TardisRestoreLogic.Result.PRESENT
+                );
+                yield Command.SINGLE_SUCCESS;
+            }
+            case NO_TARDIS -> {
+                source.sendFailure(Component.translatable("dwm.command.tardis.restore.no_owned"));
+                yield 0;
+            }
+            case IN_FLIGHT -> {
+                source.sendFailure(Component.translatable("dwm.command.tardis.restore.in_flight"));
+                yield 0;
+            }
+            case INVALID_LANDING -> {
+                source.sendFailure(Component.translatable("dwm.command.tardis.restore.invalid_landing"));
+                yield 0;
+            }
+        };
     }
 
     private static int claimInside(CommandSourceStack source) throws CommandSyntaxException {
