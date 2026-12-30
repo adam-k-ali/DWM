@@ -112,7 +112,7 @@ class TardisInteriorUnitTest {
     @Test
     void roomChunkBounds_coversFullRoomIncludingChunkBoundary() {
         BlockPos origin = new BlockPos(15, 64, 15);
-        int[] bounds = FirstDoctorConsoleRoomPlacer.roomChunkBounds(origin);
+        int[] bounds = ConsoleRoomType.FIRST_DOCTOR.chunkBounds(origin);
         assertEquals(0, bounds[0]);
         assertEquals(1, bounds[1]);
         assertEquals(0, bounds[2]);
@@ -136,7 +136,7 @@ class TardisInteriorUnitTest {
         ServerLevel world = mock(ServerLevel.class);
         BlockPos origin = new BlockPos(100, 64, 200);
 
-        FirstDoctorConsoleRoomPlacer.placeInteriorLight(world, origin);
+        FirstDoctorConsoleRoomPlacer.placeInteriorLight(world, origin, ConsoleRoomType.FIRST_DOCTOR);
 
         verify(world).setBlock(
                 eq(origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.above(3))),

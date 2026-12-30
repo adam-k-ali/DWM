@@ -126,8 +126,9 @@ public final class TardisInteriorPreloadService {
             }
             BlockPos origin = TardisPlotAllocator.plotOrigin(tardisId);
             if (job.phase() == Phase.LOADING) {
-                FirstDoctorConsoleRoomPlacer.addRoomTickets(interiorWorld, origin);
-                if (!FirstDoctorConsoleRoomPlacer.areRoomChunksLoaded(interiorWorld, origin)) {
+                ConsoleRoomType room = ConsoleRoomType.of(tardisId);
+                FirstDoctorConsoleRoomPlacer.addRoomTickets(interiorWorld, origin, room);
+                if (!FirstDoctorConsoleRoomPlacer.areRoomChunksLoaded(interiorWorld, origin, room)) {
                     continue;
                 }
                 job = job.withPhase(Phase.READY_TO_PLACE);

@@ -3,6 +3,7 @@ package com.adamkali.dwm.tardis.data;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.google.gson.Gson;
@@ -373,6 +374,24 @@ public class TardisDataLoaderTest {
         assertNotNull(explicitNull);
         assertEquals(List.of(), missing.getArsPieces());
         assertEquals(List.of(), explicitNull.getArsPieces());
+    }
+
+    @Test
+    void consoleRoom_RoundTripsAndDefaultsToFirstDoctor() throws Exception {
+        TardisDataModel model = TardisDataLoader.create();
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, model.getConsoleRoom());
+        model.setConsoleRoom(ConsoleRoomType.TOYOTA);
+        TardisDataLoader.save();
+        clearCache();
+        assertEquals(ConsoleRoomType.TOYOTA, ConsoleRoomType.of(model.uuid));
+
+        UUID legacy = UUID.randomUUID();
+        UUID unknown = UUID.randomUUID();
+        writeLegacySave(legacy, "");
+        writeLegacySave(unknown, ", \"consoleRoom\": \"from_the_future\"");
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(legacy));
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(unknown));
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(null));
     }
 
     private void writeLegacySave(UUID uuid, String extraFields) throws IOException {

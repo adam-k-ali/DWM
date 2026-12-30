@@ -841,6 +841,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.command.tardis.claim.unknown", "Unknown TARDIS: %s");
         t.add("dwm.command.tardis.claim.not_inside", "Stand inside a TARDIS interior to claim it, or pass a UUID");
         t.add("dwm.command.tardis.ars.not_inside", "Stand inside a TARDIS interior to reconfigure it");
+        t.add("dwm.command.tardis.room.unknown", "Unknown console room: %s");
         t.add("dwm.ars.unknown_piece", "Unknown room");
         t.add("dwm.ars.invalid_rotation", "Rotation must be 0 to 3");
         t.add("dwm.ars.out_of_bounds", "That does not fit inside the interior");
@@ -865,6 +866,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.ars.piece.bedroom", "Bedroom");
         t.add("dwm.ars.piece.library", "Library");
         t.add("dwm.ars.piece.ars_chamber", "ARS Chamber");
+        t.add("dwm.console_room.first_doctor", "First Doctor");
+        t.add("dwm.console_room.toyota", "Toyota");
+        t.add("dwm.console_room.changed", "Console room changed to %s");
+        t.add("dwm.console_room.already", "The console room is already %s");
+        t.add("dwm.console_room.piece_in_the_way", "The %s console room needs more space: jettison the rooms next to it first");
+        t.add("dwm.console_room.would_disconnect", "The %s console room would cut off other rooms: jettison those first");
         t.add("dwm.command.battle.started", "Dalek/Thal skirmish started (%s Daleks)");
         t.add("dwm.command.battle.stopped", "Dalek/Thal skirmish ended");
         t.add("dwm.command.battle.already_running", "A Dalek/Thal skirmish is already running");

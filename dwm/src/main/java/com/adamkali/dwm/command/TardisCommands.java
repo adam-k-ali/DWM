@@ -3,6 +3,8 @@ package com.adamkali.dwm.command;
 import com.adamkali.dwm.network.TardisAdminNetworking;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomChangeService;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -15,8 +17,10 @@ import com.adamkali.dwm.tardis.logic.TardisTravelService;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -33,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Registers {@code /tardis rebuild}, {@code /tardis restore}, ops {@code /tardis admin} (moderation console), ops
- * {@code /tardis claim} and ops {@code /tardis ars place|remove}.
+ * {@code /tardis claim}, ops {@code /tardis ars place|remove} and ops {@code /tardis room}.
  */
 public final class TardisCommands {
     private TardisCommands() {
@@ -96,6 +100,14 @@ public final class TardisCommands {
                                                         .executes(TardisCommands::arsRemove)
                                                 )
                                         )
+                                )
+                        )
+                        .then(Commands.literal("room")
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .then(Commands.argument("room", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                Arrays.stream(ConsoleRoomType.values()).map(ConsoleRoomType::id), builder))
+                                        .executes(TardisCommands::changeRoom)
                                 )
                         )
                         .then(Commands.literal("claim")
@@ -236,6 +248,29 @@ public final class TardisCommands {
             return Optional.empty();
         }
         return TardisDataLoader.findAtInteriorPos(player.blockPosition());
+    }
+
+    private static int changeRoom(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Optional<TardisDataModel> tardis = tardisAt(source.getPlayerOrException());
+        if (tardis.isEmpty()) {
+            source.sendFailure(Component.translatable("dwm.command.tardis.ars.not_inside"));
+            return 0;
+        }
+        String id = StringArgumentType.getString(ctx, "room");
+        ConsoleRoomType room = ConsoleRoomType.byId(id);
+        if (room == null) {
+            source.sendFailure(Component.translatable("dwm.command.tardis.room.unknown", id));
+            return 0;
+        }
+        ConsoleRoomChangeService.Result result =
+                ConsoleRoomChangeService.change(source.getServer(), tardis.get().uuid, room);
+        if (!result.success()) {
+            source.sendFailure(result.message());
+            return 0;
+        }
+        source.sendSuccess(result::message, true);
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int arsPlace(CommandContext<CommandSourceStack> ctx, int rotation) throws CommandSyntaxException {

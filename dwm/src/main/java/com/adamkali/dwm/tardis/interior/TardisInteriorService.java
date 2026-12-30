@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,7 +96,7 @@ public final class TardisInteriorService {
 
     /**
      * The exterior's recorded interior entrance, corrected to the TARDIS's current plot. The entrance is always
-     * {@code plotOrigin + LOCAL_ENTRANCE}; one recorded before interiors moved to 10000-block plots still points at
+     * {@code plotOrigin} plus its {@link ConsoleRoomType#entrance}; one recorded for another console room, or before interiors moved to 10000-block plots still points at
      * the legacy plot and is rewritten (and saved with the block entity) here. Null when none is recorded.
      */
     public static @Nullable BlockPos refreshEntrance(TardisBlockEntity exteriorEntity) {
@@ -104,7 +105,7 @@ public final class TardisInteriorService {
         if (recorded == null || tardisId == null) {
             return recorded;
         }
-        BlockPos expected = TardisPlotAllocator.plotOrigin(tardisId).offset(FirstDoctorConsoleRoomPlacer.LOCAL_ENTRANCE);
+        BlockPos expected = TardisPlotAllocator.plotOrigin(tardisId).offset(ConsoleRoomType.of(tardisId).entrance());
         if (!expected.equals(recorded)) {
             exteriorEntity.setInteriorEntrance(expected);
         }
@@ -234,27 +235,15 @@ public final class TardisInteriorService {
             return null;
         }
 
-        int sizeX = FirstDoctorConsoleRoomPlacer.SIZE_X;
-        int sizeY = FirstDoctorConsoleRoomPlacer.SIZE_Y;
-        int sizeZ = FirstDoctorConsoleRoomPlacer.SIZE_Z;
-        FirstDoctorConsoleRoomPlacer.forceLoadRoomChunks(world, origin);
+        ConsoleRoomType room = ConsoleRoomType.of(tardisId);
+        FirstDoctorConsoleRoomPlacer.forceLoadRoomChunks(world, origin, room);
 
-        AABB roomBox = new AABB(
-                origin.getX(),
-                origin.getY(),
-                origin.getZ(),
-                origin.getX() + sizeX,
-                origin.getY() + sizeY,
-                origin.getZ() + sizeZ
-        );
-        List<ServerPlayer> occupants = new ArrayList<>(world.getEntitiesOfClass(ServerPlayer.class, roomBox));
+        BoundingBox box = room.worldBox(origin);
+        List<ServerPlayer> occupants = new ArrayList<>(world.getEntitiesOfClass(ServerPlayer.class, AABB.of(box)));
 
-        for (int x = 0; x < sizeX; x++) {
-            for (int y = 0; y < sizeY; y++) {
-                for (int z = 0; z < sizeZ; z++) {
-                    world.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
+        for (BlockPos pos : BlockPos.betweenClosed(
+                box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
 
         BlockPos entrance = FirstDoctorConsoleRoomPlacer.place(world, origin, tardisId);
@@ -270,7 +259,7 @@ public final class TardisInteriorService {
         return entrance;
     }
 
-    private static void refreshExteriorInteriorState(
+    static void refreshExteriorInteriorState(
             @Nullable MinecraftServer server,
             UUID tardisId,
             BlockPos entrance

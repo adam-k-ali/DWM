@@ -4,7 +4,7 @@ import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import net.minecraft.core.BlockPos;
@@ -71,7 +71,7 @@ public final class FirstDoctorConsoleSync {
      */
     public static @Nullable AbstractConsoleBlockEntity consoleAt(ServerLevel interior, UUID tardisId) {
         BlockPos consolePos = TardisPlotAllocator.plotOrigin(tardisId)
-                .offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE);
+                .offset(ConsoleRoomType.of(tardisId).console());
         if (interior.getBlockEntity(consolePos) instanceof AbstractConsoleBlockEntity console) {
             return console;
         }
