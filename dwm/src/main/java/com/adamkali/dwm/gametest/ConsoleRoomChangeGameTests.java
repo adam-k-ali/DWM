@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,6 +67,9 @@ public class ConsoleRoomChangeGameTests {
         BlockPos stand = plot.anchor().offset(3, 1, 12);
         cow.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
         plot.level().addFreshEntity(cow);
+        ArmorStand armorStand = EntityTypes.ARMOR_STAND.create(plot.level(), EntitySpawnReason.COMMAND);
+        armorStand.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+        plot.level().addFreshEntity(armorStand);
 
         ConsoleRoomChangeService.Result result = plot.change(ConsoleRoomType.TOYOTA);
 
@@ -87,6 +91,7 @@ public class ConsoleRoomChangeGameTests {
         check(items.isEmpty(), "dropped items: " + items);
         check(cow.isAlive() && cow.blockPosition().equals(plot.anchor().offset(toyota.entrance())),
                 "cow at " + cow.blockPosition());
+        check(armorStand.isRemoved(), "armour stand kept at " + armorStand.blockPosition());
         cow.discard();
         check(ConsoleRoomChangeService.ALREADY_KEY.equals(plot.change(ConsoleRoomType.TOYOTA).translationKey()),
                 "a second change should be refused");
@@ -109,9 +114,7 @@ public class ConsoleRoomChangeGameTests {
 
         check(plot.change(ConsoleRoomType.FIRST_DOCTOR).success(), "change back refused");
         assertOpen(plot, ConsoleRoomType.FIRST_DOCTOR, 1);
-        Map<BlockPos, BlockState> after = snapshot(plot);
-        before.forEach((pos, state) -> check(state == after.get(pos),
-                "grid-local " + pos + " was " + state + ", now " + after.get(pos)));
+        assertSame(before, snapshot(plot));
         context.succeed();
     }
 
@@ -155,6 +158,11 @@ public class ConsoleRoomChangeGameTests {
         check(at(plot, 47, 2, 33).isAir(), "lobby left behind");
         check(plot.change(ConsoleRoomType.FIRST_DOCTOR).success(), "change back refused");
         context.succeed();
+    }
+
+    private static void assertSame(Map<BlockPos, BlockState> expected, Map<BlockPos, BlockState> actual) {
+        expected.forEach((pos, state) -> check(state == actual.get(pos),
+                "grid-local " + pos + " was " + state + ", now " + actual.get(pos)));
     }
 
     private static Plot plot(GameTestHelper context) {

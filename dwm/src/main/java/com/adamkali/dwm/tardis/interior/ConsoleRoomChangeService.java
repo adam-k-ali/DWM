@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -69,9 +70,8 @@ public final class ConsoleRoomChangeService {
         ArsRoomPlacer.forceLoad(world, grid, area);
 
         AABB worldArea = AABB.of(ArsGeometry.toWorld(area, grid));
-        List<LivingEntity> occupants = world.getEntitiesOfClass(LivingEntity.class, worldArea);
-        world.getEntitiesOfClass(Entity.class, worldArea,
-                entity -> !(entity instanceof LivingEntity)).forEach(Entity::discard);
+        List<LivingEntity> occupants = world.getEntitiesOfClass(LivingEntity.class, worldArea, ConsoleRoomChangeService::isMoved);
+        world.getEntitiesOfClass(Entity.class, worldArea, entity -> !isMoved(entity)).forEach(Entity::discard);
         ArsRoomPlacer.clearBox(world, grid, area);
 
         model.setConsoleRoom(to);
@@ -92,6 +92,11 @@ public final class ConsoleRoomChangeService {
             }
         }
         return new Result(true, CHANGED_KEY, to);
+    }
+
+    /** Players and mobs move to the new room's entrance; armour stands are decoration and go with the old room. */
+    private static boolean isMoved(Entity entity) {
+        return entity instanceof LivingEntity && !(entity instanceof ArmorStand);
     }
 
     private static @Nullable String refusal(
