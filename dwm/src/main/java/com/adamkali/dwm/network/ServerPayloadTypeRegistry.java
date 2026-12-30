@@ -63,6 +63,10 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.clientboundPlay().register(OpenArsScreen.ID, OpenArsScreen.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OpenChalkboardScreen.ID, OpenChalkboardScreen.CODEC);
 
+        PayloadTypeRegistry.clientboundPlay().register(TardisAdminListS2CPayload.ID, TardisAdminListS2CPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TardisAdminDetailS2CPayload.ID, TardisAdminDetailS2CPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(TardisAdminActionC2SPayload.ID, TardisAdminActionC2SPayload.CODEC);
+
         PayloadTypeRegistry.serverboundPlay().register(UpdateTardisChameleonC2SPayload.ID, UpdateTardisChameleonC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SaveWaypointC2SPayload.ID, SaveWaypointC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DeleteWaypointC2SPayload.ID, DeleteWaypointC2SPayload.CODEC);
@@ -76,6 +80,9 @@ public class ServerPayloadTypeRegistry {
         PayloadTypeRegistry.serverboundPlay().register(SaveChalkboardC2SPayload.ID, SaveChalkboardC2SPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(CloseChalkboardC2SPayload.ID, CloseChalkboardC2SPayload.CODEC);
 
+        ServerPlayNetworking.registerGlobalReceiver(TardisAdminActionC2SPayload.ID, (payload, context) -> {
+            context.server().execute(() -> TardisAdminNetworking.handle(payload, context.player()));
+        });
         ServerPlayNetworking.registerGlobalReceiver(UpdateTardisChameleonC2SPayload.ID, (payload, context) -> {
             context.server().execute(() -> safelyHandleChameleonUpdate(payload, context.player()));
         });
