@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:weeping_angel" },
+  "icon": "dwm:weeping_angel_spawn_egg",
   "content": [
     {
       "type": "text",

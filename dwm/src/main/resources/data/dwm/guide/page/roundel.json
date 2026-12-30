@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:roundel" },
+  "icon": "dwm:white_roundel_a",
   "content": [
     {
       "type": "text",

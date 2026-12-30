@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:find_tardis" },
+  "icon": "dwm:tardis_block",
   "content": [
     {
       "type": "text",

@@ -7,29 +7,35 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Splits a wrapped body into visual pages. The first slice keeps the recipe; later slices are text-only.
+ * Splits a wrapped topic body into two-page spreads. Topics with a recipe pass 0 right rows, because the
+ * recipe fills the right page.
  */
 @Environment(EnvType.CLIENT)
 public final class FieldGuideBodyPaginator {
     private FieldGuideBodyPaginator() {
     }
 
-    public record Slice(int start, int count, boolean recipe) {
+    /**
+     * Lines {@code start..start+left} go on the left page and the next {@code right} lines on the right page.
+     */
+    public record Spread(int start, int left, int right) {
+        public int end() {
+            return start + left + right;
+        }
     }
 
-    public static List<Slice> paginate(int lineCount, int firstPageRows, int continuationRows) {
-        int first = Math.max(1, firstPageRows);
-        int continuation = Math.max(1, continuationRows);
+    public static List<Spread> paginate(int lineCount, int leftRows, int rightRows) {
+        int leftMax = Math.max(1, leftRows);
+        int rightMax = Math.max(0, rightRows);
         int lines = Math.max(0, lineCount);
-        List<Slice> slices = new ArrayList<>();
-        int firstCount = Math.min(lines, first);
-        slices.add(new Slice(0, firstCount, true));
-        int start = firstCount;
-        while (start < lines) {
-            int count = Math.min(continuation, lines - start);
-            slices.add(new Slice(start, count, false));
-            start += count;
-        }
-        return List.copyOf(slices);
+        List<Spread> spreads = new ArrayList<>();
+        int start = 0;
+        do {
+            int left = Math.min(leftMax, lines - start);
+            int right = Math.min(rightMax, lines - start - left);
+            spreads.add(new Spread(start, left, right));
+            start += left + right;
+        } while (start < lines);
+        return List.copyOf(spreads);
     }
 }

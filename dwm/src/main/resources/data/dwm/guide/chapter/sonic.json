@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:sonic" },
   "titleKey": "dwm.guide.chapter.sonic",
+  "icon": "dwm:sonic_third_doctor",
   "pages": [
     { "id": "dwm:craft_sonic" },
     { "id": "dwm:doctor_variants" },

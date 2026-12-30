@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:skaro" },
   "titleKey": "dwm.guide.chapter.skaro",
+  "icon": "dwm:radiation_meter",
   "pages": [
     { "id": "dwm:skaro_radiation" },
     { "id": "dwm:radiation_meter" },

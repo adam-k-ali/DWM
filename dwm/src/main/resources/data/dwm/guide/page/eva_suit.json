@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:eva_suit" },
+  "icon": "dwm:eva_suit_helmet",
   "content": [
     {
       "type": "text",

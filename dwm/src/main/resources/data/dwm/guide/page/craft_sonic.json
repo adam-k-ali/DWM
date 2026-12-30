@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:craft_sonic" },
+  "icon": "dwm:sonic_third_doctor",
+  "seeAlso": [{ "id": "dwm:doctor_variants" }],
   "content": [
     {
       "type": "text",

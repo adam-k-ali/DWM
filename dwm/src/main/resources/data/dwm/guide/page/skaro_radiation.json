@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:skaro_radiation" },
+  "icon": "dwm:radiation_meter",
+  "seeAlso": [{ "id": "dwm:radiation_meter" }, { "id": "dwm:eva_suit" }],
   "content": [
     {
       "type": "text",

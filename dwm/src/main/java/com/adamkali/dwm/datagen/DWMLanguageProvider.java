@@ -77,7 +77,23 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.guide.pattern.all_colours", "Colour variants use this pattern; swap the white ingredients.");
         t.add("dwm.guide.page.previous", "Previous Page");
         t.add("dwm.guide.page.next", "Next Page");
-        t.add("dwm.guide.page.indicator", "%s · %s/%s");
+        t.add("dwm.guide.back_to", "‹ %s");
+        t.add("dwm.guide.continue", "Continue reading");
+        t.add("dwm.guide.progress", "%s / %s");
+        t.add("dwm.guide.progress.total", "%s / %s read");
+        t.add("dwm.guide.search", "Search topics");
+        t.add("dwm.guide.search.results", "Results");
+        t.add("dwm.guide.search.none", "No topics match.");
+        t.add("dwm.guide.search.more", "+%s more");
+        t.add("dwm.guide.see_also", "See also");
+        t.add("dwm.guide.recipe.shaped", "Shaped");
+        t.add("dwm.guide.recipe.shapeless", "Shapeless");
+        t.add("dwm.guide.recipe.ingredients", "Ingredients");
+        t.add("dwm.guide.recipe.have", "Have");
+        t.add("dwm.guide.recipe.view", "Click to view recipe");
+        t.add("dwm.guide.recipe.back", "‹ Back");
+        t.add("dwm.guide.recipe.pin", "Pin to HUD");
+        t.add("dwm.guide.recipe.unpin", "Unpin from HUD");
 
         t.add("dwm.guide.chapter.quick_start", "Quick Start");
         t.add("dwm.guide.page.find_tardis.title", "Find a TARDIS");

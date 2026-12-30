@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:tardis_monitors" },
+  "icon": "dwm:tardis_compact_scanner",
   "content": [
     {
       "type": "text",
