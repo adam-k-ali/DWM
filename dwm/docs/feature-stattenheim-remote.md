@@ -16,6 +16,7 @@ Give the TARDIS owner a pocket remote that calls their ship to them, with a visi
 - Landing is the cell on the clicked face, door facing the player, precise (no scatter / coordinate locks).
 - Parked TARDISes dematerialise, skip the in-flight lever wait, then materialise at the click site. Demat spends artron using the same formula as the console lever (10 same-world, 30 to change dimension). An already in-flight TARDIS materialises at the click site for free.
 - Exterior shell fades out during dematerialisation and fades in during materialisation (console travel included).
+- If the box has been lost (destroyed, or stranded by a server restart during travel), sneak-use places it at the clicked spot at once, with no demat and no artron cost. The broken remote-summon circuit still refuses; `/tardis restore` works regardless (see [TARDIS Exterior Block](./feature-tardis-block.md)).
 - Summon slams both door leaves shut immediately (exterior + interior); they stay closed through landing. Travel itself does not auto-close or auto-open doors.
 
 ## How It Works In-Game

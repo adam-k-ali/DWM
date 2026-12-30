@@ -251,6 +251,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.console.circuit_already_fitted", "%s already fitted");
         t.add("dwm.console.circuit_installed", "Fitted %s");
         t.add("dwm.stattenheim.summoned", "TARDIS incoming");
+        t.add("dwm.stattenheim.restored", "TARDIS restored");
         t.add("dwm.stattenheim.no_tardis", "You do not own a TARDIS");
         t.add("dwm.stattenheim.in_progress", "TARDIS is already travelling");
         t.add("dwm.stattenheim.invalid_landing", "Cannot land here");
@@ -811,6 +812,13 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.command.tardis.rebuild.unknown", "Unknown TARDIS: %s");
         t.add("dwm.command.tardis.rebuild.in_flight", "Cannot rebuild interior while the TARDIS is in flight");
         t.add("dwm.command.tardis.rebuild.failed", "Failed to rebuild TARDIS interior");
+        t.add("dwm.command.tardis.restore.success", "TARDIS restored at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.reset", "TARDIS recovered from interrupted travel at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.present", "Your TARDIS is not lost: it is at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.no_owned", "You do not own a TARDIS — enter an unowned TARDIS to claim one");
+        t.add("dwm.command.tardis.restore.unknown", "Unknown TARDIS: %s");
+        t.add("dwm.command.tardis.restore.in_flight", "The TARDIS is in flight — land it from the console");
+        t.add("dwm.command.tardis.restore.invalid_landing", "No room for the TARDIS here — try open ground");
         t.add("dwm.command.tardis.claim.success", "Claimed TARDIS (%s)");
         t.add("dwm.command.tardis.claim.already_owner", "You already own this TARDIS (%s)");
         t.add("dwm.command.tardis.claim.already_owns_another", "You already own a TARDIS");
