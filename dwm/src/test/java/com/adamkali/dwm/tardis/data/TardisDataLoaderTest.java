@@ -166,6 +166,20 @@ public class TardisDataLoaderTest {
     }
 
     @Test
+    void unload_KeepsOneWorldsTardisOutOfTheNext() {
+        UUID owner = UUID.randomUUID();
+        TardisDataLoader.create().setOwner(owner);
+
+        TardisDataLoader.unload();
+        TardisDataLoader.tardisSaveDirectory = tempDir.resolve("other_world");
+        assertTrue(TardisDataLoader.findOwnedBy(owner).isEmpty());
+
+        TardisDataLoader.unload();
+        TardisDataLoader.tardisSaveDirectory = tempDir;
+        assertTrue(TardisDataLoader.findOwnedBy(owner).isPresent(), "unload() must save before forgetting");
+    }
+
+    @Test
     void get_LoadsExistingFile() {
         // Arrange
         UUID testUuid = UUID.randomUUID();
