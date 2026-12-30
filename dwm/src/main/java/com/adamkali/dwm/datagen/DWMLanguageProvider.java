@@ -880,6 +880,9 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.gui.admin.facing.up", "Up");
         t.add("dwm.gui.admin.facing.down", "Down");
         t.add("dwm.gui.admin.faces", "Faces %s");
+        t.add("dwm.gui.admin.previous_page", "<");
+        t.add("dwm.gui.admin.next_page", ">");
+        t.add("dwm.gui.admin.page", "%s / %s");
         t.add("dwm.gui.admin.doors", "Doors");
         t.add("dwm.gui.admin.locked", "Locked");
         t.add("dwm.gui.admin.unlocked", "Unlocked");

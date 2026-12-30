@@ -25,6 +25,11 @@ public final class TardisAdminLogic {
         ALL, IN_FLIGHT, UNOWNED
     }
 
+    /** Rows per page of the list. */
+    public static final int PAGE_SIZE = 50;
+    /** Longest search text the server accepts. */
+    public static final int MAX_QUERY_LENGTH = 64;
+
     private TardisAdminLogic() {
     }
 
@@ -52,6 +57,25 @@ public final class TardisAdminLogic {
                         .thenComparing(e -> Objects.toString(e.ownerName(), "").toLowerCase(Locale.ROOT))
                         .thenComparing(e -> e.id().toString()))
                 .toList();
+    }
+
+    /**
+     * The requested page of the entries that pass the filter and search, in the order given. A page number outside
+     * the range is clamped, so a list that shrank still returns rows.
+     */
+    public static TardisAdminPage page(List<TardisAdminEntry> all, Filter filter, String query, int page) {
+        List<TardisAdminEntry> matched = all.stream().filter(e -> matches(e, filter, query)).toList();
+        int pageCount = Math.max(1, (matched.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        int shown = Math.clamp(page, 0, pageCount - 1);
+        int from = shown * PAGE_SIZE;
+        return new TardisAdminPage(
+                List.copyOf(matched.subList(from, Math.min(from + PAGE_SIZE, matched.size()))),
+                shown,
+                pageCount,
+                all.size(),
+                (int) all.stream().filter(e -> e.ownerUuid() != null).count(),
+                (int) all.stream().filter(TardisAdminEntry::inFlight).count()
+        );
     }
 
     public static TardisAdminDetail detail(TardisDataModel model, Function<UUID, @Nullable String> names) {

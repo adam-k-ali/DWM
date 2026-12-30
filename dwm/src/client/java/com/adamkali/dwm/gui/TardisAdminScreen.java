@@ -3,11 +3,14 @@ package com.adamkali.dwm.gui;
 import com.adamkali.dwm.network.TardisAdminActionC2SPayload;
 import com.adamkali.dwm.network.TardisAdminActionC2SPayload.Action;
 import com.adamkali.dwm.network.TardisAdminDetailS2CPayload;
+import com.adamkali.dwm.network.TardisAdminListC2SPayload;
+import com.adamkali.dwm.network.TardisAdminListS2CPayload;
 import com.adamkali.dwm.tardis.TardisExteriorFacing;
 import com.adamkali.dwm.tardis.admin.TardisAdminDetail;
 import com.adamkali.dwm.tardis.admin.TardisAdminEntry;
 import com.adamkali.dwm.tardis.admin.TardisAdminLogic;
 import com.adamkali.dwm.tardis.admin.TardisAdminLogic.Filter;
+import com.adamkali.dwm.tardis.admin.TardisAdminPage;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import com.adamkali.dwm.tardis.logic.ArtronLogic;
@@ -63,8 +66,15 @@ public class TardisAdminScreen extends Screen {
     private static final int ROW_HEIGHT = 23;
     private static final int DETAIL_REFRESH_TICKS = 40;
     private static final int LIST_REFRESH_TICKS = 100;
+    /** Wait for typing to pause before asking the server to search. */
+    private static final int SEARCH_DELAY_TICKS = 6;
 
-    private List<TardisAdminEntry> entries;
+    private TardisAdminPage page;
+    private int requestedPage;
+    private int requestId;
+    private int searchDelay;
+    private @Nullable Button previousPage;
+    private @Nullable Button nextPage;
     private @Nullable UUID selectedId;
     private @Nullable TardisAdminDetail detail;
     private @Nullable Component status;
@@ -91,9 +101,10 @@ public class TardisAdminScreen extends Screen {
     private @Nullable TardisList list;
     private final List<AbstractWidget> detailWidgets = new ArrayList<>();
 
-    public TardisAdminScreen(List<TardisAdminEntry> entries) {
+    public TardisAdminScreen(TardisAdminPage page) {
         super(Component.translatable("dwm.gui.admin.title"));
-        this.entries = List.copyOf(entries);
+        this.page = page;
+        this.requestedPage = page.page();
     }
 
     @Override
@@ -112,11 +123,12 @@ public class TardisAdminScreen extends Screen {
         EditBox search = new EditBox(font, left + 6, top + 20, listWidth, 16,
                 Component.translatable("dwm.gui.admin.search"));
         search.setHint(Component.translatable("dwm.gui.admin.search"));
-        search.setMaxLength(64);
+        search.setMaxLength(TardisAdminLogic.MAX_QUERY_LENGTH);
         search.setValue(query);
         search.setResponder(value -> {
             query = value;
-            fillList();
+            requestedPage = 0;
+            searchDelay = SEARCH_DELAY_TICKS;
         });
         addRenderableWidget(search);
 
@@ -125,20 +137,28 @@ public class TardisAdminScreen extends Screen {
                             Component.translatable("dwm.gui.admin.filter." + value.name().toLowerCase(Locale.ROOT)),
                             button -> {
                                 filter = value;
-                                fillList();
+                                showPage(0);
                             })
                     .bounds(chipX(value), top + 39, chipWidth(value), 14)
                     .build());
         }
 
-        list = new TardisList(minecraft, listWidth, panelHeight - 62, top + 56);
-        list.updateSizeAndPosition(listWidth, panelHeight - 62, left + 6, top + 56);
+        int listHeight = panelHeight - 78;
+        list = new TardisList(minecraft, listWidth, listHeight, top + 56);
+        list.updateSizeAndPosition(listWidth, listHeight, left + 6, top + 56);
         addRenderableWidget(list);
+        previousPage = addRenderableWidget(Button.builder(
+                        Component.translatable("dwm.gui.admin.previous_page"), button -> showPage(page.page() - 1))
+                .bounds(left + 6, top + panelHeight - 20, 24, 14)
+                .build());
+        nextPage = addRenderableWidget(Button.builder(
+                        Component.translatable("dwm.gui.admin.next_page"), button -> showPage(page.page() + 1))
+                .bounds(left + 6 + listWidth - 24, top + panelHeight - 20, 24, 14)
+                .build());
         fillList();
+        updatePager();
 
-        if (selectedId == null && !entries.isEmpty()) {
-            select(entries.getFirst().id());
-        }
+        selectFirstIfNone();
         refreshDetail();
     }
 
@@ -167,28 +187,75 @@ public class TardisAdminScreen extends Screen {
 
     // ---- Server updates ----
 
-    public void updateEntries(List<TardisAdminEntry> updated) {
-        if (updated.equals(entries)) {
+    public void updatePage(TardisAdminListS2CPayload payload) {
+        // A reply to an earlier search or page is out of date.
+        if (payload.requestId() != requestId) {
             return;
         }
-        entries = List.copyOf(updated);
-        fillList();
-        if (selectedId == null && !entries.isEmpty()) {
-            select(entries.getFirst().id());
+        TardisAdminPage updated = payload.page();
+        requestedPage = updated.page();
+        if (updated.equals(page)) {
+            return;
         }
+        boolean turned = updated.page() != page.page();
+        page = updated;
+        fillList();
+        if (turned && list != null) {
+            list.setScrollAmount(0);
+        }
+        updatePager();
+        selectFirstIfNone();
+    }
+
+    private void selectFirstIfNone() {
+        if (selectedId == null && !page.entries().isEmpty()) {
+            select(page.entries().getFirst().id());
+        }
+    }
+
+    private void showPage(int number) {
+        requestedPage = number;
+        requestList();
+    }
+
+    private void requestList() {
+        searchDelay = 0;
+        ClientPlayNetworking.send(new TardisAdminListC2SPayload(filter, query, requestedPage, ++requestId));
+    }
+
+    private void updatePager() {
+        if (previousPage == null || nextPage == null) {
+            return;
+        }
+        previousPage.visible = page.pageCount() > 1;
+        nextPage.visible = page.pageCount() > 1;
+        previousPage.active = page.page() > 0;
+        nextPage.active = page.page() < page.pageCount() - 1;
+    }
+
+    /** Zero-based page the list is showing. */
+    public int shownPage() {
+        return page.page();
+    }
+
+    /** Ids in the list, in order. */
+    public List<UUID> shownIds() {
+        return page.entries().stream().map(TardisAdminEntry::id).toList();
     }
 
     public void updateDetail(TardisAdminDetailS2CPayload payload) {
         if (!payload.tardisId().equals(selectedId)) {
             return;
         }
-        if (payload.message() != null) {
-            status = payload.message();
-            statusGood = payload.success();
-        }
         if (payload.close()) {
             onClose();
             return;
+        }
+        if (payload.message() != null) {
+            status = payload.message();
+            statusGood = payload.success();
+            // An action may have changed the list, for example the owner.
+            requestList();
         }
         if (!Objects.equals(detail, payload.detail())) {
             detail = payload.detail();
@@ -199,8 +266,12 @@ public class TardisAdminScreen extends Screen {
     @Override
     public void tick() {
         ticks++;
-        if (ticks % LIST_REFRESH_TICKS == 0) {
-            send(TardisAdminActionC2SPayload.list());
+        if (searchDelay > 0) {
+            if (--searchDelay == 0) {
+                requestList();
+            }
+        } else if (ticks % LIST_REFRESH_TICKS == 0) {
+            requestList();
         }
         if (ticks % DETAIL_REFRESH_TICKS == 0 && selectedId != null) {
             send(TardisAdminActionC2SPayload.of(Action.DETAIL, selectedId));
@@ -251,7 +322,7 @@ public class TardisAdminScreen extends Screen {
             return;
         }
         double amount = list.scrollAmount();
-        list.fill(entries.stream().filter(e -> TardisAdminLogic.matches(e, filter, query)).toList());
+        list.fill(page.entries());
         list.setScrollAmount(amount);
     }
 
@@ -468,14 +539,17 @@ public class TardisAdminScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(font, getTitle(), left + 7, top + 7, WHITE, false);
-        Component summary = Component.translatable("dwm.gui.admin.summary", entries.size(),
-                entries.stream().filter(e -> e.ownerUuid() != null).count(),
-                entries.stream().filter(TardisAdminEntry::inFlight).count());
+        Component summary = Component.translatable("dwm.gui.admin.summary",
+                page.total(), page.owned(), page.inFlight());
         graphics.text(font, summary, left + panelWidth - 7 - font.width(summary), top + 7, LABEL, false);
         drawChipUnderline(graphics);
+        if (page.pageCount() > 1) {
+            graphics.centeredText(font, Component.translatable("dwm.gui.admin.page",
+                    page.page() + 1, page.pageCount()), left + 6 + listWidth / 2, top + panelHeight - 17, LABEL);
+        }
 
         if (detail == null) {
-            graphics.text(font, Component.translatable(entries.isEmpty()
+            graphics.text(font, Component.translatable(page.total() == 0
                             ? "dwm.gui.admin.empty"
                             : "dwm.gui.admin.loading"),
                     rightLeft, contentTop, LABEL, false);
@@ -723,7 +797,7 @@ public class TardisAdminScreen extends Screen {
                 String second = entry.inFlight()
                         ? Component.translatable("dwm.gui.admin.phase.in_flight").getString()
                         : entry.dimension() == null ? "" : DimensionNames.of(entry.dimension()).getString();
-                graphics.text(font, fit(entry.shortId() + " · " + second, textWidth),
+                graphics.text(font, fit(second.isEmpty() ? entry.shortId() : entry.shortId() + " · " + second, textWidth),
                         getContentX() + 1, getContentY() + 11,
                         entry.inFlight() ? FLIGHT : LABEL, false);
             }

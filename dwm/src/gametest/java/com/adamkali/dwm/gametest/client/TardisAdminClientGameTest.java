@@ -3,6 +3,7 @@ package com.adamkali.dwm.gametest.client;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.gui.TardisAdminScreen;
+import com.adamkali.dwm.tardis.admin.TardisAdminLogic;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
@@ -11,19 +12,21 @@ import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.players.NameAndId;
 
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import java.util.List;
 import java.util.UUID;
 
 /**
  * The operator console opened with {@code /tardis admin}: list, overview, history, waypoints, then a confirmed
  * waypoint deletion, going inside, rebuilding the console room and going back outside. Screenshots: {@code tardis_admin_overview},
  * {@code tardis_admin_history}, {@code tardis_admin_waypoints}, {@code tardis_admin_rebuild},
- * {@code tardis_admin_set_owner}, {@code tardis_admin_in_flight}.
+ * {@code tardis_admin_set_owner}, {@code tardis_admin_in_flight}, {@code tardis_admin_page_two}, {@code tardis_admin_search}.
  */
 @ClientGameTestCategory(GameTestCategory.ITEMS_UI)
 public class TardisAdminClientGameTest implements FabricClientGameTest {
@@ -66,6 +69,10 @@ public class TardisAdminClientGameTest implements FabricClientGameTest {
                         model.setOwner(UUID.randomUUID());
                     }
                 }
+                // Enough unowned TARDISes to need a second page.
+                for (int i = 0; i < TardisAdminLogic.PAGE_SIZE; i++) {
+                    TardisDataLoader.create();
+                }
                 return first;
             });
             context.waitTicks(20);
@@ -73,6 +80,23 @@ public class TardisAdminClientGameTest implements FabricClientGameTest {
             open(context, tardisId);
             context.waitTicks(5);
             ClientGameTestSupport.screenshot(context, "tardis_admin_overview");
+
+            // Paging and searching are answered by the server.
+            context.clickScreenButton("dwm.gui.admin.next_page");
+            context.waitFor(client -> screen(client.gui.screen()).shownPage() == 1);
+            context.waitTicks(5);
+            ClientGameTestSupport.screenshot(context, "tardis_admin_page_two");
+            context.clickScreenButton("dwm.gui.admin.previous_page");
+            context.waitFor(client -> screen(client.gui.screen()).shownPage() == 0);
+            context.runOnClient(client -> client.gui.screen().children().stream()
+                    .filter(EditBox.class::isInstance)
+                    .map(EditBox.class::cast)
+                    .findFirst()
+                    .orElseThrow()
+                    .setValue(tardisId.toString()));
+            context.waitFor(client -> screen(client.gui.screen()).shownIds().equals(List.of(tardisId)));
+            context.waitTicks(5);
+            ClientGameTestSupport.screenshot(context, "tardis_admin_search");
 
             context.runOnClient(client -> screen(client.gui.screen()).showTab(TardisAdminScreen.Tab.HISTORY));
             context.waitTicks(5);

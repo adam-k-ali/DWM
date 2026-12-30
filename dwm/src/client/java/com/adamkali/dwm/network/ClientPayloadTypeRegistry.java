@@ -78,9 +78,9 @@ public class ClientPayloadTypeRegistry {
     private static void tardisAdminList(TardisAdminListS2CPayload payload, ClientPlayNetworking.Context context) {
         context.client().execute(() -> {
             if (context.client().gui.screen() instanceof TardisAdminScreen screen) {
-                screen.updateEntries(payload.entries());
+                screen.updatePage(payload);
             } else if (payload.open() && context.client().level != null) {
-                context.client().setScreenAndShow(new TardisAdminScreen(payload.entries()));
+                context.client().setScreenAndShow(new TardisAdminScreen(payload.page()));
             }
         });
     }

@@ -2,7 +2,9 @@ package com.adamkali.dwm.gametest;
 
 import com.adamkali.dwm.network.TardisAdminActionC2SPayload;
 import com.adamkali.dwm.network.TardisAdminActionC2SPayload.Action;
+import com.adamkali.dwm.network.TardisAdminListC2SPayload;
 import com.adamkali.dwm.network.TardisAdminNetworking;
+import com.adamkali.dwm.tardis.admin.TardisAdminLogic;
 import com.adamkali.dwm.tardis.admin.TardisAdminService;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
@@ -39,6 +41,9 @@ public class TardisAdminGameTests {
                 TardisAdminActionC2SPayload.of(Action.CLEAR_OWNER, model.uuid), player);
         context.assertTrue(!handled, "a non-operator's request must be refused");
         context.assertTrue(owner.equals(model.ownerUuid), "a refused request must change nothing");
+        context.assertTrue(!TardisAdminNetworking.handleList(
+                        new TardisAdminListC2SPayload(TardisAdminLogic.Filter.ALL, "", 0, 1), player),
+                "a non-operator must not get the list");
         context.succeed();
     }
 

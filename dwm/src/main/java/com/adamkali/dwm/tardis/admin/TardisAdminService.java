@@ -61,9 +61,16 @@ public final class TardisAdminService {
         return player != null && Commands.LEVEL_GAMEMASTERS.check(player.permissions());
     }
 
-    public static List<TardisAdminEntry> entries(MinecraftServer server) {
+    public static TardisAdminPage page(
+            MinecraftServer server,
+            TardisAdminLogic.Filter filter,
+            String query,
+            int page
+    ) {
         TardisDataLoader.ensureAllLoaded();
-        return TardisAdminLogic.entries(TardisDataLoader.cachedModels(), id -> ownerName(server, id));
+        List<TardisAdminEntry> all =
+                TardisAdminLogic.entries(TardisDataLoader.cachedModels(), id -> ownerName(server, id));
+        return TardisAdminLogic.page(all, filter, query, page);
     }
 
     public static Optional<TardisAdminDetail> detail(MinecraftServer server, UUID tardisId) {

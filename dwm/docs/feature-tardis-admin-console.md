@@ -6,7 +6,8 @@ level as `/tardis claim` (gamemaster), checked again by the server on every requ
 ## What it shows
 
 - A list of every TARDIS, searchable by owner name, TARDIS id or exterior dimension, with **All**, **Flying** and
-  **Unowned** filters.
+  **Unowned** filters. It is sent 50 at a time, with `<` and `>` to turn pages; search and filters run on the
+  server, so they cover every page.
 - **Overview:** exterior location and facing, interior plot, added ARS rooms, doors, cloak and artron. While a TARDIS
   is in flight the exterior is where it left from.
 - **History:** the fast-return stack (up to 16 departure points, newest first). No time or pilot is recorded.

@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * A request from the operator console. The server checks permission on every one.
  *
- * @param tardisId   the target; null only for {@link Action#LIST}
+ * @param tardisId   the target
  * @param waypointId for the waypoint actions
  * @param playerName for {@link Action#SET_OWNER}
  * @param location   for {@link Action#TELEPORT_HISTORY}; must match an entry the server holds
@@ -24,7 +24,7 @@ public record TardisAdminActionC2SPayload(
         @Nullable TardisExteriorLocation location
 ) implements CustomPacketPayload {
     public enum Action {
-        LIST, DETAIL, TELEPORT_EXTERIOR, TELEPORT_INTERIOR, TELEPORT_HISTORY, TELEPORT_WAYPOINT,
+        DETAIL, TELEPORT_EXTERIOR, TELEPORT_INTERIOR, TELEPORT_HISTORY, TELEPORT_WAYPOINT,
         SET_OWNER, CLEAR_OWNER, REBUILD, DELETE_WAYPOINT
     }
 
@@ -48,10 +48,6 @@ public record TardisAdminActionC2SPayload(
                     buf.readNullable(b -> TardisAdminDetail.readLocation(b))
             )
     );
-
-    public static TardisAdminActionC2SPayload list() {
-        return of(Action.LIST, null);
-    }
 
     public static TardisAdminActionC2SPayload of(Action action, @Nullable UUID tardisId) {
         return new TardisAdminActionC2SPayload(action, tardisId, null, "", null);

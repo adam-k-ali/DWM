@@ -7,6 +7,7 @@ import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -87,6 +88,45 @@ class TardisAdminLogicTest {
         model.setTravelPhase(TardisTravelPhase.DEMATERIALISING);
         assertTrue(TardisAdminLogic.matches(
                 TardisAdminLogic.entry(model, NAMES::get), Filter.IN_FLIGHT, ""));
+    }
+
+    @Test
+    void pagesSplitMatchesAndClampTheNumber() {
+        List<TardisDataModel> models = new ArrayList<>();
+        for (int i = 0; i < TardisAdminLogic.PAGE_SIZE + 3; i++) {
+            models.add(model(null));
+        }
+        models.add(model(ALICE));
+        List<TardisAdminEntry> all = TardisAdminLogic.entries(models, NAMES::get);
+
+        TardisAdminPage first = TardisAdminLogic.page(all, Filter.UNOWNED, "", 0);
+        assertEquals(TardisAdminLogic.PAGE_SIZE, first.entries().size());
+        assertEquals(2, first.pageCount());
+        assertEquals(TardisAdminLogic.PAGE_SIZE + 4, first.total(), "counts ignore the filter");
+        assertEquals(1, first.owned());
+
+        TardisAdminPage beyond = TardisAdminLogic.page(all, Filter.UNOWNED, "", 9);
+        assertEquals(1, beyond.page());
+        assertEquals(3, beyond.entries().size());
+
+        TardisAdminPage searched = TardisAdminLogic.page(all, Filter.ALL, "alice", -1);
+        assertEquals(0, searched.page());
+        assertEquals(1, searched.entries().size(), "search covers every page");
+
+        TardisAdminPage none = TardisAdminLogic.page(all, Filter.ALL, "nobody", 0);
+        assertTrue(none.entries().isEmpty());
+        assertEquals(1, none.pageCount());
+    }
+
+    @Test
+    void pageSurvivesTheWire() {
+        TardisAdminPage sent = TardisAdminLogic.page(
+                TardisAdminLogic.entries(List.of(model(ALICE), model(null)), NAMES::get), Filter.ALL, "", 0);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        sent.write(buf);
+
+        assertEquals(sent, TardisAdminPage.read(buf));
+        assertEquals(0, buf.readableBytes());
     }
 
     @Test
