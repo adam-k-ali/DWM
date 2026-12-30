@@ -106,7 +106,7 @@ public final class ArsService {
      * turns). Refuses without changing anything when the TARDIS is unknown or in flight, the console room is
      * not generated at {@code anchor}, the layout rules refuse, or the template is missing. Otherwise
      * spends the artron cost (free when {@code instabuild}), places the piece and opens every doorway it now
-     * shares. For each root link the piece opens, it also places that side's lobby and carves that side's console
+     * shares. The piece is built in the console room's style where its definition has one, and keeps that style. For each root link the piece opens, it also places that side's lobby and carves that side's console
      * doorway.
      */
     public static Result grow(
@@ -135,9 +135,11 @@ public final class ArsService {
             return Result.refused(placeResult.translationKey());
         }
         ArsPieceDefinition definition = definitions.apply(pieceId);
-        Optional<StructureTemplate> template = ArsRoomPlacer.template(world, definition.structure());
+        piece.style = definition.styles().containsKey(room.id()) ? room.id() : null;
+        Identifier structure = definition.structureFor(piece.style);
+        Optional<StructureTemplate> template = ArsRoomPlacer.template(world, structure);
         if (template.isEmpty()) {
-            LOGGER.error("ARS piece {} has no structure template {}", pieceId, definition.structure());
+            LOGGER.error("ARS piece {} has no structure template {}", pieceId, structure);
             return Result.refused(MISSING_STRUCTURE_KEY);
         }
         int cost = instabuild ? 0 : definition.artronCost();
@@ -157,7 +159,7 @@ public final class ArsService {
 
         ArsRoomPlacer.clearBox(world, grid, clearBox);
         if (!ArsRoomPlacer.placePiece(world, grid, template.get(), piece, null)) {
-            LOGGER.error("ARS piece {} template {} placed nothing", pieceId, definition.structure());
+            LOGGER.error("ARS piece {} template {} placed nothing", pieceId, structure);
             ArtronLogic.refund(model, cost);
             return Result.refused(MISSING_STRUCTURE_KEY);
         }
@@ -281,9 +283,10 @@ public final class ArsService {
             return;
         }
         ArsPieceDefinition ownerDefinition = ArsLayoutLogic.definitionOf(owner.get(), definitions);
-        Optional<StructureTemplate> template = ArsRoomPlacer.template(world, ownerDefinition.structure());
+        Identifier structure = ownerDefinition.structureFor(owner.get().style);
+        Optional<StructureTemplate> template = ArsRoomPlacer.template(world, structure);
         if (template.isEmpty()) {
-            LOGGER.error("Cannot re-seal ARS wall at {}: missing template {}", survivor, ownerDefinition.structure());
+            LOGGER.error("Cannot re-seal ARS wall at {}: missing template {}", survivor, structure);
             return;
         }
         ArsRoomPlacer.placePiece(world, grid, template.get(), owner.get(),

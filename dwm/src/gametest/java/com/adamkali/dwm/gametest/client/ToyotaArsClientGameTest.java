@@ -27,7 +27,8 @@ import org.lwjgl.glfw.GLFW;
  * The owner changes to the Toyota room on the ARS screen: blocked by a corridor, then confirmed once that is jettisoned.
  * The open screen's map switches to the new room, and a piece clicked onto its east doorway grows there. Screenshots:
  * {@code ars_room_list}, {@code _blocked}, {@code _picked}, {@code _confirm} and {@code _changed}, {@code toyota_ars_map}, {@code toyota_ars_ghost},
- * {@code toyota_ars_refused}, {@code toyota_ars_layout}, {@code toyota_ars_world_east} and {@code _west}.
+ * {@code toyota_ars_refused}, {@code toyota_ars_layout}, {@code toyota_ars_world_east} and {@code _west},
+ * {@code toyota_ars_hall_*}.
  */
 @ClientGameTestCategory(GameTestCategory.TARDIS_EXTERIOR)
 public class ToyotaArsClientGameTest implements FabricClientGameTest {
@@ -140,8 +141,20 @@ public class ToyotaArsClientGameTest implements FabricClientGameTest {
             tp(server, grid.getX() + 29.5, grid.getY() + 1, grid.getZ() + 36.0, 90, 0);
             context.waitTicks(40);
             ClientGameTestSupport.screenshot(context, "toyota_ars_world_west");
+            // The Series 7 pieces: along the corridor from the lobby, in the crossing, and both sides of a room's doorway.
+            hallShot(context, server, grid, "corridor", 48.5, 36, -90, 0);
+            hallShot(context, server, grid, "crossing", 57.6, 37.4, -120, -5);
+            hallShot(context, server, grid, "room_doorway", 60, 35, 0, 0);
+            hallShot(context, server, grid, "from_room", 60, 45, 180, 0);
             ClientGameTestSupport.toggleHud(context);
         }
+    }
+
+    private static void hallShot(ClientGameTestContext context, TestServerContext server, BlockPos grid, String name,
+                                 double x, double z, int yaw, int pitch) {
+        tp(server, grid.getX() + x, grid.getY() + 1, grid.getZ() + z, yaw, pitch);
+        context.waitTicks(40);
+        ClientGameTestSupport.screenshot(context, "toyota_ars_hall_" + name);
     }
 
     private static void tp(TestServerContext server, double x, double y, double z, int yaw, int pitch) {

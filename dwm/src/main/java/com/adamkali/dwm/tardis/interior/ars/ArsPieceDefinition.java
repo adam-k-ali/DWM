@@ -5,10 +5,12 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -18,6 +20,9 @@ import java.util.regex.Pattern;
  * { "kind": "room", "structure": "dwm:tardis/ars/library", "cells": [2, 2],
  *   "connectors": [{ "cell": [0, 1], "side": "west" }], "artron_cost": 40, "map_color": "#B08D57" }
  * }</pre>
+ *
+ * <p>{@code styles} (optional) maps a console room id ({@code ConsoleRoomType.id}) to the template to use instead of
+ * {@code structure} for pieces grown off that room. It must have the same footprint and connectors.
  *
  * <p>{@code cells} is the unrotated footprint {@code [width, depth]}, each {@code 1..}
  * {@value ArsGrid#MAX_PIECE_CELLS}. {@code connectors} must be non-empty with no duplicates (same cell
@@ -33,7 +38,8 @@ public record ArsPieceDefinition(
         int depth,
         List<ArsConnector> connectors,
         int artronCost,
-        int mapColor
+        int mapColor,
+        Map<String, Identifier> styles
 ) {
     private static final Pattern COLOR_PATTERN = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -50,13 +56,33 @@ public record ArsPieceDefinition(
             CELLS_CODEC.fieldOf("cells").forGetter(def -> List.of(def.width(), def.depth())),
             ArsConnector.CODEC.listOf().fieldOf("connectors").forGetter(ArsPieceDefinition::connectors),
             Codec.INT.fieldOf("artron_cost").forGetter(ArsPieceDefinition::artronCost),
-            MAP_COLOR_CODEC.fieldOf("map_color").forGetter(ArsPieceDefinition::mapColor)
-    ).apply(instance, (kind, structure, cells, connectors, artronCost, mapColor) -> new ArsPieceDefinition(
-            kind, structure, cells.get(0), cells.get(1), connectors, artronCost, mapColor
+            MAP_COLOR_CODEC.fieldOf("map_color").forGetter(ArsPieceDefinition::mapColor),
+            Codec.unboundedMap(Codec.STRING, Identifier.CODEC).optionalFieldOf("styles", Map.of()).forGetter(ArsPieceDefinition::styles)
+    ).apply(instance, (kind, structure, cells, connectors, artronCost, mapColor, styles) -> new ArsPieceDefinition(
+            kind, structure, cells.get(0), cells.get(1), connectors, artronCost, mapColor, styles
     ))).validate(ArsPieceDefinition::validate);
 
     public ArsPieceDefinition {
         connectors = List.copyOf(connectors);
+        styles = Map.copyOf(styles);
+    }
+
+    /** A piece that looks the same off every console room. */
+    public ArsPieceDefinition(
+            ArsPieceKind kind,
+            Identifier structure,
+            int width,
+            int depth,
+            List<ArsConnector> connectors,
+            int artronCost,
+            int mapColor
+    ) {
+        this(kind, structure, width, depth, connectors, artronCost, mapColor, Map.of());
+    }
+
+    /** The template for a piece saved with {@code style}; {@link #structure} for none, or one no longer defined. */
+    public Identifier structureFor(@Nullable String style) {
+        return style == null ? structure : styles.getOrDefault(style, structure);
     }
 
     /**

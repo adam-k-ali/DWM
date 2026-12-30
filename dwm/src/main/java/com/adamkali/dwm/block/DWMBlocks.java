@@ -259,6 +259,9 @@ public class DWMBlocks {
             ToyotaHallWallBlock::new, DWMBlockSettings.toyotaDecor(0).lightLevel(ToyotaHallWallBlock::lampLight), "toyota_hall_wall_lamp");
     public static final Block TOYOTA_HALL_WALL_PIPES = register(
             ToyotaHallPipeWallBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_hall_wall_pipes");
+    /** The post where two hallways meet: a wall and rib for each, with lamps. */
+    public static final Block TOYOTA_HALL_CORNER = register(
+            ToyotaHallCornerBlock::new, DWMBlockSettings.toyotaDecor(0).lightLevel(ToyotaHallWallBlock::lampLight), "toyota_hall_corner");
     /** A 5 px deep panel, but a full block to collide with: corridor doorway plugs have to be full cubes. */
     public static final Block TOYOTA_HALL_BULKHEAD = register(
             settings -> new TardisDecorBlock(settings, Shapes.block()),
@@ -1052,6 +1055,7 @@ public class DWMBlocks {
             content.accept(TOYOTA_HALL_WALL);
             content.accept(TOYOTA_HALL_WALL_LAMP);
             content.accept(TOYOTA_HALL_WALL_PIPES);
+            content.accept(TOYOTA_HALL_CORNER);
             content.accept(TOYOTA_HALL_BULKHEAD);
             content.accept(TOYOTA_HALL_CEILING);
 

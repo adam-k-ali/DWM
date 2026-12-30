@@ -107,7 +107,7 @@ public final class ArsGeometry {
      * is one block short of cell (6, 4), so it has a one-block lobby; the west wall (x = 24) touches cell (2, 4).
      */
     private static final List<RootEntrance> TOYOTA_ROOT_ENTRANCES = List.of(
-            toyotaEntrance(0, 46, "console_lobby_east", 47, 1),
+            toyotaEntrance(0, 46, "toyota/console_lobby_east", 47, 1),
             toyotaEntrance(1, 24, "console_lobby_west", 24, 0));
 
     private ArsGeometry() {

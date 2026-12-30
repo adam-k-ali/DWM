@@ -1,6 +1,7 @@
 {
   "kind": "corridor",
   "structure": "dwm:tardis/ars/corridor_straight",
+  "styles": { "toyota": "dwm:tardis/ars/toyota/corridor_straight" },
   "cells": [1, 1],
   "connectors": [
     { "cell": [0, 0], "side": "north" },
