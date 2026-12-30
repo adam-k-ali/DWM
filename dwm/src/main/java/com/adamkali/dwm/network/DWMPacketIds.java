@@ -35,5 +35,10 @@ public class DWMPacketIds {
     public static final Identifier SYNC_PORTAL_ENTITY_REMOVE_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sync_portal_entity_remove");
     public static final Identifier SYNC_PORTAL_PERF_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sync_portal_perf");
 
+    public static final Identifier TARDIS_ADMIN_LIST_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis_admin_list");
+    public static final Identifier TARDIS_ADMIN_LIST_REQUEST_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis_admin_list_request");
+    public static final Identifier TARDIS_ADMIN_DETAIL_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis_admin_detail");
+    public static final Identifier TARDIS_ADMIN_ACTION_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis_admin_action");
+
     public static final Identifier TRAVEL_AUDIO_PACKET_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "travel_audio");
 }
