@@ -3,7 +3,7 @@ package com.adamkali.dwm.gui;
 import com.adamkali.dwm.ClientTardis;
 import com.adamkali.dwm.network.OpenArsScreen;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -135,7 +135,7 @@ public class ArsScreen extends Screen {
     /** Applies a fresh server snapshot without closing the screen; palette selection and rotation survive. */
     public void update(OpenArsScreen payload) {
         loadDefinitions();
-        state.update(payload.placedPieces(), payload.artron(), lookup);
+        state.update(payload.placedPieces(), payload.artron(), payload.consoleRoom(), lookup);
         updateButtons();
     }
 
@@ -438,7 +438,7 @@ public class ArsScreen extends Screen {
         drawConsoleRoom(graphics, geo);
 
         List<ArsPlacedPiece> layout = state.layout();
-        Set<ArsLayoutLogic.Link> links = ArsLayoutLogic.openLinks(layout, lookup);
+        Set<ArsLayoutLogic.Link> links = state.openLinks(lookup);
         for (ArsPlacedPiece piece : layout) {
             ArsPieceDefinition definition = ArsLayoutLogic.definitionOf(piece, lookup);
             if (definition == null || !ArsGrid.isValidRotation(piece.rotation)) {
@@ -461,7 +461,7 @@ public class ArsScreen extends Screen {
             doorway(graphics, geo, link, DOOR);
         }
         // Each console doorway (east and west) is amber until a piece opens it.
-        for (ArsLayoutLogic.Link root : ArsLayoutLogic.ROOT_LINKS) {
+        for (ArsLayoutLogic.Link root : state.rootLinks()) {
             if (!links.contains(root)) {
                 doorway(graphics, geo, root, ROOT_MARK);
             }
@@ -487,28 +487,30 @@ public class ArsScreen extends Screen {
         }
         if (isNearRootDoorway(geo, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(Component.translatable("dwm.gui.ars.console_doorway"), mouseX, mouseY);
-        } else if (geo.entranceRect().contains(mouseX, mouseY, 2)) {
+        } else if (geo.entranceRect(state.consoleRoom()).contains(mouseX, mouseY, 2)) {
             graphics.setTooltipForNextFrame(Component.translatable("dwm.gui.ars.entrance_tooltip"), mouseX, mouseY);
         }
     }
 
     private void drawConsoleRoom(GuiGraphicsExtractor graphics, ArsMapState.MapGeometry geo) {
-        int x0 = geo.cellLeft(ArsGrid.RESERVED_MIN_X);
-        int z0 = geo.cellTop(ArsGrid.RESERVED_MIN_Z);
-        int x1 = geo.cellLeft(ArsGrid.RESERVED_MAX_X + 1);
-        int z1 = geo.cellTop(ArsGrid.RESERVED_MAX_Z + 1);
+        ConsoleRoomType consoleRoom = state.consoleRoom();
+        ArsMapState.Rect room = geo.roomRect(consoleRoom);
+        int x0 = room.left();
+        int z0 = room.top();
+        int x1 = room.right();
+        int z1 = room.bottom();
         graphics.fill(x0, z0, x1, z1, CONSOLE_FILL);
         graphics.fill(x0, z0, x1, z0 + 1, CONSOLE_EDGE);
         graphics.fill(x0, z1 - 1, x1, z1, CONSOLE_EDGE);
         graphics.fill(x0, z0, x0 + 1, z1, CONSOLE_EDGE);
         graphics.fill(x1 - 1, z0, x1, z1, CONSOLE_EDGE);
         // The console itself, at its anchor-local block position moved onto the grid.
-        int cx = (int) Math.round(geo.anchorBlockX(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.getX() + 0.5));
-        int cz = (int) Math.round(geo.anchorBlockZ(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.getZ() + 0.5));
+        int cx = (int) Math.round(geo.anchorBlockX(consoleRoom.console().getX() + 0.5));
+        int cz = (int) Math.round(geo.anchorBlockZ(consoleRoom.console().getZ() + 0.5));
         graphics.fill(cx - 2, cz - 2, cx + 3, cz + 3, CONSOLE_MARK);
         graphics.fill(cx - 1, cz - 1, cx + 2, cz + 2, CONSOLE_FILL);
         // The main doors: where players enter and leave the TARDIS.
-        ArsMapState.Rect door = geo.entranceRect();
+        ArsMapState.Rect door = geo.entranceRect(state.consoleRoom());
         graphics.fill(door.left() - 1, door.top() - 1, door.right() + 1, door.bottom() + 1, ENTRANCE_EDGE);
         graphics.fill(door.left(), door.top(), door.right(), door.bottom(), ENTRANCE_FILL);
         graphics.pose().pushMatrix();
@@ -517,7 +519,7 @@ public class ArsScreen extends Screen {
         graphics.pose().scale(0.6F, 0.6F);
         graphics.centeredText(font, Component.translatable("dwm.gui.ars.entrance"), 0, 0, ENTRANCE_EDGE);
         graphics.pose().popMatrix();
-        // Small text so the label stays inside the two-cell-wide room.
+        // Small text so the label stays inside the narrowest (two-cell-wide) room.
         Component label = Component.translatable("dwm.gui.ars.console_room");
         graphics.pose().pushMatrix();
         graphics.pose().translate((x0 + x1) / 2.0F, cz + 8);
@@ -528,7 +530,7 @@ public class ArsScreen extends Screen {
 
     /** Whether the cursor is on either console doorway. Both root links are canonically on a cell's west edge. */
     private boolean isNearRootDoorway(ArsMapState.MapGeometry geo, int mouseX, int mouseY) {
-        for (ArsLayoutLogic.Link root : ArsLayoutLogic.ROOT_LINKS) {
+        for (ArsLayoutLogic.Link root : state.rootLinks()) {
             int x = geo.cellLeft(root.cell().x());
             int y = geo.cellTop(root.cell().z());
             if (mouseX >= x - 3 && mouseX <= x + 3 && mouseY >= y + APERTURE_FROM && mouseY < y + APERTURE_TO) {

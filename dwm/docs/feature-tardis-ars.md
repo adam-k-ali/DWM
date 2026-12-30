@@ -68,10 +68,11 @@ The screen has two halves:
   in the middle, and pans over the whole grid: drag with any mouse button (a press that moves less than 3 pixels is
   still a click), use the arrow keys or `W` `A` `S` `D` (one cell per press), or the mouse wheel (up/down pans north
   and south, sideways east and west). **Centre** or `C` returns to the home view. The view stops at the grid's edges,
-  and the title bar shows the coordinates of the cell under the cursor. The console room's six cells, in the middle of the map, are drawn as the console room with
-  the console marked, and the TARDIS's main doors (the entrance on the console room's north wall) shown as a blue
-  bar labelled *Entrance*. The two root links, the west face of cell (5, 4) and the east face of cell (2, 4), are
-  the console doorways: each is amber while closed and joined once a piece opens it.
+  and the title bar shows the coordinates of the cell under the cursor. The cells the console room reserves (six for the First Doctor room, nine for the
+  Toyota room, see [Console Room Types](#console-room-types)) are drawn as the console room with the console marked, and the TARDIS's main doors (the entrance on the console room's north wall) shown as a blue
+  bar labelled *Entrance*. The room's two root links are
+  the console doorways (east of the First Doctor room at cell (5, 4), of the Toyota room at (6, 4); west of both at
+  (2, 4)): each is amber while closed and joined once a piece opens it.
   Each placed piece fills its cells in its `map_color` with an outline; its connectors are notches on the cell
   edges, and matched connectors (open links) are drawn as doorways across the shared edge.
 - **Palette** (right): every registered piece, corridors first and then rooms, each by id, with its name, footprint
@@ -206,8 +207,8 @@ to disk at once. Should a crash still leave the blocks of one room with the save
 `/tardis rebuild` clears both and places the saved one.
 
 There is no player control for this yet, only the ops command `/tardis room <room>` (stand inside the interior). It is
-free. Until the ARS screen knows about room types, its map draws the First Doctor room for every TARDIS, so with a
-Toyota room use `/tardis ars` on the east side.
+free. `OpenArsScreen` carries the room type, so the ARS map draws the room the TARDIS has and checks placements against
+its cells and doorways. A room change also refreshes an ARS screen left open by anyone inside.
 
 ## Piece Definition JSON
 ```json

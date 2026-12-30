@@ -2,7 +2,7 @@ package com.adamkali.dwm.gui;
 
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -29,6 +30,7 @@ import java.util.function.Function;
 public final class ArsMapState {
     private List<ArsPlacedPiece> layout = List.of();
     private int artron;
+    private ConsoleRoomType consoleRoom = ConsoleRoomType.FIRST_DOCTOR;
     private @Nullable Identifier selectedPiece;
     private int rotation;
     private @Nullable ArsCell selectedCell;
@@ -109,7 +111,7 @@ public final class ArsMapState {
         }
 
         /**
-         * Screen x of an anchor-local block x: a console room layout position ({@code FirstDoctorConsoleRoomLayout}),
+         * Screen x of an anchor-local block x: a console room position ({@link ConsoleRoomType}),
          * moved to the grid by {@link ArsGrid#CONSOLE_ORIGIN}.
          */
         public double anchorBlockX(double anchorLocalX) {
@@ -122,17 +124,32 @@ public final class ArsMapState {
         }
 
         /**
-         * The TARDIS's main doors (the 3-wide interior door bank on the console room's north wall, where players
-         * enter and leave, at anchor-local {@code LOCAL_DOOR_ORIGIN}) as a screen rectangle, at least one pixel thick.
+         * The TARDIS's main doors (the 3-wide interior door bank on the north side of {@code room}, where players
+         * enter and leave, at {@link ConsoleRoomType#doorOrigin}) as a screen rectangle, at least one pixel thick.
          */
-        public Rect entranceRect() {
-            int doorX = FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN.getX();
-            int doorZ = FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN.getZ();
+        public Rect entranceRect(ConsoleRoomType room) {
+            int doorX = room.doorOrigin().getX();
+            int doorZ = room.doorOrigin().getZ();
             int x0 = (int) Math.round(anchorBlockX(doorX));
             int x1 = (int) Math.round(anchorBlockX(doorX + TardisInteriorDoorBlock.BANK_WIDTH));
             int z0 = (int) Math.round(anchorBlockZ(doorZ));
             int z1 = (int) Math.round(anchorBlockZ(doorZ + 1));
             return new Rect(x0, z0, Math.max(x1, x0 + 1), Math.max(z1, z0 + 1));
+        }
+
+        /** The cells {@code room} reserves, as a screen rectangle. */
+        public Rect roomRect(ConsoleRoomType room) {
+            int minX = Integer.MAX_VALUE;
+            int minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE;
+            int maxZ = Integer.MIN_VALUE;
+            for (ArsCell cell : room.reservedCells()) {
+                minX = Math.min(minX, cell.x());
+                minZ = Math.min(minZ, cell.z());
+                maxX = Math.max(maxX, cell.x());
+                maxZ = Math.max(maxZ, cell.z());
+            }
+            return new Rect(cellLeft(minX), cellTop(minZ), cellLeft(maxX + 1), cellTop(maxZ + 1));
         }
     }
 
@@ -263,10 +280,19 @@ public final class ArsMapState {
         return scrollX == 0 && scrollY == 0;
     }
 
-    /** Replaces the layout and artron from a server snapshot, keeping palette selection, rotation and the view. */
-    public void update(List<ArsPlacedPiece> layout, int artron, Function<Identifier, ArsPieceDefinition> definitions) {
+    /**
+     * Replaces the layout, artron and console room from a server snapshot, keeping palette selection, rotation and
+     * the view.
+     */
+    public void update(
+            List<ArsPlacedPiece> layout,
+            int artron,
+            ConsoleRoomType consoleRoom,
+            Function<Identifier, ArsPieceDefinition> definitions
+    ) {
         this.layout = List.copyOf(layout);
         this.artron = artron;
+        this.consoleRoom = consoleRoom;
         if (selectedPiece != null && definitions.apply(selectedPiece) == null) {
             selectedPiece = null;
         }
@@ -281,6 +307,21 @@ public final class ArsMapState {
 
     public int artron() {
         return artron;
+    }
+
+    /** The TARDIS's console room: the cells it reserves and where it joins the grid. */
+    public ConsoleRoomType consoleRoom() {
+        return consoleRoom;
+    }
+
+    /** The console room's doorways onto the grid, east first. */
+    public List<ArsLayoutLogic.Link> rootLinks() {
+        return consoleRoom.rootConnectors().stream().map(ArsLayoutLogic.Link::of).toList();
+    }
+
+    /** Every open doorway in the current layout. */
+    public Set<ArsLayoutLogic.Link> openLinks(Function<Identifier, ArsPieceDefinition> definitions) {
+        return ArsLayoutLogic.openLinks(consoleRoom, layout, definitions);
     }
 
     public @Nullable Identifier selectedPiece() {
@@ -325,7 +366,7 @@ public final class ArsMapState {
             Function<Identifier, ArsPieceDefinition> definitions,
             boolean instabuild
     ) {
-        return ArsLayoutLogic.canPlace(layout, definitions, ghost.candidate(), artron, instabuild);
+        return ArsLayoutLogic.canPlace(consoleRoom, layout, definitions, ghost.candidate(), artron, instabuild);
     }
 
     /**
@@ -380,6 +421,6 @@ public final class ArsMapState {
         if (selectedCell == null) {
             return ArsLayoutLogic.RemoveResult.NO_PIECE;
         }
-        return ArsLayoutLogic.canRemove(layout, definitions, selectedCell.x(), selectedCell.z());
+        return ArsLayoutLogic.canRemove(consoleRoom, layout, definitions, selectedCell.x(), selectedCell.z());
     }
 }
