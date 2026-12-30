@@ -48,7 +48,7 @@ public class DalekLaserEntity extends Projectile {
             return;
         }
         Vec3 movement = this.getDeltaMovement();
-        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        HitResult hitResult = findHit();
         this.hitTargetOrDeflectSelf(hitResult);
         if (this.isRemoved()) {
             return;
@@ -56,6 +56,25 @@ public class DalekLaserEntity extends Projectile {
         this.updateRotation();
         this.setDeltaMovement(movement.scale(this.getAirDrag()));
         this.setPos(this.getX() + movement.x, this.getY() + movement.y, this.getZ() + movement.z);
+    }
+
+    /**
+     * {@link ProjectileUtil#getHitResultOnMoveVector}, plus a hit on anything whose box already holds the bolt. The
+     * hit margin grows with age, so it can swallow a bolt that stopped just short of a target last tick, and a segment
+     * starting inside a box never intersects it: the bolt would pass through.
+     */
+    private HitResult findHit() {
+        HitResult swept = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        if (swept.getType() == HitResult.Type.ENTITY) {
+            return swept;
+        }
+        float margin = ProjectileUtil.computeMargin(this);
+        for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(1.0), this::canHitEntity)) {
+            if (entity.getBoundingBox().inflate(margin).contains(this.position())) {
+                return new EntityHitResult(entity, this.position());
+            }
+        }
+        return swept;
     }
 
     @Override
