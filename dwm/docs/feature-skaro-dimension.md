@@ -79,7 +79,7 @@ A fortified battlefield line, carved two blocks into the ground: a sunken checkp
   - Ruined: Petrified Jungle and Drammankin Mountains (`#dwm:has_structure/dalek_trench_ruined`).
   - Never on the Thal Plateau or in the Drammankin Mire.
 - **Rarity:** weight 1 each in `dwm:skaro_military_landmarks` (see above), so the Thal settlement exclusion zone applies. A trench is rejected, never truncated or stretched, when the sampled corners and centre of any piece sit on liquid (surface height differs from ocean-floor height, no tolerance) or in a biome outside the structure's biome tag, so trenches are absent near lakes and biome borders and the random-spread slot simply yields none there.
-- **Pieces** (jigsaw depth 5, `max_distance_from_center` 96). Pieces join end to end through `dwm:dalek_trench_link` connectors; junctions pull bunkers through `dwm:dalek_trench_bunker`.
+- **Pieces** (jigsaw depth 5, `max_distance_from_center` 112, enough for both arms to reach full length and still close with an end cap). Pieces join end to end through `dwm:dalek_trench_link` connectors; junctions pull bunkers through `dwm:dalek_trench_bunker`.
 
   | Piece | Size cap (X×Y×Z) | Projection | Notes |
   |---|---|---|---|
