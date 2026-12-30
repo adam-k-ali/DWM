@@ -133,7 +133,9 @@ public final class SotoExteriorMeshCache {
             if (renderer == null) {
                 continue;
             }
-            BlockEntityRenderState state = beDispatcher.tryExtractRenderState(blockEntity, tickDelta, null, false);
+            // The dispatcher skips a renderer whose off-screen flag differs from the one passed; draw both kinds here.
+            BlockEntityRenderState state = beDispatcher.tryExtractRenderState(
+                    blockEntity, tickDelta, null, renderer.shouldRenderOffScreen());
             if (state == null) {
                 continue;
             }
