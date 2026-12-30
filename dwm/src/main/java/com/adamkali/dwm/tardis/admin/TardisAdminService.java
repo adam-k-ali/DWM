@@ -6,11 +6,8 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
-import com.adamkali.dwm.tardis.interior.PlotSlot;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
-import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.interior.TardisPlotSlots;
 import com.adamkali.dwm.tardis.interior.TardisTeleport;
 import com.adamkali.dwm.tardis.logic.FirstHourLogic;
@@ -209,10 +206,9 @@ public final class TardisAdminService {
             entrance = TardisInteriorService.ensureInterior(exterior, shell);
         }
         if (entrance == null) {
-            PlotSlot slot = TardisPlotSlots.storedSlot(model);
-            if (slot != null) {
-                BlockPos candidate = TardisPlotAllocator.plotOrigin(slot)
-                        .offset(FirstDoctorConsoleRoomPlacer.LOCAL_ENTRANCE);
+            // No plot slot means no interior, and looking its entrance up would allocate one.
+            if (TardisPlotSlots.storedSlot(model) != null) {
+                BlockPos candidate = TardisInteriorService.entrance(tardisId);
                 if (!interior.getBlockState(candidate.below()).isAir()) {
                     entrance = candidate;
                 }

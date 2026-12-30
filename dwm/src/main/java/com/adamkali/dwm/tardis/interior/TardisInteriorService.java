@@ -94,6 +94,11 @@ public final class TardisInteriorService {
         return placeInterior(exteriorWorld, exteriorEntity, interiorWorld, origin, false) != null;
     }
 
+    /** Where players stand after entering {@code tardisId}: its plot's anchor plus its console room's entrance. */
+    public static BlockPos entrance(UUID tardisId) {
+        return TardisPlotAllocator.plotOrigin(tardisId).offset(ConsoleRoomType.of(tardisId).entrance());
+    }
+
     /**
      * The exterior's recorded interior entrance, corrected to the TARDIS's current plot. The entrance is always
      * {@code plotOrigin} plus its {@link ConsoleRoomType#entrance}; one recorded for another console room, or before interiors moved to 10000-block plots still points at
@@ -105,7 +110,7 @@ public final class TardisInteriorService {
         if (recorded == null || tardisId == null) {
             return recorded;
         }
-        BlockPos expected = TardisPlotAllocator.plotOrigin(tardisId).offset(ConsoleRoomType.of(tardisId).entrance());
+        BlockPos expected = entrance(tardisId);
         if (!expected.equals(recorded)) {
             exteriorEntity.setInteriorEntrance(expected);
         }

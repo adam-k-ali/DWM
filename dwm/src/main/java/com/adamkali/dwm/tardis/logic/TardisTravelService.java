@@ -13,9 +13,8 @@ import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
-import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
+import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.soto.SotoExteriorIndex;
 import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -981,8 +980,7 @@ public final class TardisTravelService {
     ) {
         UUID tardisId = model.uuid;
         // Marked generated so the existing interior is kept; ensureInterior only rebuilds a missing floor.
-        BlockPos entrance = TardisPlotAllocator.plotOrigin(tardisId)
-                .offset(FirstDoctorConsoleRoomPlacer.LOCAL_ENTRANCE);
+        BlockPos entrance = TardisInteriorService.entrance(tardisId);
         TardisLogic.slamDoorsClosed(tardisId, server);
         model.cloaked = false;
         placeShell(world, landing, new ShellSnapshot(tardisId, entrance, true, facingRotation));
