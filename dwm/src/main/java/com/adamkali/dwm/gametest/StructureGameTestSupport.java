@@ -41,7 +41,8 @@ public final class StructureGameTestSupport {
      * and places it the way {@code /place jigsaw} does, with the start piece's minimum corner at {@code anchor}.
      *
      * <p>Seeds are tried from 1 upward and the first start with at least {@code minPieces} pieces wins, so the
-     * chosen pieces and rotation are reproducible.
+     * chosen pieces and rotation are reproducible. Generation always runs in the same chunk, because worldgen seeds
+     * its random from the chunk position too.
      *
      * @return the placed pieces, start piece first
      */
@@ -55,7 +56,7 @@ public final class StructureGameTestSupport {
             StructureStart start = structure.value().generate(
                     structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
                     level.getChunkSource().randomState(), level.getStructureManager(), seed,
-                    ChunkPos.containing(anchor), 0, level, biome -> true);
+                    ChunkPos.ZERO, 0, level, biome -> true);
             if (!start.isValid() || start.getPieces().size() < minPieces) {
                 continue;
             }

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -132,6 +133,8 @@ public class MondasFaunaGameTests {
     public void lanternmothFliesAndHovers(GameTestHelper context) {
         LanternmothEntity moth = EntityDefinitionGameTestSupport.spawnOnGrass(context, DWMEntityTypes.LANTERNMOTH);
         double floor = moth.getY();
+        // Its random flight would replace the path ordered here, and may head back down.
+        moth.getGoalSelector().removeAllGoals(goal -> goal instanceof WaterAvoidingRandomFlyingGoal);
         moth.getNavigation().moveTo(moth.getX(), floor + 3.0, moth.getZ(), 1.0);
         context.succeedWhen(() -> context.assertTrue(
                 moth.getY() > floor + 1.0 && moth.isNoGravity(), "The Lanternmoth has not taken off"));
