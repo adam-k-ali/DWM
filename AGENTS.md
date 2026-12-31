@@ -159,11 +159,11 @@ Commits must be atomic - one change per commit.
 
 ### Pull requests
 
-The default pull request description structure is defined in `.github/pull_request_template.md`. When creating or updating a pull request, write the **body** using that template: keep the three sections below in this order, replace placeholder bullets with concrete content, and do not leave a section empty — if nothing applies, use a single line `None`.
+The default pull request description structure is defined in `.github/pull_request_template.md`. When creating or updating a pull request, write the **body** using that template: keep the three sections below in this order, replace placeholder bullets with concrete content, and do not leave a section empty — if nothing applies, use a single line `None` (never for the testing instructions in Review Notes).
 
 - **Why this matters** — business value / product reason, tightened for clarity
 - **Proposed Implementation** — brief summary of what changed
-- **Problems Encountered / Decisions Made** — deviations from the plan or issues that surfaced during implementation
+- **Review Notes** — how the reviewer can test the change (required: steps and expected result), plus any deviations, issues or tradeoffs
 
 ### Pull request labels
 
