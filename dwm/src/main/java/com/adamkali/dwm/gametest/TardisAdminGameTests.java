@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -52,15 +53,18 @@ public class TardisAdminGameTests {
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void operatorTeleportsToTheDoor(GameTestHelper context) {
         ServerPlayer admin = operator(context);
-        TardisDataModel model = placeTardis(context, new BlockPos(1, 2, 1));
+        TardisDataModel model = placeTardis(context, new BlockPos(1, 2, 3));
         BlockPos shell = new BlockPos(model.exteriorX, model.exteriorY, model.exteriorZ);
         floor(context, shell.relative(TardisExteriorFacing.doorDirection(model.exteriorRotation)));
+        floor(context, shell.relative(TardisExteriorFacing.doorDirection(model.exteriorRotation), 2));
 
         send(admin, TardisAdminActionC2SPayload.of(Action.TELEPORT_EXTERIOR, model.uuid));
         context.assertTrue(admin.level().dimension().equals(context.getLevel().dimension()), "should be outside");
-        context.assertTrue(admin.blockPosition().equals(
-                        shell.relative(TardisExteriorFacing.doorDirection(model.exteriorRotation))),
-                "should land at the door, not in the shell");
+        // The shell overhangs its door cell, so the operator stands clear of it, further out than one block.
+        Vec3 out = admin.position().subtract(Vec3.atBottomCenterOf(shell));
+        Direction doors = TardisExteriorFacing.doorDirection(model.exteriorRotation);
+        context.assertTrue(out.dot(doors.getUnitVec3()) > 1.0 && context.getLevel().noCollision(admin),
+                "should land in front of the door, not in the shell");
         context.succeed();
     }
 

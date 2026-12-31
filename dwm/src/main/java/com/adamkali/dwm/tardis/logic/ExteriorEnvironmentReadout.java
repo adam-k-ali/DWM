@@ -171,7 +171,9 @@ public final class ExteriorEnvironmentReadout {
         BlockPos atmosphere = atmospherePos(world, exteriorPos);
         BlockState state = world.getBlockState(atmosphere);
         boolean waterlogged = isWaterlogged(state);
-        boolean hasAir = !waterlogged && (state.isAir() || state.canBeReplaced());
+        // The shell's own upper cells are air as far as its atmosphere readers are concerned.
+        boolean hasAir = !waterlogged
+                && (state.isAir() || state.canBeReplaced() || state.is(DWMBlocks.TARDIS_SHELL_PART));
         float biomeTemp = world.getBiome(exteriorPos).value().getBaseTemperature();
         Identifier biomeId = world.getBiome(exteriorPos).unwrapKey()
                 .map(key -> key.identifier())

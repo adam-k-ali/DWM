@@ -56,7 +56,8 @@ public final class SotoExteriorSampler extends PortalSampler {
         return state != null
                 && !state.isAir()
                 && !state.is(Blocks.LIGHT)
-                && !state.is(DWMBlocks.TARDIS_BLOCK);
+                && !state.is(DWMBlocks.TARDIS_BLOCK)
+                && !state.is(DWMBlocks.TARDIS_SHELL_PART);
     }
 
     public static Map<BlockPos, BlockState> filterVisible(Map<BlockPos, BlockState> placements) {

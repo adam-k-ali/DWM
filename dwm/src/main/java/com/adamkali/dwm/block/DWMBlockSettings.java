@@ -2,6 +2,7 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.plant.VentcapBlock;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -10,7 +11,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public class DWMBlockSettings {
-    public static final BlockBehaviour.Properties TARDIS_BLOCK = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F).noOcclusion();
+    /** Dynamic shape: it depends on the shell variant, facing and doors. {@code forceSolidOn} keeps water out. */
+    public static final BlockBehaviour.Properties TARDIS_BLOCK = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F)
+            .noOcclusion().dynamicShape().forceSolidOn().noTerrainParticles();
+    public static final BlockBehaviour.Properties TARDIS_SHELL_PART = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F)
+            .noOcclusion().dynamicShape().forceSolidOn().noLootTable().pushReaction(PushReaction.BLOCK).noTerrainParticles()
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
     public static final BlockBehaviour.Properties TARDIS_INTERIOR_DOOR = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F).noOcclusion();
     public static final BlockBehaviour.Properties FIRST_DOCTOR_CONSOLE = BlockBehaviour.Properties.of()
             .strength(-1.0F, 3600000.8F)

@@ -184,6 +184,8 @@ public class DWMBlocks {
     public static final Block TEAL_CHRONOPLASM_POWDER = BlockDefinitions.register("teal_chronoplasm_powder");
 
     public static final Block TARDIS_BLOCK = register(TardisBlock::new, DWMBlockSettings.TARDIS_BLOCK, "tardis_block");
+    public static final Block TARDIS_SHELL_PART = registerWithoutItem(
+            TardisShellPartBlock::new, DWMBlockSettings.TARDIS_SHELL_PART, "tardis_shell_part");
 
     public static final Block TARDIS_INTERIOR_DOOR = register(TardisInteriorDoorBlock::new, DWMBlockSettings.TARDIS_INTERIOR_DOOR, "tardis_interior_door");
 

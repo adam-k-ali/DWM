@@ -1,5 +1,8 @@
 package com.adamkali.dwm.tardis.admin;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.Vec3;
+import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.tardis.TardisExteriorFacing;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
@@ -141,26 +144,37 @@ public final class TardisAdminService {
         }
         BlockPos shell = new BlockPos(location.x, location.y, location.z);
         BlockPos door = shell.relative(TardisExteriorFacing.doorDirection(location.rotation));
+        float yaw = TardisExteriorFacing.exitYaw(admin.getYRot(), location.rotation);
+        // With no shell standing there (a waypoint or past landing), the door cell itself is free.
+        boolean standing = level.getBlockState(shell).is(DWMBlocks.TARDIS_BLOCK);
+        if (standing) {
+            Vec3 exit = TardisInteriorService.exitPosition(admin, level, shell, location.rotation);
+            if (admin.isSpectator() || canStand(level, BlockPos.containing(exit), true)
+                    && level.noCollision(admin.getDimensions(Pose.STANDING).makeBoundingBox(exit))) {
+                TardisTeleport.teleport(admin, level, exit, yaw);
+                return Result.ok("teleported");
+            }
+        }
         BlockPos pos = admin.isSpectator()
                 ? door
-                : TardisAdminLogic.nearestStandable(door, shell, spot -> canStand(level, spot)).orElse(null);
+                : TardisAdminLogic.nearestStandable(door, shell, spot -> canStand(level, spot, false)).orElse(null);
         if (pos == null) {
             return Result.fail("unsafe");
         }
-        TardisTeleport.teleport(admin, level, pos,
-                TardisExteriorFacing.exitYaw(admin.getYRot(), location.rotation));
+        TardisTeleport.teleport(admin, level, pos, yaw);
         return Result.ok(pos.equals(door) ? "teleported" : "teleported_nearby");
     }
 
-    private static boolean canStand(ServerLevel level, BlockPos pos) {
+    /** {@code besideShell} allows the cells holding the shell's front, which the exit position stands clear of. */
+    private static boolean canStand(ServerLevel level, BlockPos pos, boolean besideShell) {
         if (level.isOutsideBuildHeight(pos) || level.isOutsideBuildHeight(pos.above())) {
             return false;
         }
         BlockState floor = level.getBlockState(pos.below());
         return floor.isFaceSturdy(level, pos.below(), Direction.UP)
                 && !floor.is(Blocks.MAGMA_BLOCK)
-                && isOpen(level, pos)
-                && isOpen(level, pos.above());
+                && (isOpen(level, pos) || besideShell && level.getBlockState(pos).is(DWMBlocks.TARDIS_SHELL_PART))
+                && (isOpen(level, pos.above()) || besideShell && level.getBlockState(pos.above()).is(DWMBlocks.TARDIS_SHELL_PART));
     }
 
     /** Room for a body, with nothing that burns, drowns or smothers it. */

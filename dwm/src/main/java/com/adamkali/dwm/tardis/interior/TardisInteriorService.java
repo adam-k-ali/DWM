@@ -1,5 +1,10 @@
 package com.adamkali.dwm.tardis.interior;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import com.adamkali.dwm.tardis.TardisShellShapes;
 import com.adamkali.dwm.advancement.DWMCriteria;
 import com.adamkali.dwm.block.TardisBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
@@ -206,10 +211,50 @@ public final class TardisInteriorService {
 
         BlockPos exteriorPos = new BlockPos(model.exteriorX, model.exteriorY, model.exteriorZ);
         Direction doorFacing = TardisExteriorFacing.doorDirection(model.exteriorRotation);
-        BlockPos exitPos = exteriorPos.relative(doorFacing);
-        TardisTeleport.teleport(player, exteriorWorld, exitPos,
+        TardisTeleport.teleport(player, exteriorWorld,
+                exitPosition(player, exteriorWorld, exteriorPos, model.exteriorRotation),
                 TardisExteriorFacing.exitYaw(player.getYRot(), model.exteriorRotation));
         return true;
+    }
+
+    /**
+     * Just clear of the shell, in front of its doors. On a diagonal facing that can be a cell the landing
+     * check never looked at, so fall back to the middle of the cell it did when something is in the way.
+     */
+    public static Vec3 exitPosition(
+            Entity traveller,
+            ServerLevel world,
+            BlockPos exteriorPos,
+            int rotation
+    ) {
+        UUID tardisId = world.getBlockEntity(exteriorPos) instanceof TardisBlockEntity shell
+                ? shell.getTardisIdOrNull()
+                : null;
+        Vec3 exit = TardisShellShapes.exitPosition(exteriorPos, rotation, TardisBlock.shellProfile(tardisId));
+        AABB body = traveller.getDimensions(Pose.STANDING).makeBoundingBox(exit);
+        if (world.noCollision(body)) {
+            return exit;
+        }
+        return Vec3.atBottomCenterOf(exteriorPos.relative(TardisExteriorFacing.doorDirection(rotation)));
+    }
+
+    /**
+     * Moves anyone a newly placed shell landed on to just outside it, so they are not sealed in. Tries in front
+     * of the doors, then the other three sides, and finally the roof.
+     */
+    public static void moveOutOfShell(ServerLevel world, BlockPos base, int rotation) {
+        AABB volume = new AABB(base).inflate(1.0, 0.0, 1.0).expandTowards(0.0, TardisShellShapes.HEIGHT - 1, 0.0);
+        for (LivingEntity entity : world.getEntitiesOfClass(LivingEntity.class, volume, e -> !world.noCollision(e))) {
+            Vec3 spot = Vec3.atBottomCenterOf(base.above(TardisShellShapes.HEIGHT));
+            for (int quarter = 0; quarter < 4; quarter++) {
+                Vec3 side = exitPosition(entity, world, base, (rotation + quarter * 4) % 16);
+                if (world.noCollision(entity.getDimensions(Pose.STANDING).makeBoundingBox(side))) {
+                    spot = side;
+                    break;
+                }
+            }
+            entity.teleportTo(spot.x, spot.y, spot.z);
+        }
     }
 
     /**
