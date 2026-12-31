@@ -199,7 +199,7 @@ FAMILIES = [
     ("Petrified wood", "Wood turned to stone", "From the Petrified Jungle on Skaro. It does not burn, and you mine it with a pickaxe.",
      ["petrified_log", "petrified_planks", "petrified_stairs", "petrified_slab", "petrified_wall"], None),
     ("Toyota hallway", "The later TARDIS", "Angled metal walls, lit panels and frames for a hallway with a clear 4 by 4 opening. Stack walls four high. Use a wall or frame with an empty hand to change its part. In the creative inventory only.",
-     ["toyota_hall_wall", "toyota_hall_wall_lamp", "toyota_hall_wall_pipes", "toyota_hall_door_frame", "toyota_hall_rib", "toyota_hall_ceiling", "toyota_hall_bulkhead", "toyota_floor_plate", "toyota_floor_grille", "toyota_roundel", "toyota_wall_panel", "toyota_railing"], NEXT),
+     ["toyota_hall_wall", "toyota_hall_wall_lamp", "toyota_hall_wall_pipes", "toyota_hall_corner", "toyota_hall_door_frame", "toyota_hall_rib", "toyota_hall_ceiling", "toyota_hall_bulkhead", "toyota_floor_plate", "toyota_floor_grille", "toyota_roundel", "toyota_wall_panel", "toyota_railing"], NEXT),
     ("Chalkboards", "Draw on the wall", "Use a board to draw on it with seven chalks. Boards side by side, up to 3 wide and 2 tall, join into one big canvas. In the creative inventory only.",
      ["toyota_chalkboard", "toyota_chalkboard_easel"], NEXT),
 ]

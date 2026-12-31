@@ -249,6 +249,30 @@ public class ConsoleRoomChangeGameTests {
         context.succeed();
     }
 
+    @GameTest(structure = STRUCTURE)
+    public void toyota_PiecesUseSeries7HallwaysAndKeepThemAfterAChange(GameTestHelper context) {
+        Plot plot = plot(context);
+        plot.grow("corridor_cross", 2, 4, 0);
+        check(plot.change(ConsoleRoomType.TOYOTA).success(), "change to Toyota refused");
+        plot.grow("corridor_cross", 1, 4, 0);
+        plot.grow("corridor_straight", 1, 3, 0);
+        check(plot.model().getArsPieces().stream().map(piece -> String.valueOf(piece.style)).toList()
+                .equals(List.of("null", "toyota", "toyota")), "styles: " + plot.model().getArsPieces());
+        // Jambs either side of the doorway between the old white corridor and the new one.
+        check(!at(plot, 16, 2, 33).is(DWMBlocks.TOYOTA_HALL_DOOR_FRAME), "the old corridor changed: " + at(plot, 16, 2, 33));
+        check(at(plot, 15, 2, 33).is(DWMBlocks.TOYOTA_HALL_DOOR_FRAME), "no frame: " + at(plot, 15, 2, 33));
+
+        // Back in the First Doctor room, each piece is re-sealed in the style it was built with.
+        check(plot.change(ConsoleRoomType.FIRST_DOCTOR).success(), "change back refused");
+        check(ArsService.jettison(plot.level(), plot.anchor(), plot.model().uuid, 1, 3).success(), "jettison refused");
+        BlockPos.betweenClosedStream(ArsGeometry.apertureBox(new ArsCell(1, 4), Direction.NORTH))
+                .forEach(p -> check(at(plot, p.getX(), p.getY(), p.getZ()).is(DWMBlocks.TOYOTA_HALL_BULKHEAD), "not re-sealed at " + p));
+        plot.grow("corridor_straight", 1, 3, 0);
+        check(plot.model().getArsPieces().getLast().style == null && !at(plot, 9, 2, 31).is(DWMBlocks.TOYOTA_HALL_DOOR_FRAME),
+                "First Doctor corridor: " + at(plot, 9, 2, 31));
+        context.succeed();
+    }
+
     /** A crash can keep the new room's blocks with the old room type, or the reverse: a rebuild must repair both. */
     @GameTest(structure = STRUCTURE)
     public void rebuild_ReplacesARoomThatDoesNotMatchTheSavedType(GameTestHelper context) {

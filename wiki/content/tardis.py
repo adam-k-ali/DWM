@@ -97,7 +97,8 @@ def pages():
         c.heading("Grow new rooms", "The Architectural Reconfiguration map lays rooms on a grid around the console room. Removing one refunds half its cost, and destroys everything inside.", id="rooms")
         + f'<ul class="price-list">{rooms}</ul><p>You must be landed to change rooms.</p>'
         '<p><strong>Change the console room.</strong> Press Console Room on the map to switch between the First Doctor and Toyota rooms, for free. '
-        'Everything built or stored in the old console room is destroyed, so empty your chests first.</p>'))
+        'Everything built or stored in the old console room is destroyed, so empty your chests first. '
+        'Corridors and doorways grown from the Toyota room are slate metal, with lamps and punched frames. Rooms you already have keep their look.</p>'))
     body += c.band(c.grid(c.photo("ars_library", "The library", "The library"), c.photo("ars_doorway", "The console room, opened onto a corridor", "The console room, opened onto a corridor"), size="l"))
     body += c.band(c.heading("Twelve exteriors", "Turn the chameleon circuit on the Helm panel to change shape.", id="exteriors"), f'<div class="exteriors">{exteriors}</div>', theme="pale")
     body += c.band(c.split(

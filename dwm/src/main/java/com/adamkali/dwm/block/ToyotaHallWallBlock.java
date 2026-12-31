@@ -19,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.BiFunction;
 
 /**
  * Angled Toyota hallway wall, four blocks high. Each block is one {@link #ROW} of the slope: stacking walls picks the
@@ -28,16 +29,21 @@ import java.util.Map;
 public class ToyotaHallWallBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty ROW = IntegerProperty.create("row", 0, ToyotaHallShapes.ROWS - 1);
     private static final MapCodec<ToyotaHallWallBlock> CODEC = simpleCodec(ToyotaHallWallBlock::new);
-    private static final int LAMP_LIGHT = 12;
+    private static final int LAMP_LIGHT = 14;
 
     private final Map<Direction, VoxelShape[]> shapes = new EnumMap<>(Direction.class);
 
     public ToyotaHallWallBlock(Properties settings) {
+        this(settings, (facing, row) -> TardisDecorShapes.rotateHorizontal(ToyotaHallShapes.wall(row), facing));
+    }
+
+    /** @param shape the outline of one row for a facing */
+    protected ToyotaHallWallBlock(Properties settings, BiFunction<Direction, Integer, VoxelShape> shape) {
         super(settings);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VoxelShape[] rows = new VoxelShape[ToyotaHallShapes.ROWS];
             for (int row = 0; row < rows.length; row++) {
-                rows[row] = TardisDecorShapes.rotateHorizontal(ToyotaHallShapes.wall(row), facing);
+                rows[row] = shape.apply(facing, row);
             }
             shapes.put(facing, rows);
         }
@@ -66,14 +72,22 @@ public class ToyotaHallWallBlock extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        BlockState state = defaultBlockState()
-                .setValue(FACING, TardisDecorShapes.facingForPlacement(ctx.getHorizontalDirection()));
+        BlockState state = defaultBlockState().setValue(FACING, placementFacing(ctx));
         BlockState below = ctx.getLevel().getBlockState(ctx.getClickedPos().below());
         return isSameWall(state, below) ? state.setValue(ROW, nextRow(below.getValue(ROW))) : state;
     }
 
-    private static boolean isSameWall(BlockState state, BlockState other) {
-        return other.getBlock() instanceof ToyotaHallWallBlock && other.getValue(FACING) == state.getValue(FACING);
+    protected Direction placementFacing(BlockPlaceContext ctx) {
+        return TardisDecorShapes.facingForPlacement(ctx.getHorizontalDirection());
+    }
+
+    private boolean isSameWall(BlockState state, BlockState other) {
+        return joins(other) && other.getValue(FACING) == state.getValue(FACING);
+    }
+
+    /** Whether {@code other} is a block this one stacks on and lines up with. */
+    protected boolean joins(BlockState other) {
+        return other.getBlock() instanceof ToyotaHallWallBlock && !(other.getBlock() instanceof ToyotaHallCornerBlock);
     }
 
     @Override

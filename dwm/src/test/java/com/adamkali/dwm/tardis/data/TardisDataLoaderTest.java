@@ -345,7 +345,7 @@ public class TardisDataLoaderTest {
         TardisDataModel model = TardisDataLoader.create();
         UUID uuid = model.uuid;
         model.getArsPieces().add(new ArsPlacedPiece("dwm:library", 2, 1, 0));
-        model.getArsPieces().add(new ArsPlacedPiece("dwm:corridor", 4, 1, 3));
+        model.getArsPieces().add(new ArsPlacedPiece("dwm:corridor", 4, 1, 3, "toyota"));
         model.setChanged();
         TardisDataLoader.save();
         clearCache();
@@ -355,7 +355,7 @@ public class TardisDataLoaderTest {
         assertNotNull(loaded);
         assertEquals(List.of(
                 new ArsPlacedPiece("dwm:library", 2, 1, 0),
-                new ArsPlacedPiece("dwm:corridor", 4, 1, 3)
+                new ArsPlacedPiece("dwm:corridor", 4, 1, 3, "toyota")
         ), loaded.getArsPieces());
         assertEquals(model, loaded);
     }

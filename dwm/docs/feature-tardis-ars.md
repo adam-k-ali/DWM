@@ -221,6 +221,7 @@ its cells and doorways. A room change also refreshes an ARS screen left open by 
 {
   "kind": "room",
   "structure": "dwm:tardis/ars/library",
+  "styles": { "toyota": "dwm:tardis/ars/toyota/library" },
   "cells": [2, 2],
   "connectors": [
     { "cell": [0, 0], "side": "north" },
@@ -235,6 +236,7 @@ its cells and doorways. A room change also refreshes an ARS screen left open by 
 | --- | --- |
 | `kind` | `room` or `corridor`. |
 | `structure` | Structure template id (`data/<ns>/structure/<path>.nbt`). |
+| `styles` | Optional. Console room id → template used instead of `structure` off that room; see [Piece Styles](#piece-styles). |
 | `cells` | Unrotated footprint `[width, depth]` in cells; each `1..8` (`ArsGrid.MAX_PIECE_CELLS`). |
 | `connectors` | Doorways: a footprint-local cell `[x, z]` (unrotated) and a horizontal `side`. |
 | `artron_cost` | Cost to build the piece; `>= 0`. |
@@ -255,7 +257,8 @@ Every piece template must follow these rules; `ArsPieceResourceTest` checks them
    (`x`, `y` or `z` at 0 or max). Blocks outside the shell may be structure void.
 3. **Apertures:** for each connector, the aperture is on that cell's outermost block layer on the connector side:
    the 4 blocks at offsets 2..5 along the face, for `y = 1..4` (16 blocks). In the template these are solid,
-   full-cube wall blocks (`*_tardis_wall`, `*_roundel_a/b`, `*_big_roundel_a/b`), the removable door plug. The 16
+   full-cube wall blocks (`*_tardis_wall`, `*_roundel_a/b`, `*_big_roundel_a/b`; `toyota_hall_bulkhead` in Toyota
+   templates), the removable door plug. The 16
    blocks one step inward are air, and the floor under both is solid. Offsets 2..5 are centred in the cell, so the
    aperture lands in the same place whichever way a piece is rotated.
 4. **Walkable:** every doorway's inner space is connected to every other one through 2-high air (`y = 1..2`).
@@ -286,6 +289,22 @@ Every piece template must follow these rules; `ArsPieceResourceTest` checks them
 - **ARS chamber:** yellow, 14 blocks tall. A waxed copper tree rises from a railed quartz dais: root flares,
   eight branches spiralling out and up, glowing orbs hung from them on chains, and a sea-lantern heart. It is
   decorative only.
+
+### Piece Styles
+A piece is built in the style of the console room the TARDIS has when it is grown. All eight shipped pieces have a
+`toyota` style, `dwm:tardis/ars/toyota/<piece>`, with the same size, doorways and cost, made from the
+[Toyota hallway blocks](./feature-toyota-hallway.md):
+- **Straight:** doorway frame, two lamp walls and a rib from each end, the ribs back to back in the middle.
+- **Corner, T and crossing:** a 4×4 hub with a doorway frame and a rib on each arm, and lit corner posts between arms.
+- **Dead end:** one bay, closed by bulkheads behind the rib.
+- **Rooms:** the same rooms, with punched Series 7 frames and bulkheads for doorways.
+
+The style is saved on the placed piece (`style` in `arsPieces`; missing means the normal template), because changing the
+console room leaves standing pieces as they were and a doorway has to be re-sealed to match its piece. To restyle an old
+piece, jettison it and grow it again. A piece without a style for the room uses `structure`.
+
+The Toyota room's east lobby is `dwm:tardis/ars/toyota/console_lobby_east` (1×6×6), the other half of that doorway's
+frame.
 
 ### Console lobbies
 `dwm:tardis/ars/console_lobby_east` (2×6×6) and `dwm:tardis/ars/console_lobby_west` (3×6×6) are fixed lobbies, not
