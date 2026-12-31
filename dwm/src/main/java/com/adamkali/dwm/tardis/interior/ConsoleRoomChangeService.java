@@ -1,5 +1,6 @@
 package com.adamkali.dwm.tardis.interior;
 
+import com.adamkali.dwm.network.OpenArsScreen;
 import com.adamkali.dwm.tardis.boti.BotiPlotIndex;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
@@ -12,6 +13,7 @@ import com.adamkali.dwm.tardis.logic.TardisTravelService;
 import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
 import java.util.List;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -93,6 +95,13 @@ public final class ConsoleRoomChangeService {
         }
         // Chunks are saved as they change but models only with the world: save now so a crash cannot part the two.
         TardisDataLoader.persist(model);
+        // An ARS screen left open would keep the old room's cells and doorways; a refresh never opens one.
+        OpenArsScreen refresh = OpenArsScreen.of(tardisId, model, true);
+        for (ServerPlayer player : world.players()) {
+            if (TardisPlotAllocator.isInsideWindow(player.blockPosition(), anchor)) {
+                ServerPlayNetworking.send(player, refresh);
+            }
+        }
         return new Result(true, CHANGED_KEY, to);
     }
 

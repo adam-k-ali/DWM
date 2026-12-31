@@ -3,7 +3,7 @@ package com.adamkali.dwm.gui;
 import com.adamkali.dwm.ClientTardis;
 import com.adamkali.dwm.network.OpenArsScreen;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -17,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -25,6 +26,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -69,7 +71,8 @@ public class ArsScreen extends Screen {
     private static final int HINT_Y = 189;
     private static final int BUTTON_Y = 202;
     private static final int BUTTON_WIDTH = 80;
-    private static final int CENTRE_WIDTH = 60;
+    private static final int CENTRE_WIDTH = 48;
+    private static final int ROOMS_WIDTH = 80;
     private static final int SWATCH = 7;
     /** Connector aperture along a cell edge: block offsets 2..5 of 8. */
     private static final int APERTURE_FROM = CELL * ArsGrid.APERTURE_MIN_OFFSET / ArsGrid.CELL_SIZE;
@@ -99,6 +102,8 @@ public class ArsScreen extends Screen {
     private static final int ROW_SELECTED = 0xFF4A5C70;
     private static final int ROW_HOVER = 0xFF404850;
 
+    private static final List<ConsoleRoomType> ROOMS = List.of(ConsoleRoomType.values());
+
     private final ClientTardis tardis;
     private final ArsMapState state = new ArsMapState();
     private Map<Identifier, ArsPieceDefinition> definitions = Map.of();
@@ -109,6 +114,9 @@ public class ArsScreen extends Screen {
     private Button rotateButton;
     private Button jettisonButton;
     private Button centreButton;
+    /** Takes the place of Rotate and Jettison while a console room is being chosen. */
+    private Button changeRoomButton;
+    private Button roomsButton;
     /** The mouse button pressed on the map, or -1; a press acts as a click on release unless it became a drag. */
     private int pressButton = -1;
     private double pressX;
@@ -135,7 +143,7 @@ public class ArsScreen extends Screen {
     /** Applies a fresh server snapshot without closing the screen; palette selection and rotation survive. */
     public void update(OpenArsScreen payload) {
         loadDefinitions();
-        state.update(payload.placedPieces(), payload.artron(), lookup);
+        state.update(payload.placedPieces(), payload.artron(), payload.consoleRoom(), lookup);
         updateButtons();
     }
 
@@ -175,6 +183,12 @@ public class ArsScreen extends Screen {
                 .bounds(panelLeft + MARGIN + 2 * (BUTTON_WIDTH + 4), buttonY, CENTRE_WIDTH, 20)
                 .tooltip(Tooltip.create(Component.translatable("dwm.gui.ars.tooltip.centre")))
                 .build());
+        changeRoomButton = addRenderableWidget(Button.builder(Component.translatable("dwm.gui.ars.change_room"), button -> confirmRoomChange())
+                .bounds(panelLeft + MARGIN, buttonY, 2 * BUTTON_WIDTH + 4, 20)
+                .build());
+        roomsButton = addRenderableWidget(Button.builder(Component.translatable("dwm.gui.ars.choose_room"), button -> toggleChoosingRoom())
+                .bounds(panelLeft + MARGIN + 2 * (BUTTON_WIDTH + 4) + CENTRE_WIDTH + 4, buttonY, ROOMS_WIDTH, 20)
+                .build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(panelLeft + PANEL_WIDTH - MARGIN - BUTTON_WIDTH, buttonY, BUTTON_WIDTH, 20)
                 .build());
@@ -195,10 +209,16 @@ public class ArsScreen extends Screen {
     /** GUI-space centre of a palette row, or {@code null} if the piece is not in the palette. */
     public @Nullable int[] paletteRowCenter(Identifier pieceId) {
         int index = palette.indexOf(pieceId) - paletteScroll;
-        if (index < 0 || index >= PALETTE_VISIBLE_ROWS) {
+        if (state.choosingRoom() || index < 0 || index >= PALETTE_VISIBLE_ROWS) {
             return null;
         }
         return new int[]{panelLeft + SIDE_LEFT + SIDE_WIDTH / 2, panelTop + PALETTE_ROWS_TOP + index * PALETTE_ROW + PALETTE_ROW / 2};
+    }
+
+    /** GUI-space centre of a console room's row, shown while choosing a room. */
+    public int[] roomRowCenter(ConsoleRoomType room) {
+        return new int[]{panelLeft + SIDE_LEFT + SIDE_WIDTH / 2,
+                panelTop + PALETTE_ROWS_TOP + ROOMS.indexOf(room) * PALETTE_ROW + PALETTE_ROW / 2};
     }
 
     /** The rules' answer for the selected palette piece anchored at {@code anchor}, or null with none selected. */
@@ -234,10 +254,41 @@ public class ArsScreen extends Screen {
         tardis.arsJettison(cell.x(), cell.z());
     }
 
+    private void toggleChoosingRoom() {
+        state.toggleChoosingRoom();
+        updateButtons();
+    }
+
+    /** Asks before changing: the swap destroys whatever the old console room holds. */
+    private void confirmRoomChange() {
+        ConsoleRoomType room = state.selectedRoom();
+        if (room == null || state.roomChangeCheck(lookup) != ArsLayoutLogic.RoomChangeResult.OK) {
+            return;
+        }
+        Component name = Component.translatable(room.nameKey());
+        minecraft.gui.setScreen(new PopupScreen.Builder(this, Component.translatable("dwm.gui.ars.confirm_room.title", name))
+                .addMessage(Component.translatable("dwm.gui.ars.confirm_room.message"))
+                .addButton(Component.translatable("dwm.gui.ars.confirm_room.yes"), popup -> {
+                    // Back to this screen first, so that the server's refresh finds it open.
+                    popup.onClose();
+                    tardis.changeConsoleRoom(room);
+                })
+                .addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose)
+                .build());
+    }
+
     private void updateButtons() {
         if (jettisonButton == null) {
             return;
         }
+        boolean choosingRoom = state.choosingRoom();
+        rotateButton.visible = !choosingRoom;
+        jettisonButton.visible = !choosingRoom;
+        changeRoomButton.visible = choosingRoom;
+        changeRoomButton.active = state.roomChangeCheck(lookup) == ArsLayoutLogic.RoomChangeResult.OK;
+        roomsButton.setMessage(Component.translatable(choosingRoom ? "dwm.gui.ars.back_to_pieces" : "dwm.gui.ars.choose_room"));
+        roomsButton.setTooltip(Tooltip.create(Component.translatable(
+                choosingRoom ? "dwm.gui.ars.tooltip.back_to_pieces" : "dwm.gui.ars.tooltip.choose_room")));
         if (centreButton != null) {
             centreButton.active = !state.isHome();
         }
@@ -276,6 +327,13 @@ public class ArsScreen extends Screen {
         }
         int button = event.button();
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            ConsoleRoomType room = roomRowAt(event.x(), event.y());
+            if (room != null) {
+                state.toggleRoom(room);
+                playClick();
+                updateButtons();
+                return true;
+            }
             Identifier row = paletteRowAt(event.x(), event.y());
             if (row != null) {
                 state.togglePalette(row);
@@ -356,14 +414,25 @@ public class ArsScreen extends Screen {
     }
 
     private @Nullable Identifier paletteRowAt(double mouseX, double mouseY) {
+        int row = sideRowAt(mouseX, mouseY);
+        int index = row + paletteScroll;
+        return !state.choosingRoom() && row >= 0 && index < palette.size() ? palette.get(index) : null;
+    }
+
+    private @Nullable ConsoleRoomType roomRowAt(double mouseX, double mouseY) {
+        int row = sideRowAt(mouseX, mouseY);
+        return state.choosingRoom() && row >= 0 && row < ROOMS.size() ? ROOMS.get(row) : null;
+    }
+
+    /** The side list's row under a GUI point, or -1. */
+    private int sideRowAt(double mouseX, double mouseY) {
         int x0 = panelLeft + SIDE_LEFT;
         int y0 = panelTop + PALETTE_ROWS_TOP;
         if (mouseX < x0 || mouseX >= x0 + SIDE_WIDTH || mouseY < y0) {
-            return null;
+            return -1;
         }
         int row = (int) Math.floor((mouseY - y0) / PALETTE_ROW);
-        int index = row + paletteScroll;
-        return row < PALETTE_VISIBLE_ROWS && index < palette.size() ? palette.get(index) : null;
+        return row < PALETTE_VISIBLE_ROWS ? row : -1;
     }
 
     @Override
@@ -371,7 +440,7 @@ public class ArsScreen extends Screen {
         int x0 = panelLeft + SIDE_LEFT;
         int y0 = panelTop + PALETTE_ROWS_TOP;
         if (mouseX >= x0 && mouseX < x0 + SIDE_WIDTH && mouseY >= y0 && mouseY < y0 + PALETTE_VISIBLE_ROWS * PALETTE_ROW
-                && palette.size() > PALETTE_VISIBLE_ROWS) {
+                && !state.choosingRoom() && palette.size() > PALETTE_VISIBLE_ROWS) {
             int max = palette.size() - PALETTE_VISIBLE_ROWS;
             paletteScroll = Math.clamp(paletteScroll - (long) Math.signum(scrollY), 0, max);
             return true;
@@ -406,9 +475,15 @@ public class ArsScreen extends Screen {
             graphics.text(font, cell, northX - 8 - font.width(cell), panelTop + 9, LABEL, false);
         }
         drawMap(graphics, hovered, mouseX, mouseY);
-        drawPalette(graphics, mouseX, mouseY);
-        drawDetail(graphics, hovered);
-        graphics.text(font, Component.translatable("dwm.gui.ars.hint"), panelLeft + MARGIN, panelTop + HINT_Y, LABEL, false);
+        if (state.choosingRoom()) {
+            drawRooms(graphics, mouseX, mouseY);
+            drawRoomDetail(graphics);
+        } else {
+            drawPalette(graphics, mouseX, mouseY);
+            drawDetail(graphics, hovered);
+        }
+        graphics.text(font, Component.translatable(
+                state.choosingRoom() ? "dwm.gui.ars.room_hint" : "dwm.gui.ars.hint"), panelLeft + MARGIN, panelTop + HINT_Y, LABEL, false);
     }
 
     // ---- map -------------------------------------------------------------------------------------
@@ -438,7 +513,7 @@ public class ArsScreen extends Screen {
         drawConsoleRoom(graphics, geo);
 
         List<ArsPlacedPiece> layout = state.layout();
-        Set<ArsLayoutLogic.Link> links = ArsLayoutLogic.openLinks(layout, lookup);
+        Set<ArsLayoutLogic.Link> links = state.openLinks(lookup);
         for (ArsPlacedPiece piece : layout) {
             ArsPieceDefinition definition = ArsLayoutLogic.definitionOf(piece, lookup);
             if (definition == null || !ArsGrid.isValidRotation(piece.rotation)) {
@@ -461,7 +536,7 @@ public class ArsScreen extends Screen {
             doorway(graphics, geo, link, DOOR);
         }
         // Each console doorway (east and west) is amber until a piece opens it.
-        for (ArsLayoutLogic.Link root : ArsLayoutLogic.ROOT_LINKS) {
+        for (ArsLayoutLogic.Link root : state.rootLinks()) {
             if (!links.contains(root)) {
                 doorway(graphics, geo, root, ROOT_MARK);
             }
@@ -473,6 +548,14 @@ public class ArsScreen extends Screen {
                 outline(graphics, geo, new HashSet<>(ArsLayoutLogic.occupiedCells(piece, definition)), SELECTED_EDGE, 2);
             }
         });
+
+        if (state.selectedRoom() != null) {
+            boolean fits = state.roomChangeCheck(lookup) == ArsLayoutLogic.RoomChangeResult.OK;
+            for (ArsCell cell : state.selectedRoom().reservedCells()) {
+                fillCell(graphics, geo, cell, fits ? GHOST_OK : GHOST_BAD);
+            }
+            outline(graphics, geo, Set.copyOf(state.selectedRoom().reservedCells()), fits ? GOOD : BAD, 1);
+        }
 
         Optional<ArsMapState.Ghost> ghost = state.ghostAt(dragging ? null : hovered, lookup);
         if (ghost.isPresent()) {
@@ -487,28 +570,30 @@ public class ArsScreen extends Screen {
         }
         if (isNearRootDoorway(geo, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(Component.translatable("dwm.gui.ars.console_doorway"), mouseX, mouseY);
-        } else if (geo.entranceRect().contains(mouseX, mouseY, 2)) {
+        } else if (geo.entranceRect(state.consoleRoom()).contains(mouseX, mouseY, 2)) {
             graphics.setTooltipForNextFrame(Component.translatable("dwm.gui.ars.entrance_tooltip"), mouseX, mouseY);
         }
     }
 
     private void drawConsoleRoom(GuiGraphicsExtractor graphics, ArsMapState.MapGeometry geo) {
-        int x0 = geo.cellLeft(ArsGrid.RESERVED_MIN_X);
-        int z0 = geo.cellTop(ArsGrid.RESERVED_MIN_Z);
-        int x1 = geo.cellLeft(ArsGrid.RESERVED_MAX_X + 1);
-        int z1 = geo.cellTop(ArsGrid.RESERVED_MAX_Z + 1);
+        ConsoleRoomType consoleRoom = state.consoleRoom();
+        ArsMapState.Rect room = geo.roomRect(consoleRoom);
+        int x0 = room.left();
+        int z0 = room.top();
+        int x1 = room.right();
+        int z1 = room.bottom();
         graphics.fill(x0, z0, x1, z1, CONSOLE_FILL);
         graphics.fill(x0, z0, x1, z0 + 1, CONSOLE_EDGE);
         graphics.fill(x0, z1 - 1, x1, z1, CONSOLE_EDGE);
         graphics.fill(x0, z0, x0 + 1, z1, CONSOLE_EDGE);
         graphics.fill(x1 - 1, z0, x1, z1, CONSOLE_EDGE);
         // The console itself, at its anchor-local block position moved onto the grid.
-        int cx = (int) Math.round(geo.anchorBlockX(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.getX() + 0.5));
-        int cz = (int) Math.round(geo.anchorBlockZ(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.getZ() + 0.5));
+        int cx = (int) Math.round(geo.anchorBlockX(consoleRoom.console().getX() + 0.5));
+        int cz = (int) Math.round(geo.anchorBlockZ(consoleRoom.console().getZ() + 0.5));
         graphics.fill(cx - 2, cz - 2, cx + 3, cz + 3, CONSOLE_MARK);
         graphics.fill(cx - 1, cz - 1, cx + 2, cz + 2, CONSOLE_FILL);
         // The main doors: where players enter and leave the TARDIS.
-        ArsMapState.Rect door = geo.entranceRect();
+        ArsMapState.Rect door = geo.entranceRect(state.consoleRoom());
         graphics.fill(door.left() - 1, door.top() - 1, door.right() + 1, door.bottom() + 1, ENTRANCE_EDGE);
         graphics.fill(door.left(), door.top(), door.right(), door.bottom(), ENTRANCE_FILL);
         graphics.pose().pushMatrix();
@@ -517,7 +602,7 @@ public class ArsScreen extends Screen {
         graphics.pose().scale(0.6F, 0.6F);
         graphics.centeredText(font, Component.translatable("dwm.gui.ars.entrance"), 0, 0, ENTRANCE_EDGE);
         graphics.pose().popMatrix();
-        // Small text so the label stays inside the two-cell-wide room.
+        // Small text so the label stays inside the narrowest (two-cell-wide) room.
         Component label = Component.translatable("dwm.gui.ars.console_room");
         graphics.pose().pushMatrix();
         graphics.pose().translate((x0 + x1) / 2.0F, cz + 8);
@@ -528,7 +613,7 @@ public class ArsScreen extends Screen {
 
     /** Whether the cursor is on either console doorway. Both root links are canonically on a cell's west edge. */
     private boolean isNearRootDoorway(ArsMapState.MapGeometry geo, int mouseX, int mouseY) {
-        for (ArsLayoutLogic.Link root : ArsLayoutLogic.ROOT_LINKS) {
+        for (ArsLayoutLogic.Link root : state.rootLinks()) {
             int x = geo.cellLeft(root.cell().x());
             int y = geo.cellTop(root.cell().z());
             if (mouseX >= x - 3 && mouseX <= x + 3 && mouseY >= y + APERTURE_FROM && mouseY < y + APERTURE_TO) {
@@ -708,6 +793,49 @@ public class ArsScreen extends Screen {
             return;
         }
         wrapped(graphics, Component.translatable("dwm.gui.ars.nothing_selected"), x, y, width, LABEL);
+    }
+
+    /** The console rooms, in the palette's place; the TARDIS's own is marked and cannot be picked. */
+    private void drawRooms(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x0 = panelLeft + SIDE_LEFT;
+        int right = x0 + SIDE_WIDTH - 4;
+        graphics.text(font, Component.translatable("dwm.gui.ars.rooms"), x0 + 4, panelTop + MAP_TOP + 2, LABEL, false);
+        ConsoleRoomType hoveredRow = roomRowAt(mouseX, mouseY);
+        for (int i = 0; i < ROOMS.size(); i++) {
+            ConsoleRoomType room = ROOMS.get(i);
+            boolean current = room == state.consoleRoom();
+            int y = panelTop + PALETTE_ROWS_TOP + i * PALETTE_ROW;
+            if (room == state.selectedRoom()) {
+                graphics.fill(x0 + 1, y, x0 + SIDE_WIDTH - 1, y + PALETTE_ROW, ROW_SELECTED);
+            } else if (room == hoveredRow && !current) {
+                graphics.fill(x0 + 1, y, x0 + SIDE_WIDTH - 1, y + PALETTE_ROW, ROW_HOVER);
+            }
+            graphics.text(font, Component.translatable(room.nameKey()), x0 + 4, y + 2, current ? LABEL : WHITE, false);
+            if (current) {
+                Component mark = Component.translatable("dwm.gui.ars.current_room");
+                graphics.text(font, mark, right - font.width(mark), y + 2, LABEL, false);
+            }
+        }
+    }
+
+    private void drawRoomDetail(GuiGraphicsExtractor graphics) {
+        int x = panelLeft + SIDE_LEFT + 5;
+        int width = SIDE_WIDTH - 10;
+        int y = panelTop + DETAIL_TOP + 4;
+        ConsoleRoomType room = state.selectedRoom();
+        ArsLayoutLogic.RoomChangeResult result = state.roomChangeCheck(lookup);
+        if (room == null || result == null) {
+            wrapped(graphics, Component.translatable("dwm.gui.ars.no_room_selected"), x, y, width, LABEL);
+            return;
+        }
+        Component name = Component.translatable(room.nameKey());
+        graphics.text(font, Component.translatable("dwm.gui.ars.change_to", name), x, y, WHITE, false);
+        y += 12;
+        if (result == ArsLayoutLogic.RoomChangeResult.OK) {
+            wrapped(graphics, Component.translatable("dwm.gui.ars.room_warning"), x, y, width, ROOT_MARK);
+        } else {
+            wrapped(graphics, Component.translatable(result.translationKey(), name), x, y, width, BAD);
+        }
     }
 
     private void wrapped(GuiGraphicsExtractor graphics, Component text, int x, int y, int width, int color) {

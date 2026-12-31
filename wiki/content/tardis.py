@@ -76,7 +76,7 @@ def pages():
     who = c.table(["What", "Owner", "Holder of a bound key", "Any visitor"], [
         ("Read the instruments and scanners", "Yes", "Yes", "Yes"), ("Refuel with Zeiton Crystals", "Yes", "Yes", "Yes"),
         ("Lock and unlock the doors", "Yes", "Yes", "No"), ("Fly, fit circuits, change the exterior", "Yes", "No", "No"),
-        ("Grow and remove rooms", "Yes", "No", "No")], "Who can do what aboard a TARDIS")
+        ("Grow and remove rooms, change the console room", "Yes", "No", "No")], "Who can do what aboard a TARDIS")
     body = (
         '<section class="place-hero vortex"><div class="place-hero__text"><h1>The TARDIS</h1><p class="lead">Step in first and it is yours. '
         "Visitors can read the instruments, but only the owner can fly, repair or rebuild it.</p></div>"
@@ -95,7 +95,9 @@ def pages():
     body += c.band(c.split(
         c.photo("ars", "The Architectural Reconfiguration map"),
         c.heading("Grow new rooms", "The Architectural Reconfiguration map lays rooms on a grid around the console room. Removing one refunds half its cost, and destroys everything inside.", id="rooms")
-        + f'<ul class="price-list">{rooms}</ul><p>You must be landed to change rooms.</p>'))
+        + f'<ul class="price-list">{rooms}</ul><p>You must be landed to change rooms.</p>'
+        '<p><strong>Change the console room.</strong> Press Console Room on the map to switch between the First Doctor and Toyota rooms, for free. '
+        'Everything built or stored in the old console room is destroyed, so empty your chests first.</p>'))
     body += c.band(c.grid(c.photo("ars_library", "The library", "The library"), c.photo("ars_doorway", "The console room, opened onto a corridor", "The console room, opened onto a corridor"), size="l"))
     body += c.band(c.heading("Twelve exteriors", "Turn the chameleon circuit on the Helm panel to change shape.", id="exteriors"), f'<div class="exteriors">{exteriors}</div>', theme="pale")
     body += c.band(c.split(

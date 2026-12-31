@@ -3,6 +3,8 @@ package com.adamkali.dwm.network;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomChangeService;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
@@ -208,6 +210,37 @@ class ArsPayloadHandlerTest {
                     ArgumentMatchers.any(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(),
                     ArgumentMatchers.anyInt(), ArgumentMatchers.anyBoolean()), Mockito.never());
         }
+    }
+
+    @Test
+    void changeConsoleRoom_reachesTheServiceOnlyForTheOwnerInsideThePlot() {
+        ConsoleRoomChangeService.Result changed = new ConsoleRoomChangeService.Result(
+                true, ConsoleRoomChangeService.CHANGED_KEY, ConsoleRoomType.TOYOTA);
+        try (MockedStatic<TardisDataLoader> loader = Mockito.mockStatic(TardisDataLoader.class);
+             MockedStatic<TardisTravelService> travel = Mockito.mockStatic(TardisTravelService.class);
+             MockedStatic<ConsoleRoomChangeService> service = Mockito.mockStatic(ConsoleRoomChangeService.class)) {
+            loader.when(() -> TardisDataLoader.get(model.uuid)).thenReturn(model);
+            service.when(() -> ConsoleRoomChangeService.change(null, model.uuid, ConsoleRoomType.TOYOTA)).thenReturn(changed);
+
+            assertNull(changeRoom("toyota", UUID.randomUUID(), TardisDimensions.TARDIS_WORLD_KEY, insidePlot));
+            assertNull(changeRoom("toyota", owner, Level.OVERWORLD, insidePlot));
+            assertNull(changeRoom("toyota", owner, TardisDimensions.TARDIS_WORLD_KEY, null));
+            assertNull(changeRoom("no such room", owner, TardisDimensions.TARDIS_WORLD_KEY, insidePlot));
+            travel.when(() -> TardisTravelService.isTraveling(model.uuid)).thenReturn(true);
+            assertNull(changeRoom("toyota", owner, TardisDimensions.TARDIS_WORLD_KEY, insidePlot));
+            service.verifyNoInteractions();
+
+            travel.when(() -> TardisTravelService.isTraveling(model.uuid)).thenReturn(false);
+            assertSame(changed, changeRoom("toyota", owner, TardisDimensions.TARDIS_WORLD_KEY, insidePlot));
+        }
+        assertFalse(ServerPayloadTypeRegistry.safelyHandleConsoleRoomChange(
+                new ChangeConsoleRoomC2SPayload(model.uuid, "toyota"), null));
+    }
+
+    private ConsoleRoomChangeService.Result changeRoom(
+            String room, UUID player, ResourceKey<Level> dimension, BlockPos position) {
+        return ServerPayloadTypeRegistry.handleConsoleRoomChange(
+                null, new ChangeConsoleRoomC2SPayload(model.uuid, room), player, dimension, position, null);
     }
 
     private static ArsService.Result grow(

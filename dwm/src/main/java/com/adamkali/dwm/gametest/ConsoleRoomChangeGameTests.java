@@ -5,6 +5,7 @@ import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
+import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.interior.ConsoleRoomChangeService;
@@ -12,6 +13,7 @@ import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
+import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsGeometry;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
 import com.adamkali.dwm.tardis.interior.ars.ArsService;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -165,6 +168,87 @@ public class ConsoleRoomChangeGameTests {
         context.succeed();
     }
 
+    /**
+     * A cross on every cell touching the Toyota room, then all of them jettisoned. Crosses face the room on every
+     * side, so anything placed or carved by the First Doctor room's geometry would change a block here.
+     */
+    @GameTest(structure = STRUCTURE)
+    public void toyota_PiecesAllAroundOpenOnlyTheTwoDoorways(GameTestHelper context) {
+        Plot plot = plot(context);
+        check(plot.change(ConsoleRoomType.TOYOTA).success(), "change refused");
+        BoundingBox all = new BoundingBox(16, 0, 16, 55, 15, 55);
+        Map<BlockPos, BlockState> before = blocks(plot, all);
+        for (int z = 3; z <= 5; z++) {
+            for (int x = 3; x <= 5; x++) {
+                ArsService.Result inside = ArsService.grow(plot.level(), plot.anchor(), plot.model().uuid,
+                        Identifier.fromNamespaceAndPath("dwm", "corridor_cross"), x, z, 0, true);
+                check(ArsLayoutLogic.RESERVED_KEY.equals(inside.translationKey()), "(" + x + ", " + z + "): " + inside);
+            }
+        }
+        // East doorway first, then round the room to the west doorway's cell.
+        int[][] ring = {{6, 4}, {6, 3}, {6, 2}, {5, 2}, {4, 2}, {3, 2}, {2, 2}, {2, 3}, {2, 4},
+                {2, 5}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {6, 5}};
+        for (int[] cell : ring) {
+            plot.grow("corridor_cross", cell[0], cell[1], 0);
+        }
+        assertOpen(plot, ConsoleRoomType.TOYOTA, 0);
+        assertOpen(plot, ConsoleRoomType.TOYOTA, 1);
+        List<BoundingBox> doorways = ArsGeometry.rootEntrances(ConsoleRoomType.TOYOTA).stream()
+                .map(ArsGeometry.RootEntrance::consoleDoorwayBox).toList();
+        blocks(plot, new BoundingBox(24, 0, 24, 46, 13, 46)).forEach((pos, state) -> {
+            if (doorways.stream().noneMatch(box -> box.isInside(pos))) {
+                check(state == before.get(pos), "room block " + pos + " was " + before.get(pos) + ", now " + state);
+            }
+        });
+        // Faces of the room that are not doorways stay sealed.
+        for (int[] cell : ring) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                ArsCell across = new ArsCell(cell[0], cell[1]).relative(side);
+                if (ConsoleRoomType.TOYOTA.isReserved(across.x(), across.z()) && cell[1] != 4) {
+                    BlockPos.betweenClosedStream(ArsGeometry.apertureBox(new ArsCell(cell[0], cell[1]), side))
+                            .forEach(p -> check(!at(plot, p.getX(), p.getY(), p.getZ()).isAir(), "open onto the wall at " + p));
+                }
+            }
+        }
+
+        for (int i = ring.length - 1; i >= 0; i--) {
+            ArsService.Result gone = ArsService.jettison(plot.level(), plot.anchor(), plot.model().uuid, ring[i][0], ring[i][1]);
+            check(gone.success(), "jettison " + ring[i][0] + ", " + ring[i][1] + ": " + gone.translationKey());
+        }
+        blocks(plot, all).forEach((pos, state) -> check(state == before.get(pos),
+                "after jettisoning, " + pos + " was " + before.get(pos) + ", now " + state));
+        context.succeed();
+    }
+
+    /** Every rotation of every shipped piece, wherever it can join the east doorway, opens it onto a clear way through. */
+    @GameTest(structure = STRUCTURE)
+    public void toyota_EveryPieceThatFitsTheEastDoorwayJoinsIt(GameTestHelper context) {
+        Plot plot = plot(context);
+        check(plot.change(ConsoleRoomType.TOYOTA).success(), "change refused");
+        var definitions = ArsService.definitions(plot.level());
+        for (String name : List.of("corridor_dead_end", "corridor_straight", "corridor_corner", "corridor_t",
+                "corridor_cross", "bedroom", "library", "ars_chamber")) {
+            Identifier id = Identifier.fromNamespaceAndPath("dwm", name);
+            int joined = 0;
+            for (int rotation = 0; rotation < ArsGrid.ROTATION_COUNT; rotation++) {
+                for (int z = 2; z <= 4; z++) {
+                    ArsPlacedPiece piece = new ArsPlacedPiece(id.toString(), 6, z, rotation);
+                    boolean fits = ArsLayoutLogic.canPlace(ConsoleRoomType.TOYOTA, List.of(), definitions, piece, 0, true)
+                            == ArsLayoutLogic.PlaceResult.OK;
+                    ArsService.Result grown = ArsService.grow(plot.level(), plot.anchor(), plot.model().uuid, id, 6, z, rotation, true);
+                    check(grown.success() == fits, piece + ": " + grown.translationKey());
+                    if (fits) {
+                        joined++;
+                        assertOpen(plot, ConsoleRoomType.TOYOTA, 0);
+                        check(ArsService.jettison(plot.level(), plot.anchor(), plot.model().uuid, 6, z).success(), "jettison " + piece);
+                    }
+                }
+            }
+            check(joined > 0, name + " never joins the east doorway");
+        }
+        context.succeed();
+    }
+
     /** A crash can keep the new room's blocks with the old room type, or the reverse: a rebuild must repair both. */
     @GameTest(structure = STRUCTURE)
     public void rebuild_ReplacesARoomThatDoesNotMatchTheSavedType(GameTestHelper context) {
@@ -233,6 +317,12 @@ public class ConsoleRoomChangeGameTests {
             states.put(p.immutable(), TardisInteriorDoorBlock.isDoor(state)
                     ? state.setValue(TardisInteriorDoorBlock.OPEN, false) : state);
         });
+        return states;
+    }
+
+    private static Map<BlockPos, BlockState> blocks(Plot plot, BoundingBox box) {
+        Map<BlockPos, BlockState> states = new HashMap<>();
+        BlockPos.betweenClosedStream(box).forEach(p -> states.put(p.immutable(), at(plot, p.getX(), p.getY(), p.getZ())));
         return states;
     }
 
