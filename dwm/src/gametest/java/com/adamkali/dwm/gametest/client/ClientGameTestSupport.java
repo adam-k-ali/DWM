@@ -10,6 +10,7 @@ import com.adamkali.dwm.render.soto.ghost.SotoGhostMeshCache;
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisInteriorPreloadService;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
@@ -176,7 +177,7 @@ final class ClientGameTestSupport {
                     && shell.isInteriorGenerated()
                     && shell.getInteriorEntrance() != null
                     && !TardisInteriorPreloadService.hasJob(id)
-                    && BotiInteriorSampler.isFootprintLightReady(interior, TardisPlotAllocator.plotOrigin(id));
+                    && BotiInteriorSampler.isFootprintLightReady(interior, TardisPlotAllocator.plotOrigin(id), ConsoleRoomType.of(id));
         }, PORTAL_WAIT_TICKS));
     }
 

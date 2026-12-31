@@ -6,6 +6,7 @@ import com.adamkali.dwm.item.DWMItems;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.logic.TardisRestoreLogic;
@@ -49,6 +50,21 @@ public class TardisRestoreGameTests {
                 .offset(FirstDoctorConsoleRoomPlacer.LOCAL_ENTRANCE);
         if (!restored.isInteriorGenerated() || !entrance.equals(restored.getInteriorEntrance())) {
             throw new AssertionError("Restored shell must point at the existing interior");
+        }
+        context.succeed();
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void brokenShell_PointsAtTheEntranceOfItsOwnConsoleRoom(GameTestHelper context) {
+        TardisDataModel model = placeTardis(context);
+        model.setConsoleRoom(ConsoleRoomType.TOYOTA);
+        context.setBlock(SHELL, Blocks.AIR);
+        expect(TardisRestoreLogic.Result.RESTORED, restoreAtLanding(context, model));
+
+        BlockPos entrance = TardisPlotAllocator.plotOrigin(model.uuid).offset(ConsoleRoomType.TOYOTA.entrance());
+        BlockPos recorded = shellAt(context, LANDING).getInteriorEntrance();
+        if (!entrance.equals(recorded)) {
+            throw new AssertionError("Expected the Toyota entrance " + entrance + ", got " + recorded);
         }
         context.succeed();
     }

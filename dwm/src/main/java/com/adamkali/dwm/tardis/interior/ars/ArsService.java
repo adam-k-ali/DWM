@@ -5,7 +5,7 @@ import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
@@ -42,7 +42,7 @@ import org.slf4j.Logger;
  * level and {@link TardisPlotAllocator#plotOrigin}. The anchor locates the console room; every ARS box is
  * grid-local and is placed from the grid origin ({@link ArsGrid#gridOrigin}, the plot's window origin).
  *
- * <p>Each root link ({@link ArsGeometry#ROOT_ENTRANCES}) has its own lobby and console doorway: they are placed
+ * <p>Each root link ({@link ArsGeometry#rootEntrances}) has its own lobby and console doorway: they are placed
  * and carved when that link opens and removed (lobby cleared, console wall restored) when it closes.
  */
 public final class ArsService {
@@ -124,12 +124,13 @@ public final class ArsService {
         if (refusal != null) {
             return refusal;
         }
+        ConsoleRoomType room = model.getConsoleRoom();
         BlockPos grid = ArsGrid.gridOrigin(anchor);
         Function<Identifier, ArsPieceDefinition> definitions = definitions(world);
         List<ArsPlacedPiece> layout = model.getArsPieces();
         ArsPlacedPiece piece = new ArsPlacedPiece(pieceId.toString(), cellX, cellZ, rotation);
         ArsLayoutLogic.PlaceResult placeResult =
-                ArsLayoutLogic.canPlace(layout, definitions, piece, ArtronLogic.read(model), instabuild);
+                ArsLayoutLogic.canPlace(room, layout, definitions, piece, ArtronLogic.read(model), instabuild);
         if (placeResult != ArsLayoutLogic.PlaceResult.OK) {
             return Result.refused(placeResult.translationKey());
         }
@@ -144,11 +145,11 @@ public final class ArsService {
             return Result.refused(ArsLayoutLogic.NOT_ENOUGH_ARTRON_KEY);
         }
 
-        Set<ArsLayoutLogic.Link> linksBefore = ArsLayoutLogic.openLinks(layout, definitions);
+        Set<ArsLayoutLogic.Link> linksBefore = ArsLayoutLogic.openLinks(room, layout, definitions);
         List<ArsPlacedPiece> grown = new ArrayList<>(layout);
         grown.add(piece);
         List<ArsGeometry.RootEntrance> opening =
-                rootsChanging(linksBefore, ArsLayoutLogic.openLinks(grown, definitions));
+                rootsChanging(room, linksBefore, ArsLayoutLogic.openLinks(room, grown, definitions));
         // Orphaned pieces whose definition vanished may have been taller than this one: clear full height.
         BoundingBox clearBox = ArsGeometry.pieceBox(piece, definition, ArsGrid.MAX_PIECE_HEIGHT);
         BoundingBox touched = withRootEntrances(clearBox.inflatedBy(1, 0, 1), opening);
@@ -169,7 +170,7 @@ public final class ArsService {
         layout.add(piece);
         model.setChanged();
 
-        Set<ArsLayoutLogic.Link> opened = new HashSet<>(ArsLayoutLogic.openLinks(layout, definitions));
+        Set<ArsLayoutLogic.Link> opened = new HashSet<>(ArsLayoutLogic.openLinks(room, layout, definitions));
         opened.removeAll(linksBefore);
         for (ArsLayoutLogic.Link link : opened) {
             ArsRoomPlacer.openDoorway(world, grid, link);
@@ -203,10 +204,11 @@ public final class ArsService {
         if (refusal != null) {
             return refusal;
         }
+        ConsoleRoomType room = model.getConsoleRoom();
         BlockPos grid = ArsGrid.gridOrigin(anchor);
         Function<Identifier, ArsPieceDefinition> definitions = definitions(world);
         List<ArsPlacedPiece> layout = model.getArsPieces();
-        ArsLayoutLogic.RemoveResult removeResult = ArsLayoutLogic.canRemove(layout, definitions, cellX, cellZ);
+        ArsLayoutLogic.RemoveResult removeResult = ArsLayoutLogic.canRemove(room, layout, definitions, cellX, cellZ);
         if (removeResult != ArsLayoutLogic.RemoveResult.OK) {
             return Result.refused(removeResult.translationKey());
         }
@@ -214,16 +216,16 @@ public final class ArsService {
         ArsPieceDefinition definition = ArsLayoutLogic.definitionOf(piece, definitions);
         Identifier pieceId = Identifier.parse(piece.pieceId);
         BoundingBox box = ArsGeometry.pieceBox(piece, definition, ArsGrid.MAX_PIECE_HEIGHT);
-        Set<ArsLayoutLogic.Link> linksBefore = ArsLayoutLogic.openLinks(layout, definitions);
+        Set<ArsLayoutLogic.Link> linksBefore = ArsLayoutLogic.openLinks(room, layout, definitions);
         List<ArsPlacedPiece> remaining = new ArrayList<>(layout);
         remaining.removeIf(placed -> placed == piece);
-        Set<ArsLayoutLogic.Link> linksAfter = ArsLayoutLogic.openLinks(remaining, definitions);
-        List<ArsGeometry.RootEntrance> closing = rootsChanging(linksAfter, linksBefore);
+        Set<ArsLayoutLogic.Link> linksAfter = ArsLayoutLogic.openLinks(room, remaining, definitions);
+        List<ArsGeometry.RootEntrance> closing = rootsChanging(room, linksAfter, linksBefore);
         if (ArsRoomPlacer.hasPlayerInside(world, grid, box)) {
             return Result.refused(PLAYER_INSIDE_KEY);
         }
         for (ArsGeometry.RootEntrance entrance : closing) {
-            if (ArsRoomPlacer.hasPlayerInside(world, grid, entrance.lobbyBox())) {
+            if (entrance.hasLobby() && ArsRoomPlacer.hasPlayerInside(world, grid, entrance.lobbyBox())) {
                 return Result.refused(PLAYER_INSIDE_KEY);
             }
         }
@@ -244,9 +246,9 @@ public final class ArsService {
         }
         for (ArsGeometry.RootEntrance entrance : closing) {
             ArsRoomPlacer.clearLobby(world, grid, entrance);
-            if (!ArsRoomPlacer.restoreConsoleWall(world, anchor, grid, entrance)) {
+            if (!ArsRoomPlacer.restoreConsoleWall(world, anchor, grid, entrance, room)) {
                 LOGGER.error("Missing console room template {}; console wall not restored",
-                        TardisDimensions.CONSOLE_ROOM_STRUCTURE_ID);
+                        room.structure());
             }
         }
 
@@ -301,22 +303,57 @@ public final class ArsService {
         if (model == null || model.getArsPieces().isEmpty()) {
             return;
         }
-        Set<ArsLayoutLogic.Link> open = ArsLayoutLogic.openLinks(model.getArsPieces(), definitions(world));
+        ConsoleRoomType room = model.getConsoleRoom();
+        Set<ArsLayoutLogic.Link> open = ArsLayoutLogic.openLinks(room, model.getArsPieces(), definitions(world));
         BlockPos grid = ArsGrid.gridOrigin(anchor);
-        for (ArsGeometry.RootEntrance entrance : ArsGeometry.ROOT_ENTRANCES) {
+        for (ArsGeometry.RootEntrance entrance : ArsGeometry.rootEntrances(room)) {
             if (open.contains(entrance.link())) {
                 ArsRoomPlacer.carveConsoleDoorway(world, grid, entrance);
             }
         }
     }
 
+    /**
+     * Joins the ARS pieces to a console room that has just replaced another (see {@code ConsoleRoomChangeService}):
+     * places the lobby and opens the doorway of every root link the layout opens in {@code to}, and re-seals the
+     * pieces whose root link existed only in {@code from}.
+     */
+    public static void rejoinConsoleRoom(
+            ServerLevel world,
+            BlockPos anchor,
+            TardisDataModel model,
+            ConsoleRoomType from,
+            ConsoleRoomType to
+    ) {
+        BlockPos grid = ArsGrid.gridOrigin(anchor);
+        Function<Identifier, ArsPieceDefinition> definitions = definitions(world);
+        List<ArsPlacedPiece> layout = model.getArsPieces();
+        Set<ArsLayoutLogic.Link> open = ArsLayoutLogic.openLinks(to, layout, definitions);
+        for (ArsGeometry.RootEntrance entrance : ArsGeometry.rootEntrances(to)) {
+            if (!open.contains(entrance.link())) {
+                continue;
+            }
+            if (!ArsRoomPlacer.placeLobby(world, grid, entrance)) {
+                LOGGER.error("Missing ARS console lobby template {}", entrance.lobbyTemplate());
+            }
+            ArsRoomPlacer.carveConsoleDoorway(world, grid, entrance);
+            ArsRoomPlacer.openDoorway(world, grid, entrance.link());
+        }
+        Set<ArsLayoutLogic.Link> closed = new HashSet<>(ArsLayoutLogic.openLinks(from, layout, definitions));
+        closed.removeAll(open);
+        for (ArsLayoutLogic.Link link : closed) {
+            sealSurvivingSide(world, grid, layout, definitions, link, from.reservedCells());
+        }
+    }
+
     /** Root entrances whose link is open in {@code after} but not in {@code before}. */
     private static List<ArsGeometry.RootEntrance> rootsChanging(
+            ConsoleRoomType room,
             Set<ArsLayoutLogic.Link> before,
             Set<ArsLayoutLogic.Link> after
     ) {
         List<ArsGeometry.RootEntrance> changing = new ArrayList<>();
-        for (ArsGeometry.RootEntrance entrance : ArsGeometry.ROOT_ENTRANCES) {
+        for (ArsGeometry.RootEntrance entrance : ArsGeometry.rootEntrances(room)) {
             if (!before.contains(entrance.link()) && after.contains(entrance.link())) {
                 changing.add(entrance);
             }
@@ -328,7 +365,9 @@ public final class ArsService {
     private static BoundingBox withRootEntrances(BoundingBox box, List<ArsGeometry.RootEntrance> entrances) {
         BoundingBox touched = box;
         for (ArsGeometry.RootEntrance entrance : entrances) {
-            touched = BoundingBox.encapsulating(touched, entrance.lobbyBox());
+            if (entrance.hasLobby()) {
+                touched = BoundingBox.encapsulating(touched, entrance.lobbyBox());
+            }
             touched = BoundingBox.encapsulating(touched, entrance.consoleDoorwayBox());
         }
         return ArsGeometry.clampToWindow(touched);
@@ -345,8 +384,8 @@ public final class ArsService {
     }
 
     /** Whether the console room has been generated at {@code anchor} (a console, of any type, is in place). */
-    public static boolean isInteriorGenerated(ServerLevel world, BlockPos anchor) {
-        return world.getBlockState(anchor.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE))
+    public static boolean isInteriorGenerated(ServerLevel world, BlockPos anchor, ConsoleRoomType room) {
+        return world.getBlockState(anchor.offset(room.console()))
                 .getBlock() instanceof AbstractConsoleBlock;
     }
 
@@ -362,7 +401,7 @@ public final class ArsService {
         if (TardisTravelService.isTraveling(tardisId)) {
             return Result.refused(IN_FLIGHT_KEY);
         }
-        if (!isInteriorGenerated(world, anchor)) {
+        if (!isInteriorGenerated(world, anchor, model.getConsoleRoom())) {
             return Result.refused(NO_INTERIOR_KEY);
         }
         return null;

@@ -1,6 +1,7 @@
 package com.adamkali.dwm.tardis.logic;
 
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -49,6 +50,9 @@ public final class ArsLayoutLogic {
     public static final String NO_PIECE_KEY = "dwm.ars.no_piece";
     public static final String WOULD_DISCONNECT_KEY = "dwm.ars.would_disconnect";
 
+    public static final String PIECE_IN_THE_WAY_KEY = "dwm.console_room.piece_in_the_way";
+    public static final String ROOM_WOULD_DISCONNECT_KEY = "dwm.console_room.would_disconnect";
+
     /** Graph node id for the console room (through any root link) in reachability searches. */
     private static final int ROOT_NODE = -1;
     /** Sentinel for {@link Graph#reachableFromRoot} meaning no piece is excluded. */
@@ -95,6 +99,24 @@ public final class ArsLayoutLogic {
         }
     }
 
+    /** Outcome of {@link #canChangeRoom}, checked in declaration order. */
+    public enum RoomChangeResult {
+        OK(null),
+        PIECE_IN_THE_WAY(PIECE_IN_THE_WAY_KEY),
+        WOULD_DISCONNECT(ROOM_WOULD_DISCONNECT_KEY);
+
+        private final @Nullable String translationKey;
+
+        RoomChangeResult(@Nullable String translationKey) {
+            this.translationKey = translationKey;
+        }
+
+        /** Player-facing refusal key; {@code null} for {@link #OK}. */
+        public @Nullable String translationKey() {
+            return translationKey;
+        }
+    }
+
     /**
      * One matched connector pair: the shared wall between {@link #cell} and the cell across
      * {@link #side}. Canonical form puts the wall on the cell with the larger coordinate, so
@@ -121,13 +143,6 @@ public final class ArsLayoutLogic {
     public static final Link WEST_ROOT_LINK = Link.of(ArsGrid.WEST_ROOT);
     /** Every link between the console room and the grid, in {@link ArsGrid#ROOT_CONNECTORS} order. */
     public static final List<Link> ROOT_LINKS = ArsGrid.ROOT_CONNECTORS.stream().map(Link::of).toList();
-
-    /**
-     * The console room's virtual connectors, one per root link, each facing back across it into the grid. All of
-     * them are the console room: the graph's root node connects through any of them.
-     */
-    public static final List<ArsConnector> CONSOLE_CONNECTORS =
-            ArsGrid.ROOT_CONNECTORS.stream().map(ArsConnector::mate).toList();
 
     private ArsLayoutLogic() {
     }
@@ -185,13 +200,33 @@ public final class ArsLayoutLogic {
         return Optional.empty();
     }
 
-    /** Every matched connector pair in the layout, including each root link a piece mates. */
+    /** {@link #openLinks(ConsoleRoomType, List, Function)} around the First Doctor console room. */
     public static Set<Link> openLinks(
             List<ArsPlacedPiece> layout,
             Function<Identifier, ArsPieceDefinition> definitions
     ) {
-        Graph graph = Graph.build(resolve(layout, definitions));
+        return openLinks(ConsoleRoomType.FIRST_DOCTOR, layout, definitions);
+    }
+
+    /** Every matched connector pair in the layout, including each root link of {@code room} a piece mates. */
+    public static Set<Link> openLinks(
+            ConsoleRoomType room,
+            List<ArsPlacedPiece> layout,
+            Function<Identifier, ArsPieceDefinition> definitions
+    ) {
+        Graph graph = Graph.build(room, resolve(layout, definitions));
         return graph.links;
+    }
+
+    /** {@link #canPlace(ConsoleRoomType, List, Function, ArsPlacedPiece, int, boolean)} around the First Doctor room. */
+    public static PlaceResult canPlace(
+            List<ArsPlacedPiece> layout,
+            Function<Identifier, ArsPieceDefinition> definitions,
+            ArsPlacedPiece candidate,
+            int artron,
+            boolean instabuild
+    ) {
+        return canPlace(ConsoleRoomType.FIRST_DOCTOR, layout, definitions, candidate, artron, instabuild);
     }
 
     /**
@@ -203,6 +238,7 @@ public final class ArsLayoutLogic {
      * {@link PlaceResult#NOT_CONNECTED}.
      */
     public static PlaceResult canPlace(
+            ConsoleRoomType room,
             List<ArsPlacedPiece> layout,
             Function<Identifier, ArsPieceDefinition> definitions,
             ArsPlacedPiece candidate,
@@ -223,11 +259,11 @@ public final class ArsLayoutLogic {
             }
         }
         for (ArsCell cell : cells) {
-            if (ArsGrid.isReserved(cell.x(), cell.z())) {
+            if (room.isReserved(cell.x(), cell.z())) {
                 return PlaceResult.RESERVED;
             }
         }
-        Graph graph = Graph.build(resolve(layout, definitions));
+        Graph graph = Graph.build(room, resolve(layout, definitions));
         for (ArsCell cell : cells) {
             if (graph.cellOwners.containsKey(cell)) {
                 return PlaceResult.OCCUPIED;
@@ -251,6 +287,39 @@ public final class ArsLayoutLogic {
         return PlaceResult.OK;
     }
 
+    /** {@link #canRemove(ConsoleRoomType, List, Function, int, int)} around the First Doctor console room. */
+    public static RemoveResult canRemove(
+            List<ArsPlacedPiece> layout,
+            Function<Identifier, ArsPieceDefinition> definitions,
+            int cellX,
+            int cellZ
+    ) {
+        return canRemove(ConsoleRoomType.FIRST_DOCTOR, layout, definitions, cellX, cellZ);
+    }
+
+    /**
+     * Whether the console room may change from {@code from} to {@code to} with this layout: no piece may stand on a
+     * cell the new room needs, and every piece reachable now must still be reachable from the new room's doorways.
+     */
+    public static RoomChangeResult canChangeRoom(
+            ConsoleRoomType from,
+            ConsoleRoomType to,
+            List<ArsPlacedPiece> layout,
+            Function<Identifier, ArsPieceDefinition> definitions
+    ) {
+        List<Resolved> resolved = resolve(layout, definitions);
+        for (Resolved piece : resolved) {
+            for (ArsCell cell : piece.cells) {
+                if (to.isReserved(cell.x(), cell.z())) {
+                    return RoomChangeResult.PIECE_IN_THE_WAY;
+                }
+            }
+        }
+        Set<Integer> before = Graph.build(from, resolved).reachableFromRoot(NO_EXCLUSION);
+        Set<Integer> after = Graph.build(to, resolved).reachableFromRoot(NO_EXCLUSION);
+        return after.containsAll(before) ? RoomChangeResult.OK : RoomChangeResult.WOULD_DISCONNECT;
+    }
+
     /**
      * Whether the resolved piece covering a cell may be jettisoned. Refuses with
      * {@link RemoveResult#WOULD_DISCONNECT} when some other piece that is reachable from the root now
@@ -259,6 +328,7 @@ public final class ArsLayoutLogic {
      * world check and not handled here.
      */
     public static RemoveResult canRemove(
+            ConsoleRoomType room,
             List<ArsPlacedPiece> layout,
             Function<Identifier, ArsPieceDefinition> definitions,
             int cellX,
@@ -276,7 +346,7 @@ public final class ArsLayoutLogic {
         if (targetIndex < 0) {
             return RemoveResult.NO_PIECE;
         }
-        Graph graph = Graph.build(resolved);
+        Graph graph = Graph.build(room, resolved);
         Set<Integer> before = graph.reachableFromRoot(NO_EXCLUSION);
         Set<Integer> after = graph.reachableFromRoot(targetIndex);
         for (int index : before) {
@@ -329,10 +399,10 @@ public final class ArsLayoutLogic {
         final Map<Integer, List<Integer>> adjacency = new HashMap<>();
         final Set<Link> links = new LinkedHashSet<>();
 
-        static Graph build(List<Resolved> resolved) {
+        static Graph build(ConsoleRoomType room, List<Resolved> resolved) {
             Graph graph = new Graph();
-            for (ArsConnector console : CONSOLE_CONNECTORS) {
-                graph.connectorOwners.put(console, ROOT_NODE);
+            for (ArsConnector root : room.rootConnectors()) {
+                graph.connectorOwners.put(root.mate(), ROOT_NODE);
             }
             for (int i = 0; i < resolved.size(); i++) {
                 for (ArsCell cell : resolved.get(i).cells) {

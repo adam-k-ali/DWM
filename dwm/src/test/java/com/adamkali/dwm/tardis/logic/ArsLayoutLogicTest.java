@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.logic;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
@@ -10,6 +11,7 @@ import com.adamkali.dwm.tardis.interior.ars.ArsPieceKind;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.Link;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.PlaceResult;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.RemoveResult;
+import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.RoomChangeResult;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
@@ -328,6 +330,37 @@ class ArsLayoutLogicTest {
     }
 
     @Test
+    void toyotaRoom_movesOnlyTheEastRootAndReservesOneMoreColumn() {
+        ConsoleRoomType toyota = ConsoleRoomType.TOYOTA;
+        Link east = new Link(new ArsCell(6, 4), Direction.WEST);
+        assertEquals(PlaceResult.RESERVED,
+                ArsLayoutLogic.canPlace(toyota, List.of(), DEFS, piece(STRAIGHT, 5, 4, 0), 500, false));
+        assertEquals(PlaceResult.OK,
+                ArsLayoutLogic.canPlace(toyota, List.of(), DEFS, piece(STRAIGHT, 6, 4, 0), 500, false));
+        assertEquals(Set.of(east, ArsLayoutLogic.WEST_ROOT_LINK),
+                ArsLayoutLogic.openLinks(toyota, List.of(piece(STRAIGHT, 6, 4, 0), piece(STRAIGHT, 2, 4, 0)), DEFS));
+    }
+
+    @Test
+    void canChangeRoom_refusesPiecesInTheWayOrCutOff() {
+        ConsoleRoomType first = ConsoleRoomType.FIRST_DOCTOR;
+        ConsoleRoomType toyota = ConsoleRoomType.TOYOTA;
+        assertEquals(RoomChangeResult.OK, ArsLayoutLogic.canChangeRoom(first, toyota, List.of(), DEFS));
+        // The west root is shared, so rooms on that side stay joined both ways.
+        List<ArsPlacedPiece> west = List.of(piece(STRAIGHT, 2, 4, 0), piece(STRAIGHT, 1, 4, 0));
+        assertEquals(RoomChangeResult.OK, ArsLayoutLogic.canChangeRoom(first, toyota, west, DEFS));
+        assertEquals(RoomChangeResult.OK, ArsLayoutLogic.canChangeRoom(toyota, first, west, DEFS));
+        assertEquals(RoomChangeResult.PIECE_IN_THE_WAY,
+                ArsLayoutLogic.canChangeRoom(first, toyota, List.of(piece(STRAIGHT, 5, 4, 0)), DEFS));
+        // The First Doctor room's east doorway is a cell further in, so it does not reach (6, 4).
+        assertEquals(RoomChangeResult.WOULD_DISCONNECT,
+                ArsLayoutLogic.canChangeRoom(toyota, first, List.of(piece(STRAIGHT, 6, 4, 0)), DEFS));
+        // Pieces that were already cut off do not block a change.
+        assertEquals(RoomChangeResult.OK,
+                ArsLayoutLogic.canChangeRoom(toyota, first, List.of(piece(DEAD_END, 9, 9, 0)), DEFS));
+    }
+
+    @Test
     void rootLinks_areCanonicalAndHaveOneConsoleConnectorEach() {
         // The west root is the east face of (2,4), canonically the west face of the console cell (3,4).
         assertEquals(new Link(new ArsCell(3, 4), Direction.WEST), ArsLayoutLogic.WEST_ROOT_LINK);
@@ -335,7 +368,7 @@ class ArsLayoutLogicTest {
         assertEquals(List.of(ArsLayoutLogic.EAST_ROOT_LINK, ArsLayoutLogic.WEST_ROOT_LINK), ArsLayoutLogic.ROOT_LINKS);
         assertTrue(ArsLayoutLogic.WEST_ROOT_LINK.isRoot());
         assertFalse(new Link(new ArsCell(5, 5), Direction.WEST).isRoot());
-        assertEquals(List.of(conn(4, 4, Direction.EAST), conn(3, 4, Direction.WEST)), ArsLayoutLogic.CONSOLE_CONNECTORS);
+        assertEquals(List.of(conn(4, 4, Direction.EAST), conn(3, 4, Direction.WEST)), ConsoleRoomType.FIRST_DOCTOR.rootConnectors().stream().map(ArsConnector::mate).toList());
         assertEquals(Set.of(ArsLayoutLogic.WEST_ROOT_LINK),
                 ArsLayoutLogic.openLinks(List.of(piece(STRAIGHT, 2, 4, 0)), DEFS));
         assertEquals(Set.copyOf(ArsLayoutLogic.ROOT_LINKS),

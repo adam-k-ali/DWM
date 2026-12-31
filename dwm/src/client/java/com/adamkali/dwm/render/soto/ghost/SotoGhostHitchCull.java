@@ -79,7 +79,10 @@ public final class SotoGhostHitchCull {
         float maxY = MAX_Y;
 
         boolean anyInFront = false;
-        boolean anyInWideFrustum = false;
+        // Half-space tests rather than "is some corner inside": the column the camera stands in, or one that
+        // crosses the view axis close by, can be in plain sight with every corner outside the wedge.
+        boolean allRight = true;
+        boolean allLeft = true;
         Vector3f scratch = new Vector3f();
         for (int xi = 0; xi < 2; xi++) {
             float x = xi == 0 ? minX : maxX;
@@ -90,15 +93,14 @@ public final class SotoGhostHitchCull {
                     viewMatrix.transformPosition(x, y, z, scratch);
                     if (scratch.z <= BEHIND_MARGIN) {
                         anyInFront = true;
-                        float negZ = Math.max(-scratch.z, 0.1f);
-                        if (Math.abs(scratch.x) <= negZ * WIDE_FRUSTUM_TAN) {
-                            anyInWideFrustum = true;
-                        }
                     }
+                    float halfWidth = -scratch.z * WIDE_FRUSTUM_TAN;
+                    allRight &= scratch.x > halfWidth;
+                    allLeft &= -scratch.x > halfWidth;
                 }
             }
         }
-        return anyInFront && anyInWideFrustum;
+        return anyInFront && !allRight && !allLeft;
     }
 
     /** Test helper using already-relative chunk section coords (origin = ZERO). */

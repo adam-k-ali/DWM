@@ -12,7 +12,9 @@ import com.adamkali.dwm.render.portal.PortalViewerCamera;
 import com.adamkali.dwm.render.portal.PortalViewerState;
 import com.adamkali.dwm.render.TardisInteriorDoorBlockEntityRenderer;
 import com.adamkali.dwm.tardis.data.model.PortalAperture;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
+import com.adamkali.dwm.tardis.interior.TardisInteriorDoorShapes;
+import com.adamkali.dwm.tardis.portal.PortalShellState;
 import com.adamkali.dwm.render.soto.SotoExteriorMeshCache;
 import com.adamkali.dwm.render.soto.SotoSkyFogRenderer;
 import com.adamkali.dwm.render.soto.ghost.SotoGhostMeshCache;
@@ -27,6 +29,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4fStack;
 import org.joml.Vector4f;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -44,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BotiPortalContent implements PortalContent {
     private static final int DEFAULT_CLEAR_RGB = 0x203040;
 
-    private static PortalDoorFrame interiorDoorFrame;
+    private static final Map<ConsoleRoomType, PortalDoorFrame> INTERIOR_DOOR_FRAMES = new EnumMap<>(ConsoleRoomType.class);
 
     private final UUID tardisId;
     /** Parallax: exterior doorway in world space; {@code null} keeps the fixed door hitch. */
@@ -60,24 +64,32 @@ public final class BotiPortalContent implements PortalContent {
     }
 
     /**
-     * Room-facing aperture of the shipped interior door bank in plot-local coords, built with the
+     * Room-facing aperture of {@code room}'s interior door bank in plot-local coords, built with the
      * interior door BER's own transforms so the parallax mapping lines up with the real doorway.
      */
-    static PortalDoorFrame interiorDoorFrame() {
-        if (interiorDoorFrame == null) {
+    static PortalDoorFrame interiorDoorFrame(ConsoleRoomType room) {
+        return INTERIOR_DOOR_FRAMES.computeIfAbsent(room, type -> {
+            boolean series7 = type == ConsoleRoomType.TOYOTA;
             Direction intoRoom = Direction.SOUTH;
             PoseStack pose = new PoseStack();
-            BlockPos origin = FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN;
+            BlockPos origin = type.doorOrigin();
             pose.translate(origin.getX(), origin.getY(), origin.getZ());
-            TardisInteriorDoorBlockEntityRenderer.applyTransforms(pose, intoRoom);
-            interiorDoorFrame = PortalDoorFrame.fromAperture(
+            TardisInteriorDoorBlockEntityRenderer.applyTransforms(pose, intoRoom, series7
+                    ? TardisInteriorDoorShapes.SERIES_7_MODEL_HEIGHT_BLOCKS
+                    : TardisInteriorDoorShapes.MODEL_HEIGHT_BLOCKS);
+            return PortalDoorFrame.fromAperture(
                     pose.last().pose(),
-                    PortalAperture.CLASSIC_INTERIOR_DOORS,
+                    series7 ? PortalAperture.SERIES_7_INTERIOR_DOORS : PortalAperture.CLASSIC_INTERIOR_DOORS,
                     Vec3.ZERO,
                     new Vec3(intoRoom.getStepX(), 0.0, intoRoom.getStepZ())
             );
-        }
-        return interiorDoorFrame;
+        });
+    }
+
+    /** The console room behind this door, from the synced shell meta. */
+    private ConsoleRoomType consoleRoom() {
+        PortalShellState shell = PortalSceneStore.getShell(PortalStreamKind.BOTI, tardisId);
+        return shell == null ? ConsoleRoomType.FIRST_DOCTOR : shell.consoleRoom();
     }
 
     @Override
@@ -106,10 +118,10 @@ public final class BotiPortalContent implements PortalContent {
             if (viewer != null) {
                 return PortalViewerCamera.map(
                         viewer.position(), viewer.yaw(), viewer.pitch(), viewer.viewRotation(),
-                        exteriorDoor, interiorDoorFrame(), BlockPos.ZERO);
+                        exteriorDoor, interiorDoorFrame(consoleRoom()), BlockPos.ZERO);
             }
         }
-        return fixedHitch();
+        return fixedHitch(consoleRoom());
     }
 
     @Override
@@ -117,16 +129,14 @@ public final class BotiPortalContent implements PortalContent {
         if (exteriorDoor == null || camera == null) {
             return null;
         }
-        return PortalViewerCamera.clipPlaneInView(camera.viewMatrix(), interiorDoorFrame());
+        return PortalViewerCamera.clipPlaneInView(camera.viewMatrix(), interiorDoorFrame(consoleRoom()));
     }
 
     /** Door hitch: the whole camera in hitch mode; the stable cull/batch camera in parallax mode. */
-    private static PortalCameraTransform.Result fixedHitch() {
-        Vec3 eye = new Vec3(
-                TardisBotiRenderer.INTERIOR_DOOR_CENTER_X,
-                TardisBotiRenderer.INTERIOR_DOOR_CENTER_Y,
-                TardisBotiRenderer.INTERIOR_DOOR_PLANE_Z
-        );
+    static PortalCameraTransform.Result fixedHitch(ConsoleRoomType room) {
+        BlockPos door = room.doorOrigin();
+        // Centre of the three-wide bank, on the door plane.
+        Vec3 eye = new Vec3(door.getX() + 1.5, door.getY() + room.doorHeight() / 2.0, door.getZ());
         return PortalCameraTransform.fromLookDirection(eye, Direction.SOUTH, 0.0f);
     }
 
@@ -155,7 +165,7 @@ public final class BotiPortalContent implements PortalContent {
         float tickDelta = context.tickDelta();
         PortalCameraTransform.Result hitch = context.hitch();
         // Batches are rebuilt whenever the cull camera changes; keep it fixed so parallax only moves the view.
-        PortalCameraTransform.Result cull = fixedHitch();
+        PortalCameraTransform.Result cull = fixedHitch(consoleRoom());
         PoseStack sceneMatrices = context.sceneMatrices();
 
         long opaqueStart = PortalPerfStats.begin();

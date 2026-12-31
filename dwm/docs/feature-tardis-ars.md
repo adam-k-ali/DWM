@@ -177,10 +177,37 @@ Ops (permission 2), standing inside the TARDIS interior to change:
 ```
 /tardis ars place <piece> <cellX> <cellZ> [rotation]   # rotation 0..3, default 0
 /tardis ars remove <cellX> <cellZ>
+/tardis room <first_doctor|toyota>
 ```
 
 `<piece>` suggests every registered piece id. A player in creative mode builds for free. The command replies with
 the result or the reason it was refused.
+
+## Console Room Types
+Each TARDIS saves which console room it has (`consoleRoom` in its data; missing means First Doctor). `ConsoleRoomType`
+holds each room's template, door, entrance and console positions and the cells it reserves. New TARDISes always get the
+First Doctor room.
+
+| Room | Template (X×Y×Z) | Template origin (grid-local) | Reserved cells | East root | Lobbies |
+| --- | --- | --- | --- | --- | --- |
+| `first_doctor` | 11×7×17 | (27, 0, 27) | (3..4, 3..5) | west face of (5, 4) | east 2 blocks, west 3 blocks |
+| `toyota` | 23×14×23 | (24, 0, 24) | (3..5, 3..5) | west face of (6, 4) | east 1 block, no west lobby |
+
+Both rooms share the west root, the east face of cell (2, 4). The Toyota doorways are 4×4 and open onto its lower
+floor, below the console deck.
+
+**Changing the room** (`ConsoleRoomChangeService`) is refused, with nothing changed, when the TARDIS is in flight, has
+no console room yet or already has that room, when a piece stands on a cell the new room needs, or when a piece would
+no longer be reachable. Going from First Doctor to Toyota, that means jettisoning whatever stands on cells (5, 3..5);
+going back, whatever is only reachable through the Toyota east doorway. Otherwise every block, container and
+non-living entity in the room's cells (armour stands too) is destroyed with no drops, the new room is placed and
+joined to the remaining pieces, and players and mobs who were inside are moved to its entrance. The room type is saved
+to disk at once. Should a crash still leave the blocks of one room with the saved type of the other,
+`/tardis rebuild` clears both and places the saved one.
+
+There is no player control for this yet, only the ops command `/tardis room <room>` (stand inside the interior). It is
+free. Until the ARS screen knows about room types, its map draws the First Doctor room for every TARDIS, so with a
+Toyota room use `/tardis ars` on the east side.
 
 ## Piece Definition JSON
 ```json
@@ -282,4 +309,5 @@ Templates are not built in game. They are described in Java in the test source s
 - Pieces share a single floor; there are no multi-level layouts.
 
 ## Future Opportunities
+- Choosing the console room on the ARS screen.
 - More rooms as plain data and templates.

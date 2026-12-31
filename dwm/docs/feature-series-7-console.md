@@ -27,8 +27,8 @@ Give the Toyota (Series 7) interior its console: a six-panel sloped desk under a
 2. Place a time rotor column controller four blocks above it if you want the tube to continue to the ceiling.
 
 ## Known Constraints
-- The Toyota console room exists as a structure template, `dwm:toyota_console_room` (23x12x23: octagonal room, dais, Series 7 console at (11, 2, 11), time rotor column at (11, 6, 11), railed galleries and stairs, 3x2 door bank at (10, 1, 1)). Nothing places it yet; it is authored in `ToyotaConsoleRoomTemplates` (test sources) and written by `./gradlew generateStructureTemplates`.
-- There is no interior-type concept yet: interiors are still the First Doctor room and nothing places a Series 7 console automatically. The sync finds whichever console stands at the interior's console position. A saved interior type, and a Series 7 room that stamps this console and the column, are the next step.
+- The Toyota console room is a structure template, `dwm:toyota_console_room` (23x14x23, three levels, Series 7 console at (11, 5, 11), 3x3 door bank at (10, 5, 1)), authored in `ToyotaConsoleRoomTemplates` (test sources) and written by `./gradlew generateStructureTemplates`.
+- Each TARDIS saves its console room type, but only ops can change it, with `/tardis room toyota` (see [ARS: Console Room Types](./feature-tardis-ars.md#console-room-types)). New interiors are the First Doctor room.
 - Nothing decides which TARDIS state turns the rotor turquoise (see the column doc); the colour is data, and no game rule sets it yet.
 - Not drawn on this console: the chameleon hologram above the chameleon dial and the unstabilised-flight rotor smoke (First Doctor only for now).
 - One hit box per control: the telepathic circuit's box covers the four big panes, so the three small top panes are decor until a control can have several boxes. The monitor is drawn at a fixed spot above Communications; dragging it round the console (and its 50 degree stop either side of Helm) is not built.
@@ -37,7 +37,7 @@ Give the Toyota (Series 7) interior its console: a six-panel sloped desk under a
 - The item is a flat icon, not a 3D special renderer.
 
 ## Future Opportunities
-- Place `toyota_console_room` for a TARDIS, chosen by a stored interior type (the placer, plot sizes, BOTI fallback and ARS doorway are all still sized for the 11x7x17 First Doctor room).
+- Let players pick the Toyota room on the ARS screen.
 - Hologram and rotor smoke for this console.
 
 ## Assets

@@ -85,7 +85,8 @@
       "com.adamkali.dwm.gametest.TardisGlobeGameTests",
       "com.adamkali.dwm.gametest.ToyotaHallGameTests",
       "com.adamkali.dwm.network.ChameleonGameTests",
-      "com.adamkali.dwm.gametest.RotorCrownGameTests"
+      "com.adamkali.dwm.gametest.RotorCrownGameTests",
+      "com.adamkali.dwm.gametest.ConsoleRoomChangeGameTests"
     ]
   },
   "mixins": [

@@ -2,13 +2,16 @@ package com.adamkali.dwm.tardis.interior;
 
 import com.adamkali.dwm.advancement.DWMCriteria;
 import com.adamkali.dwm.block.TardisBlock;
+import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.tardis.TardisExteriorFacing;
 import com.adamkali.dwm.tardis.boti.BotiPlotIndex;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.interior.migration.TardisPlotPreparer;
+import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
 import com.adamkali.dwm.tardis.logic.FirstHourLogic;
 import com.adamkali.dwm.tardis.logic.TardisLogic;
 import com.adamkali.dwm.tardis.logic.TardisOwnershipLogic;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,9 +97,14 @@ public final class TardisInteriorService {
         return placeInterior(exteriorWorld, exteriorEntity, interiorWorld, origin, false) != null;
     }
 
+    /** Where players stand after entering {@code tardisId}: its plot's anchor plus its console room's entrance. */
+    public static BlockPos entrance(UUID tardisId) {
+        return TardisPlotAllocator.plotOrigin(tardisId).offset(ConsoleRoomType.of(tardisId).entrance());
+    }
+
     /**
      * The exterior's recorded interior entrance, corrected to the TARDIS's current plot. The entrance is always
-     * {@code plotOrigin + LOCAL_ENTRANCE}; one recorded before interiors moved to 10000-block plots still points at
+     * {@code plotOrigin} plus its {@link ConsoleRoomType#entrance}; one recorded for another console room, or before interiors moved to 10000-block plots still points at
      * the legacy plot and is rewritten (and saved with the block entity) here. Null when none is recorded.
      */
     public static @Nullable BlockPos refreshEntrance(TardisBlockEntity exteriorEntity) {
@@ -104,7 +113,7 @@ public final class TardisInteriorService {
         if (recorded == null || tardisId == null) {
             return recorded;
         }
-        BlockPos expected = TardisPlotAllocator.plotOrigin(tardisId).offset(FirstDoctorConsoleRoomPlacer.LOCAL_ENTRANCE);
+        BlockPos expected = entrance(tardisId);
         if (!expected.equals(recorded)) {
             exteriorEntity.setInteriorEntrance(expected);
         }
@@ -221,7 +230,9 @@ public final class TardisInteriorService {
     }
 
     /**
-     * Clears the room footprint, re-places the structure template, and re-stamps interior entities.
+     * Clears the room footprint, re-places the structure template, and re-stamps interior entities. If another
+     * console room stands in the plot (a crash between saving the room type and saving its blocks), that room is
+     * cleared too and the ARS rooms are joined to the saved one.
      * Does not create a new TARDIS id or clear {@link TardisDataModel} fields.
      *
      * @return entrance feet position, or null if refused (e.g. traveling)
@@ -234,30 +245,24 @@ public final class TardisInteriorService {
             return null;
         }
 
-        int sizeX = FirstDoctorConsoleRoomPlacer.SIZE_X;
-        int sizeY = FirstDoctorConsoleRoomPlacer.SIZE_Y;
-        int sizeZ = FirstDoctorConsoleRoomPlacer.SIZE_Z;
-        FirstDoctorConsoleRoomPlacer.forceLoadRoomChunks(world, origin);
+        ConsoleRoomType room = ConsoleRoomType.of(tardisId);
+        FirstDoctorConsoleRoomPlacer.forceLoadRoomChunks(world, origin, room);
 
-        AABB roomBox = new AABB(
-                origin.getX(),
-                origin.getY(),
-                origin.getZ(),
-                origin.getX() + sizeX,
-                origin.getY() + sizeY,
-                origin.getZ() + sizeZ
-        );
-        List<ServerPlayer> occupants = new ArrayList<>(world.getEntitiesOfClass(ServerPlayer.class, roomBox));
+        @Nullable ConsoleRoomType leftover = leftoverRoom(world, origin, tardisId, room);
+        BoundingBox box = leftover == null
+                ? room.worldBox(origin)
+                : BoundingBox.encapsulating(room.worldBox(origin), leftover.worldBox(origin));
+        List<ServerPlayer> occupants = new ArrayList<>(world.getEntitiesOfClass(ServerPlayer.class, AABB.of(box)));
 
-        for (int x = 0; x < sizeX; x++) {
-            for (int y = 0; y < sizeY; y++) {
-                for (int z = 0; z < sizeZ; z++) {
-                    world.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
+        for (BlockPos pos : BlockPos.betweenClosed(
+                box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
 
         BlockPos entrance = FirstDoctorConsoleRoomPlacer.place(world, origin, tardisId);
+        if (leftover != null) {
+            ArsService.rejoinConsoleRoom(world, origin, TardisDataLoader.get(tardisId), leftover, room);
+        }
         refreshExteriorInteriorState(world.getServer(), tardisId, entrance);
         BotiPlotIndex.register(tardisId);
         PortalStreamSyncService.markBotiFootprintDirty(tardisId);
@@ -270,7 +275,36 @@ public final class TardisInteriorService {
         return entrance;
     }
 
-    private static void refreshExteriorInteriorState(
+    /**
+     * A console room other than {@code room} whose console or doors stand in the plot, or {@code null}. Never one
+     * whose cells hold an ARS piece, since clearing it would destroy that piece.
+     */
+    private static @Nullable ConsoleRoomType leftoverRoom(
+            ServerLevel world,
+            BlockPos origin,
+            UUID tardisId,
+            ConsoleRoomType room
+    ) {
+        TardisDataModel model = TardisDataLoader.get(tardisId);
+        if (model == null) {
+            return null;
+        }
+        for (ConsoleRoomType other : ConsoleRoomType.values()) {
+            if (other == room || ArsLayoutLogic.canChangeRoom(
+                    room, other, model.getArsPieces(), ArsService.definitions(world))
+                    == ArsLayoutLogic.RoomChangeResult.PIECE_IN_THE_WAY) {
+                continue;
+            }
+            FirstDoctorConsoleRoomPlacer.forceLoadRoomChunks(world, origin, other);
+            if (ArsService.isInteriorGenerated(world, origin, other)
+                    || TardisInteriorDoorBlock.isDoor(world.getBlockState(origin.offset(other.doorOrigin())))) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    static void refreshExteriorInteriorState(
             @Nullable MinecraftServer server,
             UUID tardisId,
             BlockPos entrance
