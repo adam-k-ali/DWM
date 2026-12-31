@@ -1036,6 +1036,7 @@ public final class TardisTravelService {
         if (world.getBlockEntity(pos) instanceof TardisBlockEntity be) {
             be.restoreTravelIdentity(snapshot.tardisId(), snapshot.interiorEntrance(), snapshot.interiorGenerated());
         }
+        TardisInteriorService.moveOutOfShell(world, pos, facingRotation);
     }
 
     private static @Nullable ServerLevel getExteriorWorld(MinecraftServer server, TardisDataModel model) {
