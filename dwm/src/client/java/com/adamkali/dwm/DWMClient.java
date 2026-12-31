@@ -23,6 +23,7 @@ import com.adamkali.dwm.render.portal.PortalPerfDebugLog;
 import com.adamkali.dwm.render.portal.PortalSupport;
 import com.adamkali.dwm.render.portal.PortalSceneStore;
 import com.adamkali.dwm.guide.FieldGuideKeybinds;
+import com.adamkali.dwm.guide.FieldGuidePinnedHud;
 import com.adamkali.dwm.guide.FieldGuideScreens;
 import com.adamkali.dwm.sound.TardisHumController;
 import net.fabricmc.api.ClientModInitializer;
@@ -78,6 +79,7 @@ public class DWMClient implements ClientModInitializer {
         PortalDoorRenderer.ensurePipelineRegistered();
         PortalSupport.initialize();
         FieldGuideKeybinds.initialize();
+        FieldGuidePinnedHud.initialize();
         ClientTickEvents.END_CLIENT_TICK.register(client -> PortalSceneStore.clientTick());
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 public class TardisBlockEntityRenderState extends BlockEntityRenderState {
     public TardisChameleonVariant variant = TardisChameleonVariant.TT_CAPSULE;
     public float doorSwing;
+    public float rightDoorSwing;
     public float rotationDegrees;
     public int facingRotation;
     public float partialTicks;

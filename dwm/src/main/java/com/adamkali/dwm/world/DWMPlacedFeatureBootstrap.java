@@ -31,6 +31,7 @@ public final class DWMPlacedFeatureBootstrap {
     public static void bootstrap(BootstrapContext<PlacedFeature> registerable) {
         HolderGetter<ConfiguredFeature<?, ?>> configured =
                 registerable.lookup(Registries.CONFIGURED_FEATURE);
+        MondasFeatureBootstrap.bootstrapPlaced(registerable, configured);
 
         registerTree(
                 registerable,

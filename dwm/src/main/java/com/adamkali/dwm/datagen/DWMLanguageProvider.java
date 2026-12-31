@@ -22,9 +22,11 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBuildingBlocks(translationBuilder);
         addGallifreyStoneFamily(translationBuilder);
         addOrangeSandFamily(translationBuilder);
+        addMondasGround(translationBuilder);
         addPetrifiedFamily(translationBuilder);
         addCitadelFamily(translationBuilder);
         addGallifreyPlants(translationBuilder);
+        addMondasPlants(translationBuilder);
         addAzbantiumSet(translationBuilder);
         addSteelSet(translationBuilder);
         addDalekaniumSet(translationBuilder);
@@ -75,7 +77,23 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.guide.pattern.all_colours", "Colour variants use this pattern; swap the white ingredients.");
         t.add("dwm.guide.page.previous", "Previous Page");
         t.add("dwm.guide.page.next", "Next Page");
-        t.add("dwm.guide.page.indicator", "%s · %s/%s");
+        t.add("dwm.guide.back_to", "‹ %s");
+        t.add("dwm.guide.continue", "Continue reading");
+        t.add("dwm.guide.progress", "%s / %s");
+        t.add("dwm.guide.progress.total", "%s / %s read");
+        t.add("dwm.guide.search", "Search topics");
+        t.add("dwm.guide.search.results", "Results");
+        t.add("dwm.guide.search.none", "No topics match.");
+        t.add("dwm.guide.search.more", "+%s more");
+        t.add("dwm.guide.see_also", "See also");
+        t.add("dwm.guide.recipe.shaped", "Shaped");
+        t.add("dwm.guide.recipe.shapeless", "Shapeless");
+        t.add("dwm.guide.recipe.ingredients", "Ingredients");
+        t.add("dwm.guide.recipe.have", "Have");
+        t.add("dwm.guide.recipe.view", "Click to view recipe");
+        t.add("dwm.guide.recipe.back", "‹ Back");
+        t.add("dwm.guide.recipe.pin", "Pin to HUD");
+        t.add("dwm.guide.recipe.unpin", "Unpin from HUD");
 
         t.add("dwm.guide.chapter.quick_start", "Quick Start");
         t.add("dwm.guide.page.find_tardis.title", "Find a TARDIS");
@@ -249,6 +267,7 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.console.circuit_already_fitted", "%s already fitted");
         t.add("dwm.console.circuit_installed", "Fitted %s");
         t.add("dwm.stattenheim.summoned", "TARDIS incoming");
+        t.add("dwm.stattenheim.restored", "TARDIS restored");
         t.add("dwm.stattenheim.no_tardis", "You do not own a TARDIS");
         t.add("dwm.stattenheim.in_progress", "TARDIS is already travelling");
         t.add("dwm.stattenheim.invalid_landing", "Cannot land here");
@@ -504,6 +523,14 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.TOYOTA_ARCH_RIB_TOP, "Toyota Arch Rib (Crown)");
         addBlockAndItem(t, DWMBlocks.TOYOTA_DOOR_FRAME, "Toyota Door Frame");
         addBlockAndItem(t, DWMBlocks.TOYOTA_BENCH, "Toyota Bench");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_DOOR_FRAME, "Toyota Hall Door Frame");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_RIB, "Toyota Hall Rib");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_WALL, "Toyota Hall Wall");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_WALL_LAMP, "Toyota Hall Wall Lamp");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_CORNER, "Toyota Hall Corner");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_WALL_PIPES, "Toyota Hall Wall Pipes");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_BULKHEAD, "Toyota Hall Bulkhead");
+        addBlockAndItem(t, DWMBlocks.TOYOTA_HALL_CEILING, "Toyota Hall Ceiling");
         addBlockAndItem(t, DWMBlocks.TOYOTA_WALL_PANEL, "Toyota Wall Panel");
         addBlockAndItem(t, DWMBlocks.TOYOTA_COPPER_TRIM, "Toyota Copper Trim");
         addBlockAndItem(t, DWMBlocks.TOYOTA_FLOOR_PLATE, "Toyota Floor Plate");
@@ -523,6 +550,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE, "Smooth Orange Sandstone");
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE_STAIRS, "Smooth Orange Sandstone Stairs");
         addBlockAndItem(t, DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB, "Smooth Orange Sandstone Slab");
+    }
+
+    private static void addMondasGround(TranslationBuilder t) {
+        addBlockAndItem(t, DWMBlocks.PERMAFROST, "Permafrost");
+        addBlockAndItem(t, DWMBlocks.FROZEN_PERMAFROST, "Frozen Permafrost");
+        addBlockAndItem(t, DWMBlocks.THERMAL_MOSS, "Thermal Moss");
     }
 
     private static void addPetrifiedFamily(TranslationBuilder t) {
@@ -557,6 +590,15 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add(DWMItems.ASHWHEAT_SEEDS, "Ashwheat Seeds");
     }
 
+    private static void addMondasPlants(TranslationBuilder t) {
+        addBlockAndItem(t, DWMBlocks.RIMEBLOOM, "Rimebloom");
+        t.add(DWMBlocks.POTTED_RIMEBLOOM, "Potted Rimebloom");
+        addBlockAndItem(t, DWMBlocks.FROST_LICHEN, "Frost Lichen");
+        addBlockAndItem(t, DWMBlocks.VENTCAP, "Ventcap");
+        t.add(DWMBlocks.HEATROOT, "Heatroot");
+        t.add(DWMItems.HEATROOT, "Heatroot");
+    }
+
     private static void addAzbantiumSet(TranslationBuilder t) {
         addBlockAndItem(t, DWMBlocks.AZBANTIUM_ORE, "Azbantium Ore");
         addBlockAndItem(t, DWMBlocks.AZBANTIUM_BLOCK, "Azbantium Block");
@@ -584,6 +626,18 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.STEEL_PICKAXE, "Steel Pickaxe");
         addItem(t, DWMItems.STEEL_AXE, "Steel Axe");
         addItem(t, DWMItems.STEEL_HOE, "Steel Hoe");
+        addItem(t, DWMItems.STEEL_SCRAP, "Steel Scrap");
+        addItem(t, DWMItems.CYBER_COMPONENT, "Cyber Component");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING, "Steel Plating");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_STAIRS, "Steel Plating Stairs");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_SLAB, "Steel Plating Slab");
+        addBlockAndItem(t, DWMBlocks.STEEL_PLATING_WALL, "Steel Plating Wall");
+        addBlockAndItem(t, DWMBlocks.STEEL_CONTROL_PANEL, "Steel Control Panel");
+        addBlockAndItem(t, DWMBlocks.STEEL_GRATING, "Steel Grating");
+        addBlockAndItem(t, DWMBlocks.STEEL_PILLAR, "Steel Pillar");
+        addBlockAndItem(t, DWMBlocks.STEEL_LAMP, "Steel Lamp");
+        addBlockAndItem(t, DWMBlocks.STEEL_DOOR, "Steel Door");
+        addBlockAndItem(t, DWMBlocks.CONVERSION_CHAMBER, "Conversion Chamber");
     }
 
     private static void addDalekaniumSet(TranslationBuilder t) {
@@ -629,10 +683,16 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         addItem(t, DWMItems.FLUTTERWING_SPAWN_EGG, "Flutterwing Spawn Egg");
         t.add(DWMEntityTypes.MEWING_DOG, "Mewing Dog");
         addItem(t, DWMItems.MEWING_DOG_SPAWN_EGG, "Mewing Dog Spawn Egg");
+        t.add(DWMEntityTypes.FROSTBACK, "Frostback");
+        addItem(t, DWMItems.FROSTBACK_SPAWN_EGG, "Frostback Spawn Egg");
+        t.add(DWMEntityTypes.LANTERNMOTH, "Lanternmoth");
+        addItem(t, DWMItems.LANTERNMOTH_SPAWN_EGG, "Lanternmoth Spawn Egg");
         t.add(DWMEntityTypes.TIME_LORD, "Time Lord");
         addItem(t, DWMItems.TIME_LORD_SPAWN_EGG, "Time Lord Spawn Egg");
         t.add(DWMEntityTypes.THAL, "Thal");
         addItem(t, DWMItems.THAL_SPAWN_EGG, "Thal Spawn Egg");
+        t.add(DWMEntityTypes.MONDASIAN, "Mondasian");
+        addItem(t, DWMItems.MONDASIAN_SPAWN_EGG, "Mondasian Spawn Egg");
         t.add(DWMEntityTypes.WEEPING_ANGEL, "Weeping Angel");
         addItem(t, DWMItems.WEEPING_ANGEL_SPAWN_EGG, "Weeping Angel Spawn Egg");
         t.add(DWMEntityTypes.DALEK, "Dalek");
@@ -652,6 +712,8 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add(DWMEntityTypes.DALEK_LASER, "Dalek Laser");
         t.add("dimension.dwm.gallifrey", "Gallifrey");
         t.add("dimension.dwm.skaro", "Skaro");
+        t.add("dimension.dwm.mondas", "Mondas");
+        t.add("dwm.mondas.bed.no_sleep", "Morning never comes on Mondas");
         t.add("biome.dwm.gallifrey_plains", "Gallifrey Plains");
         t.add("biome.dwm.gallifrey_forest", "Gallifrey Forest");
         t.add("tag.item.dwm.gallifrey_plants", "Gallifrey Plants");
@@ -677,6 +739,10 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("biome.dwm.skaro_drammankin_mire", "Drammankin Mire");
         t.add("biome.dwm.skaro_drammankin_mountains", "Drammankin Mountains");
         t.add("biome.dwm.skaro_thal_plateau", "Thal Plateau");
+        t.add("biome.dwm.mondas_frost_plains", "Frost Plains");
+        t.add("biome.dwm.mondas_frostwood", "Frostwood");
+        t.add("biome.dwm.mondas_machine_fields", "Machine Fields");
+        t.add("biome.dwm.mondas_thermal_caverns", "Thermal Caverns");
         t.add("dwm.console.biome_selector", "Biome selector");
         t.add("dwm.console.biome_selected", "Biome: %s");
         t.add("dwm.console.biome_unavailable", "No biomes available for this dimension");
@@ -763,12 +829,20 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.command.tardis.rebuild.unknown", "Unknown TARDIS: %s");
         t.add("dwm.command.tardis.rebuild.in_flight", "Cannot rebuild interior while the TARDIS is in flight");
         t.add("dwm.command.tardis.rebuild.failed", "Failed to rebuild TARDIS interior");
+        t.add("dwm.command.tardis.restore.success", "TARDIS restored at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.reset", "TARDIS recovered from interrupted travel at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.present", "Your TARDIS is not lost: it is at %s %s %s (%s)");
+        t.add("dwm.command.tardis.restore.no_owned", "You do not own a TARDIS — enter an unowned TARDIS to claim one");
+        t.add("dwm.command.tardis.restore.unknown", "Unknown TARDIS: %s");
+        t.add("dwm.command.tardis.restore.in_flight", "The TARDIS is in flight — land it from the console");
+        t.add("dwm.command.tardis.restore.invalid_landing", "No room for the TARDIS here — try open ground");
         t.add("dwm.command.tardis.claim.success", "Claimed TARDIS (%s)");
         t.add("dwm.command.tardis.claim.already_owner", "You already own this TARDIS (%s)");
         t.add("dwm.command.tardis.claim.already_owns_another", "You already own a TARDIS");
         t.add("dwm.command.tardis.claim.unknown", "Unknown TARDIS: %s");
         t.add("dwm.command.tardis.claim.not_inside", "Stand inside a TARDIS interior to claim it, or pass a UUID");
         t.add("dwm.command.tardis.ars.not_inside", "Stand inside a TARDIS interior to reconfigure it");
+        t.add("dwm.command.tardis.room.unknown", "Unknown console room: %s");
         t.add("dwm.ars.unknown_piece", "Unknown room");
         t.add("dwm.ars.invalid_rotation", "Rotation must be 0 to 3");
         t.add("dwm.ars.out_of_bounds", "That does not fit inside the interior");
@@ -793,6 +867,12 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.ars.piece.bedroom", "Bedroom");
         t.add("dwm.ars.piece.library", "Library");
         t.add("dwm.ars.piece.ars_chamber", "ARS Chamber");
+        t.add("dwm.console_room.first_doctor", "First Doctor");
+        t.add("dwm.console_room.toyota", "Toyota");
+        t.add("dwm.console_room.changed", "Console room changed to %s");
+        t.add("dwm.console_room.already", "The console room is already %s");
+        t.add("dwm.console_room.piece_in_the_way", "The %s console room needs more space: jettison the rooms next to it first");
+        t.add("dwm.console_room.would_disconnect", "The %s console room would cut off other rooms: jettison those first");
         t.add("dwm.command.battle.started", "Dalek/Thal skirmish started (%s Daleks)");
         t.add("dwm.command.battle.stopped", "Dalek/Thal skirmish ended");
         t.add("dwm.command.battle.already_running", "A Dalek/Thal skirmish is already running");
@@ -802,6 +882,84 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.battle.thals_won", "The Thals have driven off the Daleks.");
         t.add("dwm.battle.daleks_won", "The Thal defenders have fallen.");
         t.add("dwm.battle.ended", "The skirmish is over.");
+        t.add("dwm.gui.admin.title", "TARDIS Moderation");
+        t.add("dwm.gui.admin.search", "Owner, ID, dimension");
+        t.add("dwm.gui.admin.filter.all", "All");
+        t.add("dwm.gui.admin.filter.in_flight", "Flying");
+        t.add("dwm.gui.admin.filter.unowned", "Unowned");
+        t.add("dwm.gui.admin.summary", "%s TARDISes · %s owned · %s in flight");
+        t.add("dwm.gui.admin.empty", "No TARDISes yet.");
+        t.add("dwm.gui.admin.loading", "Loading…");
+        t.add("dwm.gui.admin.tab.overview", "Overview");
+        t.add("dwm.gui.admin.tab.history", "History %s/%s");
+        t.add("dwm.gui.admin.tab.waypoints", "Waypoints %s/%s");
+        t.add("dwm.gui.admin.phase.idle", "Landed");
+        t.add("dwm.gui.admin.phase.dematerialising", "Leaving");
+        t.add("dwm.gui.admin.phase.in_flight", "In flight");
+        t.add("dwm.gui.admin.phase.materialising", "Arriving");
+        t.add("dwm.gui.admin.copy_id", "Copy ID");
+        t.add("dwm.gui.admin.copied", "Full UUID copied.");
+        t.add("dwm.gui.admin.exterior", "Exterior");
+        t.add("dwm.gui.admin.last_exterior", "Last exterior");
+        t.add("dwm.gui.admin.never_landed", "Never landed");
+        t.add("dwm.gui.admin.interior", "Interior plot");
+        t.add("dwm.gui.admin.not_built", "Not built");
+        t.add("dwm.gui.admin.rooms", "Added rooms: %s");
+        t.add("dwm.gui.admin.facing.north", "North");
+        t.add("dwm.gui.admin.facing.south", "South");
+        t.add("dwm.gui.admin.facing.east", "East");
+        t.add("dwm.gui.admin.facing.west", "West");
+        t.add("dwm.gui.admin.facing.up", "Up");
+        t.add("dwm.gui.admin.facing.down", "Down");
+        t.add("dwm.gui.admin.faces", "Faces %s");
+        t.add("dwm.gui.admin.previous_page", "<");
+        t.add("dwm.gui.admin.next_page", ">");
+        t.add("dwm.gui.admin.page", "%s / %s");
+        t.add("dwm.gui.admin.no_matches", "No matches");
+        t.add("dwm.gui.admin.doors", "Doors");
+        t.add("dwm.gui.admin.locked", "Locked");
+        t.add("dwm.gui.admin.unlocked", "Unlocked");
+        t.add("dwm.gui.admin.cloak", "Cloak");
+        t.add("dwm.gui.admin.artron", "Artron");
+        t.add("dwm.gui.admin.teleport_exterior", "Go outside");
+        t.add("dwm.gui.admin.teleport_interior", "Go inside");
+        t.add("dwm.gui.admin.teleport", "Teleport");
+        t.add("dwm.gui.admin.delete", "Delete");
+        t.add("dwm.gui.admin.no_history", "No departures recorded.");
+        t.add("dwm.gui.admin.no_waypoints", "No waypoints saved.");
+        t.add("dwm.gui.admin.set_owner", "Set owner");
+        t.add("dwm.gui.admin.clear_owner", "Clear owner");
+        t.add("dwm.gui.admin.rebuild", "Rebuild room");
+        t.add("dwm.gui.admin.player_name", "Player name");
+        t.add("dwm.gui.admin.assign", "Assign");
+        t.add("dwm.gui.admin.unowned", "Unowned");
+        t.add("dwm.gui.admin.unknown_player", "Unknown player");
+        t.add("dwm.gui.admin.clear_owner.title", "Clear owner?");
+        t.add("dwm.gui.admin.clear_owner.message", "%s loses this TARDIS. The next player without one to walk in will claim it.");
+        t.add("dwm.gui.admin.rebuild.title", "Rebuild console room?");
+        t.add("dwm.gui.admin.rebuild.message", "%s · %s\nBlocks inside the console room are cleared and replaced. Players standing in it are moved to the entrance. Owner and waypoints are kept.");
+        t.add("dwm.gui.admin.delete_waypoint.title", "Delete waypoint?");
+        t.add("dwm.gui.admin.delete_waypoint.message", "\"%s\" is removed from this TARDIS. This cannot be undone.");
+        t.add("dwm.admin.result.unsafe", "Nowhere safe to stand. Use spectator mode to go anyway.");
+        t.add("dwm.admin.result.teleported_nearby", "Teleported to the nearest safe spot.");
+        t.add("dwm.admin.result.not_operator", "Only operators can use the TARDIS console");
+        t.add("dwm.gui.admin.unavailable_in_flight", "Unavailable while the TARDIS is in flight");
+        t.add("dwm.admin.result.teleported", "Teleported.");
+        t.add("dwm.admin.result.unknown", "That TARDIS no longer exists.");
+        t.add("dwm.admin.result.in_flight", "Not possible while the TARDIS is in flight.");
+        t.add("dwm.admin.result.no_exterior", "This TARDIS has never landed.");
+        t.add("dwm.admin.result.stale", "That entry changed. Try again.");
+        t.add("dwm.admin.result.unknown_dimension", "Unknown dimension: %s");
+        t.add("dwm.admin.result.no_interior", "No console room to enter yet.");
+        t.add("dwm.admin.result.no_name", "Enter a player name.");
+        t.add("dwm.admin.result.unknown_player", "Unknown player: %s");
+        t.add("dwm.admin.result.owner_set", "%s now owns this TARDIS.");
+        t.add("dwm.admin.result.already_owner", "%s already owns this TARDIS.");
+        t.add("dwm.admin.result.owns_another", "%s already owns a TARDIS.");
+        t.add("dwm.admin.result.owner_cleared", "Owner cleared.");
+        t.add("dwm.admin.result.rebuild_failed", "Could not rebuild the console room.");
+        t.add("dwm.admin.result.rebuilt", "Console room rebuilt.");
+        t.add("dwm.admin.result.waypoint_deleted", "Waypoint deleted.");
         t.add("dwm.gui.waypoint.title", "Waypoint Selector");
         t.add("dwm.gui.waypoint.save", "Save");
         t.add("dwm.gui.waypoint.rename", "Rename");
@@ -853,6 +1011,20 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.gui.ars.centre", "Centre");
         t.add("dwm.gui.ars.rotate", "Rotate (R)");
         t.add("dwm.gui.ars.jettison", "Jettison");
+        t.add("dwm.gui.ars.choose_room", "Console Room");
+        t.add("dwm.gui.ars.back_to_pieces", "Rooms");
+        t.add("dwm.gui.ars.rooms", "Console room");
+        t.add("dwm.gui.ars.current_room", "Current");
+        t.add("dwm.gui.ars.no_room_selected", "Pick the console room to change to");
+        t.add("dwm.gui.ars.change_to", "Change to: %s");
+        t.add("dwm.gui.ars.room_warning", "Everything built or stored in the current console room will be destroyed. Other rooms stay.");
+        t.add("dwm.gui.ars.change_room", "Change Console Room");
+        t.add("dwm.gui.ars.room_hint", "Click: pick \u00b7 Drag/WASD: pan \u00b7 C: centre");
+        t.add("dwm.gui.ars.confirm_room.title", "Change to the %s console room?");
+        t.add("dwm.gui.ars.confirm_room.message", "Everything built or stored in the current console room is destroyed, chests and their contents included. This cannot be undone. Anyone inside is moved to the new entrance.");
+        t.add("dwm.gui.ars.confirm_room.yes", "Change Room");
+        t.add("dwm.gui.ars.tooltip.choose_room", "Choose a different console room");
+        t.add("dwm.gui.ars.tooltip.back_to_pieces", "Back to corridors and rooms");
         t.add("dwm.gui.ars.tooltip.rotate", "Turn the room a quarter turn clockwise");
         t.add("dwm.gui.ars.tooltip.centre", "Pan back to the console room (C)");
         t.add("dwm.gui.ars.tooltip.jettison", "Destroy the selected room and everything in it");
@@ -887,12 +1059,21 @@ public class DWMLanguageProvider extends FabricLanguageProvider {
         t.add("dwm.entity.mewing_dog.ambient.subtitle", "Mewing Dog mews");
         t.add("dwm.entity.mewing_dog.hurt.subtitle", "Mewing Dog hurts");
         t.add("dwm.entity.mewing_dog.death.subtitle", "Mewing Dog dies");
+        t.add("dwm.entity.frostback.ambient.subtitle", "Frostback lows");
+        t.add("dwm.entity.frostback.hurt.subtitle", "Frostback hurts");
+        t.add("dwm.entity.frostback.death.subtitle", "Frostback dies");
+        t.add("dwm.entity.lanternmoth.ambient.subtitle", "Lanternmoth flutters");
+        t.add("dwm.entity.lanternmoth.hurt.subtitle", "Lanternmoth hurts");
+        t.add("dwm.entity.lanternmoth.death.subtitle", "Lanternmoth dies");
         t.add("dwm.entity.time_lord.ambient.subtitle", "Time Lord murmurs");
         t.add("dwm.entity.time_lord.hurt.subtitle", "Time Lord hurts");
         t.add("dwm.entity.time_lord.death.subtitle", "Time Lord dies");
         t.add("dwm.entity.thal.ambient.subtitle", "Thal murmurs");
         t.add("dwm.entity.thal.hurt.subtitle", "Thal hurts");
         t.add("dwm.entity.thal.death.subtitle", "Thal dies");
+        t.add("dwm.entity.mondasian.ambient.subtitle", "Mondasian murmurs");
+        t.add("dwm.entity.mondasian.hurt.subtitle", "Mondasian hurts");
+        t.add("dwm.entity.mondasian.death.subtitle", "Mondasian dies");
         t.add("dwm.entity.dalek.exterminate.subtitle", "Dalek: Exterminate!");
         t.add("dwm.entity.dalek.ambient.subtitle", "Dalek speaks");
         t.add("dwm.entity.dalek.hurt.subtitle", "Dalek hurts");

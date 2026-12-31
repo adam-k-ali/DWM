@@ -17,7 +17,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.tags.BlockTags;
@@ -28,13 +27,17 @@ public final class DWMEntityTypes {
     public static EntityType<Boat> ASH_BOAT;
     public static EntityType<Boat> DARK_ASH_BOAT;
     public static EntityType<Boat> CARDINAL_BOAT;
+    public static EntityType<Boat> FROSTWOOD_BOAT;
     public static EntityType<TardisSeatEntity> TARDIS_SEAT;
     public static EntityType<ConsoleControlInteractionEntity> CONSOLE_CONTROL;
     public static EntityType<BroakirEntity> BROAKIR;
     public static EntityType<FlutterwingEntity> FLUTTERWING;
     public static EntityType<MewingDogEntity> MEWING_DOG;
+    public static EntityType<FrostbackEntity> FROSTBACK;
+    public static EntityType<LanternmothEntity> LANTERNMOTH;
     public static EntityType<TimeLordEntity> TIME_LORD;
     public static EntityType<ThalEntity> THAL;
+    public static EntityType<MondasianEntity> MONDASIAN;
     public static EntityType<DalekEntity> DALEK;
     public static EntityType<ParadigmDalekEntity> PARADIGM_DALEK;
     public static EntityType<DalekMutantEntity> DALEK_MUTANT;
@@ -57,13 +60,17 @@ public final class DWMEntityTypes {
         ASH_BOAT = DWMBlocks.ASH.boatEntity();
         DARK_ASH_BOAT = DWMBlocks.DARK_ASH.boatEntity();
         CARDINAL_BOAT = DWMBlocks.CARDINAL.boatEntity();
+        FROSTWOOD_BOAT = DWMBlocks.FROSTWOOD.boatEntity();
         TARDIS_SEAT = registerSeat();
         CONSOLE_CONTROL = registerConsoleControl();
         BROAKIR = registerBroakir();
         FLUTTERWING = registerFlutterwing();
         MEWING_DOG = registerMewingDog();
+        FROSTBACK = registerFrostback();
+        LANTERNMOTH = registerLanternmoth();
         TIME_LORD = registerTimeLord();
         THAL = registerThal();
+        MONDASIAN = registerMondasian();
         DALEK = registerDalek();
         PARADIGM_DALEK = registerParadigmDalek();
         DALEK_MUTANT = registerDalekMutant();
@@ -190,6 +197,56 @@ public final class DWMEntityTypes {
         );
     }
 
+    private static EntityType<FrostbackEntity> registerFrostback() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, FrostbackEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                FrostbackEntity::new,
+                                MobCategory.CREATURE,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasFaunaSpawnRules::checkFrostback
+                                        )
+                                        .defaultAttributes(FrostbackEntity::createAttributes)
+                        )
+                        .sized(1.2F, 1.6F)
+                        .eyeHeight(1.2F)
+                        .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    /**
+     * Ambient, like the bat: chunk generation only places creatures on the surface, and herds there would use
+     * up the creature cap, so a creature moth would hardly ever appear in the caverns.
+     */
+    private static EntityType<LanternmothEntity> registerLanternmoth() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, LanternmothEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                LanternmothEntity::new,
+                                MobCategory.AMBIENT,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasFaunaSpawnRules::checkLanternmoth
+                                        )
+                                        .defaultAttributes(LanternmothEntity::createAttributes)
+                        )
+                        .sized(0.7F, 0.7F)
+                        .eyeHeight(0.45F)
+                        .clientTrackingRange(8)
+                        .build(key)
+        );
+    }
+
     private static EntityType<TimeLordEntity> registerTimeLord() {
         Identifier id = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "time_lord");
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id);
@@ -231,6 +288,29 @@ public final class DWMEntityTypes {
                                                 ThalSpawnRules::checkSpawnRules
                                         )
                                         .defaultAttributes(ThalEntity::createAttributes)
+                        )
+                        .sized(0.6F, 1.95F)
+                        .eyeHeight(1.62F)
+                        .clientTrackingRange(10)
+                        .build(key)
+        );
+    }
+
+    private static EntityType<MondasianEntity> registerMondasian() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, MondasianEntity.ID);
+        return Registry.register(
+                BuiltInRegistries.ENTITY_TYPE,
+                key,
+                FabricEntityType.Builder.createMob(
+                                MondasianEntity::new,
+                                MobCategory.CREATURE,
+                                mob -> mob
+                                        .spawnPlacement(
+                                                SpawnPlacementTypes.ON_GROUND,
+                                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                                MondasianSpawnRules::checkSpawnRules
+                                        )
+                                        .defaultAttributes(MondasianEntity::createAttributes)
                         )
                         .sized(0.6F, 1.95F)
                         .eyeHeight(1.62F)
@@ -310,8 +390,8 @@ public final class DWMEntityTypes {
     }
 
     /**
-     * Cybermen are player-sized hostile humanoids. They have no biome spawner entries, so the vanilla
-     * monster placement rule only matters for spawn eggs, commands and spawners.
+     * Cybermen are player-sized hostile humanoids. Only the CyberMondan has biome spawner entries (Mondas), so
+     * {@link CyberPatrolLogic#canSpawn} is the plain vanilla monster rule for the other types.
      */
     private static <T extends CybermanEntity> EntityType<T> registerCyberman(
             Identifier id,
@@ -329,7 +409,7 @@ public final class DWMEntityTypes {
                                         .spawnPlacement(
                                                 SpawnPlacementTypes.ON_GROUND,
                                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                                Monster::checkMonsterSpawnRules
+                                                CyberPatrolLogic::canSpawn
                                         )
                                         .defaultAttributes(attributes)
                         )

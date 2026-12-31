@@ -16,6 +16,11 @@ public final class DWMChunkGeneratorSettings {
             Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "skaro")
     );
 
+    public static final ResourceKey<NoiseGeneratorSettings> MONDAS = ResourceKey.create(
+            Registries.NOISE_SETTINGS,
+            Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "mondas")
+    );
+
     private DWMChunkGeneratorSettings() {
     }
 }

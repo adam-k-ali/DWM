@@ -10,6 +10,7 @@ import com.adamkali.dwm.render.soto.ghost.SotoGhostMeshCache;
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisInteriorPreloadService;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
@@ -19,7 +20,9 @@ import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 import java.io.IOException;
@@ -106,8 +109,13 @@ final class ClientGameTestSupport {
      * @return the TARDIS id
      */
     static UUID placeTardisWithOpenDoor(TestServerContext server, BlockPos pos) {
+        return placeTardisWithOpenDoor(server, Level.OVERWORLD, pos);
+    }
+
+    /** Same as {@link #placeTardisWithOpenDoor(TestServerContext, BlockPos)} in another dimension. */
+    static UUID placeTardisWithOpenDoor(TestServerContext server, ResourceKey<Level> dimension, BlockPos pos) {
         return server.computeOnServer(minecraft -> {
-            ServerLevel level = minecraft.overworld();
+            ServerLevel level = minecraft.getLevel(dimension);
             level.setBlock(pos, DWMBlocks.TARDIS_BLOCK.defaultBlockState(), 3);
             if (!(level.getBlockEntity(pos) instanceof TardisBlockEntity shell)) {
                 throw new AssertionError("Expected a TardisBlockEntity at " + pos);
@@ -142,16 +150,34 @@ final class ClientGameTestSupport {
         });
     }
 
+    /** Opens or shuts the right leaf only; the left is set with {@link #setDoorOpen}. */
+    static void setRightDoorOpen(TestServerContext server, UUID id, boolean open) {
+        server.runOnServer(minecraft -> {
+            TardisDataModel model = TardisDataLoader.get(id);
+            if (model == null) {
+                throw new AssertionError("Missing TARDIS data for " + id);
+            }
+            model.doorState.rightOpen = open;
+            model.doorState.rightDoorSwing = open ? 1.0f : 0.0f;
+            model.setChanged();
+            PortalStreamSyncService.setMetaChanged(id);
+        });
+    }
+
     /** Waits until the interior is generated, preload jobs are done and the console room light has propagated. */
     static void waitForInteriorReady(TestServerContext server, BlockPos shellPos, UUID id) {
+        waitForInteriorReady(server, Level.OVERWORLD, shellPos, id);
+    }
+
+    static void waitForInteriorReady(TestServerContext server, ResourceKey<Level> dimension, BlockPos shellPos, UUID id) {
         waitOrFail("interior of TARDIS " + id + " to be built and lit", () -> server.waitFor(minecraft -> {
             ServerLevel interior = minecraft.getLevel(TardisDimensions.TARDIS_WORLD_KEY);
             return interior != null
-                    && minecraft.overworld().getBlockEntity(shellPos) instanceof TardisBlockEntity shell
+                    && minecraft.getLevel(dimension).getBlockEntity(shellPos) instanceof TardisBlockEntity shell
                     && shell.isInteriorGenerated()
                     && shell.getInteriorEntrance() != null
                     && !TardisInteriorPreloadService.hasJob(id)
-                    && BotiInteriorSampler.isFootprintLightReady(interior, TardisPlotAllocator.plotOrigin(id));
+                    && BotiInteriorSampler.isFootprintLightReady(interior, TardisPlotAllocator.plotOrigin(id), ConsoleRoomType.of(id));
         }, PORTAL_WAIT_TICKS));
     }
 

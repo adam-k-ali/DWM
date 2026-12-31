@@ -276,6 +276,13 @@ fabricApi {
     }
 }
 
+// Fixed name => fixed offline UUID, so TARDIS ownership survives runClient restarts.
+// Override with -Pdev.username=Name or dev.username in ~/.gradle/gradle.properties.
+// Set on the task, not the loom "client" run: client GameTest inherits that run and passes its own --username.
+tasks.matching { it.name == "runClient" }.configureEach {
+    args "--username", providers.gradleProperty("dev.username").getOrElse("Dev")
+}
+
 // Client GameTest selection (see DwmClientGameTests):
 //   ./gradlew runClientGameTest -Pgametest.tests=TardisVariants,FieldGuide   (individual tests)
 //   ./gradlew runClientGameTest -Pgametest.categories=portal,items-ui        (categories; default: all)
@@ -293,7 +300,7 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach { task ->
 // Gallifrey / wood-family / citadel / orange-sand item models in generated
 // (ash covers dark_ash via substring; orange_sand covers cut_/chiseled_/smooth_orange_sandstone;
 // Gallifrey plant IDs lack a shared "gallifrey" prefix so they are listed explicitly;
-// azbantium / eva_suit / zeiton / ferrite / stattenheim / sonic_setting / circuit / broakir / flutterwing / mewing_dog / time_lord / thal / dalek / cyber cover those standalone items).
+// azbantium / eva_suit / zeiton / ferrite / stattenheim / sonic_setting / circuit / broakir / flutterwing / mewing_dog / frostback / lanternmoth / time_lord / thal / mondasian / dalek / cyber cover those standalone items).
 tasks.register("pruneDatagenItemModels") {
     group = "fabric"
     description = "Remove generated item models that duplicate hand-maintained client assets"
@@ -306,6 +313,7 @@ tasks.register("pruneDatagenItemModels") {
             if (f.name.contains("gallifrey")
                     || f.name.contains("ash")
                     || f.name.contains("cardinal")
+                    || f.name.contains("frostwood")
                     || f.name.contains("citadel")
                     || f.name.contains("orange_sand")
                     || f.name.contains("petrified")
@@ -316,9 +324,14 @@ tasks.register("pruneDatagenItemModels") {
                     || f.name.contains("gravelight_fungus")
                     || f.name.contains("wraithreed")
                     || f.name.contains("scorchbriar")
+                    || f.name.contains("rimebloom")
+                    || f.name.contains("frost_lichen")
+                    || f.name.contains("ventcap")
+                    || f.name.contains("heatroot")
                     || f.name.contains("azbantium")
                     || f.name.contains("eva_suit")
                     || f.name.contains("steel")
+                    || f.name.contains("conversion_chamber")
                     || f.name.contains("zeiton")
                     || f.name.contains("ferrite")
                     || f.name.contains("stattenheim")
@@ -327,8 +340,11 @@ tasks.register("pruneDatagenItemModels") {
                     || f.name.contains("broakir")
                     || f.name.contains("flutterwing")
                     || f.name.contains("mewing_dog")
+                    || f.name.contains("frostback")
+                    || f.name.contains("lanternmoth")
                     || f.name.contains("time_lord")
                     || f.name.contains("thal")
+                    || f.name.contains("mondasian")
                     || f.name.contains("weeping_angel")
                     || f.name.contains("dalek")
                     || f.name.contains("cyber")) {

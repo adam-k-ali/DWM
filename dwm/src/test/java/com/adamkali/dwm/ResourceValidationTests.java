@@ -1,5 +1,6 @@
 package com.adamkali.dwm;
 
+import com.adamkali.dwm.entity.CyberPatrolLogic;
 import com.adamkali.dwm.entity.DalekPatrolLogic;
 import com.adamkali.dwm.entity.DalekChassis;
 import com.adamkali.dwm.entity.DalekVariant;
@@ -16,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,7 +28,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class ResourceValidationTests {
     /** Wood type path ids registered in {@link com.adamkali.dwm.block.DWMWoodTypes}. */
-    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal", "frostwood"};
+
+    /** Families whose door is hand-authored block geometry; Frostwood uses the vanilla door model and a flat icon. */
+    private static final String[] CUSTOM_DOOR_WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+
+    /** Families with bare trees and so no leaves block. */
+    private static final Set<String> LEAFLESS_WOOD_TYPE_IDS = Set.of("frostwood");
 
     /** Suffixes for datagen-owned wood family item defs under {@code assets/dwm/items/}. */
     private static final String[] WOOD_ITEM_SUFFIXES = {
@@ -333,6 +341,9 @@ public class ResourceValidationTests {
         assertTrue(Files.isDirectory(itemsDir), "Expected generated items dir at " + itemsDir);
         for (String woodTypeId : WOOD_TYPE_IDS) {
             for (String suffix : WOOD_ITEM_SUFFIXES) {
+                if ("leaves".equals(suffix) && LEAFLESS_WOOD_TYPE_IDS.contains(woodTypeId)) {
+                    continue;
+                }
                 Path item = itemsDir.resolve(woodTypeId + "_" + suffix + ".json");
                 assertTrue(
                         Files.isRegularFile(item) && Files.size(item) > 0,
@@ -357,7 +368,7 @@ public class ResourceValidationTests {
     public void customDoorItemModelsAre3dBlockTextured() throws Exception {
         Path itemsDir = Path.of("src/main/generated/assets/dwm/items");
         Path modelsDir = Path.of("src/main/generated/assets/dwm/models");
-        for (String woodTypeId : WOOD_TYPE_IDS) {
+        for (String woodTypeId : CUSTOM_DOOR_WOOD_TYPE_IDS) {
             Path itemDef = itemsDir.resolve(woodTypeId + "_door.json");
             assertTrue(Files.isRegularFile(itemDef), "Missing generated door item def: " + itemDef);
             JSONObject def = readJson(itemDef);
@@ -746,6 +757,18 @@ public class ResourceValidationTests {
         assertAtlasSize(Path.of(root + "block/gravelight_fungus.png"), 16, 16);
     }
 
+    /** Mondas plants: 16×16 with hard edges. The lichen and the root crop are drawn out to their corners. */
+    @Test
+    public void mondasFloraSpritesMatchContract() throws Exception {
+        String root = "src/client/resources/assets/dwm/textures/";
+        assertPlantSprite(Path.of(root + "block/rimebloom.png"));
+        assertPlantSprite(Path.of(root + "block/ventcap.png"));
+        for (String sprite : List.of("block/frost_lichen", "block/frost_lichen_tufts", "item/heatroot",
+                "block/heatroot_stage0", "block/heatroot_stage1", "block/heatroot_stage2", "block/heatroot_stage3")) {
+            assertAtlasSize(Path.of(root + sprite + ".png"), 16, 16);
+        }
+    }
+
     private static void assertPlantSprite(Path png) throws Exception {
         assertAtlasSize(png, 16, 16);
         BufferedImage image = ImageIO.read(png.toFile());
@@ -793,6 +816,18 @@ public class ResourceValidationTests {
                 "steel_pickaxe",
                 "steel_axe",
                 "steel_hoe",
+                "steel_scrap",
+                "cyber_component",
+                "steel_plating",
+                "steel_plating_stairs",
+                "steel_plating_slab",
+                "steel_plating_wall",
+                "steel_control_panel",
+                "steel_grating",
+                "steel_pillar",
+                "steel_lamp",
+                "steel_door",
+                "conversion_chamber",
         };
         for (String id : ids) {
             Path item = itemsDir.resolve(id + ".json");
@@ -1323,18 +1358,55 @@ public class ResourceValidationTests {
         );
     }
 
-    /** Cybermen are spawn-egg / command only for now: no biome may carry a Cyberman spawner entry. */
+    /** Cybermen live on Mondas only, and none of them reach the caverns. */
     @Test
-    public void noBiomeSpawnsCybermen() throws Exception {
+    public void noBiomeOutsideTheMondasSurfaceSpawnsCybermen() throws Exception {
         Path biomeDir = Path.of("src/main/generated/data/dwm/worldgen/biome");
         try (var biomes = Files.list(biomeDir)) {
             for (Path biome : biomes.filter(f -> f.toString().endsWith(".json")).toList()) {
                 String json = Files.readString(biome);
                 for (String id : CYBERMEN) {
+                    if (id.equals("cybermondan") && MONDAS_PATROLS.containsKey(biome.getFileName().toString())) {
+                        continue;
+                    }
                     assertFalse(json.contains("dwm:" + id), biome.getFileName() + " must not list dwm:" + id + " spawners");
                 }
             }
         }
+    }
+
+    private static final Map<String, CyberPatrolLogic.SpawnRate> MONDAS_PATROLS = Map.of(
+            "mondas_machine_fields.json", CyberPatrolLogic.MACHINE_FIELDS,
+            "mondas_frost_plains.json", CyberPatrolLogic.FROST_PLAINS,
+            "mondas_frostwood.json", CyberPatrolLogic.FROSTWOOD);
+
+    /** The spawner places one CyberMondan, which brings its squad, so a pack here would multiply the squads. */
+    @Test
+    public void mondasSurfaceBiomesSpawnCyberPatrolsWithinTheirBudget() throws Exception {
+        for (var entry : MONDAS_PATROLS.entrySet()) {
+            JSONObject biome = readJson("src/main/generated/data/dwm/worldgen/biome/" + entry.getKey());
+            var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+            assertEquals(1, monsters.length(), entry.getKey() + " spawns CyberMondans as its only monster");
+            JSONObject spawn = monsters.getJSONObject(0);
+            assertEquals("dwm:cybermondan", spawn.getString("type"), entry.getKey());
+            assertEquals(1, spawn.getInt("minCount"), entry.getKey());
+            assertEquals(1, spawn.getInt("maxCount"), entry.getKey());
+            JSONObject cost = biome.getJSONObject("spawn_costs").getJSONObject("dwm:cybermondan");
+            assertEquals(CyberPatrolLogic.SPAWN_CHARGE, cost.getDouble("charge"), 1e-9, entry.getKey());
+            assertEquals(entry.getValue().energyBudget(), cost.getDouble("energy_budget"), 1e-9, entry.getKey());
+        }
+    }
+
+    @Test
+    public void cyberMondanDropsScrapAndSometimesAComponent() throws Exception {
+        var pools = readJson("src/main/generated/data/dwm/loot_table/entities/cybermondan.json").getJSONArray("pools");
+        assertEquals(2, pools.length());
+        assertTrue(pools.getJSONObject(0).toString().contains("dwm:steel_scrap"));
+        assertFalse(pools.getJSONObject(0).has("conditions"), "scrap needs no luck");
+        String component = pools.getJSONObject(1).toString();
+        assertTrue(component.contains("dwm:cyber_component"));
+        assertTrue(component.contains("minecraft:killed_by_player")
+                && component.contains("minecraft:random_chance_with_enchanted_bonus"), "a component is an occasional drop");
     }
 
     @Test
@@ -1745,6 +1817,33 @@ public class ResourceValidationTests {
                 Files.isRegularFile(Path.of("src/main/resources/data/dwm/dimension_type/skaro.json")),
                 "Missing hand-maintained dimension_type/skaro.json"
         );
+    }
+
+    @Test
+    public void mondasBiomesFollowContract() throws Exception {
+        Path tags = Path.of("src/main/resources/data/dwm/tags/worldgen/biome");
+        assertEquals(
+                List.of("#dwm:is_mondas_surface", "dwm:mondas_thermal_caverns"),
+                readJson(tags.resolve("is_mondas.json").toString()).getJSONArray("values").toList()
+        );
+        assertEquals(
+                List.of("dwm:mondas_frost_plains", "dwm:mondas_frostwood", "dwm:mondas_machine_fields"),
+                readJson(tags.resolve("is_mondas_surface.json").toString()).getJSONArray("values").toList()
+        );
+        for (String biome : List.of(
+                "mondas_frost_plains", "mondas_frostwood", "mondas_machine_fields", "mondas_thermal_caverns")) {
+            String path = "src/main/generated/data/dwm/worldgen/biome/" + biome + ".json";
+            JSONObject json = readJson(path);
+            // Rain or snow would mean clouds over a world that must always show its stars.
+            assertFalse(json.getBoolean("has_precipitation"), biome + " must not have weather");
+            String text = Files.readString(Path.of(path));
+            for (String foreign : List.of(
+                    "monster_room", "dwm:gallifrey", "dwm:dalek", "dwm:petrified", "dwm:azbantium", "dwm:zeiton", "dwm:ash")) {
+                assertFalse(text.contains(foreign), biome + " must not include " + foreign);
+            }
+            assertEquals(biome.equals("mondas_machine_fields"), text.contains("dwm:mondas_steel_debris"), biome + " steel debris");
+            assertEquals(biome.equals("mondas_thermal_caverns"), text.contains("dwm:mondas_thermal_pool"), biome + " warm pools");
+        }
     }
 
     private static JSONObject readJson(String path) throws Exception {

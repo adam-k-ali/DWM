@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.interior.ars;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
 import java.util.List;
@@ -41,14 +42,28 @@ public final class ArsGeometry {
     /**
      * Where the console room meets the grid on one side: the root link, the doorway carved through the console
      * room's wall while that link is open, and the fixed lobby (not a registry piece) that joins the two, placed
-     * unrotated at {@code lobbyMinX, FLOOR_Y, LOBBY_MIN_Z}.
+     * unrotated at {@code lobbyMinX, FLOOR_Y, LOBBY_MIN_Z}. A room whose wall touches the grid there has no lobby
+     * ({@code lobbySizeX} 0); a lobby shorter than its template uses the template's first layers.
      */
-    public record RootEntrance(ArsLayoutLogic.Link link, int doorwayX, Identifier lobbyTemplate, int lobbyMinX, int lobbySizeX) {
-        /** Grid-local doorway through the console room's wall (2 wide, 3 high). */
+    public record RootEntrance(
+            ArsLayoutLogic.Link link,
+            int doorwayX,
+            int doorwayMinZ,
+            int doorwayMaxZ,
+            int doorwayMaxY,
+            Identifier lobbyTemplate,
+            int lobbyMinX,
+            int lobbySizeX
+    ) {
+        public boolean hasLobby() {
+            return lobbySizeX > 0;
+        }
+
+        /** Grid-local doorway through the console room's wall (First Doctor 2 wide and 3 high, Toyota 4 by 4). */
         public BoundingBox consoleDoorwayBox() {
             return new BoundingBox(
-                    doorwayX, CONSOLE_DOORWAY_MIN_Y, CONSOLE_DOORWAY_MIN_Z,
-                    doorwayX, CONSOLE_DOORWAY_MAX_Y, CONSOLE_DOORWAY_MAX_Z);
+                    doorwayX, CONSOLE_DOORWAY_MIN_Y, doorwayMinZ,
+                    doorwayX, doorwayMaxY, doorwayMaxZ);
         }
 
         /** Grid-local min corner of the lobby template. */
@@ -56,7 +71,7 @@ public final class ArsGeometry {
             return new BlockPos(lobbyMinX, ArsGrid.FLOOR_Y, LOBBY_MIN_Z);
         }
 
-        /** Grid-local lobby box. */
+        /** Grid-local lobby box; only for an entrance that {@link #hasLobby has one}. */
         public BoundingBox lobbyBox() {
             return new BoundingBox(
                     lobbyMinX, ArsGrid.FLOOR_Y, LOBBY_MIN_Z,
@@ -68,6 +83,9 @@ public final class ArsGeometry {
     public static final RootEntrance EAST_ROOT = new RootEntrance(
             ArsLayoutLogic.EAST_ROOT_LINK,
             CONSOLE_EAST_WALL_X,
+            CONSOLE_DOORWAY_MIN_Z,
+            CONSOLE_DOORWAY_MAX_Z,
+            CONSOLE_DOORWAY_MAX_Y,
             lobby("console_lobby_east"),
             CONSOLE_EAST_WALL_X + 1,
             ArsGrid.cellMinBlockX(ArsGrid.EAST_ROOT.cell().x()) - CONSOLE_EAST_WALL_X - 1);
@@ -75,13 +93,46 @@ public final class ArsGeometry {
     public static final RootEntrance WEST_ROOT = new RootEntrance(
             ArsLayoutLogic.WEST_ROOT_LINK,
             CONSOLE_WEST_WALL_X,
+            CONSOLE_DOORWAY_MIN_Z,
+            CONSOLE_DOORWAY_MAX_Z,
+            CONSOLE_DOORWAY_MAX_Y,
             lobby("console_lobby_west"),
             ArsGrid.cellMinBlockX(ArsGrid.WEST_ROOT.cell().x() + 1),
             CONSOLE_WEST_WALL_X - ArsGrid.cellMinBlockX(ArsGrid.WEST_ROOT.cell().x() + 1));
-    /** Both root entrances, in {@link ArsLayoutLogic#ROOT_LINKS} order. */
+    /** The First Doctor room's root entrances, in {@link ArsLayoutLogic#ROOT_LINKS} order. */
     public static final List<RootEntrance> ROOT_ENTRANCES = List.of(EAST_ROOT, WEST_ROOT);
 
+    /**
+     * The Toyota room's root entrances, east first. Its doorways are the full 4x4 aperture. The east wall (x = 46)
+     * is one block short of cell (6, 4), so it has a one-block lobby; the west wall (x = 24) touches cell (2, 4).
+     */
+    private static final List<RootEntrance> TOYOTA_ROOT_ENTRANCES = List.of(
+            toyotaEntrance(0, 46, "toyota/console_lobby_east", 47, 1),
+            toyotaEntrance(1, 24, "console_lobby_west", 24, 0));
+
     private ArsGeometry() {
+    }
+
+    private static RootEntrance toyotaEntrance(int root, int doorwayX, String lobby, int lobbyMinX, int lobbySizeX) {
+        ArsConnector connector = ConsoleRoomType.TOYOTA.rootConnectors().get(root);
+        int rowZ = ArsGrid.cellMinBlockZ(connector.cell().z());
+        return new RootEntrance(
+                ArsLayoutLogic.Link.of(connector),
+                doorwayX,
+                rowZ + ArsGrid.APERTURE_MIN_OFFSET,
+                rowZ + ArsGrid.APERTURE_MAX_OFFSET,
+                ArsGrid.APERTURE_MAX_Y,
+                lobby(lobby),
+                lobbyMinX,
+                lobbySizeX);
+    }
+
+    /** Where {@code room} meets the grid, in {@link ConsoleRoomType#rootConnectors} order. */
+    public static List<RootEntrance> rootEntrances(ConsoleRoomType room) {
+        return switch (room) {
+            case FIRST_DOCTOR -> ROOT_ENTRANCES;
+            case TOYOTA -> TOYOTA_ROOT_ENTRANCES;
+        };
     }
 
     private static Identifier lobby(String name) {

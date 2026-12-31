@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:tardis_wall" },
+  "icon": "dwm:white_tardis_wall",
   "content": [
     {
       "type": "text",

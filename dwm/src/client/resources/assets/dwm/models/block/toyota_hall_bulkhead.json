@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "dwm:block/toyota_hall_bulkhead",
+    "bulkhead": "dwm:block/toyota_hall_bulkhead"
+  },
+  "elements": [
+    {"from": [0, 0, 11], "to": [16, 16, 16], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#bulkhead"}, "south": {"uv": [0, 0, 16, 16], "texture": "#bulkhead", "cullface": "south"}, "west": {"uv": [11, 0, 16, 16], "texture": "#bulkhead", "cullface": "west"}, "east": {"uv": [11, 0, 16, 16], "texture": "#bulkhead", "cullface": "east"}, "up": {"uv": [0, 11, 16, 16], "texture": "#bulkhead", "cullface": "up"}, "down": {"uv": [0, 11, 16, 16], "texture": "#bulkhead", "cullface": "down"}}}
+  ]
+}

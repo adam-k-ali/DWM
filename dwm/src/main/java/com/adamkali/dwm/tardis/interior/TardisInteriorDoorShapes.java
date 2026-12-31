@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.interior;
 
 import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Outline/collision shapes for the classic interior double-door mesh.
@@ -56,6 +58,37 @@ public final class TardisInteriorDoorShapes {
                     SERIES_7_MODEL_HEIGHT_BLOCKS, SERIES_7_MODEL_MAX_Y_PX);
         }
         return forCell(facing, state.getValue(TardisInteriorDoorBlock.HALF), slot);
+    }
+
+    /**
+     * Collision left in this cell when only the left leaf is open: the half of the bank behind the right leaf.
+     */
+    public static VoxelShape rightLeafCollision(BlockState state) {
+        return Shapes.join(outline(state),
+                rightHalf(state.getValue(TardisInteriorDoorBlock.FACING), state.getValue(TardisInteriorDoorBlock.SLOT)),
+                BooleanOp.AND);
+    }
+
+    /** The part of a bank cell that lies right of the bank's centre line, in cell-local space. */
+    static VoxelShape rightHalf(Direction facing, int slot) {
+        if (slot == 0) {
+            return Shapes.empty();
+        }
+        if (slot > 1) {
+            return Shapes.block();
+        }
+        Direction alongBank = facing.getCounterClockWise();
+        double minX = alongBank.getStepX() > 0 ? 0.5 : 0.0;
+        double maxX = alongBank.getStepX() < 0 ? 0.5 : 1.0;
+        double minZ = alongBank.getStepZ() > 0 ? 0.5 : 0.0;
+        double maxZ = alongBank.getStepZ() < 0 ? 0.5 : 1.0;
+        return Shapes.box(minX, 0.0, minZ, maxX, 1.0, maxZ);
+    }
+
+    /** True when {@code position} is on the left leaf's side of the bank whose origin cell is {@code origin}. */
+    public static boolean isOnLeftHalf(Vec3 position, BlockPos origin, Direction facing) {
+        Vec3 alongBank = facing.getCounterClockWise().getUnitVec3();
+        return position.subtract(Vec3.atCenterOf(origin)).dot(alongBank) < 1.0;
     }
 
     /**

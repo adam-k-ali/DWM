@@ -52,6 +52,23 @@
     "dwm:cardinal_sign",
     "dwm:cardinal_wall_sign",
     "dwm:cardinal_hanging_sign",
-    "dwm:cardinal_wall_hanging_sign"
+    "dwm:cardinal_wall_hanging_sign",
+    "dwm:frostwood_planks",
+    "dwm:frostwood_log",
+    "dwm:frostwood_wood",
+    "dwm:stripped_frostwood_log",
+    "dwm:stripped_frostwood_wood",
+    "dwm:frostwood_stairs",
+    "dwm:frostwood_slab",
+    "dwm:frostwood_fence",
+    "dwm:frostwood_fence_gate",
+    "dwm:frostwood_button",
+    "dwm:frostwood_pressure_plate",
+    "dwm:frostwood_door",
+    "dwm:frostwood_trapdoor",
+    "dwm:frostwood_sign",
+    "dwm:frostwood_wall_sign",
+    "dwm:frostwood_hanging_sign",
+    "dwm:frostwood_wall_hanging_sign"
   ]
 }

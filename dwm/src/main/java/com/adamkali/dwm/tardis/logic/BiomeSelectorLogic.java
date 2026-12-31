@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.logic;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.world.DWMBiomeTags;
+import com.adamkali.dwm.world.MondasDimensions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -48,6 +49,10 @@ public final class BiomeSelectorLogic {
         }
         if (id.equals(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "skaro"))) {
             return Optional.of(DWMBiomeTags.IS_SKARO);
+        }
+        if (id.equals(MondasDimensions.DIMENSION_ID)) {
+            // Surface biomes only: the TARDIS lands on the surface, never in the Thermal Caverns.
+            return Optional.of(DWMBiomeTags.IS_MONDAS_SURFACE);
         }
         return Optional.empty();
     }

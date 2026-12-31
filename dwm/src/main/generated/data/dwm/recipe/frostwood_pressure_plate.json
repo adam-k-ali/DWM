@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "dwm:frostwood_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "dwm:frostwood_pressure_plate"
+  }
+}

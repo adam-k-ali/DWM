@@ -62,6 +62,59 @@ class TardisLogicTest {
     }
 
     @Test
+    void toggleDoor_OpensTheRightLeafSecondAndClosesBothFromTheLeft() {
+        try (MockedStatic<TardisDataLoader> mockedStatic = Mockito.mockStatic(TardisDataLoader.class)) {
+            mockedStatic.when(() -> TardisDataLoader.get(testTardisId)).thenReturn(testTardis);
+
+            TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.LEFT);
+            assertTrue(testDoorState.isOpen);
+            assertFalse(testDoorState.rightOpen);
+
+            testDoorState.doorSwing = 1.0f;
+            TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.RIGHT);
+            assertTrue(testDoorState.rightOpen);
+
+            testDoorState.rightDoorSwing = 1.0f;
+            TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.LEFT);
+            assertFalse(testDoorState.isOpen);
+            assertFalse(testDoorState.rightOpen);
+        }
+    }
+
+    @Test
+    void toggleDoor_IgnoresAClickThatWouldMoveASwingingLeaf() {
+        try (MockedStatic<TardisDataLoader> mockedStatic = Mockito.mockStatic(TardisDataLoader.class)) {
+            mockedStatic.when(() -> TardisDataLoader.get(testTardisId)).thenReturn(testTardis);
+            testDoorState.isOpen = true;
+            testDoorState.doorSwing = 1.0f;
+            testDoorState.rightOpen = true;
+            testDoorState.rightDoorSwing = 0.5f;
+
+            assertEquals(InteractionResult.PASS, TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.LEFT));
+            assertTrue(testDoorState.isOpen);
+        }
+    }
+
+    @Test
+    void toggleDoor_WhenLocked_RefusesOpeningEitherLeafButAllowsClosing() {
+        try (MockedStatic<TardisDataLoader> mockedStatic = Mockito.mockStatic(TardisDataLoader.class)) {
+            mockedStatic.when(() -> TardisDataLoader.get(testTardisId)).thenReturn(testTardis);
+            testTardis.doorsLocked = true;
+
+            for (DoorLeafLogic.Aim aim : DoorLeafLogic.Aim.values()) {
+                assertEquals(InteractionResult.FAIL, TardisLogic.toggleDoor(testTardisId, aim));
+                assertFalse(testDoorState.isOpen);
+            }
+
+            testDoorState.isOpen = true;
+            testDoorState.doorSwing = 1.0f;
+            assertEquals(InteractionResult.FAIL, TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.RIGHT));
+            assertEquals(InteractionResult.SUCCESS, TardisLogic.toggleDoor(testTardisId, DoorLeafLogic.Aim.LEFT));
+            assertFalse(testDoorState.isOpen);
+        }
+    }
+
+    @Test
     void toggleDoor_WithNullTardis_ShouldDoNothing() {
         try (MockedStatic<TardisDataLoader> mockedStatic = Mockito.mockStatic(TardisDataLoader.class)) {
             mockedStatic.when(() -> TardisDataLoader.get(testTardisId)).thenReturn(null);

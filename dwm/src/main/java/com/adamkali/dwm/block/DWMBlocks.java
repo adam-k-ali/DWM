@@ -7,7 +7,10 @@ import com.adamkali.dwm.block.plant.WraithreedBlock;
 import com.adamkali.dwm.block.plant.SaccharineCaneBlock;
 import com.adamkali.dwm.block.plant.SkaroPlantBlock;
 import com.adamkali.dwm.block.plant.AshwheatBlock;
+import com.adamkali.dwm.block.plant.FrostLichenBlock;
+import com.adamkali.dwm.block.plant.HeatrootBlock;
 import com.adamkali.dwm.block.plant.VargaPlantBlock;
+import com.adamkali.dwm.block.plant.VentcapBlock;
 import com.adamkali.dwm.block.wood.RegisteredWoodFamily;
 import com.adamkali.dwm.block.wood.WoodFamilyDefinition;
 import com.adamkali.dwm.block.wood.WoodFamilyFeature;
@@ -31,6 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -38,7 +42,9 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import java.util.EnumSet;
 import java.util.List;
@@ -240,6 +246,27 @@ public class DWMBlocks {
     public static final Block TOYOTA_BENCH = register(
             settings -> new TardisChairBlock(settings, ToyotaDecorShapes.BENCH, ToyotaDecorShapes.BENCH_SEAT_Y),
             DWMBlockSettings.toyotaDecor(0), "toyota_bench");
+    // Series 7 hallways: doorway frame and rib, angled walls, ceiling and the panel that seals a doorway. The floor is TOYOTA_FLOOR_PLATE.
+    public static final Block TOYOTA_HALL_DOOR_FRAME = register(
+            settings -> new ToyotaHallFrameBlock(settings, ToyotaHallShapes.DOOR_FRAME_FRONT),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_door_frame");
+    public static final Block TOYOTA_HALL_RIB = register(
+            settings -> new ToyotaHallFrameBlock(settings, ToyotaHallShapes.RIB_FRONT),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_rib");
+    public static final Block TOYOTA_HALL_WALL = register(
+            ToyotaHallWallBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_hall_wall");
+    public static final Block TOYOTA_HALL_WALL_LAMP = register(
+            ToyotaHallWallBlock::new, DWMBlockSettings.toyotaDecor(0).lightLevel(ToyotaHallWallBlock::lampLight), "toyota_hall_wall_lamp");
+    public static final Block TOYOTA_HALL_WALL_PIPES = register(
+            ToyotaHallPipeWallBlock::new, DWMBlockSettings.toyotaDecor(0), "toyota_hall_wall_pipes");
+    /** The post where two hallways meet: a wall and rib for each, with lamps. */
+    public static final Block TOYOTA_HALL_CORNER = register(
+            ToyotaHallCornerBlock::new, DWMBlockSettings.toyotaDecor(0).lightLevel(ToyotaHallWallBlock::lampLight), "toyota_hall_corner");
+    /** A 5 px deep panel, but a full block to collide with: corridor doorway plugs have to be full cubes. */
+    public static final Block TOYOTA_HALL_BULKHEAD = register(
+            settings -> new TardisDecorBlock(settings, Shapes.block()),
+            DWMBlockSettings.toyotaDecor(0), "toyota_hall_bulkhead");
+    public static final Block TOYOTA_HALL_CEILING = BlockDefinitions.register("toyota_hall_ceiling");
 
     public static final Block TIME_ROTOR_COLUMN = register(
             TimeRotorColumnBlock::new,
@@ -291,6 +318,12 @@ public class DWMBlocks {
     public static final Block SMOOTH_ORANGE_SANDSTONE = BlockDefinitions.register("smooth_orange_sandstone");
     public static final Block SMOOTH_ORANGE_SANDSTONE_STAIRS = BlockDefinitions.register("smooth_orange_sandstone_stairs");
     public static final Block SMOOTH_ORANGE_SANDSTONE_SLAB = BlockDefinitions.register("smooth_orange_sandstone_slab");
+
+    /** Mondas ground. Blockstates pick from several textures and turns so large areas show no repeat. */
+    public static final Block PERMAFROST = BlockDefinitions.register("permafrost");
+    /** The Mondas grass equivalent: drops permafrost unless mined with Silk Touch. */
+    public static final Block FROZEN_PERMAFROST = BlockDefinitions.register("frozen_permafrost");
+    public static final Block THERMAL_MOSS = BlockDefinitions.register("thermal_moss");
 
     /** Skaro petrified wood — mineralized trunks (nonflammable, pickaxe). */
     public static final Block PETRIFIED_LOG = register(
@@ -351,6 +384,39 @@ public class DWMBlocks {
             "bronze_dalekanium_riveted_wall"
     );
 
+    /** Steel architecture. Every other steel block copies the plating's hardness, tool and sound. */
+    public static final Block STEEL_PLATING = BlockDefinitions.register("steel_plating");
+    public static final Block STEEL_PLATING_STAIRS = BlockDefinitions.register("steel_plating_stairs");
+    public static final Block STEEL_PLATING_SLAB = BlockDefinitions.register("steel_plating_slab");
+    public static final Block STEEL_PLATING_WALL = BlockDefinitions.register("steel_plating_wall");
+    public static final Block STEEL_CONTROL_PANEL = BlockDefinitions.register("steel_control_panel");
+    public static final Block STEEL_GRATING = register(
+            WaterloggedTransparentBlock::new,
+            DWMBlockSettings.steelGrating(STEEL_PLATING),
+            "steel_grating"
+    );
+    public static final Block STEEL_PILLAR = register(
+            RotatedPillarBlock::new,
+            BlockBehaviour.Properties.ofLegacyCopy(STEEL_PLATING),
+            "steel_pillar"
+    );
+    public static final Block STEEL_LAMP = register(
+            RotatedPillarBlock::new,
+            BlockBehaviour.Properties.ofLegacyCopy(STEEL_PLATING).lightLevel(state -> 14),
+            "steel_lamp"
+    );
+    /** Behaves like the iron door: it opens with redstone, not by hand. */
+    public static final Block STEEL_DOOR = register(
+            settings -> new DoorBlock(BlockSetType.IRON, settings),
+            DWMBlockSettings.steelDoor(),
+            "steel_door"
+    );
+    public static final Block CONVERSION_CHAMBER = register(
+            ConversionChamberBlock::new,
+            DWMBlockSettings.conversionChamber(STEEL_PLATING),
+            "conversion_chamber"
+    );
+
     public static final Block GALLIFREY_COAL_ORE = register(Block::new, DWMBlockSettings.gallifreyVanillaOre(), "gallifrey_coal_ore");
     public static final Block GALLIFREY_IRON_ORE = register(Block::new, DWMBlockSettings.gallifreyVanillaOre(), "gallifrey_iron_ore");
     public static final Block GALLIFREY_GOLD_ORE = register(Block::new, DWMBlockSettings.gallifreyVanillaOre(), "gallifrey_gold_ore");
@@ -393,6 +459,22 @@ public class DWMBlocks {
     /** Ashwheat: no BlockItem; planted via {@code DWMItems.ASHWHEAT_SEEDS}. */
     public static final Block ASHWHEAT = registerWithoutItem(
             AshwheatBlock::new, DWMBlockSettings.ashwheat(), "ashwheat");
+
+    public static final Block RIMEBLOOM = register(
+            props -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, 3.0F, props),
+            DWMBlockSettings.mondasPlant().offsetType(BlockBehaviour.OffsetType.XZ),
+            "rimebloom");
+    public static final Block POTTED_RIMEBLOOM = registerWithoutItem(
+            props -> new FlowerPotBlock(RIMEBLOOM, props),
+            DWMBlockSettings.gallifreyPottedPlant(),
+            "potted_rimebloom");
+    public static final Block FROST_LICHEN = register(
+            FrostLichenBlock::new, DWMBlockSettings.mondasPlant(), "frost_lichen");
+    public static final Block VENTCAP = register(
+            VentcapBlock::new, DWMBlockSettings.ventcap(), "ventcap");
+    /** Heatroot: no BlockItem of its own; {@code DWMItems.HEATROOT} is both the food and the seed. */
+    public static final Block HEATROOT = registerWithoutItem(
+            HeatrootBlock::new, DWMBlockSettings.heatroot(), "heatroot");
 
     public static final RegisteredWoodFamily ASH = WoodFamilyRegistrar.registerBlocks(
             new WoodFamilyDefinition(
@@ -514,7 +596,47 @@ public class DWMBlocks {
     public static final Block CARDINAL_HANGING_SIGN = CARDINAL.blocks().hangingSign();
     public static final Block CARDINAL_WALL_HANGING_SIGN = CARDINAL.blocks().wallHangingSign();
 
-    public static final List<RegisteredWoodFamily> WOOD_FAMILIES = List.of(ASH, DARK_ASH, CARDINAL);
+    /** Mondas wood. Its trees are bare, so the family has no leaves block. */
+    public static final RegisteredWoodFamily FROSTWOOD = WoodFamilyRegistrar.registerBlocks(
+            new WoodFamilyDefinition(
+                    "frostwood",
+                    "Frostwood",
+                    MapColor.COLOR_LIGHT_BLUE,
+                    MapColor.COLOR_LIGHT_GRAY,
+                    DWMWoodTypes.FROSTWOOD,
+                    DWMWoodTypes.FROSTWOOD_SET,
+                    DWMSaplingGenerators.FROSTWOOD,
+                    DWMBlockTags.FROSTWOOD_LOGS,
+                    DWMItemTags.FROSTWOOD_LOGS,
+                    EnumSet.of(
+                            WoodFamilyFeature.DOOR,
+                            WoodFamilyFeature.TRAPDOOR,
+                            WoodFamilyFeature.LEAFLESS,
+                            WoodFamilyFeature.DARK_GROWING_SAPLING
+                    )
+            )
+    );
+    public static final Block FROSTWOOD_PLANKS = FROSTWOOD.blocks().planks();
+    public static final Block FROSTWOOD_LOG = FROSTWOOD.blocks().log();
+    public static final Block FROSTWOOD_WOOD = FROSTWOOD.blocks().wood();
+    public static final Block STRIPPED_FROSTWOOD_LOG = FROSTWOOD.blocks().strippedLog();
+    public static final Block STRIPPED_FROSTWOOD_WOOD = FROSTWOOD.blocks().strippedWood();
+    public static final Block FROSTWOOD_SAPLING = FROSTWOOD.blocks().sapling();
+    public static final Block POTTED_FROSTWOOD_SAPLING = FROSTWOOD.blocks().pottedSapling();
+    public static final Block FROSTWOOD_STAIRS = FROSTWOOD.blocks().stairs();
+    public static final Block FROSTWOOD_SLAB = FROSTWOOD.blocks().slab();
+    public static final Block FROSTWOOD_FENCE = FROSTWOOD.blocks().fence();
+    public static final Block FROSTWOOD_FENCE_GATE = FROSTWOOD.blocks().fenceGate();
+    public static final Block FROSTWOOD_BUTTON = FROSTWOOD.blocks().button();
+    public static final Block FROSTWOOD_PRESSURE_PLATE = FROSTWOOD.blocks().pressurePlate();
+    public static final Block FROSTWOOD_DOOR = FROSTWOOD.requireDoor();
+    public static final Block FROSTWOOD_TRAPDOOR = FROSTWOOD.requireTrapdoor();
+    public static final Block FROSTWOOD_SIGN = FROSTWOOD.blocks().sign();
+    public static final Block FROSTWOOD_WALL_SIGN = FROSTWOOD.blocks().wallSign();
+    public static final Block FROSTWOOD_HANGING_SIGN = FROSTWOOD.blocks().hangingSign();
+    public static final Block FROSTWOOD_WALL_HANGING_SIGN = FROSTWOOD.blocks().wallHangingSign();
+
+    public static final List<RegisteredWoodFamily> WOOD_FAMILIES = List.of(ASH, DARK_ASH, CARDINAL, FROSTWOOD);
 
     public static final List<Block> ASH_LOGS = ASH.logs();
     public static final List<Block> ASH_WOOD_BUILDING_BLOCKS = ASH.buildingBlocks();
@@ -525,6 +647,9 @@ public class DWMBlocks {
     public static final List<Block> CARDINAL_LOGS = CARDINAL.logs();
     public static final List<Block> CARDINAL_WOOD_BUILDING_BLOCKS = CARDINAL.buildingBlocks();
     public static final List<Block> CARDINAL_WOOD_FAMILY = CARDINAL.familyBlocks();
+    public static final List<Block> FROSTWOOD_LOGS = FROSTWOOD.logs();
+    public static final List<Block> FROSTWOOD_WOOD_BUILDING_BLOCKS = FROSTWOOD.buildingBlocks();
+    public static final List<Block> FROSTWOOD_WOOD_FAMILY = FROSTWOOD.familyBlocks();
 
     /** Building / stone-like Gallifrey blocks (excludes dirt/sand terrain). */
     public static final List<Block> GALLIFREY_STONE_BUILDING_BLOCKS = List.of(
@@ -623,6 +748,13 @@ public class DWMBlocks {
             SMOOTH_ORANGE_SANDSTONE_SLAB
     );
 
+    /** Mondas natural ground, surface first. */
+    public static final List<Block> MONDAS_GROUND = List.of(
+            FROZEN_PERMAFROST,
+            PERMAFROST,
+            THERMAL_MOSS
+    );
+
     /** Natural-tab petrified trunks (axis pillars). */
     public static final List<Block> PETRIFIED_NATURAL_BLOCKS = List.of(
             PETRIFIED_LOG,
@@ -691,6 +823,19 @@ public class DWMBlocks {
             BRONZE_DALEKANIUM_RIVETED_WALL
     );
 
+    /** Steel building blocks, in creative-tab order. The conversion chamber is separate. */
+    public static final List<Block> STEEL_BUILDING_BLOCKS = List.of(
+            STEEL_PLATING,
+            STEEL_PLATING_STAIRS,
+            STEEL_PLATING_SLAB,
+            STEEL_PLATING_WALL,
+            STEEL_CONTROL_PANEL,
+            STEEL_GRATING,
+            STEEL_PILLAR,
+            STEEL_LAMP,
+            STEEL_DOOR
+    );
+
     /** Gallifrey-stone-textured ores that drop vanilla coal / raw iron / raw gold / diamond. */
     public static final List<Block> GALLIFREY_VANILLA_ORES = List.of(
             GALLIFREY_COAL_ORE,
@@ -712,6 +857,13 @@ public class DWMBlocks {
             GRAVELIGHT_FUNGUS,
             SCORCHBRIAR,
             WRAITHREED
+    );
+
+    /** Placeable Mondas plants (items); Heatroot is planted via its root. */
+    public static final List<Block> MONDAS_PLANTS = List.of(
+            RIMEBLOOM,
+            FROST_LICHEN,
+            VENTCAP
     );
 
     /** Cross flowers that have potted variants. */
@@ -737,6 +889,10 @@ public class DWMBlocks {
         CompostableRegistry.INSTANCE.add(GRAVELIGHT_FUNGUS.asItem(), 0.50F);
         CompostableRegistry.INSTANCE.add(WRAITHREED.asItem(), 0.50F);
         CompostableRegistry.INSTANCE.add(com.adamkali.dwm.item.DWMItems.ASHWHEAT_SEEDS, 0.30F);
+        CompostableRegistry.INSTANCE.add(RIMEBLOOM.asItem(), 0.65F);
+        CompostableRegistry.INSTANCE.add(FROST_LICHEN.asItem(), 0.50F);
+        CompostableRegistry.INSTANCE.add(VENTCAP.asItem(), 0.65F);
+        CompostableRegistry.INSTANCE.add(com.adamkali.dwm.item.DWMItems.HEATROOT, 0.65F);
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
                 !FirstDoctorConsoleBlock.isPlayerBreakDenied(state));
@@ -894,6 +1050,14 @@ public class DWMBlocks {
             content.accept(TOYOTA_ARCH_RIB_TOP);
             content.accept(TOYOTA_DOOR_FRAME);
             content.accept(TOYOTA_BENCH);
+            content.accept(TOYOTA_HALL_DOOR_FRAME);
+            content.accept(TOYOTA_HALL_RIB);
+            content.accept(TOYOTA_HALL_WALL);
+            content.accept(TOYOTA_HALL_WALL_LAMP);
+            content.accept(TOYOTA_HALL_WALL_PIPES);
+            content.accept(TOYOTA_HALL_CORNER);
+            content.accept(TOYOTA_HALL_BULKHEAD);
+            content.accept(TOYOTA_HALL_CEILING);
 
             for (Block block : GALLIFREY_STONE_BUILDING_BLOCKS) {
                 content.accept(block);
@@ -915,6 +1079,10 @@ public class DWMBlocks {
                 content.accept(block);
             }
 
+            for (Block block : STEEL_BUILDING_BLOCKS) {
+                content.accept(block);
+            }
+
             content.accept(AZBANTIUM_BLOCK);
 
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
@@ -933,6 +1101,9 @@ public class DWMBlocks {
             content.accept(GALLIFREY_COBBLESTONE);
             content.accept(GALLIFREY_MOSSY_COBBLESTONE);
             content.accept(GALLIFREY_STONE);
+            for (Block block : MONDAS_GROUND) {
+                content.accept(block);
+            }
             for (Block block : PETRIFIED_NATURAL_BLOCKS) {
                 content.accept(block);
             }
@@ -944,7 +1115,9 @@ public class DWMBlocks {
             }
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
                 content.accept(family.blocks().log());
-                content.accept(family.blocks().leaves());
+                if (family.blocks().leaves() != null) {
+                    content.accept(family.blocks().leaves());
+                }
                 content.accept(family.blocks().sapling());
             }
             for (Block plant : GALLIFREY_PLANTS) {
@@ -954,10 +1127,15 @@ public class DWMBlocks {
                 content.accept(plant);
             }
             content.accept(com.adamkali.dwm.item.DWMItems.ASHWHEAT_SEEDS);
+            for (Block plant : MONDAS_PLANTS) {
+                content.accept(plant);
+            }
+            content.accept(com.adamkali.dwm.item.DWMItems.HEATROOT);
         });
 
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.REDSTONE_BLOCKS).register(content -> {
             content.accept(TARDIS_DOOR_BUTTON);
+            content.accept(STEEL_DOOR);
             for (RegisteredWoodFamily family : WOOD_FAMILIES) {
                 content.accept(family.blocks().button());
                 content.accept(family.blocks().pressurePlate());
@@ -974,6 +1152,8 @@ public class DWMBlocks {
             content.accept(TARDIS_BLOCK);
             content.accept(FIRST_DOCTOR_CONSOLE);
             content.accept(SERIES_7_CONSOLE);
+            content.accept(STEEL_LAMP);
+            content.accept(CONVERSION_CHAMBER);
         });
     }
 

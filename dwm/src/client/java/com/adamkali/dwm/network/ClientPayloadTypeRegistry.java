@@ -1,6 +1,9 @@
 package com.adamkali.dwm.network;
 
 import com.adamkali.dwm.ClientTardis;
+import com.adamkali.dwm.network.TardisAdminListS2CPayload;
+import com.adamkali.dwm.network.TardisAdminDetailS2CPayload;
+import com.adamkali.dwm.gui.TardisAdminScreen;
 import com.adamkali.dwm.gui.ArsMapState;
 import com.adamkali.dwm.gui.ArsScreen;
 import com.adamkali.dwm.render.chalkboard.ChalkTextures;
@@ -17,14 +20,18 @@ import com.adamkali.dwm.render.portal.PortalSceneStore;
 import com.adamkali.dwm.sound.TardisTravelSoundController;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.mojang.logging.LogUtils;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.Connection;
 import org.slf4j.Logger;
 
 public class ClientPayloadTypeRegistry {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void initialize() {
+        ClientPlayNetworking.registerGlobalReceiver(TardisAdminListS2CPayload.ID, ClientPayloadTypeRegistry::tardisAdminList);
+        ClientPlayNetworking.registerGlobalReceiver(TardisAdminDetailS2CPayload.ID, ClientPayloadTypeRegistry::tardisAdminDetail);
         ClientPlayNetworking.registerGlobalReceiver(OpenTardisChameleonScreen.ID, ClientPayloadTypeRegistry::openTardisChameleonScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenWaypointScreen.ID, ClientPayloadTypeRegistry::openWaypointScreen);
         ClientPlayNetworking.registerGlobalReceiver(OpenPlayerLocatorScreen.ID, ClientPayloadTypeRegistry::openPlayerLocatorScreen);
@@ -40,15 +47,21 @@ public class ClientPayloadTypeRegistry {
         ClientPlayNetworking.registerGlobalReceiver(TravelAudioS2CPayload.ID, ClientPayloadTypeRegistry::travelAudio);
         ClientPlayNetworking.registerGlobalReceiver(SonicPingRevealS2CPayload.ID, ClientPayloadTypeRegistry::sonicPingReveal);
         ClientPlayNetworking.registerGlobalReceiver(SonicScanS2CPayload.ID, ClientPayloadTypeRegistry::sonicScan);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            PortalSceneStore.invalidateAll();
-            ChalkTextures.clear();
-            PortalRenderTarget.closeGlobal();
-            TardisTravelSoundController.stopAll();
-            TardisDataLoader.clearCache();
-            SonicPingClientFx.clear();
-            SonicScanHud.clear();
-        });
+        ClientSessionCleanup<Connection> sessions = new ClientSessionCleanup<>(ClientPayloadTypeRegistry::clearSessionState);
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> sessions.started(handler.getConnection()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> sessions.ended(handler.getConnection()));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> sessions.drain());
+    }
+
+    /** Drops everything the last world left on the client. Frees GPU objects, so client thread only. */
+    private static void clearSessionState() {
+        PortalSceneStore.invalidateAll();
+        ChalkTextures.clear();
+        PortalRenderTarget.closeGlobal();
+        TardisTravelSoundController.stopAll();
+        TardisDataLoader.clearCache();
+        SonicPingClientFx.clear();
+        SonicScanHud.clear();
     }
 
     private static void openTardisChameleonScreen(OpenTardisChameleonScreen payload, ClientPlayNetworking.Context context) {
@@ -59,6 +72,24 @@ public class ClientPayloadTypeRegistry {
             }
             ClientTardis clientTardis = new ClientTardis(payload.tardisId());
             context.client().setScreenAndShow(new TardisChameleonGui(clientTardis));
+        });
+    }
+
+    private static void tardisAdminList(TardisAdminListS2CPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().gui.screen() instanceof TardisAdminScreen screen) {
+                screen.updatePage(payload);
+            } else if (payload.open() && context.client().level != null) {
+                context.client().setScreenAndShow(new TardisAdminScreen(payload.page()));
+            }
+        });
+    }
+
+    private static void tardisAdminDetail(TardisAdminDetailS2CPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> {
+            if (context.client().gui.screen() instanceof TardisAdminScreen screen) {
+                screen.updateDetail(payload);
+            }
         });
     }
 
@@ -134,7 +165,9 @@ public class ClientPayloadTypeRegistry {
                     payload.tardisId(),
                     payload.variant(),
                     payload.doorSwing(),
-                    payload.isOpen()
+                    payload.isOpen(),
+                    payload.rightDoorSwing(),
+                    payload.rightOpen()
             );
         });
     }

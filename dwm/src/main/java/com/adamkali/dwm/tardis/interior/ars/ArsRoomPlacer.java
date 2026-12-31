@@ -2,8 +2,8 @@ package com.adamkali.dwm.tardis.interior.ars;
 
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
-import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
 import java.util.List;
 import java.util.Optional;
@@ -75,21 +75,28 @@ public final class ArsRoomPlacer {
 
     /** Places a root entrance's lobby, unrotated at {@link ArsGeometry.RootEntrance#lobbyOrigin()}. */
     public static boolean placeLobby(ServerLevel world, BlockPos gridOrigin, ArsGeometry.RootEntrance entrance) {
+        if (!entrance.hasLobby()) {
+            return true;
+        }
         Optional<StructureTemplate> lobby = template(world, entrance.lobbyTemplate());
         if (lobby.isEmpty()) {
             return false;
         }
         BlockPos position = gridOrigin.offset(entrance.lobbyOrigin());
-        StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
+        StructurePlaceSettings settings = new StructurePlaceSettings()
+                .setIgnoreEntities(true)
+                .setBoundingBox(ArsGeometry.toWorld(entrance.lobbyBox(), gridOrigin));
         return lobby.get().placeInWorld(world, position, position, settings, RandomSource.create(), Block.UPDATE_CLIENTS);
     }
 
     /** Clears a root entrance's lobby to air. */
     public static void clearLobby(ServerLevel world, BlockPos gridOrigin, ArsGeometry.RootEntrance entrance) {
-        clearBox(world, gridOrigin, entrance.lobbyBox());
+        if (entrance.hasLobby()) {
+            clearBox(world, gridOrigin, entrance.lobbyBox());
+        }
     }
 
-    /** Opens a root entrance's 2×3 doorway through the console room's wall. */
+    /** Opens a root entrance's doorway through the console room's wall. */
     public static void carveConsoleDoorway(ServerLevel world, BlockPos gridOrigin, ArsGeometry.RootEntrance entrance) {
         fill(world, gridOrigin, entrance.consoleDoorwayBox(), Blocks.AIR.defaultBlockState());
     }
@@ -105,16 +112,18 @@ public final class ArsRoomPlacer {
             ServerLevel world,
             BlockPos anchor,
             BlockPos gridOrigin,
-            ArsGeometry.RootEntrance entrance
+            ArsGeometry.RootEntrance entrance,
+            ConsoleRoomType room
     ) {
-        Optional<StructureTemplate> room = template(world, TardisDimensions.CONSOLE_ROOM_STRUCTURE_ID);
-        if (room.isEmpty()) {
+        Optional<StructureTemplate> structure = template(world, room.structure());
+        if (structure.isEmpty()) {
             return false;
         }
         StructurePlaceSettings settings = new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .setBoundingBox(ArsGeometry.toWorld(entrance.consoleDoorwayBox(), gridOrigin));
-        return room.get().placeInWorld(world, anchor, anchor, settings, RandomSource.create(), Block.UPDATE_CLIENTS);
+        BlockPos position = anchor.offset(room.templateOrigin());
+        return structure.get().placeInWorld(world, position, position, settings, RandomSource.create(), Block.UPDATE_CLIENTS);
     }
 
     /** Opens both wall layers of an open link (for a root link the lobby side is already open). */

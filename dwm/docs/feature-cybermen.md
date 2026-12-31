@@ -3,7 +3,7 @@
 See also: [Docs Index](./index.md), [Entity Definitions](./feature-entity-definitions.md), [JSON entity models](./entity-model-json.md), [Dalek](./feature-dalek.md)
 
 ## Product Intent
-Add the Cybermen as DWM's second hostile antagonist family. There are four types, drawn from different eras, and each has its own look and one signature ability. This pass ships the mobs only. They have no worldgen, structures or natural spawning yet.
+Add the Cybermen as DWM's second hostile antagonist family. There are four types, drawn from different eras, and each has its own look and one signature ability. CyberMondans patrol [Mondas](./feature-mondas-dimension.md) and guard posts and conversion facilities there; the other three types have no natural spawning or structures yet.
 
 ## Player Outcomes
 - Spawn any of the four types from its spawn egg (Spawn Eggs tab, after the Dalek Mutant) or with `/summon dwm:<id>`.
@@ -13,7 +13,7 @@ Add the Cybermen as DWM's second hostile antagonist family. There are four types
 ## Types
 | Entity id | Name | Look | Signature ability |
 | --- | --- | --- | --- |
-| `dwm:cybermondan` | CyberMondan | Original Mondasian design: cloth-wrapped face with eye and mouth holes and a raised nose, steel crown band with a headlamp, cloth suit, chest unit with knobs and tubes, clamped pipes along the arms, bare hands, moon boots | Slow and relentless. Lowest armour, but very hard to knock back |
+| `dwm:cybermondan` | CyberMondan | Original Mondasian design: cloth-wrapped face with eye and mouth holes and a raised nose, steel crown band with a headlamp, cloth suit, chest unit with knobs and tubes, clamped pipes along the arms, bare hands, moon boots | Slow and relentless. Lowest armour, but very hard to knock back. Also hunts [Mondasians](./feature-mondas-dimension.md) |
 | `dwm:cybus_cyberman` | Cybus Cyberman | Bulky Cybus Industries steel armour: framed faceplate with teardrop eyes and a mouth slot, chest unit with a raised "C", ribbed abdomen, belt, back pack, two-tier shoulder pads, pistons, black rubber joints, armoured boots | **Electric grip**: every landed melee hit applies Slowness II for 2 seconds, with sparks and a zap sound |
 | `dwm:cybermaster` | Cybermaster | Gunmetal and gold Cyberman built from Time Lords: gold-rimmed faceplate and crest, flared Gallifreyan collar framing the head, raised Seal-of-Rassilon boss, gold shoulder caps and sash, wrist-laser gauntlet | **Wrist laser**: ranged attack. **Regeneration**: survives its first killing blow once (see below) |
 | `dwm:weapons_grade_cyberman` | Weapons-Grade Cyberman | *Nightmare in Silver* design in satin silver: smooth egg helmet with rounded teardrop eye holes and a low mouth slot, large round ear discs, handlebars meeting a flat top bar with a centre post, layered pauldrons, sternum disc with chevron bands, stacked abdominal plates on a narrow waist, dark ribbed neck, elbows and knees, forearm gun | **Adaptive upgrade** and **super-speed** dashes (see below) |
@@ -27,7 +27,7 @@ Add the Cybermen as DWM's second hostile antagonist family. There are four types
 | AI (Cybermaster) | As above, but with a ranged attack instead of melee: one bolt every 40 ticks, range 16 |
 | Targets | Hurt-by-target, alerting others of the same type; nearest visible player |
 | Navigation | Ground only. Does not open doors. Floats in water |
-| Loot | Empty table |
+| Loot | CyberMondan: steel scrap and sometimes a cyber component (see [Mondas](./feature-mondas-dimension.md)). The others drop nothing |
 | Sounds | Shared `entity.cyberman.*` ambient, hurt, death and step sounds (iron-golem events), plus a zap, laser shot, regeneration and upgrade sound, each with a subtitle |
 
 | Type | Health | Speed | Attack | Armour | Knockback resistance | Follow range |
@@ -37,7 +37,7 @@ Add the Cybermen as DWM's second hostile antagonist family. There are four types
 | Cybermaster | 30 | 0.25 | 5 (laser) | 6 | 0.6 | 32 |
 | Weapons-Grade Cyberman | 32 | 0.28 | 6 | 6 | 0.5 | 32 |
 
-CyberMondan and Weapons-Grade Cyberman inherit the Cybus Cyberman AI through `"parent": "dwm:cybus_cyberman"` and override only their attributes.
+CyberMondan and Weapons-Grade Cyberman inherit from the Cybus Cyberman through `"parent": "dwm:cybus_cyberman"`. The Weapons-Grade Cyberman overrides only its attributes. The CyberMondan also adds the guard goal `dwm:guard_post`, the squad goals `dwm:squad_march`, `dwm:squad_follow` and `dwm:squad_alert`, and its footsteps are louder than those of the other types.
 
 ## Abilities
 ### Cybus electric grip (`CybusElectricGrip`)
@@ -66,8 +66,10 @@ To spawn a Cybermaster that has already used its regeneration: `/summon dwm:cybe
 When its target is between 6 and 24 blocks away, it dashes for 30 ticks with +150 % movement speed (a transient `dwm:cyberman_speed_burst` attribute modifier), kicking up a puff of cloud particles. After each dash there is a 120-tick cooldown.
 
 ## Spawning
-- **No natural or biome spawning.** No biome lists a Cyberman spawner (guarded by `ResourceValidationTests.noBiomeSpawnsCybermen`).
-- The spawn placement predicate is vanilla `Monster.checkMonsterSpawnRules`. It only applies to mob spawners; spawn eggs and `/summon` do not use it.
+- **CyberMondan:** spawns in squads in the three surface biomes of Mondas (see [Mondas](./feature-mondas-dimension.md)).
+- **Stationed CyberMondans:** 3 to 6 guard each Cyberman post on Mondas, and 13 to 27 each conversion facility. The structure places them once.
+- **The other three types:** no natural or biome spawning. `ResourceValidationTests.noBiomeOutsideTheMondasSurfaceSpawnsCybermen` guards both rules.
+- The spawn placement predicate is `CyberPatrolLogic.canSpawn`: vanilla `Monster.checkMonsterSpawnRules`, plus open sky and a chance per biome for natural spawns. Spawn eggs and `/summon` do not use it.
 
 ## Entity tag: `#dwm:cybermen`
 Generated by `DWMEntityTagProvider` from `DWMEntityTypeTags.CYBERMEN`, it holds all four types. Membership decides Cyberman kinship: Cybermen ignore damage from other members, and a laser fired by a member passes through other members. A datapack can add entity types to the tag.
@@ -75,8 +77,8 @@ Generated by `DWMEntityTagProvider` from `DWMEntityTypeTags.CYBERMEN`, it holds 
 ## Not Included
 - Cyber-conversion, Cybermats and Cybermites, Cyber-controllers, flight, or block breaking.
 - Fighting Daleks or other factions. Thals do not flee Cybermen.
-- Drops or progression materials.
-- Natural spawning, structures, or Cyberman worlds (e.g. Mondas, Telos).
+- Drops from types other than the CyberMondan.
+- Structures or natural spawning outside Mondas, or other Cyberman worlds (e.g. Telos).
 
 ## Known Constraints
 - Stats and AI are JSON-authored; edits need a game restart, not `/reload` (see [Entity Definitions](./feature-entity-definitions.md)).
@@ -89,7 +91,8 @@ Generated by `DWMEntityTagProvider` from `DWMEntityTypeTags.CYBERMEN`, it holds 
   - `CyberAdaptationTest`, `CyberSpeedBurstTest`, `CybermasterRegenerationTest`.
   - `EntityDefinitionCatalogTest`: shipped stats, AI and inheritance.
   - `EntityModelTexturesTest`: JSON layers.
-  - Resource checks in `ResourceValidationTests`: skins (and that each matches its model's atlas size), spawn egg textures, generated spawn egg models, the `cybermen` tag, no biome spawns.
+  - Resource checks in `ResourceValidationTests`: skins (and that each matches its model's atlas size), spawn egg textures, generated spawn egg models, the `cybermen` tag, biome spawns and CyberMondan drops.
+  - `CyberPatrolLogicTest`, `MarchTrailTest`: squad size, waypoints, formation, leadership, spawn rates.
 - GameTests (`CybermanGameTests`):
   - Every type matches its definition and is in `#dwm:cybermen`.
   - The Cybus grip slows its target.
@@ -98,4 +101,6 @@ Generated by `DWMEntityTagProvider` from `DWMEntityTypeTags.CYBERMEN`, it holds 
   - The Cybermaster regenerates once and then dies, cannot regenerate from `/kill`, and keeps `Regenerated` through a save and reload.
   - The weapons-grade Cyberman adapts to repeated damage and dashes at a distant target.
 - Not covered by a GameTest: acquiring a survival player as a target. The GameTest mock server player is always creative; the target selectors are covered by the definition match.
+- GameTests (`CyberPatrolGameTests`): a squad marches together in two files, shares an alert and re-forms, replaces its leader, survives a reload, and only natural spawns bring a squad.
+- Client GameTest `MondasPatrol`: lets the real spawner run in each Mondas surface biome and checks numbers and cohesion.
 - Client GameTest: close-up `entities_cybermen` (facing the camera) and `entities_cybermen_angled` (turned 35°, to show the face depth) screenshots of the four types.

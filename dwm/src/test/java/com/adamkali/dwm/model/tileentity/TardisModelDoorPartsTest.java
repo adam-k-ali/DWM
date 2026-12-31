@@ -86,6 +86,22 @@ class TardisModelDoorPartsTest {
     }
 
     @Test
+    void everyPoliceBoxSwingsItsRightLeafMirroringTheLeft() {
+        for (TardisChameleonVariant variant : TardisChameleonVariant.values()) {
+            if (!variant.hasDoubleDoors()) {
+                continue;
+            }
+            ModelLayerLocation layer = TardisModels.layer(variant);
+            ModelPart root = bake(layer);
+            ModelPart right = root.hasChild("rightDoor") ? root.getChild("rightDoor") : root.getChild("Main").getChild("Door2");
+            TardisRenderState state = new TardisRenderState();
+            state.setRightDoorSwingProgress(1.0F);
+            new TardisModel(root, layer).setupAnim(state);
+            assertEquals((float) -Math.PI / 3, right.yRot, 1.0e-5F, variant.toString());
+        }
+    }
+
+    @Test
     void rightDoorStaysClosedWhenOpening() {
         ModelLayerLocation layer = TardisModels.layer(TardisChameleonVariant.FIRST_DOCTOR_BOX);
         ModelPart root = bake(layer);

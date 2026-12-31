@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:console_room" },
   "titleKey": "dwm.guide.chapter.console_room",
+  "icon": "dwm:first_doctor_console",
   "pages": [
     { "id": "dwm:chronoplasm" },
     { "id": "dwm:tardis_wall" },

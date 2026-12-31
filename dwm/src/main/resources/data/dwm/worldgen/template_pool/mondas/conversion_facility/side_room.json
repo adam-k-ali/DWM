@@ -1,0 +1,85 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/store",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              5,
+              1,
+              4
+            ],
+            "facing": "south",
+            "chance": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/power_room",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              5,
+              1,
+              9
+            ],
+            "facing": "south"
+          }
+        ]
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "dwm:garrisoned_single_pool_element",
+        "location": "dwm:mondas/conversion_facility/barracks",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "garrison": [
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              3,
+              1,
+              1
+            ],
+            "facing": "south"
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              5,
+              1,
+              1
+            ],
+            "facing": "south",
+            "chance": 0.5
+          },
+          {
+            "entity": "dwm:cybermondan",
+            "pos": [
+              7,
+              1,
+              1
+            ],
+            "facing": "south"
+          }
+        ]
+      }
+    }
+  ]
+}

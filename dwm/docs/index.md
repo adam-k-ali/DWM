@@ -13,6 +13,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [Building Content System](./feature-building-content.md)
 - [Gallifrey Building](./feature-gallifrey-building.md)
 - [Gallifrey Dimension](./feature-gallifrey-dimension.md)
+- [Mondas Dimension](./feature-mondas-dimension.md)
 - [Azbantium](./feature-azbantium.md)
 - [Steel](./feature-steel.md)
 - [Dalekanium](./feature-dalekanium.md)
@@ -26,8 +27,10 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [Entity Definitions](./feature-entity-definitions.md)
 - [Block and Item Definitions](./feature-block-item-definitions.md)
 - [TARDIS Architectural Reconfiguration System](./feature-tardis-ars.md)
+- [TARDIS moderation console](./feature-tardis-admin-console.md)
 - [Time Rotor Column](./feature-time-rotor-column.md)
 - [Series 7 Console](./feature-series-7-console.md)
+- [Toyota Hallway Blocks](./feature-toyota-hallway.md)
 
 ### Experimental Features
 - [TARDIS Chameleon System](./feature-chameleon-system.md) (config-gated and disabled by default)

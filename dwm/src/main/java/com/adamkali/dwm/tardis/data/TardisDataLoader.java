@@ -101,7 +101,9 @@ public class TardisDataLoader {
             @NotNull UUID uuid,
             @NotNull TardisChameleonVariant variant,
             float doorSwing,
-            boolean isOpen
+            boolean isOpen,
+            float rightDoorSwing,
+            boolean rightOpen
     ) {
         if (tardisSaveDirectory != null) {
             return;
@@ -115,6 +117,8 @@ public class TardisDataLoader {
         model.variant = variant;
         model.doorState.isOpen = isOpen;
         model.doorState.doorSwing = doorSwing;
+        model.doorState.rightOpen = rightOpen;
+        model.doorState.rightDoorSwing = rightDoorSwing;
     }
 
     /**
@@ -147,6 +151,18 @@ public class TardisDataLoader {
                 }
             }
         }
+    }
+
+    /**
+     * Saves and then forgets every cached model when a server stops, so the next singleplayer world in this session
+     * cannot see (or restore) this world's TARDISes.
+     */
+    public static void unload() {
+        if (tardisSaveDirectory == null) {
+            return;
+        }
+        save();
+        tardisData.clear();
     }
 
     public static TardisDataModel create() {

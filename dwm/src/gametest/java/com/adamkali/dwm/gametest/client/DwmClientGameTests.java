@@ -48,11 +48,13 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(TardisVariantsClientGameTest.class, TardisVariantsClientGameTest::new),
                 entry(EntitiesClientGameTest.class, EntitiesClientGameTest::new),
                 entry(ChalkboardClientGameTest.class, ChalkboardClientGameTest::new),
+                entry(TardisAdminClientGameTest.class, TardisAdminClientGameTest::new),
                 entry(FieldGuideClientGameTest.class, FieldGuideClientGameTest::new),
                 entry(SonicHudClientGameTest.class, SonicHudClientGameTest::new),
                 entry(DalekOutpostClientGameTest.class, DalekOutpostClientGameTest::new),
                 entry(DalekTrenchClientGameTest.class, DalekTrenchClientGameTest::new),
                 entry(TardisBotiPortalClientGameTest.class, TardisBotiPortalClientGameTest::new),
+                entry(ToyotaInteriorClientGameTest.class, ToyotaInteriorClientGameTest::new),
                 entry(TardisSotoPortalClientGameTest.class, TardisSotoPortalClientGameTest::new),
                 entry(TardisSotoRelocateClientGameTest.class, TardisSotoRelocateClientGameTest::new),
                 entry(TardisVortexPortalClientGameTest.class, TardisVortexPortalClientGameTest::new),
@@ -61,6 +63,15 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(ThalSettlementClientGameTest.class, ThalSettlementClientGameTest::new),
                 entry(LaserGunClientGameTest.class, LaserGunClientGameTest::new),
                 entry(SkaroFloraClientGameTest.class, SkaroFloraClientGameTest::new),
+                entry(MondasBlocksClientGameTest.class, MondasBlocksClientGameTest::new),
+                entry(MondasFloraClientGameTest.class, MondasFloraClientGameTest::new),
+                entry(MondasDimensionClientGameTest.class, MondasDimensionClientGameTest::new),
+                entry(MondasPatrolClientGameTest.class, MondasPatrolClientGameTest::new),
+                entry(MondasFaunaClientGameTest.class, MondasFaunaClientGameTest::new),
+                entry(MondasSurfaceLandmarksClientGameTest.class, MondasSurfaceLandmarksClientGameTest::new),
+                entry(ConversionFacilityClientGameTest.class, ConversionFacilityClientGameTest::new),
+                entry(MondasianRefugeClientGameTest.class, MondasianRefugeClientGameTest::new),
+                entry(SteelBlocksClientGameTest.class, SteelBlocksClientGameTest::new),
                 entry(TardisGlobeClientGameTest.class, TardisGlobeClientGameTest::new),
                 entry(TardisMonitorClientGameTest.class, TardisMonitorClientGameTest::new),
                 entry(TimeRotorColumnClientGameTest.class, TimeRotorColumnClientGameTest::new),
@@ -68,7 +79,9 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(Series7ConsoleClientGameTest.class, Series7ConsoleClientGameTest::new),
                 entry(TardisArsTemplatesClientGameTest.class, TardisArsTemplatesClientGameTest::new),
                 entry(TardisArsConsoleClientGameTest.class, TardisArsConsoleClientGameTest::new),
-                entry(ToyotaConsoleRoomClientGameTest.class, ToyotaConsoleRoomClientGameTest::new));
+                entry(ToyotaArsClientGameTest.class, ToyotaArsClientGameTest::new),
+                entry(ToyotaConsoleRoomClientGameTest.class, ToyotaConsoleRoomClientGameTest::new),
+                entry(ToyotaHallClientGameTest.class, ToyotaHallClientGameTest::new));
     }
 
     /** Pure selection logic. Blank/{@code null} values mean "not set". Throws {@link IllegalArgumentException} on unknown names. */

@@ -1,0 +1,75 @@
+name: Wiki
+
+on:
+  pull_request:
+    paths: &wiki_paths
+      - "wiki/**"
+      - ".github/workflows/wiki.yml"
+      - "dwm/gradle.properties"
+      - "dwm/src/main/resources/data/dwm/entity/definition/**"
+      - "dwm/src/main/resources/data/dwm/loot_table/chests/**"
+      - "dwm/src/main/resources/data/dwm/recipe/**"
+      - "dwm/src/main/generated/data/dwm/recipe/**"
+      - "dwm/src/main/generated/assets/dwm/**"
+      - "dwm/src/client/resources/assets/dwm/items/**"
+      - "dwm/src/client/resources/assets/dwm/models/**"
+      - "dwm/src/client/resources/assets/dwm/textures/block/**"
+      - "dwm/src/client/resources/assets/dwm/textures/item/**"
+      - "dwm/src/main/java/com/adamkali/dwm/item/DWMToolMaterials.java"
+  push:
+    branches:
+      - main
+    paths: *wiki_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test
+        run: python3 -m unittest discover -s wiki/tests
+
+      - name: Build
+        run: python3 wiki/build.py
+
+      - name: Upload site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: wiki/dist
+
+  publish:
+    name: Publish wiki
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

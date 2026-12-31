@@ -2,6 +2,9 @@
   "values": [
     "dwm:gallifrey_dirt",
     "dwm:gallifrey_coarse_dirt",
-    "dwm:gallifrey_grass_block"
+    "dwm:gallifrey_grass_block",
+    "dwm:frozen_permafrost",
+    "dwm:permafrost",
+    "dwm:thermal_moss"
   ]
 }

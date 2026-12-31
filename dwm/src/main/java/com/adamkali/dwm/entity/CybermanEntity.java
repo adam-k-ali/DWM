@@ -71,6 +71,10 @@ public abstract class CybermanEntity extends Monster {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState blockState) {
-        this.playSound(DWMSounds.CYBERMAN_STEP, STEP_VOLUME, 1.0F);
+        this.playSound(DWMSounds.CYBERMAN_STEP, stepVolume(), 1.0F);
+    }
+
+    protected float stepVolume() {
+        return STEP_VOLUME;
     }
 }
