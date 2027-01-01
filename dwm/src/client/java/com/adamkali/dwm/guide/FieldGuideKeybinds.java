@@ -23,7 +23,7 @@ public final class FieldGuideKeybinds {
     public static void initialize() {
         openGuideKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.dwm.field_guide",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_G,
                 DWM_CATEGORY
         ));

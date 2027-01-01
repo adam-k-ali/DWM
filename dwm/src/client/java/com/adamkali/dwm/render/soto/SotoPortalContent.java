@@ -190,7 +190,8 @@ public final class SotoPortalContent implements PortalContent {
                     id,
                     hitch.viewMatrix(),
                     SotoGhostMeshCache.TerrainPass.OPAQUE,
-                    cull
+                    cull,
+                    context.target()
             );
             PortalPerfStats.end(PortalPerfStats.Stage.TERRAIN_OPAQUE, opaqueStart);
 
@@ -200,7 +201,8 @@ public final class SotoPortalContent implements PortalContent {
                     id,
                     hitch.viewMatrix(),
                     SotoGhostMeshCache.TerrainPass.CUTOUT,
-                    cull
+                    cull,
+                    context.target()
             );
             PortalPerfStats.end(PortalPerfStats.Stage.TERRAIN_CUTOUT, cutoutStart);
 
@@ -234,7 +236,7 @@ public final class SotoPortalContent implements PortalContent {
                                 context.portalCamera()
                         );
                         context.bindTarget();
-                        featureFlush.renderAllFeatures(submitStorage);
+                        featureFlush.renderAllFeatures(submitStorage, context.target());
                         context.bindTarget();
                     } finally {
                         featureModelView.popMatrix();
@@ -252,7 +254,8 @@ public final class SotoPortalContent implements PortalContent {
                     id,
                     hitch.viewMatrix(),
                     SotoGhostMeshCache.TerrainPass.TRANSLUCENT,
-                    cull
+                    cull,
+                    context.target()
             );
             PortalPerfStats.end(PortalPerfStats.Stage.TERRAIN_TRANSLUCENT, translucentStart);
         } finally {

@@ -1,6 +1,11 @@
 package com.adamkali.dwm.render.soto.ghost;
 
 import com.adamkali.dwm.render.portal.PortalCameraTransform;
+import com.adamkali.dwm.render.portal.PortalRenderTarget;
+import java.util.OptionalDouble;
+import java.util.Optional;
+import net.minecraft.client.renderer.StagedVertexBuffer;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.adamkali.dwm.render.portal.PortalFrameCache;
 import com.adamkali.dwm.render.portal.PortalPerfStats;
 import com.adamkali.dwm.render.portal.PortalSceneStore;
@@ -391,9 +396,11 @@ public final class SotoGhostMeshCache {
             UUID tardisId,
             Matrix4f viewMatrix,
             TerrainPass pass,
-            PortalCameraTransform.Result hitch
+            PortalCameraTransform.Result hitch,
+            PortalRenderTarget target
     ) {
-        if (kind == null || tardisId == null || viewMatrix == null || pass == null) {
+        if (kind == null || tardisId == null || viewMatrix == null || pass == null
+                || target == null || !target.isReady()) {
             return;
         }
         PortalSceneStore.SceneKey sceneKey = new PortalSceneStore.SceneKey(kind, tardisId);
@@ -415,7 +422,12 @@ public final class SotoGhostMeshCache {
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.set(viewMatrix);
-        try {
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "dwm_ghost_terrain",
+                target.colorTextureView(),
+                Optional.empty(),
+                target.depthTextureView(),
+                OptionalDouble.empty())) {
             // Prepared after the modelview is set (it captures the transform slice); one per section layer.
             EnumMap<ChunkSectionLayer, PreparedRenderType> prepared = new EnumMap<>(ChunkSectionLayer.class);
             for (Long chunkKey : chunkKeys) {
@@ -435,7 +447,7 @@ public final class SotoGhostMeshCache {
                     }
                     PreparedRenderType type = prepared.computeIfAbsent(
                             buffer.sectionLayer(), layer -> LayerBuffer.renderTypeFor(layer).prepare());
-                    buffer.draw(type);
+                    buffer.draw(type, renderPass);
                 }
             }
         } finally {
@@ -651,6 +663,12 @@ public final class SotoGhostMeshCache {
         }
 
         @Override
+        public VertexConsumer setUv3(float u, float v) {
+            delegate.setUv3(u, v);
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv2(int u, int v) {
             delegate.setUv2(u, v);
             return this;
@@ -845,7 +863,7 @@ public final class SotoGhostMeshCache {
             return closed.get();
         }
 
-        void draw(PreparedRenderType prepared) {
+        void draw(PreparedRenderType prepared, RenderPass renderPass) {
             if (closed.get() || vertexBuffer == null || vertexBuffer.isClosed() || indexCount <= 0) {
                 return;
             }
@@ -856,7 +874,9 @@ public final class SotoGhostMeshCache {
                 ib = sequential.getBuffer(indexCount);
                 type = sequential.type();
             }
-            prepared.drawFromBuffer(vertexBuffer, ib, type, 0, 0, indexCount);
+            prepared.drawFromBuffer(
+                    new StagedVertexBuffer.ExecuteInfo(vertexBuffer, ib, type, 0, 0, indexCount, PrimitiveTopology.QUADS),
+                    renderPass);
             DRAW_CALLS.incrementAndGet();
         }
 
