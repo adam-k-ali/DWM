@@ -5,9 +5,9 @@ import com.adamkali.dwm.item.DWMCreativeTabs;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
+import com.adamkali.dwm.registry.DWMContentRegistries;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.boat.Boat;
@@ -202,8 +202,8 @@ public final class WoodFamilyRegistrar {
     public static void wireRuntime(RegisteredWoodFamily family) {
         WoodFamilyBlocks blocks = family.blocks();
 
-        StrippableBlockRegistry.register(blocks.log(), blocks.strippedLog());
-        StrippableBlockRegistry.register(blocks.wood(), blocks.strippedWood());
+        DWMContentRegistries.strippable(blocks.log(), blocks.strippedLog());
+        DWMContentRegistries.strippable(blocks.wood(), blocks.strippedWood());
 
         FlammableBlockRegistry flammable = FlammableBlockRegistry.getDefaultInstance();
         flammable.add(blocks.planks(), 5, 20);
