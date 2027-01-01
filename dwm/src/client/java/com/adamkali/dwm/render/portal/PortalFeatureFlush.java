@@ -1,5 +1,9 @@
 package com.adamkali.dwm.render.portal;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -48,11 +52,20 @@ public final class PortalFeatureFlush implements AutoCloseable {
         }
     }
 
-    public void renderAllFeatures(SubmitNodeStorage submitNodeStorage) {
-        if (closed || submitNodeStorage == null) {
+    /** Draws the submitted features into the portal colour/depth attachments. */
+    public void renderAllFeatures(SubmitNodeStorage submitNodeStorage, PortalRenderTarget target) {
+        if (closed || submitNodeStorage == null || target == null || !target.isReady()) {
             return;
         }
-        dispatcher.renderAllFeatures(submitNodeStorage);
+        try (FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(submitNodeStorage);
+             RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                     () -> "dwm_portal_features",
+                     target.colorTextureView(),
+                     Optional.empty(),
+                     target.depthTextureView(),
+                     OptionalDouble.empty())) {
+            FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+        }
         renderBuffers.endFrame();
     }
 

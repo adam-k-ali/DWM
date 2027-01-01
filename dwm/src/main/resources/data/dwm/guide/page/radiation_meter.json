@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:radiation_meter" },
+  "icon": "dwm:radiation_meter",
   "content": [
     {
       "type": "text",

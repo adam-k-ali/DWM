@@ -3,7 +3,7 @@ package com.adamkali.dwm.block;
 import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.block.entities.Series7ConsoleBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,7 +20,6 @@ import org.jetbrains.annotations.Nullable;
  * It is creative-only and unbreakable, like the First Doctor console.
  */
 public class Series7ConsoleBlock extends AbstractConsoleBlock {
-    private static final MapCodec<Series7ConsoleBlock> CODEC = simpleCodec(Series7ConsoleBlock::new);
 
     /** Light the console gives off. */
     public static final int LIGHT_LEVEL = 15;
@@ -37,11 +36,6 @@ public class Series7ConsoleBlock extends AbstractConsoleBlock {
 
     public Series7ConsoleBlock(Properties settings) {
         super(settings);
-    }
-
-    @Override
-    protected MapCodec<Series7ConsoleBlock> codec() {
-        return CODEC;
     }
 
     @Override

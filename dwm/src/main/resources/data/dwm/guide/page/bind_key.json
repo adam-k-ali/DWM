@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:bind_key" },
+  "icon": "dwm:tardis_key",
+  "seeAlso": [{ "id": "dwm:tardis_settings" }],
   "content": [
     {
       "type": "text",

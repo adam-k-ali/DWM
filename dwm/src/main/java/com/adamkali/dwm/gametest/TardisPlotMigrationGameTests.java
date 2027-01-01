@@ -10,6 +10,7 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
 import com.adamkali.dwm.tardis.interior.PlotSlot;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
@@ -122,7 +123,7 @@ public class TardisPlotMigrationGameTests {
         check(!model.isLegacyPlot() && model.isPlotPrepared(), "model not marked migrated");
         check(piecesBefore.equals(model.getArsPieces()), "ARS layout changed: " + model.getArsPieces());
         BlockPos newAnchor = TardisPlotAllocator.plotOrigin(tardis.id);
-        check(ArsService.isInteriorGenerated(level, newAnchor), "ARS does not see the console room at the new anchor");
+        check(ArsService.isInteriorGenerated(level, newAnchor, ConsoleRoomType.FIRST_DOCTOR), "ARS does not see the console room at the new anchor");
         ArsService.Result grow = ArsService.grow(level, newAnchor, tardis.id, piece("corridor_straight"), 2, 4, 1, true);
         check(grow.success(), "growing at the new anchor refused: " + grow.translationKey());
 
@@ -439,7 +440,7 @@ public class TardisPlotMigrationGameTests {
         command(level, "setblock " + xyz(base.offset(5, 1, 8)) + " minecraft:red_bed[part=foot,facing=south]");
         command(level, "setblock " + xyz(base.offset(5, 1, 9)) + " minecraft:red_bed[part=head,facing=south]");
         level.setBlock(base.offset(7, 1, 8), Blocks.REDSTONE_WIRE.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.RedStoneWireBlock.POWER, 7), quiet);
+                .setValue(net.minecraft.world.level.block.RedstoneWireBlock.POWER, 7), quiet);
         level.setBlock(base.offset(9, 1, 8), Blocks.REPEATER.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.RepeaterBlock.DELAY, 3)
                 .setValue(net.minecraft.world.level.block.RepeaterBlock.FACING, net.minecraft.core.Direction.WEST), quiet);

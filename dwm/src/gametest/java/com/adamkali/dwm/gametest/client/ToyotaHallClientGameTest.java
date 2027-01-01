@@ -67,7 +67,7 @@ public class ToyotaHallClientGameTest implements FabricClientGameTest {
                 var inventory = s.getPlayerList().getPlayers().getFirst().getInventory();
                 List<Block> blocks = List.of(DWMBlocks.TOYOTA_HALL_DOOR_FRAME, DWMBlocks.TOYOTA_HALL_RIB, DWMBlocks.TOYOTA_HALL_WALL,
                         DWMBlocks.TOYOTA_HALL_WALL_LAMP, DWMBlocks.TOYOTA_HALL_WALL_PIPES, DWMBlocks.TOYOTA_HALL_BULKHEAD,
-                        DWMBlocks.TOYOTA_HALL_CEILING, DWMBlocks.TOYOTA_FLOOR_PLATE);
+                        DWMBlocks.TOYOTA_HALL_CEILING, DWMBlocks.TOYOTA_FLOOR_PLATE, DWMBlocks.TOYOTA_HALL_CORNER);
                 for (int slot = 0; slot < blocks.size(); slot++) {
                     inventory.setItem(slot, new ItemStack(blocks.get(slot)));
                 }

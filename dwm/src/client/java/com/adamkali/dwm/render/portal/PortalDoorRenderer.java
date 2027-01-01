@@ -6,12 +6,12 @@ import com.adamkali.dwm.render.vortex.VortexRenderer;
 import com.adamkali.dwm.tardis.data.model.PortalAperture;
 import com.adamkali.dwm.tardis.data.model.TardisDoorState;
 import com.adamkali.dwm.tardis.interior.TardisPortalGate;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.function.Function;
@@ -50,7 +50,7 @@ public final class PortalDoorRenderer {
      * Uses the vanilla {@code core/entity} vertex shader from {@link RenderPipelines#ENTITY_SNIPPET}
      * with DWM's unlit {@code core/portal_composite} fragment shader: the portal image is already
      * lit by its own world, so per-face light and the viewer's lightmap must not darken it again.
-     * Must be {@link RenderPipelines#register}ed before {@link RenderPipelines#getStaticPipelines()}
+     * Must be {@link RenderPipelines#register}ed before {@link RenderPipelines#requiredPipelines()}
      * compiles GPU programs — see client mixin and {@link com.adamkali.dwm.DWMClient}.
      */
     public static final RenderPipeline PORTAL_COMPOSITE_PIPELINE = RenderPipelines.register(

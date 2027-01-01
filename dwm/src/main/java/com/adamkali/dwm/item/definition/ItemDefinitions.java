@@ -8,10 +8,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ShovelItem;
 import org.slf4j.Logger;
 
 import java.util.LinkedHashMap;
@@ -99,15 +96,15 @@ public final class ItemDefinitions {
             case ITEM, SWORD, PICKAXE, ARMOR -> Item::new;
             case SHOVEL -> props -> {
                 ItemProperties.Tool tool = definition.properties().tool().orElseThrow();
-                return new ShovelItem(tool.material(), tool.attackDamage(), tool.attackSpeed(), props);
+                return new Item(props.shovel(tool.material(), tool.attackDamage(), tool.attackSpeed()));
             };
             case AXE -> props -> {
                 ItemProperties.Tool tool = definition.properties().tool().orElseThrow();
-                return new AxeItem(tool.material(), tool.attackDamage(), tool.attackSpeed(), props);
+                return new Item(props.axe(tool.material(), tool.attackDamage(), tool.attackSpeed()));
             };
             case HOE -> props -> {
                 ItemProperties.Tool tool = definition.properties().tool().orElseThrow();
-                return new HoeItem(tool.material(), tool.attackDamage(), tool.attackSpeed(), props);
+                return new Item(props.hoe(tool.material(), tool.attackDamage(), tool.attackSpeed()));
             };
         };
     }

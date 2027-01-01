@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:steel_plating_slab"
+        "recipes": "dwm:steel_plating_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

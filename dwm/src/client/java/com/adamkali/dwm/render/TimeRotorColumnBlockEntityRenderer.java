@@ -64,18 +64,17 @@ public class TimeRotorColumnBlockEntityRenderer
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        collector.submitModel(
-                body, anim, poseStack,
+ModelSubmits.submitModel(collector, body, anim, poseStack,
                 RenderTypes.entityCutout(TimeRotorColumnModel.texture(state.colour)),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, state.breakProgress);
         collector.order(1).submitModel(
                 beams, anim, poseStack,
                 RenderTypes.eyes(TimeRotorColumnModel.texture(state.colour)),
-                state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+                state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         collector.order(2).submitModel(
                 glass, new TardisRenderState(), poseStack,
                 RenderTypes.entityTranslucent(TimeRotorColumnGlassModel.texture(state.colour)),
-                state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+                state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 

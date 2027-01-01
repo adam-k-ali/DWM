@@ -70,3 +70,7 @@ dwm/tools/sfx/fixtures/*.wav
 dwm/tools/sfx/fixtures/*.mp3
 dwm/tools/sfx/fixtures/*.ogg
 dwm/tools/sfx/fixtures/compare_out/
+
+# generated wiki site
+wiki/dist/
+__pycache__/

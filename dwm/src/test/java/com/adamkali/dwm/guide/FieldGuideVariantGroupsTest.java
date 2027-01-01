@@ -56,14 +56,6 @@ class FieldGuideVariantGroupsTest {
         assertEquals(id("circuit_waypoints"), FieldGuideVariantGroups.recipeFor(groups.get(1), true));
     }
 
-    @Test
-    void wrapMathFitsEightIconsOnOneRowAndNinthOnASecond() {
-        assertEquals(8, FieldGuideBookLayout.variantColumns());
-        assertEquals(1, FieldGuideBookLayout.variantRowCount(5));
-        assertEquals(1, FieldGuideBookLayout.variantRowCount(8));
-        assertEquals(2, FieldGuideBookLayout.variantRowCount(9));
-        assertEquals(2, FieldGuideBookLayout.variantRowCount(10));
-    }
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, path);

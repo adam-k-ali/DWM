@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gui;
 
 import com.adamkali.dwm.block.chalkboard.ChalkCanvas;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.adamkali.dwm.block.chalkboard.ChalkPalette;
 import com.adamkali.dwm.block.chalkboard.ChalkWallCanvas;
 import com.adamkali.dwm.block.chalkboard.ChalkboardWall;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Drawing screen for a wall of chalkboards. Boards joined on one wall (up to {@value ChalkboardWall#MAX_COLUMNS}
@@ -190,7 +190,7 @@ public class ChalkboardScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         int swatch = swatchAt(event.x(), event.y());

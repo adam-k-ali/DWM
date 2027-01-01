@@ -1,6 +1,7 @@
 {
   "chapter": { "id": "dwm:creatures" },
   "titleKey": "dwm.guide.chapter.creatures",
+  "icon": "dwm:weeping_angel_spawn_egg",
   "pages": [
     { "id": "dwm:weeping_angel" }
   ]

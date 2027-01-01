@@ -1,14 +1,14 @@
 package com.adamkali.dwm.render.portal;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.backend.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
@@ -22,8 +22,7 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
  * Owns the full-window color/depth target used by the portal pass.
  * <p>
  * Minecraft 26.2 removed {@code RenderTarget.bindWrite}/{@code clear}/{@code getColorTextureId}.
- * Portal writes are routed by setting {@link RenderSystem#outputColorTextureOverride} and
- * {@link RenderSystem#outputDepthTextureOverride} for the duration of the offscreen pass.
+ * Portal writes are routed by giving each RenderPass the portal colour/depth views explicitly.
  * Shared single FBO: last END_MAIN writer wins when multiple portal keys render in one frame.
  */
 public final class PortalRenderTarget implements AutoCloseable {
@@ -60,7 +59,7 @@ public final class PortalRenderTarget implements AutoCloseable {
     public static void endPortalPass() {
         portalPassActive = false;
         redirectingMainWrite = false;
-        clearOutputOverrides();
+        
     }
 
     /**
@@ -125,8 +124,8 @@ public final class PortalRenderTarget implements AutoCloseable {
                         LABEL,
                         requiredWidth,
                         requiredHeight,
-                        true,
-                        GpuFormat.RGBA8_UNORM
+                        GpuFormat.RGBA8_UNORM,
+                        GpuFormat.D32_FLOAT
                 );
                 width = requiredWidth;
                 height = requiredHeight;
@@ -226,8 +225,8 @@ public final class PortalRenderTarget implements AutoCloseable {
         if (!isReady()) {
             throw new IllegalStateException("portal framebuffer is not ready");
         }
-        RenderSystem.outputColorTextureOverride = framebuffer.getColorTextureView();
-        RenderSystem.outputDepthTextureOverride = framebuffer.getDepthTextureView();
+        // 26.3 removed the global output override: every portal draw now names the portal target in
+        // its own RenderPass (see PortalFeatureFlush, VortexRenderer, SotoCloudRenderer).
     }
 
     public int colorTextureId() {
@@ -309,7 +308,7 @@ public final class PortalRenderTarget implements AutoCloseable {
             skyProjectionBuffer = null;
         }
         renderedFrameByKey.clear();
-        clearOutputOverrides();
+        
         com.adamkali.dwm.render.soto.SotoSkyFogRenderer.closePortalSky();
         com.adamkali.dwm.render.vortex.VortexRenderer.close();
         if (framebuffer != null) {
@@ -325,11 +324,6 @@ public final class PortalRenderTarget implements AutoCloseable {
         return clientFrame;
     }
 
-    private static void clearOutputOverrides() {
-        RenderSystem.outputColorTextureOverride = null;
-        RenderSystem.outputDepthTextureOverride = null;
-    }
-
     /**
      * Captures mutable render and GL state around the offscreen pass.
      * <p>
@@ -337,8 +331,6 @@ public final class PortalRenderTarget implements AutoCloseable {
      * expose the old matrix/fog parameter APIs used by the 1.21.4 guard.
      */
     public static final class RenderStateGuard implements AutoCloseable {
-        private final GpuTextureView previousColorOverride;
-        private final GpuTextureView previousDepthOverride;
         private final GpuBufferSlice previousFog;
         private final boolean depthEnabled;
         private final boolean cullEnabled;
@@ -349,8 +341,6 @@ public final class PortalRenderTarget implements AutoCloseable {
         private boolean closed;
 
         private RenderStateGuard() {
-            previousColorOverride = RenderSystem.outputColorTextureOverride;
-            previousDepthOverride = RenderSystem.outputDepthTextureOverride;
             previousFog = RenderSystem.getShaderFog();
             depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
             cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -371,8 +361,6 @@ public final class PortalRenderTarget implements AutoCloseable {
                 return;
             }
             closed = true;
-            RenderSystem.outputColorTextureOverride = previousColorOverride;
-            RenderSystem.outputDepthTextureOverride = previousDepthOverride;
             if (previousFog != null) {
                 RenderSystem.setShaderFog(previousFog);
             }

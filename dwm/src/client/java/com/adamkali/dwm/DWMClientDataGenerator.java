@@ -12,6 +12,7 @@ import com.adamkali.dwm.datagen.DWMRecipeProvider;
 import com.adamkali.dwm.datagen.DWMWorldgenProvider;
 import com.adamkali.dwm.world.DWMBiomeBootstrap;
 import com.adamkali.dwm.world.DWMChunkGeneratorSettingsBootstrap;
+import com.adamkali.dwm.world.DWMMaterialRules;
 import com.adamkali.dwm.world.DWMConfiguredFeatureBootstrap;
 import com.adamkali.dwm.world.DWMPlacedFeatureBootstrap;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
@@ -42,9 +43,10 @@ public class DWMClientDataGenerator implements DataGeneratorEntrypoint {
 
     @Override
     public void buildRegistry(RegistrySetBuilder registryBuilder) {
-        registryBuilder.add(Registries.CONFIGURED_FEATURE, DWMConfiguredFeatureBootstrap::bootstrap);
+        registryBuilder.add(Registries.FEATURE, DWMConfiguredFeatureBootstrap::bootstrap);
         registryBuilder.add(Registries.PLACED_FEATURE, DWMPlacedFeatureBootstrap::bootstrap);
         registryBuilder.add(Registries.BIOME, DWMBiomeBootstrap::bootstrap);
+        registryBuilder.add(Registries.MATERIAL_RULE, DWMMaterialRules::bootstrap);
         registryBuilder.add(Registries.NOISE_SETTINGS, DWMChunkGeneratorSettingsBootstrap::bootstrap);
     }
 }

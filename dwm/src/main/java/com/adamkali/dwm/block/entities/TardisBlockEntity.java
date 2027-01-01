@@ -1,5 +1,6 @@
 package com.adamkali.dwm.block.entities;
 
+import com.adamkali.dwm.block.TardisShellPartBlock;
 import com.adamkali.dwm.config.DWMConfig;
 import com.adamkali.dwm.sound.DWMSounds;
 import com.adamkali.dwm.tardis.boti.BotiPlotIndex;
@@ -34,6 +35,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class TardisBlockEntity extends BlockEntity implements BlockEntityTicker<TardisBlockEntity> {
     public static final String WORLDGEN_FOUND_KEY = "worldgenFound";
+
+    private static final int SHELL_SYNC_INTERVAL_TICKS = 20;
 
     private UUID tardisId;
     private @Nullable BlockPos interiorEntrance;
@@ -74,6 +77,10 @@ public class TardisBlockEntity extends BlockEntity implements BlockEntityTicker<
 
     @Override
     public void tick(Level world, BlockPos pos, BlockState state, TardisBlockEntity blockEntity) {
+        // Covers shells that never got an onPlace (worldgen, saves from before parts) and cells freed later.
+        if (!world.isClientSide() && (world.getGameTime() + pos.asLong()) % SHELL_SYNC_INTERVAL_TICKS == 0) {
+            TardisShellPartBlock.syncParts(world, pos);
+        }
         if (this.tardisId != null) {
             TardisLogic.updateDoorState(this.tardisId, world);
             if (!world.isClientSide() && world instanceof ServerLevel serverLevel) {
@@ -91,6 +98,14 @@ public class TardisBlockEntity extends BlockEntity implements BlockEntityTicker<
                 }
             }
         }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level != null) {
+            TardisShellPartBlock.removeParts(level, pos);
+        }
+        super.preRemoveSideEffects(pos, state);
     }
 
     @Override

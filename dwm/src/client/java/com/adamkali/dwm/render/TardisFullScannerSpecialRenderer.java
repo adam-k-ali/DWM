@@ -43,18 +43,16 @@ public class TardisFullScannerSpecialRenderer implements NoDataSpecialModelRende
                 EntityModelTextures.get(TardisFullScannerModel.LAYER_LOCATION),
                 lightCoords,
                 overlayCoords,
-                outlineColor,
-                null);
+                outlineColor);
         if (hasFoil) {
             submitNodeCollector.order(1).submitModel(
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(TardisFullScannerModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    null);
+                    outlineColor);
         }
     }
 

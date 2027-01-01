@@ -84,7 +84,7 @@ class MondasNaturalBlocksTest {
     @Test
     void frozenPermafrostDropsPermafrostWithoutSilkTouch() throws IOException {
         String loot = Files.readString(DATA.resolve("dwm/loot_table/blocks/frozen_permafrost.json"));
-        assertTrue(loot.contains("minecraft:silk_touch"));
+        assertTrue(loot.contains("minecraft:tool/can_silk_touch"));
         assertTrue(loot.contains("\"dwm:permafrost\""));
         assertTrue(loot.contains("\"dwm:frozen_permafrost\""));
     }

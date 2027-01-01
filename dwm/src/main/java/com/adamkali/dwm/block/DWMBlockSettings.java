@@ -2,6 +2,7 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.plant.VentcapBlock;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -10,7 +11,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public class DWMBlockSettings {
-    public static final BlockBehaviour.Properties TARDIS_BLOCK = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F).noOcclusion();
+    /** Dynamic shape: it depends on the shell variant, facing and doors. {@code forceSolidOn} keeps water out. */
+    public static final BlockBehaviour.Properties TARDIS_BLOCK = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F)
+            .noOcclusion().dynamicShape().forceSolidOn().noTerrainParticles();
+    public static final BlockBehaviour.Properties TARDIS_SHELL_PART = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F)
+            .noOcclusion().dynamicShape().forceSolidOn().noLootTable().pushReaction(PushReaction.IMMOVEABLE).noTerrainParticles()
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, nearPlane) -> false);
     public static final BlockBehaviour.Properties TARDIS_INTERIOR_DOOR = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F).noOcclusion();
     public static final BlockBehaviour.Properties FIRST_DOCTOR_CONSOLE = BlockBehaviour.Properties.of()
             .strength(-1.0F, 3600000.8F)
@@ -79,7 +85,7 @@ public class DWMBlockSettings {
             .isValidSpawn((state, world, pos, type) -> false)
             .isRedstoneConductor((state, world, pos) -> false)
             .isSuffocating((state, world, pos) -> false)
-            .isViewBlocking((state, world, pos) -> false);
+            .isViewBlocking((state, world, pos, nearPlane) -> false);
 
     public static final MapColor ASH_PLANKS_COLOR = MapColor.TERRACOTTA_WHITE;
     public static final MapColor ASH_BARK_COLOR = MapColor.TERRACOTTA_GRAY;
@@ -94,14 +100,14 @@ public class DWMBlockSettings {
                 .instabreak()
                 .sound(SoundType.GRASS)
                 .offsetType(BlockBehaviour.OffsetType.XZ)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties gallifreyPottedPlant() {
         return BlockBehaviour.Properties.of()
                 .instabreak()
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties saccharineCane() {
@@ -110,7 +116,7 @@ public class DWMBlockSettings {
                 .noCollision()
                 .instabreak()
                 .sound(SoundType.GRASS)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     /** Fresh properties for Skaro ground plants (scorchbriar, Varga). */
@@ -121,7 +127,7 @@ public class DWMBlockSettings {
                 .instabreak()
                 .sound(SoundType.GRASS)
                 .offsetType(BlockBehaviour.OffsetType.XZ)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     /** Gravelight: dim glow (light 3), no ambient radiation logic. */
@@ -133,7 +139,7 @@ public class DWMBlockSettings {
                 .sound(SoundType.FUNGUS)
                 .lightLevel(state -> 3)
                 .offsetType(BlockBehaviour.OffsetType.XZ)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties wraithreed() {
@@ -142,7 +148,7 @@ public class DWMBlockSettings {
                 .noCollision()
                 .instabreak()
                 .sound(SoundType.GRASS)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties ashwheat() {
@@ -152,7 +158,7 @@ public class DWMBlockSettings {
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.CROP)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     /** Fresh properties for Mondas surface plants (rimebloom, frost lichen). */
@@ -162,7 +168,7 @@ public class DWMBlockSettings {
                 .noCollision()
                 .instabreak()
                 .sound(SoundType.GRASS)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties ventcap() {
@@ -173,7 +179,7 @@ public class DWMBlockSettings {
                 .sound(SoundType.FUNGUS)
                 .lightLevel(state -> VentcapBlock.LIGHT_LEVEL)
                 .offsetType(BlockBehaviour.OffsetType.XZ)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties heatroot() {
@@ -183,7 +189,7 @@ public class DWMBlockSettings {
                 .randomTicks()
                 .instabreak()
                 .sound(SoundType.CROP)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     /** Fresh properties for azbantium ore/block (harder than obsidian; avoids shared setId mutation). */
@@ -233,7 +239,7 @@ public class DWMBlockSettings {
                 .isValidSpawn((state, world, pos, type) -> false)
                 .isRedstoneConductor((state, world, pos) -> false)
                 .isSuffocating((state, world, pos) -> false)
-                .isViewBlocking((state, world, pos) -> false);
+                .isViewBlocking((state, world, pos, nearPlane) -> false);
     }
 
     /** Same as the vanilla iron door, which drops without the right tool. */
@@ -242,7 +248,7 @@ public class DWMBlockSettings {
                 .mapColor(MapColor.METAL)
                 .strength(5.0F)
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     /** Steel cabinet lit from its ceiling, so only the upper half gives light. */
@@ -250,7 +256,7 @@ public class DWMBlockSettings {
         return BlockBehaviour.Properties.ofLegacyCopy(plating)
                 .noOcclusion()
                 .lightLevel(ConversionChamberBlock::lightLevel)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
     }
 
     public static BlockBehaviour.Properties ashLog(MapColor topMapColor, MapColor sideMapColor) {

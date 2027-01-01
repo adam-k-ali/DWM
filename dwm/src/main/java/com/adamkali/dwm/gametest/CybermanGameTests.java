@@ -5,7 +5,9 @@ import com.adamkali.dwm.entity.CybermanEntity;
 import com.adamkali.dwm.entity.CybermasterEntity;
 import com.adamkali.dwm.entity.CybusCybermanEntity;
 import com.adamkali.dwm.entity.DWMEntityTypes;
+import com.adamkali.dwm.entity.DalekLaserEntity;
 import com.adamkali.dwm.entity.WeaponsGradeCybermanEntity;
+import com.adamkali.dwm.item.LaserGunLogic;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -84,12 +86,30 @@ public class CybermanGameTests {
         cybus.setNoAi(true);
         float pigStart = pig.getHealth();
         float cybusStart = cybus.getHealth();
+        // Mobs spawn facing a random way, which moves the muzzle. At this yaw the bolt stops just short of the pig
+        // after two ticks, which used to make it pass through.
+        master.setYRot(2.58F);
+        master.setYHeadRot(2.58F);
         master.performRangedAttack(pig, 1.0F);
         master.performRangedAttack(cybus, 1.0F);
         context.succeedWhen(() -> {
             context.assertTrue(pig.getHealth() < pigStart, "Cybermaster laser should hurt the pig");
             context.assertTrue(cybus.getHealth() == cybusStart, "Cybermaster laser must not hurt a Cyberman");
         });
+    }
+
+    @GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 60)
+    public void laserStartingInsideAPigHitsIt(GameTestHelper context) {
+        CybermasterEntity master = EntityDefinitionGameTestSupport.spawnOnGrass(context, DWMEntityTypes.CYBERMASTER);
+        master.setNoAi(true);
+        Pig pig = context.spawn(EntityTypes.PIG, new BlockPos(1, 2, 7));
+        pig.setNoAi(true);
+        float pigStart = pig.getHealth();
+        DalekLaserEntity laser = new DalekLaserEntity(context.getLevel(), master);
+        laser.setPos(pig.getBoundingBox().getCenter());
+        laser.shoot(1.0, 0.0, 0.0, LaserGunLogic.LASER_SPEED, 0.0F);
+        context.getLevel().addFreshEntity(laser);
+        context.succeedWhen(() -> context.assertTrue(pig.getHealth() < pigStart, "The laser should hurt the pig"));
     }
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
@@ -108,7 +128,7 @@ public class CybermanGameTests {
         }
 
         master.removeAllEffects();
-        master.invulnerableTime = 0;
+        master.damageCooldownTime = 0;
         master.hurtServer(context.getLevel(), hit, LETHAL);
         if (master.isAlive()) {
             throw new AssertionError("A Cybermaster regenerates only once");
@@ -160,7 +180,7 @@ public class CybermanGameTests {
         cyberman.hurtServer(context.getLevel(), hit, 6.0F);
         float firstLoss = before - cyberman.getHealth();
 
-        cyberman.invulnerableTime = 0;
+        cyberman.damageCooldownTime = 0;
         before = cyberman.getHealth();
         cyberman.hurtServer(context.getLevel(), hit, 6.0F);
         float secondLoss = before - cyberman.getHealth();

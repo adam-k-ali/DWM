@@ -3,6 +3,7 @@ package com.adamkali.dwm.world;
 import com.adamkali.dwm.entity.CyberPatrolLogic;
 import com.adamkali.dwm.entity.DWMEntityTypes;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.util.ARGB;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.Carvers;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
@@ -40,7 +41,7 @@ public final class MondasBiomeBootstrap {
     static void bootstrap(
             BootstrapContext<Biome> registerable,
             HolderGetter<PlacedFeature> features,
-            HolderGetter<ConfiguredWorldCarver<?>> carvers
+            HolderGetter<WorldCarver> carvers
     ) {
         BiomeGenerationSettings.Builder frostPlains = basicGeneration(features, carvers);
         frostPlains.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, DWMPlacedFeatures.RIMEBLOOM_PATCH);
@@ -66,8 +67,8 @@ public final class MondasBiomeBootstrap {
         registerable.register(
                 DWMBiomeKeys.MONDAS_THERMAL_CAVERNS,
                 biome(WARM, THERMAL_WATER, THERMAL_WATER_FOG, caverns, lanternmoths())
-                        .setAttribute(EnvironmentAttributes.FOG_COLOR, THERMAL_FOG)
-                        .setAttribute(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, THERMAL_AMBIENT_LIGHT)
+                        .setAttribute(EnvironmentAttributes.FOG_COLOR, ARGB.vector3fFromRGB24(THERMAL_FOG))
+                        .setAttribute(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, ARGB.vector3fFromRGB24(THERMAL_AMBIENT_LIGHT))
                         .build()
         );
     }
@@ -79,31 +80,22 @@ public final class MondasBiomeBootstrap {
     /** One entry spawns a whole squad: the CyberMondan the spawner places brings the others. */
     private static MobSpawnSettings.Builder withPatrols(MobSpawnSettings.Builder spawns, CyberPatrolLogic.SpawnRate rate) {
         return spawns
-                .addSpawn(MobCategory.MONSTER, CyberPatrolLogic.SPAWN_WEIGHT,
-                        new MobSpawnSettings.SpawnerData(DWMEntityTypes.CYBERMONDAN, 1, 1))
-                .addMobCharge(DWMEntityTypes.CYBERMONDAN, CyberPatrolLogic.SPAWN_CHARGE, rate.energyBudget());
+                .addSpawn(DWMEntityTypes.CYBERMONDAN, MobCategory.MONSTER, CyberPatrolLogic.SPAWN_WEIGHT, net.minecraft.util.valueproviders.UniformInt.of(1, 1))
+                .addMobSpawnCost(DWMEntityTypes.CYBERMONDAN, CyberPatrolLogic.SPAWN_CHARGE, rate.energyBudget());
     }
 
     private static MobSpawnSettings.Builder frostbacks() {
-        return new MobSpawnSettings.Builder().addSpawn(
-                MobCategory.CREATURE,
-                10,
-                new MobSpawnSettings.SpawnerData(DWMEntityTypes.FROSTBACK, 3, 6)
-        );
+        return new MobSpawnSettings.Builder().addSpawn(DWMEntityTypes.FROSTBACK, MobCategory.CREATURE, 10, net.minecraft.util.valueproviders.UniformInt.of(3, 6));
     }
 
     private static MobSpawnSettings.Builder lanternmoths() {
-        return new MobSpawnSettings.Builder().addSpawn(
-                MobCategory.AMBIENT,
-                10,
-                new MobSpawnSettings.SpawnerData(DWMEntityTypes.LANTERNMOTH, 2, 4)
-        );
+        return new MobSpawnSettings.Builder().addSpawn(DWMEntityTypes.LANTERNMOTH, MobCategory.AMBIENT, 10, net.minecraft.util.valueproviders.UniformInt.of(2, 4));
     }
 
     /** No monster rooms (Overworld mobs), surface lava lakes, or sand and clay disks. */
     private static BiomeGenerationSettings.Builder basicGeneration(
             HolderGetter<PlacedFeature> features,
-            HolderGetter<ConfiguredWorldCarver<?>> carvers
+            HolderGetter<WorldCarver> carvers
     ) {
         BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
         generation.addCarver(Carvers.CAVE);
@@ -129,7 +121,7 @@ public final class MondasBiomeBootstrap {
                 .hasPrecipitation(false)
                 .temperature(temperature)
                 .downfall(0.0F)
-                .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, waterFogColor)
+                .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, ARGB.vector3fFromRGB24(waterFogColor))
                 .specialEffects(new BiomeSpecialEffects.Builder()
                         .waterColor(waterColor)
                         .foliageColorOverride(COLD_FOLIAGE)

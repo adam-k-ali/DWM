@@ -59,8 +59,6 @@ public class EmissiveModelLayer<S extends EntityRenderState, M extends EntityMod
                 RenderTypes.entityTranslucentEmissive(texture.apply(state)),
                 lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                state.outlineColor,
-                null
-        );
+                state.outlineColor);
     }
 }

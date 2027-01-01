@@ -160,7 +160,7 @@ public class MondasianRefugeGameTests {
                 site.level.getRandom()), "an ambient spawn should be allowed inside");
         for (BlockPos pos : List.of(inside, site.at(0, SURFACE_ABOVE_FLOOR + 1, 0))) {
             check(site.level.getChunkSource().getGenerator()
-                    .getMobsAt(site.level.getBiome(pos), site.level.structureManager(), MobCategory.MONSTER, pos)
+                    .getMobsAt(site.level, site.level.structureManager(), MobCategory.MONSTER, pos)
                     .isEmpty(), "monsters can spawn at " + pos);
         }
     }

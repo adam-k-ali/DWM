@@ -1,6 +1,7 @@
 package com.adamkali.dwm.tardis.data.model;
 
 
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -134,6 +135,9 @@ public class TardisDataModel {
     /** Whether leftover blocks and entities have been cleared from this TARDIS's plot window. */
     public @Nullable Boolean plotPrepared;
 
+    /** Saved {@link ConsoleRoomType#id()}; null (older saves) is the First Doctor room. */
+    public @Nullable String consoleRoom;
+
     private transient boolean needsSaving = false;
 
     /**
@@ -214,6 +218,17 @@ public class TardisDataModel {
 
     public boolean isPlotPrepared() {
         return Boolean.TRUE.equals(plotPrepared);
+    }
+
+    /** The console room built in this TARDIS's interior. */
+    public ConsoleRoomType getConsoleRoom() {
+        ConsoleRoomType type = ConsoleRoomType.byId(consoleRoom);
+        return type == null ? ConsoleRoomType.FIRST_DOCTOR : type;
+    }
+
+    public void setConsoleRoom(ConsoleRoomType type) {
+        this.consoleRoom = type.id();
+        setChanged();
     }
 
     /**
@@ -357,7 +372,8 @@ public class TardisDataModel {
                     && Objects.equals(this.coordinateLocksFitted, other.coordinateLocksFitted)
                     && Objects.equals(this.stabilisersFitted, other.stabilisersFitted)
                     && Objects.equals(this.remoteSummonFitted, other.remoteSummonFitted)
-                    && Objects.equals(this.getArsPieces(), other.getArsPieces());
+                    && Objects.equals(this.getArsPieces(), other.getArsPieces())
+                    && this.getConsoleRoom() == other.getConsoleRoom();
         }
         return false;
     }

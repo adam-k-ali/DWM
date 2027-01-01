@@ -13,7 +13,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 public final class DWMPlacedFeatureBootstrap {
@@ -29,8 +29,8 @@ public final class DWMPlacedFeatureBootstrap {
     }
 
     public static void bootstrap(BootstrapContext<PlacedFeature> registerable) {
-        HolderGetter<ConfiguredFeature<?, ?>> configured =
-                registerable.lookup(Registries.CONFIGURED_FEATURE);
+        HolderGetter<Feature> configured =
+                registerable.lookup(Registries.FEATURE);
         MondasFeatureBootstrap.bootstrapPlaced(registerable, configured);
 
         registerTree(
@@ -62,11 +62,11 @@ public final class DWMPlacedFeatureBootstrap {
                 DWMBlocks.CARDINAL_SAPLING
         );
 
-        Holder<ConfiguredFeature<?, ?>> flowers = configured.getOrThrow(DWMConfiguredFeatures.GALLIFREY_FLOWERS);
+        Holder<Feature> flowers = configured.getOrThrow(DWMConfiguredFeatures.GALLIFREY_FLOWERS);
         registerFlowerPatch(registerable, DWMPlacedFeatures.GALLIFREY_FLOWERS_PLAINS, flowers, 16);
         registerFlowerPatch(registerable, DWMPlacedFeatures.GALLIFREY_FLOWERS_FOREST, flowers, 32);
 
-        Holder<ConfiguredFeature<?, ?>> cane = configured.getOrThrow(DWMConfiguredFeatures.SACCHARINE_CANE);
+        Holder<Feature> cane = configured.getOrThrow(DWMConfiguredFeatures.SACCHARINE_CANE);
         registerSaccharineCane(registerable, DWMPlacedFeatures.SACCHARINE_CANE_WASTES, cane, 4);
         registerSaccharineCane(registerable, DWMPlacedFeatures.SACCHARINE_CANE_BADLANDS, cane, 5);
 
@@ -223,10 +223,10 @@ public final class DWMPlacedFeatureBootstrap {
                 configured.getOrThrow(DWMConfiguredFeatures.PETRIFIED_SNAG),
                 PlacementUtils.countExtra(8, 0.1F, 1)
         );
-        Holder<ConfiguredFeature<?, ?>> varga = configured.getOrThrow(DWMConfiguredFeatures.VARGA_PATCH);
-        Holder<ConfiguredFeature<?, ?>> fungus = configured.getOrThrow(DWMConfiguredFeatures.GRAVELIGHT_FUNGUS_PATCH);
-        Holder<ConfiguredFeature<?, ?>> scrub = configured.getOrThrow(DWMConfiguredFeatures.SCORCHBRIAR_PATCH);
-        Holder<ConfiguredFeature<?, ?>> reeds = configured.getOrThrow(DWMConfiguredFeatures.WRAITHREED);
+        Holder<Feature> varga = configured.getOrThrow(DWMConfiguredFeatures.VARGA_PATCH);
+        Holder<Feature> fungus = configured.getOrThrow(DWMConfiguredFeatures.GRAVELIGHT_FUNGUS_PATCH);
+        Holder<Feature> scrub = configured.getOrThrow(DWMConfiguredFeatures.SCORCHBRIAR_PATCH);
+        Holder<Feature> reeds = configured.getOrThrow(DWMConfiguredFeatures.WRAITHREED);
         registerSkaroPatch(registerable, DWMPlacedFeatures.VARGA_WASTES, varga, 24, 3);
         registerSkaroPatch(registerable, DWMPlacedFeatures.VARGA_JUNGLE, varga, 16, 3);
         registerSkaroPatch(registerable, DWMPlacedFeatures.VARGA_MIRE, varga, 12, 4);
@@ -249,7 +249,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerTree(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             PlacementModifier countModifier,
             net.minecraft.world.level.block.Block sapling
     ) {
@@ -265,7 +265,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerSaplingFreeTree(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             PlacementModifier countModifier
     ) {
         PlacementUtils.register(
@@ -279,7 +279,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerFlowerPatch(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             int rarity
     ) {
         PlacementUtils.register(
@@ -291,7 +291,7 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(64),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
     }
@@ -299,7 +299,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerSaccharineCane(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             int rarity
     ) {
         PlacementUtils.register(
@@ -311,7 +311,7 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(20),
-                RandomOffsetPlacement.ofTriangle(4, 0),
+                OffsetPlacement.ofTriangle(4, 0),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
@@ -328,7 +328,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerSkaroPatch(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             int rarity,
             int attempts
     ) {
@@ -341,11 +341,11 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(attempts),
-                RandomOffsetPlacement.ofTriangle(5, 2),
+                OffsetPlacement.ofTriangle(5, 2),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                                BlockPredicate.wouldSurvive(DWMBlocks.SCORCHBRIAR.defaultBlockState(), net.minecraft.core.BlockPos.ZERO)
+                                BlockPredicate.wouldSurvive(DWMBlocks.SCORCHBRIAR)
                         )
                 )
         );
@@ -355,7 +355,7 @@ public final class DWMPlacedFeatureBootstrap {
     private static void registerSkaroReeds(
             BootstrapContext<PlacedFeature> registerable,
             ResourceKey<PlacedFeature> key,
-            Holder<ConfiguredFeature<?, ?>> feature,
+            Holder<Feature> feature,
             int rarity
     ) {
         PlacementUtils.register(
@@ -367,11 +367,11 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(24),
-                RandomOffsetPlacement.ofTriangle(6, 0),
+                OffsetPlacement.ofTriangle(6, 0),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                                BlockPredicate.wouldSurvive(DWMBlocks.WRAITHREED.defaultBlockState(), net.minecraft.core.BlockPos.ZERO)
+                                BlockPredicate.wouldSurvive(DWMBlocks.WRAITHREED)
                         )
                 )
         );

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:steel_grating_from_steel_plating_stonecutting"
+        "recipes": "dwm:steel_grating_from_steel_plating_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

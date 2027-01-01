@@ -2,16 +2,15 @@ package com.adamkali.dwm.item.definition;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.item.DWMArmorMaterials;
+import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
 import com.adamkali.dwm.item.DWMToolMaterials;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.equipment.ArmorType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -68,9 +67,20 @@ class ItemDefinitionTest {
 
     @Test
     void typesInstantiateTheRightClasses() {
-        assertTrue(DWMItems.STEEL_SHOVEL instanceof ShovelItem);
-        assertTrue(DWMItems.STEEL_AXE instanceof AxeItem);
-        assertTrue(DWMItems.STEEL_HOE instanceof HoeItem);
+        // 26.3 dropped ShovelItem/AxeItem/HoeItem: tools are plain Items carrying tool components.
+        if (DWMEntityTypes.THAL == null) {
+            DWMEntityTypes.initialize();
+        }
+        if (DWMItems.THAL_SPAWN_EGG == null) {
+            DWMItems.initialize();
+        }
+        var shovel = DWMItems.STEEL_SHOVEL;
+        var axe = DWMItems.STEEL_AXE;
+        var hoe = DWMItems.STEEL_HOE;
+        MinecraftTestBootstrap.bindComponents();
+        assertTrue(shovel.components().has(DataComponents.TOOL));
+        assertTrue(axe.components().has(DataComponents.TOOL));
+        assertTrue(hoe.components().has(DataComponents.TOOL));
     }
 
     @Test

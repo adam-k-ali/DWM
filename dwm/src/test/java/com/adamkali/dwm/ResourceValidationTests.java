@@ -1385,13 +1385,13 @@ public class ResourceValidationTests {
     public void mondasSurfaceBiomesSpawnCyberPatrolsWithinTheirBudget() throws Exception {
         for (var entry : MONDAS_PATROLS.entrySet()) {
             JSONObject biome = readJson("src/main/generated/data/dwm/worldgen/biome/" + entry.getKey());
-            var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+            var monsters = BiomeSpawnJson.spawns(biome, "monster");
             assertEquals(1, monsters.length(), entry.getKey() + " spawns CyberMondans as its only monster");
             JSONObject spawn = monsters.getJSONObject(0);
             assertEquals("dwm:cybermondan", spawn.getString("type"), entry.getKey());
-            assertEquals(1, spawn.getInt("minCount"), entry.getKey());
-            assertEquals(1, spawn.getInt("maxCount"), entry.getKey());
-            JSONObject cost = biome.getJSONObject("spawn_costs").getJSONObject("dwm:cybermondan");
+            assertEquals(1, BiomeSpawnJson.minCount(spawn), entry.getKey());
+            assertEquals(1, BiomeSpawnJson.maxCount(spawn), entry.getKey());
+            JSONObject cost = BiomeSpawnJson.costs(biome).getJSONObject("dwm:cybermondan");
             assertEquals(CyberPatrolLogic.SPAWN_CHARGE, cost.getDouble("charge"), 1e-9, entry.getKey());
             assertEquals(entry.getValue().energyBudget(), cost.getDouble("energy_budget"), 1e-9, entry.getKey());
         }
@@ -1761,14 +1761,13 @@ public class ResourceValidationTests {
             Path path = biomeDir.resolve(biomeFile);
             assertTrue(Files.isRegularFile(path), "Missing generated Skaro biome: " + path);
             JSONObject biome = new JSONObject(new JSONTokener(Files.newBufferedReader(path)));
-            var spawners = biome.getJSONObject("spawners");
-            for (String category : spawnCategories) {
+                        for (String category : spawnCategories) {
                 if ("monster".equals(category)) {
                     continue;
                 }
                 assertEquals(
                         0,
-                        spawners.getJSONArray(category).length(),
+                        BiomeSpawnJson.spawns(biome, category).length(),
                         biomeFile + " must have empty spawners." + category
                 );
             }
@@ -1901,7 +1900,7 @@ public class ResourceValidationTests {
     }
 
     private static void assertDalekMonsterPatrol(JSONObject biome, String biomeFile, boolean sparse) {
-        var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+        var monsters = BiomeSpawnJson.spawns(biome, "monster");
         assertEquals(2, monsters.length(), biomeFile + " must spawn only Dalek and Paradigm Dalek monsters");
         var spawn = monsters.getJSONObject(0);
         assertEquals("dwm:dalek", spawn.getString("type"), biomeFile + " monster spawn must be dwm:dalek");
@@ -1913,9 +1912,9 @@ public class ResourceValidationTests {
                 ? DalekPatrolLogic.SPARSE_SPAWN_ENERGY_BUDGET
                 : DalekPatrolLogic.STANDARD_SPAWN_ENERGY_BUDGET;
         assertEquals(expectedWeight, spawn.getInt("weight"), biomeFile + " Dalek weight");
-        assertEquals(expectedMin, spawn.getInt("minCount"), biomeFile + " Dalek minCount");
-        assertEquals(expectedMax, spawn.getInt("maxCount"), biomeFile + " Dalek maxCount");
-        var costs = biome.getJSONObject("spawn_costs").getJSONObject("dwm:dalek");
+        assertEquals(expectedMin, BiomeSpawnJson.minCount(spawn), biomeFile + " Dalek minCount");
+        assertEquals(expectedMax, BiomeSpawnJson.maxCount(spawn), biomeFile + " Dalek maxCount");
+        var costs = BiomeSpawnJson.costs(biome).getJSONObject("dwm:dalek");
         assertEquals(expectedCharge, costs.getDouble("charge"), 1e-9, biomeFile + " Dalek spawn charge");
         assertEquals(expectedBudget, costs.getDouble("energy_budget"), 1e-9, biomeFile + " Dalek energy budget");
 
@@ -1926,9 +1925,9 @@ public class ResourceValidationTests {
                 : DalekPatrolLogic.PARADIGM_STANDARD_SPAWN_WEIGHT;
         assertEquals(expectedParadigmWeight, paradigm.getInt("weight"), biomeFile + " Paradigm weight");
         assertTrue(expectedParadigmWeight < expectedWeight, biomeFile + " Paradigm Daleks must be rarer than Daleks");
-        assertEquals(DalekPatrolLogic.PARADIGM_MIN_COUNT, paradigm.getInt("minCount"), biomeFile + " Paradigm minCount");
-        assertEquals(DalekPatrolLogic.PARADIGM_MAX_COUNT, paradigm.getInt("maxCount"), biomeFile + " Paradigm maxCount");
-        var paradigmCosts = biome.getJSONObject("spawn_costs").getJSONObject("dwm:paradigm_dalek");
+        assertEquals(DalekPatrolLogic.PARADIGM_MIN_COUNT, BiomeSpawnJson.minCount(paradigm), biomeFile + " Paradigm minCount");
+        assertEquals(DalekPatrolLogic.PARADIGM_MAX_COUNT, BiomeSpawnJson.maxCount(paradigm), biomeFile + " Paradigm maxCount");
+        var paradigmCosts = BiomeSpawnJson.costs(biome).getJSONObject("dwm:paradigm_dalek");
         assertEquals(DalekPatrolLogic.PARADIGM_SPAWN_CHARGE, paradigmCosts.getDouble("charge"), 1e-9,
                 biomeFile + " Paradigm spawn charge");
         assertEquals(DalekPatrolLogic.PARADIGM_SPAWN_ENERGY_BUDGET, paradigmCosts.getDouble("energy_budget"), 1e-9,
@@ -1936,7 +1935,7 @@ public class ResourceValidationTests {
     }
 
     private static void assertPetrifiedTreeConfiguredFeaturesAreLogOnly() throws Exception {
-        Path configuredDir = Path.of("src/main/generated/data/dwm/worldgen/configured_feature");
+        Path configuredDir = Path.of("src/main/generated/data/dwm/worldgen/feature");
         String[] petrifiedFeatures = {
                 "petrified_tree.json",
                 "petrified_snag.json",
@@ -1956,7 +1955,7 @@ public class ResourceValidationTests {
         Path path = Path.of("src/main/generated/data/dwm/worldgen/biome").resolve(biomeFile);
         assertTrue(Files.isRegularFile(path), "Missing generated biome: " + path);
         JSONObject biome = new JSONObject(new JSONTokener(Files.newBufferedReader(path)));
-        var creatures = biome.getJSONObject("spawners").getJSONArray("creature");
+        var creatures = BiomeSpawnJson.spawns(biome, "creature");
         for (int i = 0; i < creatures.length(); i++) {
             if (entityId.equals(creatures.getJSONObject(i).getString("type"))) {
                 return true;
@@ -1969,7 +1968,7 @@ public class ResourceValidationTests {
         Path path = Path.of("src/main/generated/data/dwm/worldgen/biome").resolve(biomeFile);
         assertTrue(Files.isRegularFile(path), "Missing generated biome: " + path);
         JSONObject biome = new JSONObject(new JSONTokener(Files.newBufferedReader(path)));
-        var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+        var monsters = BiomeSpawnJson.spawns(biome, "monster");
         for (int i = 0; i < monsters.length(); i++) {
             if (entityId.equals(monsters.getJSONObject(i).getString("type"))) {
                 return true;

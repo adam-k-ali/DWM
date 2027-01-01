@@ -2,7 +2,7 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.chalkboard.ChalkboardServer;
 import com.adamkali.dwm.block.entities.ChalkboardBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
  * {@link #FACING} points the way the easel's back does, like {@link ToyotaChalkboardBlock#FACING}.
  */
 public class ToyotaChalkboardEaselBlock extends BaseEntityBlock {
-    public static final MapCodec<ToyotaChalkboardEaselBlock> CODEC = simpleCodec(ToyotaChalkboardEaselBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
@@ -50,11 +49,6 @@ public class ToyotaChalkboardEaselBlock extends BaseEntityBlock {
     public ToyotaChalkboardEaselBlock(Properties settings) {
         super(settings);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     /** The lower half's position for either half of an easel at {@code pos}. */

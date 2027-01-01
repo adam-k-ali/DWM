@@ -1,7 +1,7 @@
 package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.entities.TardisDecorBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,15 +18,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * (like the vanilla bell) so every nearby client starts the same {@code TardisGlobeSpin}.
  */
 public class TardisGlobeBlock extends TardisDecorEntityBlock {
-    public static final MapCodec<TardisGlobeBlock> CODEC = simpleCodec(TardisGlobeBlock::new);
 
     public TardisGlobeBlock(Properties settings) {
         super(settings, TardisDecorShapes.GLOBE);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

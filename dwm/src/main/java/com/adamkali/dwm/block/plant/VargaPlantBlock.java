@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block.plant;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,17 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * in a patch cannot stack or endlessly extend it.
  */
 public class VargaPlantBlock extends SkaroPlantBlock {
-    public static final MapCodec<VargaPlantBlock> CODEC = simpleCodec(VargaPlantBlock::new);
     public static final int POISON_DURATION_TICKS = 100;
     public static final int REFRESH_THRESHOLD_TICKS = 40;
 
     public VargaPlantBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<VargaPlantBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -5,16 +5,17 @@ import com.adamkali.dwm.item.DWMCreativeTabs;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
+import com.adamkali.dwm.registry.DWMContentRegistries;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SignItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -68,7 +70,8 @@ public final class WoodFamilyRegistrar {
         Block leaves = null;
         if (!definition.has(WoodFamilyFeature.LEAFLESS)) {
             leaves = DWMBlocks.registerBlock(
-                    props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES, props),
+                    props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES,
+                            AmbientLeavesBlockSoundPlayer.noAmbientSound(), props),
                     settings.leaves(),
                     id + "_leaves"
             );
@@ -169,8 +172,8 @@ public final class WoodFamilyRegistrar {
         String id = family.definition().id();
         WoodFamilyBlocks blocks = family.blocks();
         Item sign = DWMItems.register(
-                settings -> new SignItem(blocks.sign(), blocks.wallSign(), settings),
-                new Item.Properties().stacksTo(16),
+                settings -> new StandingAndWallBlockItem(blocks.sign(), blocks.wallSign(), Direction.DOWN, settings),
+                new Item.Properties().stacksTo(16).signText(),
                 id + "_sign"
         );
         Item hangingSign = DWMItems.register(
@@ -202,8 +205,8 @@ public final class WoodFamilyRegistrar {
     public static void wireRuntime(RegisteredWoodFamily family) {
         WoodFamilyBlocks blocks = family.blocks();
 
-        StrippableBlockRegistry.register(blocks.log(), blocks.strippedLog());
-        StrippableBlockRegistry.register(blocks.wood(), blocks.strippedWood());
+        DWMContentRegistries.strippable(blocks.log(), blocks.strippedLog());
+        DWMContentRegistries.strippable(blocks.wood(), blocks.strippedWood());
 
         FlammableBlockRegistry flammable = FlammableBlockRegistry.getDefaultInstance();
         flammable.add(blocks.planks(), 5, 20);

@@ -3,6 +3,7 @@ package com.adamkali.dwm.tardis.data;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.google.gson.Gson;
@@ -163,6 +164,20 @@ public class TardisDataLoaderTest {
         TardisDataLoader.clearCache();
 
         assertSame(model, TardisDataLoader.get(uuid), "Server/integrated cache must survive clearCache");
+    }
+
+    @Test
+    void unload_KeepsOneWorldsTardisOutOfTheNext() {
+        UUID owner = UUID.randomUUID();
+        TardisDataLoader.create().setOwner(owner);
+
+        TardisDataLoader.unload();
+        TardisDataLoader.tardisSaveDirectory = tempDir.resolve("other_world");
+        assertTrue(TardisDataLoader.findOwnedBy(owner).isEmpty());
+
+        TardisDataLoader.unload();
+        TardisDataLoader.tardisSaveDirectory = tempDir;
+        assertTrue(TardisDataLoader.findOwnedBy(owner).isPresent(), "unload() must save before forgetting");
     }
 
     @Test
@@ -330,7 +345,7 @@ public class TardisDataLoaderTest {
         TardisDataModel model = TardisDataLoader.create();
         UUID uuid = model.uuid;
         model.getArsPieces().add(new ArsPlacedPiece("dwm:library", 2, 1, 0));
-        model.getArsPieces().add(new ArsPlacedPiece("dwm:corridor", 4, 1, 3));
+        model.getArsPieces().add(new ArsPlacedPiece("dwm:corridor", 4, 1, 3, "toyota"));
         model.setChanged();
         TardisDataLoader.save();
         clearCache();
@@ -340,7 +355,7 @@ public class TardisDataLoaderTest {
         assertNotNull(loaded);
         assertEquals(List.of(
                 new ArsPlacedPiece("dwm:library", 2, 1, 0),
-                new ArsPlacedPiece("dwm:corridor", 4, 1, 3)
+                new ArsPlacedPiece("dwm:corridor", 4, 1, 3, "toyota")
         ), loaded.getArsPieces());
         assertEquals(model, loaded);
     }
@@ -359,6 +374,24 @@ public class TardisDataLoaderTest {
         assertNotNull(explicitNull);
         assertEquals(List.of(), missing.getArsPieces());
         assertEquals(List.of(), explicitNull.getArsPieces());
+    }
+
+    @Test
+    void consoleRoom_RoundTripsAndDefaultsToFirstDoctor() throws Exception {
+        TardisDataModel model = TardisDataLoader.create();
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, model.getConsoleRoom());
+        model.setConsoleRoom(ConsoleRoomType.TOYOTA);
+        TardisDataLoader.save();
+        clearCache();
+        assertEquals(ConsoleRoomType.TOYOTA, ConsoleRoomType.of(model.uuid));
+
+        UUID legacy = UUID.randomUUID();
+        UUID unknown = UUID.randomUUID();
+        writeLegacySave(legacy, "");
+        writeLegacySave(unknown, ", \"consoleRoom\": \"from_the_future\"");
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(legacy));
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(unknown));
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, ConsoleRoomType.of(null));
     }
 
     private void writeLegacySave(UUID uuid, String extraFields) throws IOException {

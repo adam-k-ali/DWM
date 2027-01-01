@@ -2069,19 +2069,5 @@
     }
    ]
   }
- ],
- "animation": {
-  "bindings": [
-   {
-    "part": "time_rotor",
-    "channel": "pos_y",
-    "value": "rotor_bob"
-   },
-   {
-    "part": "time_rotor/Time_middle",
-    "channel": "rot_y",
-    "value": "rotor_spin * deg"
-   }
-  ]
- }
+ ]
 }

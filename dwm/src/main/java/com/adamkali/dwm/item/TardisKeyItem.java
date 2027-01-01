@@ -3,6 +3,7 @@ package com.adamkali.dwm.item;
 import com.adamkali.dwm.advancement.DWMCriteria;
 import com.adamkali.dwm.block.TardisBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import com.adamkali.dwm.block.TardisShellPartBlock;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
@@ -36,7 +37,7 @@ public class TardisKeyItem extends Item {
     @Override
     public @NonNull InteractionResult useOn(@NonNull UseOnContext context) {
         Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
+        BlockPos pos = TardisShellPartBlock.basePos(context.getClickedPos(), level.getBlockState(context.getClickedPos()));
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof TardisBlock)
                 && !(state.getBlock() instanceof TardisInteriorDoorBlock)) {

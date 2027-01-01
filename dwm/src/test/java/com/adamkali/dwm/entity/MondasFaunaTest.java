@@ -1,5 +1,6 @@
 package com.adamkali.dwm.entity;
 
+import com.adamkali.dwm.BiomeSpawnJson;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.item.DWMItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -88,7 +89,7 @@ class MondasFaunaTest {
         List<String> found = new ArrayList<>();
         try (Stream<Path> biomes = Files.list(GENERATED.resolve("data/dwm/worldgen/biome"))) {
             for (Path biome : biomes.sorted().toList()) {
-                JSONObject spawners = readJson(biome).getJSONObject("spawners");
+                JSONObject spawners = BiomeSpawnJson.byCategory(readJson(biome));
                 for (String key : spawners.keySet()) {
                     JSONArray entries = spawners.getJSONArray(key);
                     for (int i = 0; i < entries.length(); i++) {

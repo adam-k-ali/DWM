@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -252,12 +253,12 @@ public abstract class PortalSampler {
                 timeOfDay,
                 rain,
                 thunder,
-                attrs.getValue(EnvironmentAttributes.SKY_COLOR, samplePos),
-                attrs.getValue(EnvironmentAttributes.FOG_COLOR, samplePos),
+                ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.SKY_COLOR, samplePos)),
+                ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.FOG_COLOR, samplePos)),
                 attrs.getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, samplePos),
-                attrs.getValue(EnvironmentAttributes.SKY_LIGHT_COLOR, samplePos),
-                attrs.getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, samplePos),
-                attrs.getValue(EnvironmentAttributes.BLOCK_LIGHT_TINT, samplePos),
+                ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.SKY_LIGHT_COLOR, samplePos)),
+                ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, samplePos)),
+                ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.BLOCK_LIGHT_TINT, samplePos)),
                 world.dimensionType().cardinalLightType()
         );
     }

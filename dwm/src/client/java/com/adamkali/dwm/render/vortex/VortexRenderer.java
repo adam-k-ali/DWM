@@ -2,12 +2,12 @@ package com.adamkali.dwm.render.vortex;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.render.portal.PortalContentContext;
-import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -26,11 +26,12 @@ import java.util.OptionalDouble;
 public final class VortexRenderer {
     /**
      * No depth state: the tunnel is seen from inside and never overlaps itself. Must be registered before
-     * {@link RenderPipelines#getStaticPipelines()} compiles GPU programs (see {@code RenderPipelinesMixin}).
+     * {@link RenderPipelines#requiredPipelines()} compiles GPU programs (see {@code RenderPipelinesMixin}).
      */
     public static final RenderPipeline VORTEX_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                    .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                     .withLocation(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "pipeline/time_vortex"))
                     .withVertexShader("core/position_tex")
                     .withFragmentShader(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "core/time_vortex"))
@@ -68,7 +69,7 @@ public final class VortexRenderer {
                 Optional.empty(),
                 context.target().depthTextureView(),
                 OptionalDouble.empty())) {
-            pass.setPipeline(VORTEX_PIPELINE);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(VORTEX_PIPELINE));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             pass.setVertexBuffer(0, vertices.slice());

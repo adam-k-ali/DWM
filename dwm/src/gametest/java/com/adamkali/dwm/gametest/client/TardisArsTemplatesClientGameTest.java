@@ -20,11 +20,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Screenshots of the ARS structure templates, each placed on its own with {@link StructureTemplate#placeInWorld}
  * (no ARS logic). Every template is a closed box, so the interior shots ({@code ars_<name>[_n]}) are lit only by the
- * room's own blocks; then the ceiling is lifted off for a daylight overview ({@code ars_<name>_overview}).
+ * room's own blocks ({@code ars_toyota_<name>} for the Toyota versions); then the ceiling is lifted off for a daylight overview ({@code ars_<name>_overview}).
  */
 @ClientGameTestCategory(GameTestCategory.TARDIS_EXTERIOR)
 public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
@@ -74,7 +75,8 @@ public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.toggleHud(context);
             world.getServer().runOnServer(server -> forceChunks(server.overworld(), true));
             try {
-                for (Shot shot : SHOTS) {
+                for (Shot shot : Stream.concat(SHOTS.stream(), SHOTS.stream().filter(shot -> !shot.lobby())
+                        .map(shot -> new Shot("toyota/" + shot.name(), false, shot.views()))).toList()) {
                     Identifier id = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis/ars/" + shot.name());
                     Vec3i size = world.getServer().computeOnServer(server -> place(server.overworld(), id, shot.lobby()));
 
@@ -88,7 +90,7 @@ public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
                                 Vec3.atLowerCornerOf(ORIGIN).add(view.target()));
                         context.waitTicks(RENDER_TICKS);
                         String suffix = shot.views().size() > 1 ? "_" + (i + 1) : "";
-                        ClientGameTestSupport.screenshot(context, "ars_" + shot.name() + suffix);
+                        ClientGameTestSupport.screenshot(context, "ars_" + shot.name().replace('/', '_') + suffix);
                     }
 
                     // Overview: lift the ceiling off and look down from the north-west in daylight.
@@ -105,7 +107,7 @@ public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
                     Vec3 centre = new Vec3(ORIGIN.getX() + size.getX() / 2.0, ORIGIN.getY() + 1, ORIGIN.getZ() + size.getZ() / 2.0);
                     aim(context, world, centre.add(-span * 0.3, size.getY() + span * 0.5, -span * 0.3), centre);
                     context.waitTicks(RENDER_TICKS);
-                    ClientGameTestSupport.screenshot(context, "ars_" + shot.name() + "_overview");
+                    ClientGameTestSupport.screenshot(context, "ars_" + shot.name().replace('/', '_') + "_overview");
                 }
             } finally {
                 world.getServer().runOnServer(server -> forceChunks(server.overworld(), false));
@@ -126,7 +128,7 @@ public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
         // Nothing the previous template held may linger as a dropped item in the next shot.
         level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(ORIGIN.offset(-4, -4, -4), ORIGIN.offset(CLEAR + 4, 24, CLEAR + 4)))
                 .forEach(Entity::discard);
-        StructureTemplate template = level.getStructureManager().get(id)
+        StructureTemplate template = level.getStructureTemplateManager().get(id)
                 .orElseThrow(() -> new AssertionError("Missing structure template " + id));
         Vec3i size = template.getSize();
         if (lobby) {

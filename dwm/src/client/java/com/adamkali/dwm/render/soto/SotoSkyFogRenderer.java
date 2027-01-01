@@ -9,11 +9,12 @@ import com.adamkali.dwm.tardis.soto.SotoAtmosphereColors.EffectsKind;
 import com.adamkali.dwm.tardis.soto.SotoCloudState;
 import com.adamkali.dwm.tardis.soto.SotoSkyState;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.SkyRenderer;
@@ -100,17 +101,18 @@ public final class SotoSkyFogRenderer {
         try {
             modelView.identity();
             context.portalCamera().getViewRotationMatrix(modelView);
-            PoseStack poseStack = new PoseStack();
-            renderer.renderSkyDisc(state.skyColor());
-            renderer.renderSunriseAndSunset(poseStack, state.sunAngle(), state.sunriseSunsetColor());
-            renderer.renderSunMoonAndStars(
-                    poseStack,
-                    state.sunAngle(),
-                    state.moonAngle(),
-                    state.starAngle(),
-                    state.moonPhase(),
-                    state.rainBrightness(),
-                    state.starBrightness());
+            SkyRenderState sky = new SkyRenderState();
+            sky.skybox = DimensionType.Skybox.OVERWORLD;
+            sky.sunAngle = state.sunAngle();
+            sky.moonAngle = state.moonAngle();
+            sky.starAngle = state.starAngle();
+            sky.moonPhase = state.moonPhase();
+            sky.rainBrightness = state.rainBrightness();
+            sky.starBrightness = state.starBrightness();
+            sky.skyColor = ARGB.vector3fFromRGB24(state.skyColor());
+            sky.sunriseAndSunsetColor = ARGB.vector4fFromARGB32(state.sunriseSunsetColor());
+            // The renderer was built on the portal target, so its own "Sky" pass draws into the portal.
+            renderer.render(RenderSystem.getShaderFog(), sky);
             renderPortalClouds(context, atmosphere, footprintOrigin);
         } finally {
             modelView.popMatrix();

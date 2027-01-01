@@ -190,15 +190,13 @@ public class TardisBlockEntityRenderer implements BlockEntityRenderer<TardisBloc
         if (state.shellAlpha < 0.999f) {
             submitTranslucentModel(model, animState, poseStack, submitNodeCollector, texture, state);
         } else {
-            submitNodeCollector.submitModel(
-                    model,
+ModelSubmits.submitModel(submitNodeCollector, model,
                     animState,
                     poseStack,
                     RenderTypes.entityCutout(texture),
                     state.lightCoords,
                     OverlayTexture.NO_OVERLAY,
-                    0,
-                    state.breakProgress);
+                    0, state.breakProgress);
         }
         poseStack.popPose();
     }
@@ -261,9 +259,9 @@ public class TardisBlockEntityRenderer implements BlockEntityRenderer<TardisBloc
     /** Shared by the block BER and {@link TardisBlockSpecialRenderer} item path. */
     public static void applyExteriorTransforms(PoseStack matrices, float rotationDegrees) {
         matrices.scale(2.0f, 2.0f, 2.0f);
-        matrices.mulPose(Axis.XP.rotationDegrees(180.0f));
+        matrices.rotate(Axis.XP.rotationDegrees(180.0f));
         matrices.translate(0.25D, -1.5D, -0.25D);
-        matrices.mulPose(Axis.YP.rotationDegrees(rotationDegrees - 180.0f));
+        matrices.rotate(Axis.YP.rotationDegrees(rotationDegrees - 180.0f));
     }
 
     private static void submitTranslucentModel(

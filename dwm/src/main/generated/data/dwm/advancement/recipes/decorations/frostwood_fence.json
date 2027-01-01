@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:frostwood_fence"
+        "recipes": "dwm:frostwood_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

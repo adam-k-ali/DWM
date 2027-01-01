@@ -40,6 +40,7 @@ class ToyotaHallBlocksTest {
                 "toyota_hall_rib", DWMBlocks.TOYOTA_HALL_RIB,
                 "toyota_hall_wall", DWMBlocks.TOYOTA_HALL_WALL,
                 "toyota_hall_wall_lamp", DWMBlocks.TOYOTA_HALL_WALL_LAMP,
+                "toyota_hall_corner", DWMBlocks.TOYOTA_HALL_CORNER,
                 "toyota_hall_wall_pipes", DWMBlocks.TOYOTA_HALL_WALL_PIPES,
                 "toyota_hall_bulkhead", DWMBlocks.TOYOTA_HALL_BULKHEAD);
     }
@@ -47,7 +48,7 @@ class ToyotaHallBlocksTest {
     @Test
     void onlyTheLampRowsAreLit() {
         for (int row = 0; row < 4; row++) {
-            assertEquals(row % 2 == 1 ? 12 : 0,
+            assertEquals(row % 2 == 1 ? 14 : 0,
                     DWMBlocks.TOYOTA_HALL_WALL_LAMP.defaultBlockState().setValue(ToyotaHallWallBlock.ROW, row).getLightEmission(), "row " + row);
             assertEquals(0, DWMBlocks.TOYOTA_HALL_WALL.defaultBlockState().setValue(ToyotaHallWallBlock.ROW, row).getLightEmission());
         }
@@ -118,6 +119,23 @@ class ToyotaHallBlocksTest {
         return DWMBlocks.TOYOTA_HALL_DOOR_FRAME.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)
                 .setValue(ToyotaHallFrameBlock.PART, part)
                 .getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).bounds();
+    }
+
+    @Test
+    void cornerPostStandsInTheCornerLookedAt() {
+        // Looking north-west (between yaw 90, west, and 180, north) from the crossing puts up its north-west post.
+        assertEquals(Direction.SOUTH, ToyotaHallCornerBlock.facingForYaw(135));
+        assertEquals(Direction.WEST, ToyotaHallCornerBlock.facingForYaw(-135), "north-east");
+        assertEquals(Direction.NORTH, ToyotaHallCornerBlock.facingForYaw(-45), "south-east");
+        assertEquals(Direction.EAST, ToyotaHallCornerBlock.facingForYaw(45), "south-west");
+
+        // The north-west post's ribs reach east and south, into the crossing.
+        BlockState northWest = DWMBlocks.TOYOTA_HALL_CORNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
+        AABB box = northWest.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).bounds();
+        assertTrue(box.minX > -1e-6 && box.minZ > -1e-6 && box.maxX > 1 && box.maxZ > 1, box.toString());
+        assertEquals(Direction.WEST, northWest.mirror(Mirror.FRONT_BACK).getValue(HorizontalDirectionalBlock.FACING));
+        assertEquals(Direction.EAST, northWest.mirror(Mirror.LEFT_RIGHT).getValue(HorizontalDirectionalBlock.FACING));
+        assertEquals(14, northWest.setValue(ToyotaHallWallBlock.ROW, 1).getLightEmission());
     }
 
     @Test

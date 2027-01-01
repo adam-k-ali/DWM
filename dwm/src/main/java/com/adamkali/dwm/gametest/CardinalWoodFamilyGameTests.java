@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest;
 
 import com.adamkali.dwm.DWMReference;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.wood.TallDoorBlock;
 import com.adamkali.dwm.block.wood.TallDoorSegment;
@@ -105,7 +106,7 @@ public class CardinalWoodFamilyGameTests {
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void blockLootDropsExpectedItems(GameTestHelper context) {
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
 
         assertSelfDrop(context, player, DWMBlocks.CARDINAL_PLANKS, DWMBlocks.CARDINAL_PLANKS.asItem());
         assertSelfDrop(context, player, DWMBlocks.CARDINAL_LOG, DWMBlocks.CARDINAL_LOG.asItem());
@@ -267,7 +268,7 @@ public class CardinalWoodFamilyGameTests {
             context.assertBlockProperty(origin.above(segment.index()), TallDoorBlock.POWERED, false);
         }
 
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
         List<ItemStack> bottomDrops = getDrops(context, player, origin, ItemStack.EMPTY);
         assertHasItem(bottomDrops, DWMBlocks.CARDINAL_DOOR.asItem(), 1, "tall door bottom");
         List<ItemStack> middleDrops = getDrops(context, player, origin.above(), ItemStack.EMPTY);
@@ -284,19 +285,19 @@ public class CardinalWoodFamilyGameTests {
 
         for (TallDoorSegment breakSegment : TallDoorSegment.values()) {
             BlockPos origin = placeTallDoorColumn(context, 1 + breakSegment.index() * 3, 1, 1);
-            Player creative = context.makeMockPlayer(GameType.CREATIVE);
+            Player creative = context.makeMockServerPlayer(GameType.CREATIVE);
             breakAsPlayer(context, creative, origin.above(breakSegment.index()));
             expectTallDoorColumnGone(context, origin);
             context.assertItemEntityCountIs(doorItem, origin, 1.5, 0);
         }
 
         BlockPos survivalBottomOrigin = placeTallDoorColumn(context, 1, 1, 5);
-        breakAsPlayer(context, context.makeMockPlayer(GameType.SURVIVAL), survivalBottomOrigin);
+        breakAsPlayer(context, context.makeMockServerPlayer(GameType.SURVIVAL), survivalBottomOrigin);
         expectTallDoorColumnGone(context, survivalBottomOrigin);
         context.assertItemEntityCountIs(doorItem, survivalBottomOrigin, 1.5, 1);
 
         BlockPos survivalTopOrigin = placeTallDoorColumn(context, 5, 1, 5);
-        breakAsPlayer(context, context.makeMockPlayer(GameType.SURVIVAL), survivalTopOrigin.above(2));
+        breakAsPlayer(context, context.makeMockServerPlayer(GameType.SURVIVAL), survivalTopOrigin.above(2));
         expectTallDoorColumnGone(context, survivalTopOrigin);
         context.assertItemEntityCountIs(doorItem, survivalTopOrigin, 1.5, 1);
 
@@ -314,7 +315,7 @@ public class CardinalWoodFamilyGameTests {
 
         BlockPos playerRel = new BlockPos(3, 3, 3);
         BlockPos playerAbs = context.absolutePos(playerRel);
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
         player.snapTo(playerAbs.getX() + 0.5, playerAbs.getY(), playerAbs.getZ() + 0.5, 0.0F, 90.0F);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DWMItems.CARDINAL_BOAT));
 
@@ -502,6 +503,9 @@ public class CardinalWoodFamilyGameTests {
         if (state.isAir()) {
             throw new AssertionError("Expected a block to break at " + relativePos);
         }
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            throw new AssertionError("Expected a server player to break " + relativePos);
+        }
         Block block = state.getBlock();
         BlockEntity blockEntity = world.getBlockEntity(abs);
         BlockState brokenState = block.playerWillDestroy(world, abs, state, player);
@@ -510,7 +514,7 @@ public class CardinalWoodFamilyGameTests {
             block.destroy(world, abs, brokenState);
         }
         if (!player.isCreative() && removed && player.hasCorrectToolForDrops(brokenState)) {
-            block.playerDestroy(world, player, abs, brokenState, blockEntity, player.getMainHandItem().copy());
+            block.playerDestroy(world, serverPlayer, abs, brokenState, blockEntity, player.getMainHandItem().copy());
         }
     }
 
@@ -578,11 +582,9 @@ public class CardinalWoodFamilyGameTests {
         if (!(context.getLevel().getBlockEntity(abs) instanceof SignBlockEntity sign)) {
             throw new AssertionError("Expected SignBlockEntity at " + relativePos);
         }
-        SignText text = new SignText().setMessage(0, Component.literal(message));
-        if (!sign.setText(text, true)) {
-            throw new AssertionError("Failed to set standing/wall sign text");
-        }
-        if (!message.equals(sign.getFrontText().getMessage(0, false).getString())) {
+        SignText text = SignText.EMPTY.asMutable().setLine(0, Component.literal(message)).asImmutable();
+        sign.setText(text, SignTextSlot.FRONT);
+        if (!message.equals(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString())) {
             throw new AssertionError("Sign text mismatch at " + relativePos);
         }
     }
@@ -592,11 +594,9 @@ public class CardinalWoodFamilyGameTests {
         if (!(context.getLevel().getBlockEntity(abs) instanceof HangingSignBlockEntity sign)) {
             throw new AssertionError("Expected HangingSignBlockEntity at " + relativePos);
         }
-        SignText text = new SignText().setMessage(0, Component.literal(message));
-        if (!sign.setText(text, true)) {
-            throw new AssertionError("Failed to set hanging sign text");
-        }
-        if (!message.equals(sign.getFrontText().getMessage(0, false).getString())) {
+        SignText text = SignText.EMPTY.asMutable().setLine(0, Component.literal(message)).asImmutable();
+        sign.setText(text, SignTextSlot.FRONT);
+        if (!message.equals(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString())) {
             throw new AssertionError("Hanging sign text mismatch at " + relativePos);
         }
     }

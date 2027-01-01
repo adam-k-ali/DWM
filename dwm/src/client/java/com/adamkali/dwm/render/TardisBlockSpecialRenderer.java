@@ -57,18 +57,16 @@ public class TardisBlockSpecialRenderer implements NoDataSpecialModelRenderer {
                 EntityModelTextures.get(LAYER),
                 lightCoords,
                 overlayCoords,
-                outlineColor,
-                null);
+                outlineColor);
         if (hasFoil) {
             submitNodeCollector.order(1).submitModel(
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(LAYER)),
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    null);
+                    outlineColor);
         }
         poseStack.popPose();
     }

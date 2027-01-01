@@ -3,8 +3,7 @@ package com.adamkali.dwm.tardis.boti;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
 import com.adamkali.dwm.entity.ConsoleControlInteractionEntity;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.portal.PortalAtmosphere;
 import com.adamkali.dwm.tardis.portal.PortalLightData;
@@ -139,11 +138,11 @@ public final class BotiInteriorSampler extends PortalSampler {
     }
 
     /** True once the stamped room's known light source has propagated into vanilla light data. */
-    public static boolean isFootprintLightReady(ServerLevel world, BlockPos plotOrigin) {
+    public static boolean isFootprintLightReady(ServerLevel world, BlockPos plotOrigin, ConsoleRoomType room) {
         if (world == null || plotOrigin == null) {
             return false;
         }
-        BlockPos sourcePos = plotOrigin.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.above(3));
+        BlockPos sourcePos = plotOrigin.offset(room.consoleLight());
         BlockState source = world.getBlockState(sourcePos);
         int emission = source.getLightEmission();
         return source.is(Blocks.LIGHT)
@@ -156,12 +155,12 @@ public final class BotiInteriorSampler extends PortalSampler {
      * Empty flat-world chunks can reach FULL without lighting ever being enabled, so ordinary
      * block-change checks alone have nowhere to retain their result.
      */
-    public static void enableFootprintLighting(ServerLevel world, BlockPos plotOrigin) {
+    public static void enableFootprintLighting(ServerLevel world, BlockPos plotOrigin, ConsoleRoomType room) {
         if (world == null || plotOrigin == null) {
             return;
         }
-        enableChunkLighting(world, FirstDoctorConsoleRoomPlacer.roomChunkBounds(plotOrigin));
-        BlockPos sourcePos = plotOrigin.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.above(3));
+        enableChunkLighting(world, room.chunkBounds(plotOrigin));
+        BlockPos sourcePos = plotOrigin.offset(room.consoleLight());
         world.getLightEngine().checkBlock(sourcePos);
     }
 

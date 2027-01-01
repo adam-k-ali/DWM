@@ -94,6 +94,7 @@ public class DWMMain implements ModInitializer {
             TardisDataLoader.tardisSaveDirectory = server.getWorldPath(LevelResource.ROOT).resolve("tardis_data");
             TardisPlotMigrationHooks.onServerStarted(server);
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> TardisDataLoader.unload());
         TardisPlotMigrationHooks.initialize();
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> {
             TardisDataLoader.save();

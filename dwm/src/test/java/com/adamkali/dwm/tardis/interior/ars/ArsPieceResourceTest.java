@@ -3,6 +3,8 @@ package com.adamkali.dwm.tardis.interior.ars;
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.ToyotaHallFrameBlock;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -27,6 +29,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -56,6 +59,8 @@ class ArsPieceResourceTest {
             "corridor_straight", "corridor_corner", "corridor_t", "corridor_cross", "corridor_dead_end",
             "bedroom", "library", "ars_chamber");
 
+    private static final String TOYOTA = ConsoleRoomType.TOYOTA.id();
+
     /** Blocks a closed doorway plug may be made of: the TARDIS wall and roundel families, any colour. */
     private static final Pattern WALL_PALETTE =
             Pattern.compile("dwm:[a-z_]+_(tardis_wall|roundel_a|roundel_b|big_roundel_a|big_roundel_b)");
@@ -78,15 +83,17 @@ class ArsPieceResourceTest {
             assertEquals(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis/ars/" + entry.getKey()), structure,
                     entry.getKey() + " should point at its own template");
             assertTrue(Files.isRegularFile(structureFile(structure)), entry.getKey() + ": missing " + structureFile(structure));
+            assertEquals(Map.of(TOYOTA, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "tardis/ars/toyota/" + entry.getKey())),
+                    entry.getValue().styles(), entry.getKey() + " should have a Toyota version");
         }
     }
 
     @Test
     void templatesMatchFootprintAndAreClosedShells() throws IOException {
-        for (var entry : loadPieces().entrySet()) {
-            String name = entry.getKey();
-            ArsPieceDefinition def = entry.getValue();
-            Template template = Template.load(def.structure());
+        for (Variant variant : variants()) {
+            String name = variant.name();
+            ArsPieceDefinition def = variant.definition();
+            Template template = Template.load(variant.structure());
             assertEquals(def.width() * ArsGrid.CELL_SIZE, template.sizeX, name + " X size");
             assertEquals(def.depth() * ArsGrid.CELL_SIZE, template.sizeZ, name + " Z size");
             assertTrue(template.sizeY > ArsGrid.APERTURE_MAX_Y + 1 && template.sizeY <= ArsGrid.MAX_PIECE_HEIGHT,
@@ -108,17 +115,21 @@ class ArsPieceResourceTest {
 
     @Test
     void connectorAperturesArePluggedWithAirBehind() throws IOException {
-        for (var entry : loadPieces().entrySet()) {
-            String name = entry.getKey();
-            ArsPieceDefinition def = entry.getValue();
-            Template template = Template.load(def.structure());
+        for (Variant variant : variants()) {
+            String name = variant.name();
+            ArsPieceDefinition def = variant.definition();
+            Template template = Template.load(variant.structure());
             for (ArsConnector connector : def.connectors()) {
                 for (Aperture block : aperture(connector)) {
                     String where = name + " " + connector + " at " + block.outer;
                     BlockState plug = template.at(block.outer);
                     assertNotNull(plug, where + ": plug is structure void");
                     String id = BuiltInRegistries.BLOCK.getKey(plug.getBlock()).toString();
-                    assertTrue(WALL_PALETTE.matcher(id).matches(), where + ": plug is " + id + ", not wall palette");
+                    if (variant.toyota()) {
+                        assertEquals("dwm:toyota_hall_bulkhead", id, where + ": plug");
+                    } else {
+                        assertTrue(WALL_PALETTE.matcher(id).matches(), where + ": plug is " + id + ", not wall palette");
+                    }
                     assertTrue(plug.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), where + ": plug not a full cube");
 
                     BlockState inner = template.at(block.inner);
@@ -135,10 +146,10 @@ class ArsPieceResourceTest {
 
     @Test
     void allDoorwaysAreConnectedByWalkableAir() throws IOException {
-        for (var entry : loadPieces().entrySet()) {
-            String name = entry.getKey();
-            ArsPieceDefinition def = entry.getValue();
-            Template template = Template.load(def.structure());
+        for (Variant variant : variants()) {
+            String name = variant.name();
+            ArsPieceDefinition def = variant.definition();
+            Template template = Template.load(variant.structure());
             List<BlockPos> inner = new ArrayList<>();
             for (ArsConnector connector : def.connectors()) {
                 aperture(connector).stream()
@@ -155,11 +166,73 @@ class ArsPieceResourceTest {
 
     @Test
     void everyPieceIsLit() throws IOException {
-        for (var entry : loadPieces().entrySet()) {
-            Template template = Template.load(entry.getValue().structure());
+        for (Variant variant : variants()) {
+            Template template = Template.load(variant.structure());
             assertTrue(template.blocks.values().stream().anyMatch(state -> state.getLightEmission() > 0),
-                    entry.getKey() + " has no light-emitting block");
+                    variant.name() + " has no light-emitting block");
         }
+    }
+
+    @Test
+    void toyotaTemplatesKeepTheirPieceSize() throws IOException {
+        for (var entry : loadPieces().entrySet()) {
+            Template normal = Template.load(entry.getValue().structure());
+            Template toyota = Template.load(entry.getValue().structureFor(TOYOTA));
+            assertEquals(List.of(normal.sizeX, normal.sizeY, normal.sizeZ), List.of(toyota.sizeX, toyota.sizeY, toyota.sizeZ),
+                    entry.getKey());
+        }
+    }
+
+    @Test
+    void toyotaCorridorsUseOnlyToyotaBlocks() throws IOException {
+        for (Variant variant : variants()) {
+            if (variant.toyota() && variant.definition().kind() == ArsPieceKind.CORRIDOR) {
+                Template.load(variant.structure()).blocks.forEach((pos, state) -> assertTrue(state.isAir()
+                        || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().startsWith("toyota_"), variant.name() + " " + pos + ": " + state));
+            }
+        }
+    }
+
+    /** Every doorway has the punched frame round it, hugging the outside so the piece across completes it. */
+    @Test
+    void toyotaDoorwaysAreFramed() throws IOException {
+        for (Variant variant : variants()) {
+            if (!variant.toyota()) {
+                continue;
+            }
+            Template template = Template.load(variant.structure());
+            for (ArsConnector connector : variant.definition().connectors()) {
+                Direction side = connector.side();
+                BoundingBox around = ArsGeometry.apertureBox(connector.cell(), side);
+                Direction right = side.getClockWise();
+                BlockPos leftFoot = BlockPos.betweenClosedStream(around).map(BlockPos::immutable)
+                        .filter(pos -> pos.getY() == ArsGrid.APERTURE_MIN_Y)
+                        .min(Comparator.comparingInt(pos -> pos.getX() * right.getStepX() + pos.getZ() * right.getStepZ()))
+                        .orElseThrow().relative(right, -1);
+                for (ToyotaHallFrameBlock.Part part : ToyotaHallFrameBlock.Part.values()) {
+                    BlockPos pos = part.isHeader() ? leftFoot.relative(right, 1 + part.index()).above(4)
+                            : leftFoot.relative(right, part.isLeft() ? 0 : 5).above(part.index());
+                    BlockState state = template.at(pos);
+                    String where = variant.name() + " " + connector + " " + part + " at " + pos + ": " + state;
+                    assertTrue(state != null && state.is(DWMBlocks.TOYOTA_HALL_DOOR_FRAME), where);
+                    assertEquals(side, state.getValue(ToyotaHallFrameBlock.FACING), where);
+                    assertEquals(part, state.getValue(ToyotaHallFrameBlock.PART), where);
+                }
+            }
+        }
+    }
+
+    @Test
+    void toyotaLobbyFillsTheGapBesideTheRoom() throws IOException {
+        ArsGeometry.RootEntrance east = ArsGeometry.rootEntrances(ConsoleRoomType.TOYOTA).getFirst();
+        Template lobby = Template.load(east.lobbyTemplate());
+        assertEquals(List.of(east.lobbySizeX(), ArsGeometry.LOBBY_SIZE_Y, ArsGeometry.LOBBY_SIZE_Z),
+                List.of(lobby.sizeX, lobby.sizeY, lobby.sizeZ));
+        lobby.blocks.forEach((pos, state) -> {
+            boolean opening = pos.getY() >= 1 && pos.getY() <= 4 && pos.getZ() >= 1 && pos.getZ() <= 4;
+            assertEquals(opening, state.isAir(), pos + ": " + state);
+        });
+        assertEquals(lobby.sizeY * lobby.sizeZ, lobby.blocks.size(), "no gaps");
     }
 
     @Test
@@ -279,6 +352,19 @@ class ArsPieceResourceTest {
         return state != null && state.isAir();
     }
 
+    /** One template of a piece: its normal one or the Toyota one. */
+    private record Variant(String name, ArsPieceDefinition definition, Identifier structure, boolean toyota) {
+    }
+
+    private static List<Variant> variants() throws IOException {
+        List<Variant> variants = new ArrayList<>();
+        loadPieces().forEach((name, def) -> {
+            variants.add(new Variant(name, def, def.structure(), false));
+            variants.add(new Variant("toyota/" + name, def, def.structureFor(TOYOTA), true));
+        });
+        return variants;
+    }
+
     private static Map<String, ArsPieceDefinition> loadPieces() throws IOException {
         Map<String, ArsPieceDefinition> pieces = new LinkedHashMap<>();
         List<Path> files;
@@ -312,7 +398,7 @@ class ArsPieceResourceTest {
             List<BlockState> palette = new ArrayList<>();
             for (int i = 0; i < paletteTag.size(); i++) {
                 CompoundTag entry = paletteTag.getCompoundOrEmpty(i);
-                Identifier id = Identifier.parse(entry.getStringOr("Name", ""));
+                Identifier id = Identifier.parse(entry.getStringOr("id", ""));
                 assertTrue(BuiltInRegistries.BLOCK.containsKey(id), structure + ": unknown block " + id);
                 palette.add(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, entry));
             }

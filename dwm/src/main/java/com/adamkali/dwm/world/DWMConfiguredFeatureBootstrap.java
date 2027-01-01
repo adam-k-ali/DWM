@@ -12,13 +12,14 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.data.worldgen.BlockStateProviders;
+import net.minecraft.world.level.levelgen.feature.BlockColumnFeature;
+import net.minecraft.world.level.levelgen.feature.BlockReplacement;
+import net.minecraft.world.level.levelgen.feature.FallenTreeFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.FallenTreeConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.OreFeature;
+import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
@@ -29,13 +30,14 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlac
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
+import java.util.List;
 import java.util.OptionalInt;
 
 public final class DWMConfiguredFeatureBootstrap {
     private DWMConfiguredFeatureBootstrap() {
     }
 
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> registerable) {
+    public static void bootstrap(BootstrapContext<Feature> registerable) {
         MondasFeatureBootstrap.bootstrapConfigured(registerable);
         registerTree(registerable, DWMConfiguredFeatures.ASH, DWMBlocks.ASH_LOG, DWMBlocks.ASH_LEAVES);
         registerTree(registerable, DWMConfiguredFeatures.DARK_ASH, DWMBlocks.DARK_ASH_LOG, DWMBlocks.DARK_ASH_LEAVES);
@@ -46,20 +48,14 @@ public final class DWMConfiguredFeatureBootstrap {
         flowers.add(DWMBlocks.MOONLIGHT_BLOOM.defaultBlockState(), 1);
         registerable.register(
                 DWMConfiguredFeatures.GALLIFREY_FLOWERS,
-                new ConfiguredFeature<>(
-                        Feature.SIMPLE_BLOCK,
-                        new SimpleBlockConfiguration(new WeightedStateProvider(flowers))
-                )
+                new SimpleBlockFeature(new WeightedStateProvider(flowers))
         );
 
         registerable.register(
                 DWMConfiguredFeatures.SACCHARINE_CANE,
-                new ConfiguredFeature<>(
-                        Feature.BLOCK_COLUMN,
-                        BlockColumnConfiguration.simple(
-                                BiasedToBottomInt.of(2, 4),
-                                BlockStateProvider.simple(DWMBlocks.SACCHARINE_CANE)
-                        )
+                BlockColumnFeature.simple(
+                        BiasedToBottomInt.of(2, 4),
+                        BlockStateProvider.of(DWMBlocks.SACCHARINE_CANE)
                 )
         );
 
@@ -68,25 +64,21 @@ public final class DWMConfiguredFeatureBootstrap {
         registerPlantPatch(registerable, DWMConfiguredFeatures.SCORCHBRIAR_PATCH, DWMBlocks.SCORCHBRIAR);
         registerable.register(
                 DWMConfiguredFeatures.WRAITHREED,
-                new ConfiguredFeature<>(
-                        Feature.BLOCK_COLUMN,
-                        BlockColumnConfiguration.simple(
-                                BiasedToBottomInt.of(1, 3),
-                                BlockStateProvider.simple(DWMBlocks.WRAITHREED)
-                        )
+                BlockColumnFeature.simple(
+                        BiasedToBottomInt.of(1, 3),
+                        BlockStateProvider.of(DWMBlocks.WRAITHREED)
                 )
         );
 
         registerable.register(
                 DWMConfiguredFeatures.AZBANTIUM_ORE,
-                new ConfiguredFeature<>(
-                        Feature.ORE,
-                        new OreConfiguration(
+                new OreFeature(
+                        List.of(new BlockReplacement(
                                 new TagMatchTest(DWMBlockTags.GALLIFREY_ORE_REPLACEABLES),
-                                DWMBlocks.AZBANTIUM_ORE.defaultBlockState(),
-                                9,
-                                0.5F
-                        )
+                                DWMBlocks.AZBANTIUM_ORE.defaultBlockState()
+                        )),
+                        9,
+                        0.5F
                 )
         );
 
@@ -135,33 +127,27 @@ public final class DWMConfiguredFeatureBootstrap {
         );
         registerable.register(
                 DWMConfiguredFeatures.FALLEN_PETRIFIED_TREE,
-                new ConfiguredFeature<>(
-                        Feature.FALLEN_TREE,
-                        new FallenTreeConfiguration.FallenTreeConfigurationBuilder(
-                                BlockStateProvider.simple(DWMBlocks.PETRIFIED_LOG),
-                                UniformInt.of(4, 11)
-                        ).build()
-                )
+                FallenTreeFeature.builder(
+                        BlockStateProvider.of(DWMBlocks.PETRIFIED_LOG),
+                        UniformInt.of(4, 11)
+                ).build()
         );
     }
 
     private static void registerPlantPatch(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             Block plant
     ) {
         registerable.register(
                 key,
-                new ConfiguredFeature<>(
-                        Feature.SIMPLE_BLOCK,
-                        new SimpleBlockConfiguration(BlockStateProvider.simple(plant))
-                )
+                new SimpleBlockFeature(BlockStateProvider.of(plant))
         );
     }
 
     private static void registerOre(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             Block oreBlock,
             int size,
             float discardChanceOnAirExposure
@@ -170,8 +156,8 @@ public final class DWMConfiguredFeatureBootstrap {
     }
 
     private static void registerOre(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             Block oreBlock,
             TagKey<Block> replaceable,
             int size,
@@ -179,21 +165,17 @@ public final class DWMConfiguredFeatureBootstrap {
     ) {
         registerable.register(
                 key,
-                new ConfiguredFeature<>(
-                        Feature.ORE,
-                        new OreConfiguration(
-                                new TagMatchTest(replaceable),
-                                oreBlock.defaultBlockState(),
-                                size,
-                                discardChanceOnAirExposure
-                        )
+                new OreFeature(
+                        List.of(new BlockReplacement(new TagMatchTest(replaceable), oreBlock.defaultBlockState())),
+                        size,
+                        discardChanceOnAirExposure
                 )
         );
     }
 
     private static void registerTree(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             Block logBlock,
             Block leavesBlock
     ) {
@@ -201,19 +183,15 @@ public final class DWMConfiguredFeatureBootstrap {
         BlockState leaves = leavesBlock.defaultBlockState();
         registerable.register(
                 key,
-                new ConfiguredFeature<>(
-                        Feature.TREE,
-                        new TreeConfiguration.TreeConfigurationBuilder(
-                                BlockStateProvider.simple(log),
+                new TreeFeature.Builder(
+                                BlockStateProvider.of(log),
                                 new StraightTrunkPlacer(4, 2, 0),
-                                BlockStateProvider.simple(leaves),
+                                BlockStateProvider.of(leaves),
                                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3),
                                 new TwoLayersFeatureSize(1, 0, 1),
-                                TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(
-                                        registerable.lookup(Registries.BIOME)
-                                )
+                                registerable.lookup(Registries.BLOCK_STATE_PROVIDER)
+                                        .getOrThrow(BlockStateProviders.SOIL_BENEATH_TREE)
                         ).ignoreVines().build()
-                )
         );
     }
 
@@ -221,8 +199,8 @@ public final class DWMConfiguredFeatureBootstrap {
      * Dead mineralized trunks: trunk and "foliage" are both petrified log (no leaves/saplings).
      */
     private static void registerPetrifiedTree(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             TrunkPlacer trunkPlacer,
             FoliagePlacer foliagePlacer,
             TwoLayersFeatureSize minimumSize
@@ -230,19 +208,15 @@ public final class DWMConfiguredFeatureBootstrap {
         BlockState log = DWMBlocks.PETRIFIED_LOG.defaultBlockState();
         registerable.register(
                 key,
-                new ConfiguredFeature<>(
-                        Feature.TREE,
-                        new TreeConfiguration.TreeConfigurationBuilder(
-                                BlockStateProvider.simple(log),
+                new TreeFeature.Builder(
+                                BlockStateProvider.of(log),
                                 trunkPlacer,
-                                BlockStateProvider.simple(log),
+                                BlockStateProvider.of(log),
                                 foliagePlacer,
                                 minimumSize,
-                                TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(
-                                        registerable.lookup(Registries.BIOME)
-                                )
+                                registerable.lookup(Registries.BLOCK_STATE_PROVIDER)
+                                        .getOrThrow(BlockStateProviders.SOIL_BENEATH_TREE)
                         ).ignoreVines().build()
-                )
         );
     }
 }

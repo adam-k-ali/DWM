@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +88,13 @@ public class MondasSurfaceLandmarkGameTests {
                         clear(context, box);
                     }
                 }
+                // Rolls are seeded by position and test positions are random, so keep sampling until two differ.
+                for (int extra = 0; extra < 32 && sizes.size() == 1; extra++) {
+                    BlockPos shifted = centre.offset(extra % 8 - 4, 0, extra / 8 + 1);
+                    BoundingBox box = place(context, element, shifted, Rotation.NONE);
+                    sizes.add(guards(context, box).size());
+                    clear(context, box);
+                }
                 check(sizes.size() > 1, element + " always has the same number of guards");
             }
             release(context, centre);
@@ -134,22 +142,22 @@ public class MondasSurfaceLandmarkGameTests {
 
         context.startSequence()
                 .thenIdle(100)
-                .thenExecute(() -> {
+                .thenExecute(() -> failingTest(context, () -> {
                     guards.forEach(guard -> check(isAtPost(guard), "an idle guard must stay at its post"));
                     context.getLevel().addFreshEntity(pig);
                     guards.getFirst().setTarget(pig);
-                })
+                }))
                 .thenWaitUntil(() -> guards.forEach(guard -> context.assertTrue(
                         guard.getTarget() == pig && guard.distanceTo(pig) < 5.0, "Every guard should attack")))
                 .thenExecute(pig::discard)
                 .thenWaitUntil(() -> guards.forEach(guard -> context.assertTrue(
                         isAtPost(guard), "Every guard should go back to its own post")))
                 .thenIdle(60)
-                .thenExecute(() -> {
+                .thenExecute(() -> failingTest(context, () -> {
                     guards.forEach(guard -> check(isAtPost(guard), "a guard left its post again"));
                     guards.forEach(CyberMondanEntity::discard);
                     release(context, centre);
-                })
+                }))
                 .thenSucceed();
     }
 
@@ -173,7 +181,16 @@ public class MondasSurfaceLandmarkGameTests {
 
     /** Mobs in a chunk that has only just been loaded can't be looked up yet. */
     private static void onceLoaded(GameTestHelper context, Runnable test) {
-        context.startSequence().thenIdle(20).thenExecute(test).thenSucceed();
+        context.startSequence().thenIdle(20).thenExecute(() -> failingTest(context, test)).thenSucceed();
+    }
+
+    /** An {@link AssertionError} thrown inside a sequence crashes the whole run; report it as a test failure. */
+    private static void failingTest(GameTestHelper context, Runnable test) {
+        try {
+            test.run();
+        } catch (AssertionError e) {
+            throw context.assertionException(Component.literal(String.valueOf(e.getMessage())));
+        }
     }
 
     private static boolean isAtPost(CyberMondanEntity guard) {
@@ -199,7 +216,7 @@ public class MondasSurfaceLandmarkGameTests {
     }
 
     private static BoundingBox place(GameTestHelper context, StructurePoolElement element, BlockPos centre, Rotation rotation) {
-        BoundingBox box = element.getBoundingBox(context.getLevel().getStructureManager(), position(centre), rotation);
+        BoundingBox box = element.getBoundingBox(context.getLevel().getStructureTemplateManager(), position(centre), rotation);
         place(context, element, centre, rotation, box);
         return box;
     }
@@ -214,7 +231,7 @@ public class MondasSurfaceLandmarkGameTests {
     ) {
         ServerLevel level = context.getLevel();
         BlockPos position = position(centre);
-        element.place(level.getStructureManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
+        element.place(level.getStructureTemplateManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
                 position, position, rotation, box, RandomSource.create(7L), LiquidSettings.APPLY_WATERLOGGING, false);
     }
 

@@ -5,12 +5,15 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /**
  * Resolves the Field Guide catalog from datapack book/chapter/page registries.
@@ -53,6 +56,57 @@ public final class FieldGuideCatalog {
 
     public static int pageIndexInChapter(FieldGuideChapter chapter, FieldGuidePage page) {
         return chapter.pages().indexOf(page);
+    }
+
+    public static @Nullable FieldGuidePage pageById(List<FieldGuideChapter> chapters, Identifier id) {
+        for (FieldGuidePage page : allPages(chapters)) {
+            if (page.id().equals(id)) {
+                return page;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The page {@code delta} steps away in reading order, crossing chapter boundaries.
+     *
+     * @return null past either end of the book
+     */
+    public static @Nullable FieldGuidePage neighbour(List<FieldGuideChapter> chapters, FieldGuidePage page, int delta) {
+        List<FieldGuidePage> pages = allPages(chapters);
+        int index = pages.indexOf(page);
+        int target = index + delta;
+        return index < 0 || target < 0 || target >= pages.size() ? null : pages.get(target);
+    }
+
+    /**
+     * Pages whose title or chapter title contains the query, ignoring case, in reading order.
+     *
+     * @param translate resolves a translation key to the text the player sees
+     */
+    public static List<FieldGuidePage> search(
+            List<FieldGuideChapter> chapters,
+            String query,
+            UnaryOperator<String> translate
+    ) {
+        String needle = query.strip().toLowerCase(Locale.ROOT);
+        if (needle.isEmpty()) {
+            return List.of();
+        }
+        List<FieldGuidePage> matches = new ArrayList<>();
+        for (FieldGuideChapter chapter : chapters) {
+            boolean chapterMatches = contains(translate.apply(chapter.titleKey()), needle);
+            for (FieldGuidePage page : chapter.pages()) {
+                if (chapterMatches || contains(translate.apply(page.titleKey()), needle)) {
+                    matches.add(page);
+                }
+            }
+        }
+        return List.copyOf(matches);
+    }
+
+    private static boolean contains(String text, String needle) {
+        return text.toLowerCase(Locale.ROOT).contains(needle);
     }
 
     /**
@@ -104,13 +158,18 @@ public final class FieldGuideCatalog {
                     LOGGER.error("Field guide page {} must have exactly one text content block", pageId);
                     continue;
                 }
-                chapterPages.add(new FieldGuidePage(pageId, pageData.content()));
+                chapterPages.add(new FieldGuidePage(
+                        pageId,
+                        pageData.icon(),
+                        pageData.seeAlso().stream().map(FieldGuideIdRef::id).toList(),
+                        pageData.content()
+                ));
             }
             if (chapterPages.isEmpty()) {
                 LOGGER.error("Field guide chapter {} has no valid pages", chapterId);
                 continue;
             }
-            resolved.add(new FieldGuideChapter(chapterId, chapterData.titleKey(), chapterPages));
+            resolved.add(new FieldGuideChapter(chapterId, chapterData.titleKey(), chapterData.icon(), chapterPages));
         }
         return List.copyOf(resolved);
     }

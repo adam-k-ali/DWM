@@ -18,6 +18,7 @@
 - `dwm/tools/`: Offline Poetry Python tooling — [`palette/`](dwm/tools/palette/) (family colour docs/GUI) and [`sfx/`](dwm/tools/sfx/) (TARDIS/entity SFX); not part of Gradle build.
 - `dwm/metadata/`: Modrinth listing for DWM (`modrinth.json`, `modrinth-body.md`).
 - `dwm/version.json`: DWM release changelog and Modrinth/CurseForge promos — synced via `./dwm/gradlew syncVersionJson`.
+- `wiki/`: Player-facing wiki published with GitHub Pages — build with `python3 wiki/build.py`; stats, recipes and loot are read from the mod data, the rest is hand-written. Update it when player-visible behaviour changes (see [`wiki/README.md`](wiki/README.md)).
 - `.claude/skills/`: Agent skills (`review-pr`, `refine`, `minecraft-sprite-style`).
 - `dwm/minecraft-sources/`: Generated Fabric Loom named Minecraft sources (gitignored `.java`; run `./dwm/gradlew unpackMinecraftSources`). See **Reading Minecraft sources**.
 
@@ -93,11 +94,11 @@ DWM uses **Mojang official mappings** for the Minecraft version in [`dwm/gradle.
 
     | Category | Tests | Run when you change |
     | --- | --- | --- |
-    | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor, TimeRotorColumn | TARDIS exterior/variant models, globes, monitors, time rotor column |
-    | `portal` | TardisBotiPortal, TardisSotoPortal, TardisSotoRelocate, TardisVortexPortal, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
+    | `tardis-exterior` | TardisExterior, TardisVariants, TardisGlobe, TardisMonitor, TimeRotorColumn, ToyotaArs | TARDIS exterior/variant models, globes, monitors, time rotor column |
+    | `portal` | TardisBotiPortal, ToyotaInterior, TardisSotoPortal, TardisSotoRelocate, TardisVortexPortal, TardisPortalParallax, TardisPortalPerf (slowest) | BOTI/SOTO portal, ghost chunk or door rendering |
     | `entities` | Entities, MondasFauna | mob models/renderers |
     | `worldgen` | ConversionFacility, DalekOutpost, DalekTrench, MondasBlocks, MondasDimension, MondasFauna, MondasFlora, MondasPatrol, MondasSurfaceLandmarks, MondasianRefuge, SkaroFlora, ThalSettlement | structures, flora, settlements |
-    | `items-ui` | Chalkboard, FieldGuide, SonicHud, LaserGun, ConsoleAndSuit, Series7Console, SteelBlocks, ToyotaHall | HUD, screens, item models, JSON-model meshes |
+    | `items-ui` | Chalkboard, TardisAdmin, FieldGuide, SonicHud, LaserGun, ConsoleAndSuit, Series7Console, SteelBlocks, ToyotaHall | HUD, screens, item models, JSON-model meshes |
 
     Run the matching category (or just the one test) during development; run `all` once before handoff only for broad changes or changes to shared code (`ClientGameTestSupport`, shared renderers).
   - **Adding a client test:** annotate the class with `@ClientGameTestCategory(GameTestCategory.X)` and add it to `DwmClientGameTests.entries()` (the single entrypoint registered in `fabric.mod.json`); the run fails if a listed test has no category.
@@ -158,11 +159,11 @@ Commits must be atomic - one change per commit.
 
 ### Pull requests
 
-The default pull request description structure is defined in `.github/pull_request_template.md`. When creating or updating a pull request, write the **body** using that template: keep the three sections below in this order, replace placeholder bullets with concrete content, and do not leave a section empty — if nothing applies, use a single line `None`.
+The default pull request description structure is defined in `.github/pull_request_template.md`. When creating or updating a pull request, write the **body** using that template: keep the three sections below in this order, replace placeholder bullets with concrete content, and do not leave a section empty — if nothing applies, use a single line `None` (never for the testing instructions in Review Notes).
 
 - **Why this matters** — business value / product reason, tightened for clarity
 - **Proposed Implementation** — brief summary of what changed
-- **Problems Encountered / Decisions Made** — deviations from the plan or issues that surfaced during implementation
+- **Review Notes** — how the reviewer can test the change (required: steps and expected result), plus any deviations, issues or tradeoffs
 
 ### Pull request labels
 

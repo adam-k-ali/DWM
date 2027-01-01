@@ -1,5 +1,40 @@
 {
   "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "dwm:cybermondan": {
+            "charge": 1.0,
+            "energy_budget": 0.05
+          }
+        },
+        "spawns_by_category": {
+          "creature": [
+            {
+              "type": "dwm:frostback",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 6,
+                "min_inclusive": 3
+              },
+              "weight": 10
+            }
+          ],
+          "monster": [
+            {
+              "type": "dwm:cybermondan",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 1,
+                "min_inclusive": 1
+              },
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
     "minecraft:visual/water_fog_color": "#0a1422"
   },
   "carvers": [
@@ -67,35 +102,5 @@
     ]
   ],
   "has_precipitation": false,
-  "spawn_costs": {
-    "dwm:cybermondan": {
-      "charge": 1.0,
-      "energy_budget": 0.05
-    }
-  },
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [
-      {
-        "type": "dwm:frostback",
-        "maxCount": 6,
-        "minCount": 3,
-        "weight": 10
-      }
-    ],
-    "misc": [],
-    "monster": [
-      {
-        "type": "dwm:cybermondan",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 100
-      }
-    ],
-    "underground_water_creature": [],
-    "water_ambient": [],
-    "water_creature": []
-  },
   "temperature": -0.5
 }

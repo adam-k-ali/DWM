@@ -221,7 +221,7 @@ public class SkaroLandmarkGameTests {
     private static int placeGarrison(
             ServerLevel level, PoolElementStructurePiece piece, GarrisonedPoolElement element, BoundingBox chunkBox
     ) {
-        element.place(level.getStructureManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
+        element.place(level.getStructureTemplateManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
                 piece.getPosition(), piece.getPosition(), piece.getRotation(), chunkBox, RandomSource.create(7L),
                 LiquidSettings.APPLY_WATERLOGGING, false);
         int count = 0;
@@ -322,7 +322,7 @@ public class SkaroLandmarkGameTests {
     }
 
     private static StructureTemplate template(ServerLevel level, Identifier id) {
-        return level.getStructureManager().get(id)
+        return level.getStructureTemplateManager().get(id)
                 .orElseThrow(() -> new AssertionError("Missing structure template " + id));
     }
 
