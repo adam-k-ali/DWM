@@ -9,9 +9,6 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.HoeItem;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.equipment.ArmorType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -68,9 +65,10 @@ class ItemDefinitionTest {
 
     @Test
     void typesInstantiateTheRightClasses() {
-        assertTrue(DWMItems.STEEL_SHOVEL instanceof ShovelItem);
-        assertTrue(DWMItems.STEEL_AXE instanceof AxeItem);
-        assertTrue(DWMItems.STEEL_HOE instanceof HoeItem);
+        // 26.3 dropped ShovelItem/AxeItem/HoeItem: tools are plain Items carrying tool components.
+        assertTrue(DWMItems.STEEL_SHOVEL.components().has(DataComponents.TOOL));
+        assertTrue(DWMItems.STEEL_AXE.components().has(DataComponents.TOOL));
+        assertTrue(DWMItems.STEEL_HOE.components().has(DataComponents.TOOL));
     }
 
     @Test

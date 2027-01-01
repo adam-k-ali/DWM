@@ -2,7 +2,7 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.block.entities.TardisMonitorBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,11 +26,9 @@ import org.jetbrains.annotations.Nullable;
  * TARDIS interior it sits in. Empty-hand use cycles the page (sneak to go back); anyone may read it.
  */
 public class TardisMonitorBlock extends TardisDecorEntityBlock {
-    private final MapCodec<TardisMonitorBlock> codec;
 
     public TardisMonitorBlock(Properties settings, VoxelShape northShape) {
         super(settings, northShape);
-        this.codec = simpleCodec(props -> new TardisMonitorBlock(props, northShape));
     }
 
     @Override

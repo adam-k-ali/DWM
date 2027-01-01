@@ -440,7 +440,7 @@ public class TardisPlotMigrationGameTests {
         command(level, "setblock " + xyz(base.offset(5, 1, 8)) + " minecraft:red_bed[part=foot,facing=south]");
         command(level, "setblock " + xyz(base.offset(5, 1, 9)) + " minecraft:red_bed[part=head,facing=south]");
         level.setBlock(base.offset(7, 1, 8), Blocks.REDSTONE_WIRE.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.RedStoneWireBlock.POWER, 7), quiet);
+                .setValue(net.minecraft.world.level.block.RedstoneWireBlock.POWER, 7), quiet);
         level.setBlock(base.offset(9, 1, 8), Blocks.REPEATER.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.RepeaterBlock.DELAY, 3)
                 .setValue(net.minecraft.world.level.block.RepeaterBlock.FACING, net.minecraft.core.Direction.WEST), quiet);

@@ -55,7 +55,7 @@ public final class StructureGameTestSupport {
         for (long seed = 1; seed <= MAX_SEEDS; seed++) {
             StructureStart start = structure.value().generate(
                     structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-                    level.getChunkSource().randomState(), level.getStructureManager(), seed,
+                    level.getChunkSource().randomState(), level.getStructureTemplateManager(), seed,
                     ChunkPos.ZERO, 0, level, biome -> true);
             if (!start.isValid() || start.getPieces().size() < minPieces) {
                 continue;
@@ -96,7 +96,7 @@ public final class StructureGameTestSupport {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         Structure.GenerationContext context = new Structure.GenerationContext(
                 level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
-                level.getStructureManager(), seed, ChunkPos.containing(centre), level, biome -> true);
+                level.getStructureTemplateManager(), seed, ChunkPos.containing(centre), level, biome -> true);
         return JigsawPlacement.addPieces(context, pool, Optional.empty(), depth, centre, false, Optional.empty(),
                         new JigsawStructure.MaxDistance(maxDistance), PoolAliasLookup.EMPTY,
                         JigsawStructure.DEFAULT_DIMENSION_PADDING, LiquidSettings.IGNORE_WATERLOGGING)

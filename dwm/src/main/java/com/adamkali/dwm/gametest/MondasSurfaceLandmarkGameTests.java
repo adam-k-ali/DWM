@@ -231,7 +231,7 @@ public class MondasSurfaceLandmarkGameTests {
     ) {
         ServerLevel level = context.getLevel();
         BlockPos position = position(centre);
-        element.place(level.getStructureManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
+        element.place(level.getStructureTemplateManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
                 position, position, rotation, box, RandomSource.create(7L), LiquidSettings.APPLY_WATERLOGGING, false);
     }
 

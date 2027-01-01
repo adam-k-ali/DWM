@@ -21,7 +21,10 @@ public record TardisAdminPage(
         int inFlight
 ) {
     public void write(FriendlyByteBuf buf) {
-        buf.writeCollection(entries, (b, entry) -> entry.write(b));
+        buf.writeVarInt(entries.size());
+        for (TardisAdminEntry entry : entries) {
+            entry.write(buf);
+        }
         buf.writeVarInt(page);
         buf.writeVarInt(pageCount);
         buf.writeVarInt(total);

@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.MatchBlock;
 import java.util.concurrent.CompletableFuture;
 
 public class DWMLootTableProvider extends FabricBlockLootSubProvider {
@@ -91,9 +91,7 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 DWMBlocks.ASHWHEAT,
                 DWMItems.ASHWHEAT_SEEDS,
                 DWMItems.ASHWHEAT_SEEDS,
-                net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
-                        .hasBlockStateProperties(DWMBlocks.ASHWHEAT)
-                        .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder.properties()
+                MatchBlock.blockMatches(this.blocks, DWMBlocks.ASHWHEAT, net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder.properties()
                                 .hasProperty(com.adamkali.dwm.block.plant.AshwheatBlock.AGE, 7))));
         for (Block plant : DWMBlocks.MONDAS_PLANTS) {
             dropSelf(plant);
@@ -346,8 +344,7 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         return applyExplosionDecay(DWMBlocks.HEATROOT, LootTable.lootTable()
                 .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DWMItems.HEATROOT)))
                 .withPool(LootPool.lootPool()
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(DWMBlocks.HEATROOT)
-                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                        .when(MatchBlock.blockMatches(this.blocks, DWMBlocks.HEATROOT, StatePropertiesPredicate.Builder.properties()
                                         .hasProperty(HeatrootBlock.AGE, HeatrootBlock.MAX_AGE)))
                         .add(LootItem.lootTableItem(DWMItems.HEATROOT).apply(
                                 ApplyBonusCount.addBonusBinomialDistributionCount(fortune(), 0.5714286F, 3)))));

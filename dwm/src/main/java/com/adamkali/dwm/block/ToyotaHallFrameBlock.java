@@ -1,7 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -37,14 +35,11 @@ import java.util.Map;
 public class ToyotaHallFrameBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
 
-    private final MapCodec<ToyotaHallFrameBlock> codec;
     private final Map<Direction, Map<Part, VoxelShape>> shapes = new EnumMap<>(Direction.class);
 
     /** @param front the frame's front plane in model pixels; its back is 16 */
     public ToyotaHallFrameBlock(Properties settings, int front) {
         super(settings);
-        this.codec = RecordCodecBuilder.mapCodec(instance ->
-                instance.group(propertiesCodec()).apply(instance, props -> new ToyotaHallFrameBlock(props, front)));
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             Map<Part, VoxelShape> parts = new EnumMap<>(Part.class);
             for (Part part : Part.values()) {

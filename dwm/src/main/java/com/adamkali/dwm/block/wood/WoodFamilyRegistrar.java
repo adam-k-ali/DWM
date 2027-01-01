@@ -11,10 +11,11 @@ import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SignItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -169,8 +170,8 @@ public final class WoodFamilyRegistrar {
         String id = family.definition().id();
         WoodFamilyBlocks blocks = family.blocks();
         Item sign = DWMItems.register(
-                settings -> new SignItem(blocks.sign(), blocks.wallSign(), settings),
-                new Item.Properties().stacksTo(16),
+                settings -> new StandingAndWallBlockItem(blocks.sign(), blocks.wallSign(), Direction.DOWN, settings),
+                new Item.Properties().stacksTo(16).signText(),
                 id + "_sign"
         );
         Item hangingSign = DWMItems.register(

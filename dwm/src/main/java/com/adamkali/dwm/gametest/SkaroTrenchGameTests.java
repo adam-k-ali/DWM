@@ -128,7 +128,7 @@ public class SkaroTrenchGameTests {
                 ChunkPos chunk = new ChunkPos(sample * 37, sample * 91);
                 StructureStart start = structure.value().generate(
                         structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-                        level.getChunkSource().randomState(), level.getStructureManager(), 1L, chunk, 0, level,
+                        level.getChunkSource().randomState(), level.getStructureTemplateManager(), 1L, chunk, 0, level,
                         biome -> true);
                 long endCaps = start.getPieces().stream()
                         .filter(piece -> isEndCap((PoolElementStructurePiece) piece))
@@ -354,7 +354,7 @@ public class SkaroTrenchGameTests {
     }
 
     private static StructureTemplate template(ServerLevel level, Identifier id) {
-        return level.getStructureManager().get(id)
+        return level.getStructureTemplateManager().get(id)
                 .orElseThrow(() -> new AssertionError("Missing structure template " + id));
     }
 

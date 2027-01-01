@@ -34,12 +34,16 @@ public record TardisAdminDetail(
         buf.writeBoolean(doorsLocked);
         buf.writeBoolean(cloaked);
         buf.writeVarInt(artron);
-        buf.writeCollection(history, (b, value) -> writeLocation(b, value));
-        buf.writeCollection(waypoints, (b, value) -> {
-            b.writeUUID(value.id);
-            b.writeUtf(value.name);
-            writeLocation(b, new TardisExteriorLocation(value.dimension, value.x, value.y, value.z, value.rotation));
-        });
+        buf.writeVarInt(history.size());
+        for (TardisExteriorLocation location : history) {
+            writeLocation(buf, location);
+        }
+        buf.writeVarInt(waypoints.size());
+        for (TardisWaypoint value : waypoints) {
+            buf.writeUUID(value.id);
+            buf.writeUtf(value.name);
+            writeLocation(buf, new TardisExteriorLocation(value.dimension, value.x, value.y, value.z, value.rotation));
+        }
     }
 
     public static TardisAdminDetail read(FriendlyByteBuf buf) {
