@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -35,7 +34,6 @@ import java.util.Map;
  * looks out of, and it faces the player on placement. Breaking either half removes both; only the lower half drops.
  */
 public class ConversionChamberBlock extends Block {
-    public static final MapCodec<ConversionChamberBlock> CODEC = simpleCodec(ConversionChamberBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final int LIGHT_LEVEL = 9;
@@ -49,11 +47,6 @@ public class ConversionChamberBlock extends Block {
     public ConversionChamberBlock(Properties settings) {
         super(settings);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER));
-    }
-
-    @Override
-    protected MapCodec<ConversionChamberBlock> codec() {
-        return CODEC;
     }
 
     /** The lamp hangs from the roof plate, so only the upper half gives light. */

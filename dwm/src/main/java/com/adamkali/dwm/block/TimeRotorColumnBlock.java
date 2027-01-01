@@ -1,7 +1,7 @@
 package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.entities.TimeRotorColumnBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -15,17 +15,11 @@ import org.jetbrains.annotations.Nullable;
  * and above it stay air, so the block's own shape is a single cell.
  */
 public class TimeRotorColumnBlock extends BaseEntityBlock {
-    public static final MapCodec<TimeRotorColumnBlock> CODEC = simpleCodec(TimeRotorColumnBlock::new);
     /** Light the column gives off. */
     public static final int LIGHT_LEVEL = 12;
 
     public TimeRotorColumnBlock(Properties settings) {
         super(settings);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

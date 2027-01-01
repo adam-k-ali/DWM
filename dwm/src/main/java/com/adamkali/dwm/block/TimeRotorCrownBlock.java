@@ -1,7 +1,7 @@
 package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.entities.TimeRotorCrownBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -16,16 +16,10 @@ import org.jetbrains.annotations.Nullable;
  * console below is in flight.
  */
 public class TimeRotorCrownBlock extends BaseEntityBlock {
-    public static final MapCodec<TimeRotorCrownBlock> CODEC = simpleCodec(TimeRotorCrownBlock::new);
     public static final int LIGHT_LEVEL = 10;
 
     public TimeRotorCrownBlock(Properties settings) {
         super(settings);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

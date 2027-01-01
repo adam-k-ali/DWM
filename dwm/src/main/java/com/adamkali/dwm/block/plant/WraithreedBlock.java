@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block.plant;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -16,15 +15,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Mire shoreline reeds: the base must sit on soil next to water; further segments stack on reeds. */
 public class WraithreedBlock extends SkaroPlantBlock {
     private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 16.0);
-    public static final MapCodec<WraithreedBlock> CODEC = simpleCodec(WraithreedBlock::new);
 
     public WraithreedBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<WraithreedBlock> codec() {
-        return CODEC;
     }
 
     @Override

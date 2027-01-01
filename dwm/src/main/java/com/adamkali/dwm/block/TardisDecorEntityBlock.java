@@ -49,11 +49,6 @@ public class TardisDecorEntityBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return codec;
-    }
-
-    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TardisDecorBlockEntity(pos, state);
     }

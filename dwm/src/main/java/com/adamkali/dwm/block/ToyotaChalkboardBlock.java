@@ -2,7 +2,7 @@ package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.block.chalkboard.ChalkboardServer;
 import com.adamkali.dwm.block.entities.ChalkboardBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
  * the renderer hides the frame sides they share.
  */
 public class ToyotaChalkboardBlock extends BaseEntityBlock {
-    public static final MapCodec<ToyotaChalkboardBlock> CODEC = simpleCodec(ToyotaChalkboardBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     /** Slate, frame and tray, 4 pixels deep against a wall at the north edge. */
@@ -42,11 +41,6 @@ public class ToyotaChalkboardBlock extends BaseEntityBlock {
     public ToyotaChalkboardBlock(Properties settings) {
         super(settings);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

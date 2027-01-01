@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -18,16 +17,10 @@ import net.minecraft.world.phys.shapes.Shapes;
  */
 public class ToyotaCircuitPanelBlock extends TardisDecorBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 3);
-    private static final MapCodec<ToyotaCircuitPanelBlock> CODEC = simpleCodec(ToyotaCircuitPanelBlock::new);
 
     public ToyotaCircuitPanelBlock(Properties settings) {
         super(settings, Shapes.block());
         registerDefaultState(defaultBlockState().setValue(ROTATION, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

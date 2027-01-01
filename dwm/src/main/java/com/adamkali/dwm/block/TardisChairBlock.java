@@ -42,11 +42,6 @@ public class TardisChairBlock extends TardisDecorBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return codec;
-    }
-
-    @Override
     protected InteractionResult useWithoutItem(
             BlockState state,
             Level world,

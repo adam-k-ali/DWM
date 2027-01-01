@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * north-west post of a crossing. Rows, stacking and lamps work as on {@link ToyotaHallWallBlock}.
  */
 public class ToyotaHallCornerBlock extends ToyotaHallWallBlock {
-    private static final MapCodec<ToyotaHallCornerBlock> CODEC = simpleCodec(ToyotaHallCornerBlock::new);
 
     public ToyotaHallCornerBlock(Properties settings) {
         super(settings, ToyotaHallCornerBlock::shape);
@@ -28,11 +26,6 @@ public class ToyotaHallCornerBlock extends ToyotaHallWallBlock {
         VoxelShape left = ToyotaHallShapes.frame(parts[ToyotaHallFrameBlock.Part.LEFT_0.ordinal() + row], ToyotaHallShapes.RIB_FRONT);
         return Shapes.or(TardisDecorShapes.rotateHorizontal(right, facing),
                 TardisDecorShapes.rotateHorizontal(left, facing.getCounterClockWise()));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

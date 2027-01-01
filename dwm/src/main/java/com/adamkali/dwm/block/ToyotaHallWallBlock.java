@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +27,6 @@ import java.util.function.BiFunction;
  */
 public class ToyotaHallWallBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty ROW = IntegerProperty.create("row", 0, ToyotaHallShapes.ROWS - 1);
-    private static final MapCodec<ToyotaHallWallBlock> CODEC = simpleCodec(ToyotaHallWallBlock::new);
     private static final int LAMP_LIGHT = 14;
 
     private final Map<Direction, VoxelShape[]> shapes = new EnumMap<>(Direction.class);
@@ -48,11 +46,6 @@ public class ToyotaHallWallBlock extends HorizontalDirectionalBlock {
             shapes.put(facing, rows);
         }
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ROW, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

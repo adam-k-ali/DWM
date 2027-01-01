@@ -1,7 +1,7 @@
 package com.adamkali.dwm.block.plant;
 
 import com.adamkali.dwm.block.DWMBlockTags;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,16 +21,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * block below is not natural ground. Deliberately separate from the Gallifrey plant classes.
  */
 public class SkaroPlantBlock extends Block {
-    public static final MapCodec<SkaroPlantBlock> CODEC = simpleCodec(SkaroPlantBlock::new);
     private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 10.0);
 
     public SkaroPlantBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

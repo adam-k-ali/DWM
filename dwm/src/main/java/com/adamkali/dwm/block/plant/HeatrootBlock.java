@@ -2,7 +2,7 @@ package com.adamkali.dwm.block.plant;
 
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.item.DWMItems;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * while its soil is thermal moss or has thermal moss on one of its four sides.
  */
 public class HeatrootBlock extends CropBlock {
-    public static final MapCodec<HeatrootBlock> CODEC = simpleCodec(HeatrootBlock::new);
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
     /** One growth step per this many random ticks on average, about 17 minutes from planting to harvest. */
@@ -36,11 +35,6 @@ public class HeatrootBlock extends CropBlock {
 
     public HeatrootBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<HeatrootBlock> codec() {
-        return CODEC;
     }
 
     @Override

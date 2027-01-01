@@ -41,11 +41,6 @@ public class TardisDecorBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return codec;
-    }
-
-    @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, TardisDecorShapes.facingForPlacement(ctx.getHorizontalDirection()));
     }

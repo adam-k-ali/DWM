@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * with {@link TardisInteriorDoorBlock}.
  */
 public class Series7InteriorDoorBlock extends TardisInteriorDoorBlock {
-    private static final MapCodec<Series7InteriorDoorBlock> CODEC = simpleCodec(Series7InteriorDoorBlock::new);
 
     public static final int BANK_HEIGHT = 3;
     /** Row of this cell in the bank, counted up from the origin cell. The classic {@code half} stays LOWER. */
@@ -23,11 +21,6 @@ public class Series7InteriorDoorBlock extends TardisInteriorDoorBlock {
     public Series7InteriorDoorBlock(Properties settings) {
         super(settings);
         this.registerDefaultState(this.defaultBlockState().setValue(ROW, 0));
-    }
-
-    @Override
-    protected MapCodec<TardisInteriorDoorBlock> codec() {
-        return CODEC.xmap(b -> (TardisInteriorDoorBlock) b, b -> (Series7InteriorDoorBlock) b);
     }
 
     @Override

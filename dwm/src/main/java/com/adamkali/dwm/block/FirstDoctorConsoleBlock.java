@@ -3,7 +3,7 @@ package com.adamkali.dwm.block;
 import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
-import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,7 +18,6 @@ import org.jetbrains.annotations.Nullable;
  * First Doctor TARDIS console. Mesh is drawn by {@code FirstDoctorConsoleBlockEntityRenderer}.
  */
 public class FirstDoctorConsoleBlock extends AbstractConsoleBlock {
-    private static final MapCodec<FirstDoctorConsoleBlock> CODEC = simpleCodec(FirstDoctorConsoleBlock::new);
 
     /** Approximate hexagonal pedestal: ~1.6×1.6 footprint, ~1.25 blocks tall. */
     public static final VoxelShape COLLISION_SHAPE = Shapes.box(-0.3, 0.0, -0.3, 1.3, 1.25, 1.3);
@@ -31,11 +30,6 @@ public class FirstDoctorConsoleBlock extends AbstractConsoleBlock {
 
     public FirstDoctorConsoleBlock(Properties settings) {
         super(settings);
-    }
-
-    @Override
-    protected MapCodec<FirstDoctorConsoleBlock> codec() {
-        return CODEC;
     }
 
     @Override

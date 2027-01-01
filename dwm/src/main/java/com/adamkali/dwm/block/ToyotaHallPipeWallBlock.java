@@ -1,6 +1,5 @@
 package com.adamkali.dwm.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -21,16 +20,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 public class ToyotaHallPipeWallBlock extends ToyotaHallWallBlock {
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
-    private static final MapCodec<ToyotaHallPipeWallBlock> CODEC = simpleCodec(ToyotaHallPipeWallBlock::new);
 
     public ToyotaHallPipeWallBlock(Properties settings) {
         super(settings);
         registerDefaultState(defaultBlockState().setValue(LEFT, false).setValue(RIGHT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
