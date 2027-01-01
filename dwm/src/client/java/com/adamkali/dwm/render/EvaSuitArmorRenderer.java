@@ -59,8 +59,7 @@ public final class EvaSuitArmorRenderer implements ArmorRenderer {
                 OverlayTexture.NO_OVERLAY,
                 -1,
                 null,
-                humanoidRenderState.outlineColor,
-                null
+                humanoidRenderState.outlineColor
         );
 
         if (stack.hasFoil()) {
@@ -72,13 +71,12 @@ public final class EvaSuitArmorRenderer implements ArmorRenderer {
                     false,
                     submitNodeCollector.order(1),
                     poseStack,
-                    RenderTypes.armorEntityGlint(),
+                    RenderTypes.armorCutoutNoCullGlint(texture),
                     light,
                     OverlayTexture.NO_OVERLAY,
                     -1,
                     null,
-                    humanoidRenderState.outlineColor,
-                    null
+                    humanoidRenderState.outlineColor
             );
         }
     }

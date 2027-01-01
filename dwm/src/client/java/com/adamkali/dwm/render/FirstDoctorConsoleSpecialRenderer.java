@@ -65,7 +65,7 @@ public class FirstDoctorConsoleSpecialRenderer implements NoDataSpecialModelRend
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(FirstDoctorConsoleModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);

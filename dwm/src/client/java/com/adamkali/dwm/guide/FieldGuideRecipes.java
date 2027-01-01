@@ -253,6 +253,6 @@ public final class FieldGuideRecipes {
         if (client.level != null) {
             return SlotDisplayContext.fromLevel(client.level);
         }
-        return new ContextMap.Builder().create(SlotDisplayContext.CONTEXT);
+        return ContextMap.builder().buildAndValidate(SlotDisplayContext.CONTEXT);
     }
 }

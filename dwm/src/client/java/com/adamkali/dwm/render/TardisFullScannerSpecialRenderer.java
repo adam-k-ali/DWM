@@ -49,7 +49,7 @@ public class TardisFullScannerSpecialRenderer implements NoDataSpecialModelRende
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(TardisFullScannerModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);

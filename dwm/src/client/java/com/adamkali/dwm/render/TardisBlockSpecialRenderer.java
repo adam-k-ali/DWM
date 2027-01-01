@@ -63,7 +63,7 @@ public class TardisBlockSpecialRenderer implements NoDataSpecialModelRenderer {
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(LAYER)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);

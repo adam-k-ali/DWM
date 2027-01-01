@@ -92,7 +92,7 @@ public class RadiationMeterSpecialRenderer
                     this.model,
                     this.modelState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(RadiationMeterModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);

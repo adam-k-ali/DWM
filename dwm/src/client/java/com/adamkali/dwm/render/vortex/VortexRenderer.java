@@ -30,7 +30,8 @@ public final class VortexRenderer {
      */
     public static final RenderPipeline VORTEX_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                    .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                     .withLocation(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "pipeline/time_vortex"))
                     .withVertexShader("core/position_tex")
                     .withFragmentShader(Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "core/time_vortex"))
@@ -68,7 +69,7 @@ public final class VortexRenderer {
                 Optional.empty(),
                 context.target().depthTextureView(),
                 OptionalDouble.empty())) {
-            pass.setPipeline(VORTEX_PIPELINE);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(VORTEX_PIPELINE));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             pass.setVertexBuffer(0, vertices.slice());

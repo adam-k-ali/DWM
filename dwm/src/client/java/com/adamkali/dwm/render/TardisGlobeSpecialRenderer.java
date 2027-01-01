@@ -64,7 +64,7 @@ public class TardisGlobeSpecialRenderer implements NoDataSpecialModelRenderer {
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(TardisGlobeModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);

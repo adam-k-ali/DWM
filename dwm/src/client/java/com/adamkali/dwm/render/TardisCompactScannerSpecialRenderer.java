@@ -55,7 +55,7 @@ public class TardisCompactScannerSpecialRenderer implements NoDataSpecialModelRe
                     this.model,
                     this.animState,
                     poseStack,
-                    RenderTypes.entityGlint(),
+                    RenderTypes.entitySolidGlint(EntityModelTextures.get(TardisCompactScannerModel.LAYER_LOCATION)),
                     lightCoords,
                     overlayCoords,
                     outlineColor);
