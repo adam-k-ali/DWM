@@ -3,6 +3,7 @@ package com.adamkali.dwm.item;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.registry.DWMContentRegistries;
 import com.adamkali.dwm.block.wood.RegisteredWoodFamily;
 import com.adamkali.dwm.block.wood.WoodFamilyRegistrar;
 import com.adamkali.dwm.entity.DWMEntityTypes;
@@ -377,13 +378,14 @@ public class DWMItems {
 
     public static final Item ASHWHEAT_SEEDS = register(
             props -> new net.minecraft.world.item.BlockItem(DWMBlocks.ASHWHEAT, props),
-            new Item.Properties().useItemDescriptionPrefix(),
+            DWMContentRegistries.compostable(new Item.Properties().useItemDescriptionPrefix(), 0.30F),
             "ashwheat_seeds");
 
     /** Eaten or replanted, like a carrot. */
     public static final Item HEATROOT = register(
             props -> new net.minecraft.world.item.BlockItem(DWMBlocks.HEATROOT, props),
-            new Item.Properties().food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix(),
+            DWMContentRegistries.compostable(
+                    new Item.Properties().food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix(), 0.65F),
             "heatroot");
 
     public static Item register(Function<Item.Properties, Item> item, String id) {

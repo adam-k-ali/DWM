@@ -883,17 +883,6 @@ public class DWMBlocks {
         DWMWoodTypes.initialize();
         BlockDefinitions.registerUnclaimed();
 
-        DWMContentRegistries.compostable(FLOWER_OF_REMEMBRANCE.asItem(), 0.65F);
-        DWMContentRegistries.compostable(MOONLIGHT_BLOOM.asItem(), 0.65F);
-        DWMContentRegistries.compostable(SACCHARINE_CANE.asItem(), 0.50F);
-        DWMContentRegistries.compostable(SCORCHBRIAR.asItem(), 0.30F);
-        DWMContentRegistries.compostable(GRAVELIGHT_FUNGUS.asItem(), 0.50F);
-        DWMContentRegistries.compostable(WRAITHREED.asItem(), 0.50F);
-        DWMContentRegistries.compostable(com.adamkali.dwm.item.DWMItems.ASHWHEAT_SEEDS, 0.30F);
-        DWMContentRegistries.compostable(RIMEBLOOM.asItem(), 0.65F);
-        DWMContentRegistries.compostable(FROST_LICHEN.asItem(), 0.50F);
-        DWMContentRegistries.compostable(VENTCAP.asItem(), 0.65F);
-        DWMContentRegistries.compostable(com.adamkali.dwm.item.DWMItems.HEATROOT, 0.65F);
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
                 !FirstDoctorConsoleBlock.isPlayerBreakDenied(state));
@@ -1201,7 +1190,12 @@ public class DWMBlocks {
 
     private static void registerBlockItem(Identifier blockID, Block block) {
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, blockID);
-        BlockItem blockItem = new BlockItem(block, new Item.Properties().setId(itemKey));
+        Item.Properties itemProperties = new Item.Properties().setId(itemKey);
+        Float compostChance = DWMContentRegistries.blockItemCompostChance(blockID.getPath());
+        if (compostChance != null) {
+            itemProperties = DWMContentRegistries.compostable(itemProperties, compostChance);
+        }
+        BlockItem blockItem = new BlockItem(block, itemProperties);
         Registry.register(BuiltInRegistries.ITEM, itemKey, blockItem);
     }
 }
