@@ -2,6 +2,7 @@ package com.adamkali.dwm.registry;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
  *   <li><b>Composting</b> is the {@code COMPOSTABLE} item component, set when the item is created,
  *       referencing one of vanilla's {@code compostable/*} int providers.
  *   <li><b>Stripping</b> is the {@code BLOCK_TRANSFORMER} registry: the axe's transformer is the single
- *       {@code minecraft:axe} entry, so DWM's log pairs are recorded here for the datagen that extends it.
+ *       {@code minecraft:axe} entry, which Fabric API's {@code BlockTransformerHelper} extends when the data loads.
  * </ul>
  */
 public final class DWMContentRegistries {
@@ -27,12 +28,13 @@ public final class DWMContentRegistries {
     private DWMContentRegistries() {
     }
 
-    /** Records that an axe should turn {@code from} into {@code stripped}, keeping its axis. */
+    /** Lets an axe turn {@code from} into {@code stripped}, keeping the block's properties (its axis). */
     public static void strippable(Block from, Block stripped) {
         STRIPPABLES.put(from, stripped);
+        BlockTransformerHelper.registerStripping(from, stripped);
     }
 
-    /** The recorded strip pairs, in registration order, for the block-transformer datagen. */
+    /** The registered strip pairs, in registration order (test and diagnostics seam). */
     public static Map<Block, Block> strippables() {
         return Map.copyOf(STRIPPABLES);
     }

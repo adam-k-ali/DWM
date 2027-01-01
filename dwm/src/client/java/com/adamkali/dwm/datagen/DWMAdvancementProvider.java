@@ -54,7 +54,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("tick", emptyPlayerCriterion(CriteriaTriggers.TICK))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "root"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/root"));
 
         AdvancementHolder obtainSonic = Advancement.Builder.advancement()
                 .parent(root)
@@ -73,7 +73,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                                 ItemPredicate.Builder.item().of(items, DWMItemTags.SONIC_SCREWDRIVERS)
                         )
                 )
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_screwdriver"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/sonic_screwdriver"));
 
         Advancement.Builder.advancement()
                 .parent(obtainSonic)
@@ -87,7 +87,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("sonic_iron_door", emptyPlayerCriterion(DWMCriteria.SONIC_IRON_DOOR))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_iron_door"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/sonic_iron_door"));
 
         Advancement.Builder.advancement()
                 .parent(obtainSonic)
@@ -101,7 +101,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("sonic_cycle_setting", emptyPlayerCriterion(DWMCriteria.SONIC_CYCLE_SETTING))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_cycle_setting"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/sonic_cycle_setting"));
 
         Advancement.Builder.advancement()
                 .parent(obtainSonic)
@@ -115,7 +115,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("sonic_ping", emptyPlayerCriterion(DWMCriteria.SONIC_PING))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_ping"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/sonic_ping"));
 
         AdvancementHolder installShatter = installSettingAdvancement(
                 consumer, obtainSonic, DWMItems.SONIC_SETTING_SHATTER,
@@ -154,7 +154,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("sonic_install_prime", emptyPlayerCriterion(DWMCriteria.SONIC_INSTALL_PRIME))
                 .addCriterion("sonic_install_disrupt", emptyPlayerCriterion(DWMCriteria.SONIC_INSTALL_DISRUPT))
                 .addCriterion("sonic_install_shear", emptyPlayerCriterion(DWMCriteria.SONIC_INSTALL_SHEAR))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "sonic_all_settings"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/sonic_all_settings"));
 
         AdvancementHolder findTardis = Advancement.Builder.advancement()
                 .parent(root)
@@ -168,7 +168,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("find_tardis", emptyPlayerCriterion(DWMCriteria.FIND_TARDIS))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "find_tardis"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/find_tardis"));
 
         AdvancementHolder claimTardis = Advancement.Builder.advancement()
                 .parent(findTardis)
@@ -182,7 +182,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("claim_tardis", emptyPlayerCriterion(DWMCriteria.CLAIM_TARDIS))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "claim_tardis"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/claim_tardis"));
 
         Advancement.Builder.advancement()
                 .parent(claimTardis)
@@ -196,7 +196,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("first_hop", emptyPlayerCriterion(DWMCriteria.FIRST_HOP))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_hop"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/first_hop"));
 
         Advancement.Builder.advancement()
                 .parent(claimTardis)
@@ -210,7 +210,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("bind_key", emptyPlayerCriterion(DWMCriteria.BIND_KEY))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "bind_key"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/bind_key"));
 
         Advancement.Builder.advancement()
                 .parent(claimTardis)
@@ -224,7 +224,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("first_refuel", emptyPlayerCriterion(DWMCriteria.TARDIS_REFUEL))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_refuel"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/first_refuel"));
 
         AdvancementHolder firstCircuit = Advancement.Builder.advancement()
                 .parent(claimTardis)
@@ -238,7 +238,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("first_circuit", emptyPlayerCriterion(DWMCriteria.FIRST_CIRCUIT))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_circuit"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/first_circuit"));
 
         AdvancementHolder firstOtherWorld = Advancement.Builder.advancement()
                 .parent(firstCircuit)
@@ -252,7 +252,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("first_other_world", emptyPlayerCriterion(DWMCriteria.FIRST_OTHER_WORLD))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_other_world"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/first_other_world"));
 
         Advancement.Builder.advancement()
                 .parent(firstOtherWorld)
@@ -266,7 +266,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion("first_gallifrey", emptyPlayerCriterion(DWMCriteria.FIRST_GALLIFREY))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_gallifrey"));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/first_gallifrey"));
     }
 
     private static AdvancementHolder installSettingAdvancement(
@@ -288,7 +288,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion(id, emptyPlayerCriterion(trigger))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, id));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/" + id));
     }
 
     private static void useSettingAdvancement(
@@ -310,7 +310,7 @@ public class DWMAdvancementProvider extends FabricAdvancementProvider {
                         false
                 )
                 .addCriterion(id, emptyPlayerCriterion(trigger))
-                .save(consumer, Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, id));
+                .save(consumer, Identifier.withDefaultNamespace(DWMReference.MOD_ID + "/" + id));
     }
 
     private static Criterion<PlayerTrigger.TriggerInstance> emptyPlayerCriterion(PlayerTrigger trigger) {

@@ -50,7 +50,7 @@ class DWMContentRegistriesTest {
     }
 
     @Test
-    void stripPairsAreRecordedForTheBlockTransformerDatagen() {
+    void stripPairsAreRegisteredForTheAxeTransformer() {
         assertEquals(DWMBlocks.STRIPPED_PETRIFIED_LOG, DWMContentRegistries.strippables().get(DWMBlocks.PETRIFIED_LOG));
         assertEquals(DWMBlocks.STRIPPED_PETRIFIED_WOOD, DWMContentRegistries.strippables().get(DWMBlocks.PETRIFIED_WOOD));
     }

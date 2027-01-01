@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:steel_grating"
+        "recipes": "dwm:steel_grating"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:light_blue_dye_from_rimebloom"
+        "recipes": "dwm:light_blue_dye_from_rimebloom"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

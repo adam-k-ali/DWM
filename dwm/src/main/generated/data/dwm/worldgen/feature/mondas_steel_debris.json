@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dwm:steel_plating",
+        "weight": 2
+      },
+      {
+        "data": "dwm:steel_plating_slab",
+        "weight": 8
+      },
+      {
+        "data": "dwm:steel_plating_stairs",
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "dwm:steel_plating_stairs",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "shape": "straight",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "dwm:steel_plating_stairs",
+          "properties": {
+            "facing": "south",
+            "half": "bottom",
+            "shape": "straight",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "dwm:steel_plating_stairs",
+          "properties": {
+            "facing": "west",
+            "half": "bottom",
+            "shape": "straight",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

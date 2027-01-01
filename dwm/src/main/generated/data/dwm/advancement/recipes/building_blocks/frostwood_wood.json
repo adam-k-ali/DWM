@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:frostwood_wood"
+        "recipes": "dwm:frostwood_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

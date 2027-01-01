@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dwm:laser_gun"
+        "recipes": "dwm:laser_gun"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
