@@ -1,6 +1,7 @@
 {
   "kind": "room",
   "structure": "dwm:tardis/ars/ars_chamber",
+  "styles": { "toyota": "dwm:tardis/ars/toyota/ars_chamber" },
   "cells": [3, 3],
   "connectors": [
     { "cell": [1, 0], "side": "north" },

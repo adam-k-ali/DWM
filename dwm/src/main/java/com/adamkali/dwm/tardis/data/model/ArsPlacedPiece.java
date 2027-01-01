@@ -1,6 +1,7 @@
 package com.adamkali.dwm.tardis.data.model;
 
 import java.util.Objects;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One Architectural Reconfiguration System piece placed on a TARDIS interior plot grid.
@@ -15,15 +16,25 @@ public class ArsPlacedPiece {
     public int cellX;
     public int cellZ;
     public int rotation;
+    /**
+     * Which of the definition's {@code styles} the piece was built with; {@code null} for its normal structure. Saved
+     * because a room change leaves pieces as they are, and re-sealing a doorway has to match the rest of the piece.
+     */
+    public @Nullable String style;
 
     public ArsPlacedPiece() {
     }
 
     public ArsPlacedPiece(String pieceId, int cellX, int cellZ, int rotation) {
+        this(pieceId, cellX, cellZ, rotation, null);
+    }
+
+    public ArsPlacedPiece(String pieceId, int cellX, int cellZ, int rotation, @Nullable String style) {
         this.pieceId = pieceId;
         this.cellX = cellX;
         this.cellZ = cellZ;
         this.rotation = rotation;
+        this.style = style;
     }
 
     @Override
@@ -32,19 +43,20 @@ public class ArsPlacedPiece {
             return Objects.equals(this.pieceId, other.pieceId)
                     && this.cellX == other.cellX
                     && this.cellZ == other.cellZ
-                    && this.rotation == other.rotation;
+                    && this.rotation == other.rotation
+                    && Objects.equals(this.style, other.style);
         }
         return false;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(pieceId, cellX, cellZ, rotation);
+        return Objects.hash(pieceId, cellX, cellZ, rotation, style);
     }
 
     @Override
     public String toString() {
         return "ArsPlacedPiece[pieceId=" + pieceId + ", cellX=" + cellX + ", cellZ=" + cellZ
-                + ", rotation=" + rotation + ']';
+                + ", rotation=" + rotation + ", style=" + style + ']';
     }
 }

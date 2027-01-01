@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:interior_props" },
+  "icon": "dwm:tardis_chair_small",
+  "seeAlso": [{ "id": "dwm:tardis_monitors" }],
   "content": [
     {
       "type": "text",

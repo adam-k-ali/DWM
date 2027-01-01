@@ -5,6 +5,7 @@ import com.adamkali.dwm.block.entities.DWMBlockEntities;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.config.DWMConfig;
 import com.adamkali.dwm.network.OpenTardisChameleonScreen;
+import com.adamkali.dwm.tardis.TardisShellShapes;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisCircuit;
@@ -45,7 +46,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -162,24 +162,43 @@ public class TardisBlock extends BaseEntityBlock {
         TardisInteriorService.tryEnterFromExterior(player, serverWorld, tardisBlockEntity);
     }
 
-    /**
-     * When the door is open enough for entry, disable collision so players can walk into the
-     * block volume and trigger {@link #entityInside}. Outline stays full for interaction.
-     */
+    @Override
+    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!world.isClientSide()) {
+            TardisShellPartBlock.syncParts(world, pos);
+        }
+    }
+
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        if (world.getBlockEntity(pos) instanceof TardisBlockEntity tardisBlockEntity) {
-            UUID tardisId = tardisBlockEntity.getTardisIdOrNull();
-            if (tardisId != null && TardisEntryGate.canEnter(TardisLogic.getDoorState(tardisId))) {
-                return Shapes.empty();
-            }
-        }
-        return Shapes.block();
+        return shellShape(world, pos, 0, 0, 0, true);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return shellShape(world, pos, 0, 0, 0, false);
+    }
+
+    /**
+     * The slice of the shell at {@code base} in the cell offset by {@code dx, dy, dz}. When the door is open
+     * enough for entry, collision loses the doorway so players can walk into the base cell and trigger
+     * {@link #entityInside}. The outline stays whole for interaction.
+     */
+    static VoxelShape shellShape(BlockGetter world, BlockPos base, int dx, int dy, int dz, boolean collision) {
+        BlockState state = world.getBlockState(base);
+        // Before the block is placed there is no state or entity to read, so this takes the defaults.
+        int rotation = state.getBlock() instanceof TardisBlock ? state.getValue(FACING_ROTATION) : 0;
+        UUID tardisId = world.getBlockEntity(base) instanceof TardisBlockEntity tardis ? tardis.getTardisIdOrNull() : null;
+        boolean open = collision && tardisId != null && TardisEntryGate.canEnter(TardisLogic.getDoorState(tardisId));
+        return TardisShellShapes.cell(shellProfile(tardisId), rotation, dx, dy, dz, open);
+    }
+
+    /** The outer shape of the shell belonging to {@code tardisId}. */
+    public static TardisShellShapes.Profile shellProfile(@Nullable UUID tardisId) {
+        TardisChameleonVariant variant = tardisId == null ? null : TardisLogic.getVariant(tardisId);
+        return variant == null || variant == TardisChameleonVariant.TT_CAPSULE
+                ? TardisShellShapes.Profile.CAPSULE
+                : TardisShellShapes.Profile.POLICE_BOX;
     }
 
     @Override

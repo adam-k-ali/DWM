@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class Series7ConsoleModelTest {
     @Test
-    void bodyBakesStandSixDesksCollarAndAnimatedBeams() {
+    void bodyBakesStandSixDesksCollarAndBeams() {
         ModelPart root = assertDoesNotThrow(() -> TestModelLoading.bake(Series7ConsoleModel.LAYER_LOCATION));
         for (int panel = 1; panel <= 6; panel++) {
             ModelPart desk = root.getChild("Panel" + panel);
@@ -60,7 +60,7 @@ class Series7ConsoleModelTest {
     }
 
     @Test
-    void beamsBobAndSpinWithTheConsoleChannels() {
+    void beamsStayStillInFlight() {
         ModelPart root = TestModelLoading.bake(Series7ConsoleModel.LAYER_LOCATION);
         Series7ConsoleModel model = new Series7ConsoleModel(root);
         TardisRenderState state = new TardisRenderState();
@@ -68,10 +68,6 @@ class Series7ConsoleModelTest {
         state.setRotorSpinRadians(1.0F);
         model.setupAnim(state);
         ModelPart rotor = root.getChild("time_rotor");
-        assertEquals(-6.5F, rotor.y, 1e-4F);
-        assertEquals(1.0F, rotor.getChild("Time_middle").yRot, 1e-4F);
-
-        model.setupAnim(new TardisRenderState());
         assertEquals(0.0F, rotor.y, 1e-4F);
         assertEquals(0.0F, rotor.getChild("Time_middle").yRot, 1e-4F);
     }
@@ -81,7 +77,7 @@ class Series7ConsoleModelTest {
         EntityModelFile file = EntityModelJson.loadClasspathFile(Series7ConsoleModel.LAYER_LOCATION.model());
         assertTrue(EntityModelJson.hasEmissiveCubes(file));
         ModelPart root = EntityModelJson.toEmissiveLayerDefinition(file).bakeRoot();
-        assertTrue(root.getChild("time_rotor").hasChild("Time_middle"), "the animation paths must still resolve");
+        assertTrue(root.getChild("time_rotor").hasChild("Time_middle"), "the rotor group is kept");
         assertTrue(root.getChild("collar_0").isEmpty(), "the collar is not emissive");
         assertFalse(root.getChild("time_rotor").getChild("Time_middle").isEmpty(), "the beams are");
         assertTrue(root.getChild("Panel1").getChild("deck").isEmpty(), "the desks have no lamps");

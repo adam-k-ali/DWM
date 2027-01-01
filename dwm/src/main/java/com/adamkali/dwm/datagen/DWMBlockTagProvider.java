@@ -124,6 +124,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.TOYOTA_HALL_RIB))
                 .add(key(DWMBlocks.TOYOTA_HALL_WALL))
                 .add(key(DWMBlocks.TOYOTA_HALL_WALL_LAMP))
+                .add(key(DWMBlocks.TOYOTA_HALL_CORNER))
                 .add(key(DWMBlocks.TOYOTA_HALL_WALL_PIPES))
                 .add(key(DWMBlocks.TOYOTA_HALL_BULKHEAD))
                 .add(key(DWMBlocks.TOYOTA_HALL_CEILING))

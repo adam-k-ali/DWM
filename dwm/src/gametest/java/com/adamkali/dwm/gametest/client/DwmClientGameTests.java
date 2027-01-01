@@ -48,11 +48,13 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(TardisVariantsClientGameTest.class, TardisVariantsClientGameTest::new),
                 entry(EntitiesClientGameTest.class, EntitiesClientGameTest::new),
                 entry(ChalkboardClientGameTest.class, ChalkboardClientGameTest::new),
+                entry(TardisAdminClientGameTest.class, TardisAdminClientGameTest::new),
                 entry(FieldGuideClientGameTest.class, FieldGuideClientGameTest::new),
                 entry(SonicHudClientGameTest.class, SonicHudClientGameTest::new),
                 entry(DalekOutpostClientGameTest.class, DalekOutpostClientGameTest::new),
                 entry(DalekTrenchClientGameTest.class, DalekTrenchClientGameTest::new),
                 entry(TardisBotiPortalClientGameTest.class, TardisBotiPortalClientGameTest::new),
+                entry(ToyotaInteriorClientGameTest.class, ToyotaInteriorClientGameTest::new),
                 entry(TardisSotoPortalClientGameTest.class, TardisSotoPortalClientGameTest::new),
                 entry(TardisSotoRelocateClientGameTest.class, TardisSotoRelocateClientGameTest::new),
                 entry(TardisVortexPortalClientGameTest.class, TardisVortexPortalClientGameTest::new),
@@ -77,6 +79,7 @@ public class DwmClientGameTests implements FabricClientGameTest {
                 entry(Series7ConsoleClientGameTest.class, Series7ConsoleClientGameTest::new),
                 entry(TardisArsTemplatesClientGameTest.class, TardisArsTemplatesClientGameTest::new),
                 entry(TardisArsConsoleClientGameTest.class, TardisArsConsoleClientGameTest::new),
+                entry(ToyotaArsClientGameTest.class, ToyotaArsClientGameTest::new),
                 entry(ToyotaConsoleRoomClientGameTest.class, ToyotaConsoleRoomClientGameTest::new),
                 entry(ToyotaHallClientGameTest.class, ToyotaHallClientGameTest::new));
     }

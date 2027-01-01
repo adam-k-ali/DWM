@@ -1,6 +1,8 @@
 package com.adamkali.dwm.world.structure;
 
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.ToyotaHallFrameBlock;
+import com.adamkali.dwm.block.ToyotaHallWallBlock;
 import com.adamkali.dwm.tardis.interior.ars.ArsGeometry;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
 import net.minecraft.core.Direction;
@@ -35,6 +37,9 @@ import java.util.Map;
  * is authored closed by a plug of wall-palette blocks with air directly behind it, so the ARS can carve and
  * re-seal it. {@code ArsPieceResourceTest} checks the contract.
  *
+ * <p>Each piece also has a Toyota version ({@link #TOYOTA_PREFIX}) of the same size with the same doorways, used off
+ * the Series 7 console room. Its plugs are bulkheads; rooms keep their furnishings and only change their doorways.
+ *
  * <p>Layers are computed on a {@link Canvas} rather than written as strings: the rooms are too large to review
  * as character grids, and the shell, doorways and cove are shared between them.
  */
@@ -51,6 +56,9 @@ public final class TardisArsTemplates {
     /** Fixed lobbies joining the console room to the grid on each side; not registry pieces. */
     public static final String CONSOLE_LOBBY_EAST = PREFIX + "console_lobby_east";
     public static final String CONSOLE_LOBBY_WEST = PREFIX + "console_lobby_west";
+
+    /** The same pieces for the Series 7 (Toyota) console room, from the Toyota hallway blocks. */
+    public static final String TOYOTA_PREFIX = PREFIX + "toyota/";
 
     public static final int CORRIDOR_HEIGHT = 6;
     public static final int BEDROOM_HEIGHT = 6;
@@ -99,11 +107,20 @@ public final class TardisArsTemplates {
                 corridor(CORRIDOR_T, Direction.WEST, Direction.NORTH, Direction.EAST),
                 corridor(CORRIDOR_CROSS, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST),
                 corridorDeadEnd(),
-                bedroom(),
-                library(),
-                arsChamber(),
+                bedroom(false),
+                library(false),
+                arsChamber(false),
                 consoleLobby(CONSOLE_LOBBY_EAST, ArsGeometry.EAST_ROOT.lobbySizeX()),
-                consoleLobby(CONSOLE_LOBBY_WEST, ArsGeometry.WEST_ROOT.lobbySizeX()));
+                consoleLobby(CONSOLE_LOBBY_WEST, ArsGeometry.WEST_ROOT.lobbySizeX()),
+                toyotaStraight(),
+                toyotaJunction(CORRIDOR_CORNER, Direction.NORTH, Direction.EAST),
+                toyotaJunction(CORRIDOR_T, Direction.WEST, Direction.NORTH, Direction.EAST),
+                toyotaJunction(CORRIDOR_CROSS, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST),
+                toyotaDeadEnd(),
+                bedroom(true),
+                library(true),
+                arsChamber(true),
+                toyotaLobbyEast());
     }
 
     // ---- Corridors ---------------------------------------------------------------------------------------------
@@ -193,6 +210,176 @@ public final class TardisArsTemplates {
         return canvas;
     }
 
+    // ---- Toyota corridors ------------------------------------------------------------------------------------------
+
+    private static String toyotaPath(String path) {
+        return TOYOTA_PREFIX + path.substring(PREFIX.length());
+    }
+
+    /** Two four-block bays, each a doorway frame, two lamp walls and a rib; the ribs meet in the middle. */
+    static TemplateLayout toyotaStraight() {
+        Canvas canvas = new Canvas(CELL, CORRIDOR_HEIGHT, CELL);
+        toyotaBay(canvas, Direction.NORTH);
+        toyotaBay(canvas, Direction.SOUTH);
+        return canvas.build(toyotaPath(CORRIDOR_STRAIGHT));
+    }
+
+    /** One bay from the north doorway, closed by a rib with bulkheads behind it. */
+    static TemplateLayout toyotaDeadEnd() {
+        Canvas canvas = new Canvas(CELL, CORRIDOR_HEIGHT, CELL);
+        toyotaBay(canvas, Direction.NORTH);
+        Doorway end = Doorway.of(0, 0, Direction.SOUTH);
+        toyotaSlice(canvas, end, 3);
+        toyotaFrame(canvas, end, 3, DWMBlocks.TOYOTA_HALL_RIB, Direction.NORTH);
+        toyotaBulkhead(canvas, end, 3);
+        return canvas.build(toyotaPath(CORRIDOR_DEAD_END));
+    }
+
+    /** The half of a straight corridor from the doorway on {@code side} to the middle of the cell. */
+    private static void toyotaBay(Canvas canvas, Direction side) {
+        Doorway door = Doorway.of(0, 0, side);
+        for (int depth = 0; depth < CELL / 2; depth++) {
+            toyotaSlice(canvas, door, depth);
+        }
+        toyotaDoorway(canvas, door);
+        for (int depth = 1; depth <= 2; depth++) {
+            toyotaWall(canvas, door, AP_MIN - 1, depth, true);
+            toyotaWall(canvas, door, AP_MAX + 1, depth, true);
+        }
+        toyotaFrame(canvas, door, 3, DWMBlocks.TOYOTA_HALL_RIB, side.getOpposite());
+    }
+
+    /**
+     * A 4x4 hub with an arm two blocks deep toward each listed side: a doorway frame, then a rib against the hub.
+     * Between two arms stands a corner post, which is a jamb of both ribs; a side with no arm is a wall with lamps.
+     */
+    static TemplateLayout toyotaJunction(String path, Direction... arms) {
+        Canvas canvas = new Canvas(CELL, CORRIDOR_HEIGHT, CELL);
+        for (int x = AP_MIN - 1; x <= AP_MAX + 1; x++) {
+            for (int z = AP_MIN - 1; z <= AP_MAX + 1; z++) {
+                boolean post = (x < AP_MIN || x > AP_MAX) && (z < AP_MIN || z > AP_MAX);
+                toyotaColumn(canvas, x, z, post ? DWMBlocks.TOYOTA_HALL_CEILING.defaultBlockState() : AIR);
+            }
+        }
+        List<Direction> open = List.of(arms);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Doorway door = Doorway.of(0, 0, side);
+            if (open.contains(side)) {
+                toyotaSlice(canvas, door, 0);
+                toyotaDoorway(canvas, door);
+                toyotaFrame(canvas, door, 1, DWMBlocks.TOYOTA_HALL_RIB, side.getOpposite());
+                continue;
+            }
+            // Lamps beside the ribs; where the wall runs into another wall instead, one lamp clear of the corner.
+            boolean first = open.contains(door.alongAxis().getOpposite());
+            boolean last = open.contains(door.alongAxis());
+            for (int along = AP_MIN; along <= AP_MAX; along++) {
+                boolean lamp = first && last ? along == AP_MIN || along == AP_MAX
+                        : along == (first ? AP_MIN + 1 : AP_MAX - 1);
+                BlockState wall = lampOrWall(lamp).setValue(HorizontalDirectionalBlock.FACING, side);
+                for (int row = 0; row < AP_MAX_Y; row++) {
+                    canvas.set(door.x(along, 1), AP_MIN_Y + row, door.z(along, 1), wall.setValue(ToyotaHallWallBlock.ROW, row));
+                }
+            }
+        }
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Direction next = side.getClockWise();
+            if (open.contains(side) && open.contains(next)) {
+                // Between the north and east arms stands the north-east post, whose right-hand rib faces west.
+                int x = side == Direction.EAST || next == Direction.EAST ? AP_MAX + 1 : AP_MIN - 1;
+                int z = side == Direction.SOUTH || next == Direction.SOUTH ? AP_MAX + 1 : AP_MIN - 1;
+                BlockState post = DWMBlocks.TOYOTA_HALL_CORNER.defaultBlockState()
+                        .setValue(HorizontalDirectionalBlock.FACING, next.getOpposite());
+                for (int row = 0; row < AP_MAX_Y; row++) {
+                    canvas.set(x, AP_MIN_Y + row, z, post.setValue(ToyotaHallWallBlock.ROW, row));
+                }
+            }
+        }
+        return canvas.build(toyotaPath(path));
+    }
+
+    /** The one block between the Toyota room's east wall and cell (6, 4): the other half of that doorway's frame. */
+    static TemplateLayout toyotaLobbyEast() {
+        Canvas canvas = new Canvas(1, ArsGeometry.LOBBY_SIZE_Y, ArsGeometry.LOBBY_SIZE_Z);
+        BlockState frame = DWMBlocks.TOYOTA_HALL_DOOR_FRAME.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.EAST);
+        int last = ArsGeometry.LOBBY_SIZE_Z - 1;
+        for (int z = 0; z <= last; z++) {
+            toyotaColumn(canvas, 0, z, AIR);
+            if (z == 0 || z == last) {
+                // Looking east, north is on the left.
+                for (int row = 0; row < AP_MAX_Y; row++) {
+                    canvas.set(0, AP_MIN_Y + row, z, frame.setValue(ToyotaHallFrameBlock.PART, framePart(z == 0 ? 0 : 4, row)));
+                }
+            } else {
+                canvas.set(0, CORRIDOR_HEIGHT - 1, z, frame.setValue(ToyotaHallFrameBlock.PART, framePart(8, z - 1)));
+            }
+        }
+        return canvas.build(toyotaPath(CONSOLE_LOBBY_EAST));
+    }
+
+    /** Floor, air and ceiling across a corridor, walls included, {@code depth} blocks in from {@code door}. */
+    private static void toyotaSlice(Canvas canvas, Doorway door, int depth) {
+        for (int along = AP_MIN - 1; along <= AP_MAX + 1; along++) {
+            toyotaColumn(canvas, door.x(along, depth), door.z(along, depth), AIR);
+        }
+    }
+
+    private static void toyotaColumn(Canvas canvas, int x, int z, BlockState fill) {
+        canvas.set(x, 0, z, DWMBlocks.TOYOTA_FLOOR_PLATE.defaultBlockState());
+        for (int y = 1; y < CORRIDOR_HEIGHT - 1; y++) {
+            canvas.set(x, y, z, fill);
+        }
+        canvas.set(x, CORRIDOR_HEIGHT - 1, z, DWMBlocks.TOYOTA_HALL_CEILING.defaultBlockState());
+    }
+
+    /** One wall column of a passage running away from {@code door}. */
+    private static void toyotaWall(Canvas canvas, Doorway door, int along, int depth, boolean lamp) {
+        Direction out = along < AP_MIN ? door.alongAxis().getOpposite() : door.alongAxis();
+        for (int row = 0; row < AP_MAX_Y; row++) {
+            canvas.set(door.x(along, depth), AP_MIN_Y + row, door.z(along, depth), lampOrWall(lamp)
+                    .setValue(HorizontalDirectionalBlock.FACING, out).setValue(ToyotaHallWallBlock.ROW, row));
+        }
+    }
+
+    private static BlockState lampOrWall(boolean lamp) {
+        return (lamp ? DWMBlocks.TOYOTA_HALL_WALL_LAMP : DWMBlocks.TOYOTA_HALL_WALL).defaultBlockState();
+    }
+
+    /** Punched half frame against the outer face, its opening sealed with bulkheads. */
+    private static void toyotaDoorway(Canvas canvas, Doorway door) {
+        toyotaFrame(canvas, door, 0, DWMBlocks.TOYOTA_HALL_DOOR_FRAME, door.side());
+        toyotaBulkhead(canvas, door, 0);
+    }
+
+    private static void toyotaBulkhead(Canvas canvas, Doorway door, int depth) {
+        for (int along = AP_MIN; along <= AP_MAX; along++) {
+            for (int y = AP_MIN_Y; y <= AP_MAX_Y; y++) {
+                canvas.set(door.x(along, depth), y, door.z(along, depth), decor(DWMBlocks.TOYOTA_HALL_BULKHEAD, door.side()));
+            }
+        }
+    }
+
+    /** The twelve blocks of a half frame round the opening, {@code depth} blocks in from {@code door}. */
+    private static void toyotaFrame(Canvas canvas, Doorway door, int depth, Block block, Direction facing) {
+        BlockState frame = block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing);
+        // Parts are named for a viewer looking along the facing.
+        boolean leftToRight = facing.getClockWise() == door.alongAxis();
+        for (int i = 0; i < 4; i++) {
+            BlockState low = frame.setValue(ToyotaHallFrameBlock.PART, framePart(leftToRight ? 0 : 4, i));
+            BlockState high = frame.setValue(ToyotaHallFrameBlock.PART, framePart(leftToRight ? 4 : 0, i));
+            canvas.set(door.x(AP_MIN - 1, depth), AP_MIN_Y + i, door.z(AP_MIN - 1, depth), low);
+            canvas.set(door.x(AP_MAX + 1, depth), AP_MIN_Y + i, door.z(AP_MAX + 1, depth), high);
+            canvas.set(door.x(AP_MIN + i, depth), AP_MAX_Y + 1, door.z(AP_MIN + i, depth),
+                    frame.setValue(ToyotaHallFrameBlock.PART, framePart(8, leftToRight ? i : 3 - i)));
+        }
+    }
+
+    /** @param group 0 for the left jamb, 4 for the right, 8 for the header */
+    private static ToyotaHallFrameBlock.Part framePart(int group, int index) {
+        return ToyotaHallFrameBlock.Part.values()[group + index];
+    }
+
     // ---- Rooms ---------------------------------------------------------------------------------------------------
 
     /**
@@ -201,12 +388,12 @@ public final class TardisArsTemplates {
      * soft blue floor; the desk end has a lamp-lit writing desk between short bookcases, a chair, an armchair and a
      * second chest.
      */
-    static TemplateLayout bedroom() {
+    static TemplateLayout bedroom(boolean toyota) {
         int sx = 2 * CELL;
         int sz = CELL;
         Canvas canvas = shell(sx, BEDROOM_HEIGHT, sz, LIGHT_BLUE);
         Doorway north = Doorway.of(0, 0, Direction.NORTH);
-        doorway(canvas, north, LIGHT_BLUE);
+        doorway(canvas, north, LIGHT_BLUE, toyota);
         cove(canvas, BEDROOM_HEIGHT - 2, north);
 
         // Sleeping end: blue floor, a double bed (two beds side by side) heads-east between lantern-lit nightstands.
@@ -246,7 +433,7 @@ public final class TardisArsTemplates {
 
         ceilingVents(canvas, 5, 6, 3, 4, BEDROOM_HEIGHT - 2);
         ceilingVents(canvas, 12, 12, 3, 4, BEDROOM_HEIGHT - 2);
-        return canvas.build(BEDROOM);
+        return canvas.build(toyota ? toyotaPath(BEDROOM) : BEDROOM);
     }
 
     /**
@@ -256,7 +443,7 @@ public final class TardisArsTemplates {
      * rug in the middle, and a reading nook with the globe is in the south-west. Hanging lanterns and ceiling
      * vents light the floor. Doorways: north on cell (0, 0) and east on cell (1, 1).
      */
-    static TemplateLayout library() {
+    static TemplateLayout library(boolean toyota) {
         int size = 2 * CELL;
         int top = LIBRARY_HEIGHT - 1;
         Canvas canvas = shell(size, LIBRARY_HEIGHT, size, BROWN);
@@ -277,8 +464,8 @@ public final class TardisArsTemplates {
         }
         Doorway north = Doorway.of(0, 0, Direction.NORTH);
         Doorway east = Doorway.of(1, 1, Direction.EAST);
-        doorway(canvas, north, BROWN);
-        doorway(canvas, east, BROWN);
+        doorway(canvas, north, BROWN, toyota);
+        doorway(canvas, east, BROWN, toyota);
         cove(canvas, top - 1, north, east);
 
         // Rug under the reading table.
@@ -319,7 +506,7 @@ public final class TardisArsTemplates {
             hangingLantern(canvas, at[0], at[1], top, 2);
         }
         ceilingVents(canvas, 7, 8, 8, 10, top - 1);
-        return canvas.build(LIBRARY);
+        return canvas.build(toyota ? toyotaPath(LIBRARY) : LIBRARY);
     }
 
     /**
@@ -329,7 +516,7 @@ public final class TardisArsTemplates {
      * the branch tips and a sea-lantern heart on top. A yellow ring is inlaid in the floor around the dais.
      * Doorways: north on cell (1, 0) and south on cell (1, 2).
      */
-    static TemplateLayout arsChamber() {
+    static TemplateLayout arsChamber(boolean toyota) {
         int size = 3 * CELL;
         int top = ARS_CHAMBER_HEIGHT - 1;
         Canvas canvas = shell(size, ARS_CHAMBER_HEIGHT, size, YELLOW);
@@ -345,8 +532,8 @@ public final class TardisArsTemplates {
         }
         Doorway north = Doorway.of(1, 0, Direction.NORTH);
         Doorway south = Doorway.of(1, 2, Direction.SOUTH);
-        doorway(canvas, north, YELLOW);
-        doorway(canvas, south, YELLOW);
+        doorway(canvas, north, YELLOW, toyota);
+        doorway(canvas, south, YELLOW, toyota);
         cove(canvas, top - 1, north, south);
 
         double c = (size - 1) / 2.0;
@@ -444,7 +631,7 @@ public final class TardisArsTemplates {
         for (int[] at : new int[][] {{4, 11}, {4, 12}, {19, 11}, {19, 12}, {11, 4}, {12, 4}, {11, 19}, {12, 19}}) {
             canvas.set(at[0], top - 1, at[1], decor(DWMBlocks.TARDIS_CEILING_VENT, Direction.NORTH));
         }
-        return canvas.build(ARS_CHAMBER);
+        return canvas.build(toyota ? toyotaPath(ARS_CHAMBER) : ARS_CHAMBER);
     }
 
     private static boolean onDais(int x, int z, double centre) {
@@ -503,6 +690,11 @@ public final class TardisArsTemplates {
             };
         }
 
+        /** The direction {@code along} counts in. */
+        Direction alongAxis() {
+            return side.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+        }
+
         boolean innerZone(int x, int y, int z) {
             if (y < AP_MIN_Y || y > AP_MAX_Y) {
                 return false;
@@ -544,6 +736,15 @@ public final class TardisArsTemplates {
             }
         }
         return canvas;
+    }
+
+    /** A room's doorway: {@link #toyotaDoorway} or {@link #doorway(Canvas, Doorway, Palette)}. */
+    private static void doorway(Canvas canvas, Doorway door, Palette accent, boolean toyota) {
+        if (toyota) {
+            toyotaDoorway(canvas, door);
+        } else {
+            doorway(canvas, door, accent);
+        }
     }
 
     /**

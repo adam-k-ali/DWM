@@ -14,7 +14,7 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisDoorState;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.logic.TardisTravelService;
@@ -344,7 +344,8 @@ public final class PortalStreamSyncService {
             keepAlive(ctx);
             if (kind == PortalStreamKind.BOTI && shouldDeferBotiStream(
                     streamKey,
-                    BotiInteriorSampler.isFootprintLightReady(ctx.world(), ctx.footprintOrigin()),
+                    BotiInteriorSampler.isFootprintLightReady(
+                            ctx.world(), ctx.footprintOrigin(), ctx.shell().consoleRoom()),
                     tickCounter
             )) {
                 continue;
@@ -511,7 +512,7 @@ public final class PortalStreamSyncService {
             ServerLevel interiorWorld = server.getLevel(TardisDimensions.TARDIS_WORLD_KEY);
             if (interiorWorld != null) {
                 BlockPos doorOrigin = TardisPlotAllocator.plotOrigin(tardisId)
-                        .offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
+                        .offset(ConsoleRoomType.of(tardisId).doorOrigin());
                 viewers.addAll(PlayerLookup.tracking(interiorWorld, doorOrigin));
             }
         } else {
@@ -720,7 +721,8 @@ public final class PortalStreamSyncService {
         PortalShellState shell = new PortalShellState(
                 variant, doorState.doorSwing, doorState.isOpen,
                 doorState.rightDoorSwing, doorState.rightOpen, model.exteriorRotation,
-                TardisTravelService.isInVortex(tardisId, model)
+                TardisTravelService.isInVortex(tardisId, model),
+                model.getConsoleRoom()
         );
 
         if (kind == PortalStreamKind.SOTO) {

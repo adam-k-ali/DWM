@@ -1,5 +1,7 @@
 {
   "page": { "id": "dwm:landing_kit" },
+  "icon": "dwm:ferrite_powder",
+  "seeAlso": [{ "id": "dwm:install_circuits" }],
   "content": [
     {
       "type": "text",

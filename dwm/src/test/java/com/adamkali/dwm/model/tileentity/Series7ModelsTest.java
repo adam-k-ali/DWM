@@ -80,6 +80,26 @@ class Series7ModelsTest {
     }
 
     @Test
+    void rotorCrownRingsTurnInAlternateDirections() {
+        for (boolean emissive : new boolean[] {false, true}) {
+            var file = EntityModelJson.loadClasspathFile(TimeRotorCrownModel.LAYER_LOCATION.model());
+            // Baking through the test loader registers the animation; the studs' layer must hold the same parts.
+            ModelPart body = com.adamkali.dwm.model.json.TestModelLoading.bake(TimeRotorCrownModel.LAYER_LOCATION);
+            ModelPart root = emissive ? EntityModelJson.toEmissiveLayerDefinition(file).bakeRoot() : body;
+            var state = new com.adamkali.dwm.render.state.TardisRenderState();
+            state.setRotorSpinRadians(0.5F);
+
+            new TimeRotorCrownModel(root).setupAnim(state);
+
+            // The model is y-up: a negative turn is clockwise seen from above.
+            assertEquals(-0.5F, root.getChild("ring_bottom").yRot, 1.0e-6F);
+            assertEquals(0.5F, root.getChild("ring_middle").yRot, 1.0e-6F);
+            assertEquals(-0.5F, root.getChild("ring_top").yRot, 1.0e-6F);
+            assertEquals(0.0F, root.getChild("r0").yRot, 1.0e-6F, "the neck, dish and cap are fixed");
+        }
+    }
+
+    @Test
     void policeBoxDoorsSwingOneLeafAtATime() {
         ModelPart root = com.adamkali.dwm.model.json.TestModelLoading.bake(Series7InteriorDoorModel.LAYER_LOCATION);
         var state = new com.adamkali.dwm.render.state.TardisRenderState();

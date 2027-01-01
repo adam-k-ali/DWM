@@ -10,9 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Invisible controller of the Toyota time rotor crown: the stacked, roundel-banded tiers with studded rims and a
- * fluted underside that cap the rotor, two blocks tall and about three blocks across, drawn by a block entity
- * renderer from this one block (bottom centre). The cells around it stay air.
+ * Invisible controller of the Toyota time rotor crown: three stacked, roundel-banded rings with studded rims over
+ * a fluted underside, four blocks tall and nearly six blocks across, drawn by a block entity
+ * renderer from this one block (bottom centre). The cells around it stay air. The rings turn while the Series 7
+ * console below is in flight.
  */
 public class TimeRotorCrownBlock extends BaseEntityBlock {
     public static final MapCodec<TimeRotorCrownBlock> CODEC = simpleCodec(TimeRotorCrownBlock::new);

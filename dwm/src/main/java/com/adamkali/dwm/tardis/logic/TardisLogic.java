@@ -12,7 +12,7 @@ import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisDoorState;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
@@ -142,7 +142,7 @@ public class TardisLogic {
             return;
         }
         BlockPos doorOrigin = TardisPlotAllocator.plotOrigin(tardisId)
-                .offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
+                .offset(ConsoleRoomType.of(tardisId).doorOrigin());
         BlockState originState = interior.getBlockState(doorOrigin);
         if (!TardisInteriorDoorBlock.isDoor(originState)) {
             return;
@@ -169,7 +169,7 @@ public class TardisLogic {
             return;
         }
         BlockPos doorOrigin = TardisPlotAllocator.plotOrigin(tardisId)
-                .offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
+                .offset(ConsoleRoomType.of(tardisId).doorOrigin());
         interior.playSound(null, doorOrigin, DWMSounds.TARDIS_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 

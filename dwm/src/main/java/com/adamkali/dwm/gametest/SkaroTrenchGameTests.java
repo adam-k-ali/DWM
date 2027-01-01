@@ -8,21 +8,27 @@ import com.adamkali.dwm.world.structure.GarrisonedPoolElement;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -49,6 +55,12 @@ public class SkaroTrenchGameTests {
             DalekJob.SENTRY, DalekJob.PATROL, DalekJob.LOOKOUT, DalekJob.TECHNICIAN, DalekJob.GUNNER, DalekJob.COURIER);
     /** Blocks the trench is carved below ground; the structure's {@code start_height} is its negative. */
     private static final int SINK = 2;
+    /** Trench tests build this far west of their plots, {@link #PAD_SPACING} apart. */
+    private static final int PAD_DISTANCE = 6000;
+    private static final int PAD_SPACING = 200;
+    private static final int PAD_HALF_WIDTH = 32;
+    private static final int PAD_HALF_LENGTH = 128;
+    private static final int SAMPLED_LAYOUTS = 100;
     private static final ResourceKey<LootTable> LOOT_TABLE =
             ResourceKey.create(Registries.LOOT_TABLE, id("chests/skaro/dalek_outpost"));
 
@@ -101,36 +113,103 @@ public class SkaroTrenchGameTests {
         context.succeed();
     }
 
+    /**
+     * Both arms must close with an end cap wherever the trench starts; a long arm once ran out of
+     * {@code max_distance_from_center} first. Generates many layouts without placing any.
+     */
+    @GameTest(structure = "fabric-gametest-api-v1:empty")
+    public void everyTrenchClosesBothArms(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        for (String structureId : List.of("dalek_trench", "dalek_trench_ruined")) {
+            Holder<Structure> structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                    .getOrThrow(ResourceKey.create(Registries.STRUCTURE, id(structureId)));
+            for (int sample = 0; sample < SAMPLED_LAYOUTS; sample++) {
+                ChunkPos chunk = new ChunkPos(sample * 37, sample * 91);
+                StructureStart start = structure.value().generate(
+                        structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
+                        level.getChunkSource().randomState(), level.getStructureManager(), 1L, chunk, 0, level,
+                        biome -> true);
+                long endCaps = start.getPieces().stream()
+                        .filter(piece -> isEndCap((PoolElementStructurePiece) piece))
+                        .count();
+                if (endCaps < 2) {
+                    throw new AssertionError(structureId + " at chunk " + chunk + " closed " + endCaps + " of 2 arms");
+                }
+            }
+        }
+        context.succeed();
+    }
+
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void intactTrenchAssemblesAndIsGarrisoned(GameTestHelper context) {
-        ServerLevel level = context.getLevel();
-        List<PoolElementStructurePiece> pieces = assembleAndAssert(context, "dalek_trench");
-        assertGarrison(level, pieces);
-        BoundingBox checkpointBox = pieces.getFirst().getBoundingBox();
-        if (countSilverWalls(level, checkpointBox) != templateSilverWalls(level)) {
-            throw new AssertionError("Intact trench checkpoint should keep every silver Dalekanium wall");
-        }
-        garrison(level, pieces).forEach(Entity::discard);
-        context.succeed();
+        onPrivatePad(context, 0, () -> {
+            ServerLevel level = context.getLevel();
+            List<PoolElementStructurePiece> pieces = assembleAndAssert(context, padAnchor(context, 0), "dalek_trench");
+            assertGarrison(level, pieces);
+            BoundingBox checkpointBox = pieces.getFirst().getBoundingBox();
+            if (countSilverWalls(level, checkpointBox) != templateSilverWalls(level)) {
+                throw new AssertionError("Intact trench checkpoint should keep every silver Dalekanium wall");
+            }
+            garrison(level, pieces).forEach(Entity::discard);
+        });
     }
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void ruinedTrenchDecaysWallsButKeepsItsChest(GameTestHelper context) {
-        ServerLevel level = context.getLevel();
-        List<PoolElementStructurePiece> pieces = assembleAndAssert(context, "dalek_trench_ruined");
-        assertGarrison(level, pieces);
-        if (countSilverWalls(level, pieces.getFirst().getBoundingBox()) >= templateSilverWalls(level)) {
-            throw new AssertionError("Ruined trench checkpoint should lose some silver walls to block rot");
+        onPrivatePad(context, 1, () -> {
+            ServerLevel level = context.getLevel();
+            List<PoolElementStructurePiece> pieces = assembleAndAssert(context, padAnchor(context, 1), "dalek_trench_ruined");
+            assertGarrison(level, pieces);
+            if (countSilverWalls(level, pieces.getFirst().getBoundingBox()) >= templateSilverWalls(level)) {
+                throw new AssertionError("Ruined trench checkpoint should lose some silver walls to block rot");
+            }
+            garrison(level, pieces).forEach(Entity::discard);
+        });
+    }
+
+    /**
+     * A trench runs far past its test plot: placed there it would carve up neighbouring tests, and in unloaded chunks
+     * its posts would find no surface. Build it on its own force-loaded strip instead.
+     */
+    private static void onPrivatePad(GameTestHelper context, int index, Runnable test) {
+        BlockPos anchor = padAnchor(context, index);
+        forceChunks(context.getLevel(), anchor, true);
+        // Mobs in a chunk that has only just been loaded can't be looked up yet.
+        context.startSequence().thenIdle(20).thenExecute(() -> {
+            try {
+                test.run();
+            } catch (AssertionError e) {
+                // Thrown inside a sequence it would crash the whole run.
+                throw context.assertionException(Component.literal(String.valueOf(e.getMessage())));
+            }
+            forceChunks(context.getLevel(), anchor, false);
+        }).thenSucceed();
+    }
+
+    private static BlockPos padAnchor(GameTestHelper context, int index) {
+        return context.absolutePos(new BlockPos(8, 1, 8)).offset(-PAD_DISTANCE - index * PAD_SPACING, 0, 0);
+    }
+
+    private static void forceChunks(ServerLevel level, BlockPos anchor, boolean forced) {
+        for (int x = (anchor.getX() - PAD_HALF_WIDTH) >> 4; x <= (anchor.getX() + PAD_HALF_WIDTH) >> 4; x++) {
+            for (int z = (anchor.getZ() - PAD_HALF_LENGTH) >> 4; z <= (anchor.getZ() + PAD_HALF_LENGTH) >> 4; z++) {
+                level.setChunkForced(x, z, forced);
+            }
         }
-        garrison(level, pieces).forEach(Entity::discard);
-        context.succeed();
+    }
+
+    private static boolean isEndCap(PoolElementStructurePiece piece) {
+        return piece.getElement() instanceof GarrisonedPoolElement element
+                && element.getTemplateLocation().equals(END_CAP);
     }
 
     /** Places the real worldgen structure, preferring a start that chains at least four pieces. */
-    private static List<PoolElementStructurePiece> assembleAndAssert(GameTestHelper context, String structureId) {
+    private static List<PoolElementStructurePiece> assembleAndAssert(
+            GameTestHelper context, BlockPos at, String structureId
+    ) {
         ServerLevel level = context.getLevel();
         // Anchor the checkpoint floor SINK below the ground, as worldgen's start_height does.
-        BlockPos at = context.absolutePos(new BlockPos(8, 1, 8));
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ());
         List<PoolElementStructurePiece> pieces = StructureGameTestSupport.placeJigsaw(
                 level, id(structureId), new BlockPos(at.getX(), surface - 1 - SINK, at.getZ()), 4);
@@ -145,10 +224,7 @@ public class SkaroTrenchGameTests {
             }
         }
         // Both arms (north and south of the checkpoint) run to the fallback pool and close with an end cap.
-        long endCaps = pieces.stream()
-                .filter(piece -> piece.getElement() instanceof GarrisonedPoolElement element
-                        && element.getTemplateLocation().equals(END_CAP))
-                .count();
+        long endCaps = pieces.stream().filter(SkaroTrenchGameTests::isEndCap).count();
         if (endCaps < 2) {
             throw new AssertionError(structureId + " must close both arms with an end cap but placed " + endCaps);
         }

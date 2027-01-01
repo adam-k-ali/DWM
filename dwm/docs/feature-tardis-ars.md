@@ -19,7 +19,7 @@ chamber itself, laid out on a grid so pieces join cleanly and can be removed aga
 - **Growing and jettisoning** pieces in the interior (`ArsService`, `ArsRoomPlacer`), with a console lobby and
   console doorway on each side, and the ops command `/tardis ars`.
 - **Console control and ARS screen:** the owner opens a pannable map of the plot from the First Doctor console, grows
-  pieces from a palette and jettisons them.
+  pieces from a palette, jettisons them, and changes the console room.
 - **Plot migration:** interiors built on the old 64-block plots are copied to the new plots the first time a world
   loads (see [Plot Migration](#plot-migration)).
 
@@ -68,10 +68,11 @@ The screen has two halves:
   in the middle, and pans over the whole grid: drag with any mouse button (a press that moves less than 3 pixels is
   still a click), use the arrow keys or `W` `A` `S` `D` (one cell per press), or the mouse wheel (up/down pans north
   and south, sideways east and west). **Centre** or `C` returns to the home view. The view stops at the grid's edges,
-  and the title bar shows the coordinates of the cell under the cursor. The console room's six cells, in the middle of the map, are drawn as the console room with
-  the console marked, and the TARDIS's main doors (the entrance on the console room's north wall) shown as a blue
-  bar labelled *Entrance*. The two root links, the west face of cell (5, 4) and the east face of cell (2, 4), are
-  the console doorways: each is amber while closed and joined once a piece opens it.
+  and the title bar shows the coordinates of the cell under the cursor. The cells the console room reserves (six for the First Doctor room, nine for the
+  Toyota room, see [Console Room Types](#console-room-types)) are drawn as the console room with the console marked, and the TARDIS's main doors (the entrance on the console room's north wall) shown as a blue
+  bar labelled *Entrance*. The room's two root links are
+  the console doorways (east of the First Doctor room at cell (5, 4), of the Toyota room at (6, 4); west of both at
+  (2, 4)): each is amber while closed and joined once a piece opens it.
   Each placed piece fills its cells in its `map_color` with an outline; its connectors are notches on the cell
   edges, and matched connectors (open links) are drawn as doorways across the shared edge.
 - **Palette** (right): every registered piece, corridors first and then rooms, each by id, with its name, footprint
@@ -87,17 +88,23 @@ Interactions:
 - **Jettison:** with nothing selected in the palette, click a placed piece (or right-click it at any time) to
   select it. The readout shows its name, the refund and whether it can be removed; **Jettison** asks the server to
   remove it and is disabled, with the reason as its tooltip, when the rules refuse.
+- **Change the console room:** **Console Room** swaps the palette for the list of [console rooms](#console-room-types),
+  with the TARDIS's own marked *Current*. Picking another outlines its cells on the map, green when it fits and red
+  with the reason otherwise; clicking a placed piece goes back to the palette with that piece selected, ready to
+  jettison. **Change Console Room** asks for confirmation, because everything in the old room is destroyed. It is
+  free. **Rooms** goes back to the palette.
 - **Done** or `Esc` closes the screen. After every request the server shows the result as an overlay and re-sends
   the layout as a refresh: an ARS screen still open for that TARDIS updates in place, keeping the palette
   selection and rotation, and a refresh never reopens the screen once it has been closed. Only the console
   control opens it.
 
 ### Server checks
-The screen only sends requests (`ArsGrowC2SPayload`, `ArsJettisonC2SPayload`); the server re-checks everything:
+The screen only sends requests (`ArsGrowC2SPayload`, `ArsJettisonC2SPayload`, `ChangeConsoleRoomC2SPayload`); the server re-checks everything:
 the TARDIS must exist, the sender must own it, it must not be in flight, and the sender must be standing in
 `dwm:tardis` inside that TARDIS's interior plot window (*Stand inside this TARDIS to reconfigure it*). Cells, rotation
 and piece id are then passed to `ArsService`, which applies the layout rules, so out-of-range values and unknown
-pieces are refused rather than trusted. Building is free when the sender is in creative. The layout and artron are
+pieces are refused rather than trusted. A room id goes to `ConsoleRoomChangeService` the same way; an unknown one is
+ignored. Building is free when the sender is in creative. The layout and artron are
 sent back with `OpenArsScreen` (piece definitions come from the synced registry).
 
 ## Plot Migration
@@ -177,16 +184,44 @@ Ops (permission 2), standing inside the TARDIS interior to change:
 ```
 /tardis ars place <piece> <cellX> <cellZ> [rotation]   # rotation 0..3, default 0
 /tardis ars remove <cellX> <cellZ>
+/tardis room <first_doctor|toyota>
 ```
 
 `<piece>` suggests every registered piece id. A player in creative mode builds for free. The command replies with
 the result or the reason it was refused.
+
+## Console Room Types
+Each TARDIS saves which console room it has (`consoleRoom` in its data; missing means First Doctor). `ConsoleRoomType`
+holds each room's template, door, entrance and console positions and the cells it reserves. New TARDISes always get the
+First Doctor room.
+
+| Room | Template (X×Y×Z) | Template origin (grid-local) | Reserved cells | East root | Lobbies |
+| --- | --- | --- | --- | --- | --- |
+| `first_doctor` | 11×7×17 | (27, 0, 27) | (3..4, 3..5) | west face of (5, 4) | east 2 blocks, west 3 blocks |
+| `toyota` | 23×14×23 | (24, 0, 24) | (3..5, 3..5) | west face of (6, 4) | east 1 block, no west lobby |
+
+Both rooms share the west root, the east face of cell (2, 4). The Toyota doorways are 4×4 and open onto its lower
+floor, below the console deck.
+
+**Changing the room** (`ConsoleRoomChangeService`) is refused, with nothing changed, when the TARDIS is in flight, has
+no console room yet or already has that room, when a piece stands on a cell the new room needs, or when a piece would
+no longer be reachable. Going from First Doctor to Toyota, that means jettisoning whatever stands on cells (5, 3..5);
+going back, whatever is only reachable through the Toyota east doorway. Otherwise every block, container and
+non-living entity in the room's cells (armour stands too) is destroyed with no drops, the new room is placed and
+joined to the remaining pieces, and players and mobs who were inside are moved to its entrance. The room type is saved
+to disk at once. Should a crash still leave the blocks of one room with the saved type of the other,
+`/tardis rebuild` clears both and places the saved one.
+
+The owner changes the room on the [ARS screen](#console-control-and-ars-screen); ops can also use
+`/tardis room <room>` (stand inside the interior). It is free. `OpenArsScreen` carries the room type, so the ARS map draws the room the TARDIS has and checks placements against
+its cells and doorways. A room change also refreshes an ARS screen left open by anyone inside.
 
 ## Piece Definition JSON
 ```json
 {
   "kind": "room",
   "structure": "dwm:tardis/ars/library",
+  "styles": { "toyota": "dwm:tardis/ars/toyota/library" },
   "cells": [2, 2],
   "connectors": [
     { "cell": [0, 0], "side": "north" },
@@ -201,6 +236,7 @@ the result or the reason it was refused.
 | --- | --- |
 | `kind` | `room` or `corridor`. |
 | `structure` | Structure template id (`data/<ns>/structure/<path>.nbt`). |
+| `styles` | Optional. Console room id → template used instead of `structure` off that room; see [Piece Styles](#piece-styles). |
 | `cells` | Unrotated footprint `[width, depth]` in cells; each `1..8` (`ArsGrid.MAX_PIECE_CELLS`). |
 | `connectors` | Doorways: a footprint-local cell `[x, z]` (unrotated) and a horizontal `side`. |
 | `artron_cost` | Cost to build the piece; `>= 0`. |
@@ -221,7 +257,8 @@ Every piece template must follow these rules; `ArsPieceResourceTest` checks them
    (`x`, `y` or `z` at 0 or max). Blocks outside the shell may be structure void.
 3. **Apertures:** for each connector, the aperture is on that cell's outermost block layer on the connector side:
    the 4 blocks at offsets 2..5 along the face, for `y = 1..4` (16 blocks). In the template these are solid,
-   full-cube wall blocks (`*_tardis_wall`, `*_roundel_a/b`, `*_big_roundel_a/b`), the removable door plug. The 16
+   full-cube wall blocks (`*_tardis_wall`, `*_roundel_a/b`, `*_big_roundel_a/b`; `toyota_hall_bulkhead` in Toyota
+   templates), the removable door plug. The 16
    blocks one step inward are air, and the floor under both is solid. Offsets 2..5 are centred in the cell, so the
    aperture lands in the same place whichever way a piece is rotated.
 4. **Walkable:** every doorway's inner space is connected to every other one through 2-high air (`y = 1..2`).
@@ -252,6 +289,22 @@ Every piece template must follow these rules; `ArsPieceResourceTest` checks them
 - **ARS chamber:** yellow, 14 blocks tall. A waxed copper tree rises from a railed quartz dais: root flares,
   eight branches spiralling out and up, glowing orbs hung from them on chains, and a sea-lantern heart. It is
   decorative only.
+
+### Piece Styles
+A piece is built in the style of the console room the TARDIS has when it is grown. All eight shipped pieces have a
+`toyota` style, `dwm:tardis/ars/toyota/<piece>`, with the same size, doorways and cost, made from the
+[Toyota hallway blocks](./feature-toyota-hallway.md):
+- **Straight:** doorway frame, two lamp walls and a rib from each end, the ribs back to back in the middle.
+- **Corner, T and crossing:** a 4×4 hub with a doorway frame and a rib on each arm, and lit corner posts between arms.
+- **Dead end:** one bay, closed by bulkheads behind the rib.
+- **Rooms:** the same rooms, with punched Series 7 frames and bulkheads for doorways.
+
+The style is saved on the placed piece (`style` in `arsPieces`; missing means the normal template), because changing the
+console room leaves standing pieces as they were and a doorway has to be re-sealed to match its piece. To restyle an old
+piece, jettison it and grow it again. A piece without a style for the room uses `structure`.
+
+The Toyota room's east lobby is `dwm:tardis/ars/toyota/console_lobby_east` (1×6×6), the other half of that doorway's
+frame.
 
 ### Console lobbies
 `dwm:tardis/ars/console_lobby_east` (2×6×6) and `dwm:tardis/ars/console_lobby_west` (3×6×6) are fixed lobbies, not

@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:field_settings" },
+  "icon": "dwm:sonic_setting_shatter",
   "content": [
     {
       "type": "text",

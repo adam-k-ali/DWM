@@ -27,6 +27,7 @@ This folder documents implemented player-facing features for The Doctor Who Mod 
 - [Entity Definitions](./feature-entity-definitions.md)
 - [Block and Item Definitions](./feature-block-item-definitions.md)
 - [TARDIS Architectural Reconfiguration System](./feature-tardis-ars.md)
+- [TARDIS moderation console](./feature-tardis-admin-console.md)
 - [Time Rotor Column](./feature-time-rotor-column.md)
 - [Series 7 Console](./feature-series-7-console.md)
 - [Toyota Hallway Blocks](./feature-toyota-hallway.md)

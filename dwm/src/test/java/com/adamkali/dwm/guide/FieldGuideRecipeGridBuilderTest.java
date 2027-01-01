@@ -34,4 +34,15 @@ class FieldGuideRecipeGridBuilderTest {
         assertEquals(2, slots.get(2).column());
         assertEquals(0, slots.get(2).row());
     }
+
+    @Test
+    void tallyCountsRepeatsInFirstSeenOrder() {
+        assertEquals(
+                List.of(
+                        new FieldGuideRecipeGridBuilder.Tally<>("glass", 2),
+                        new FieldGuideRecipeGridBuilder.Tally<>("iron", 1)
+                ),
+                FieldGuideRecipeGridBuilder.tally(List.of("glass", "iron", "glass"), name -> name)
+        );
+    }
 }

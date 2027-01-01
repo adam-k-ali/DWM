@@ -22,6 +22,7 @@ WALL = [(30, 0), (38, 20), (28, 52), (20.8, 64)]
 CEILING_Y = 62
 HEADER_Y = 48  # below this the frame belongs to the jambs, above it to the header
 LIP_INSET = 2
+LIGHT_GAP = .05  # faces on a block's edge take the light of the block beyond, black if that is solid, so frames stop just short
 FACES = {"west": (0, 0), "east": (0, 1), "down": (1, 0), "up": (1, 1), "north": (2, 0), "south": (2, 1)}
 YAW = {"south": 0, "west": 90, "north": 180, "east": 270}
 
@@ -184,7 +185,7 @@ def outside(profile, hw, y):
     return best
 
 
-def wall_row(side, row):
+def wall_row(side, row, gap=0):
     """One block of the angled wall panel: sloped skin over a stepped core."""
     y0, y1 = row * 16, row * 16 + 16
     near, far = side.ends()
@@ -197,21 +198,23 @@ def wall_row(side, row):
             spans = [(depth[start], 48)] if depth[start] >= 32 else [(depth[start], 32), (32, 48)]
             for a, b in spans:
                 faces = [near, far] + (["down"] if start == 0 else []) + (["up"] if i == 16 else [])
-                out.append(element(side.point(a, y0 + start, 0), side.point(b, y0 + i, 16), "wall", faces,
+                out.append(element(side.point(a, y0 + start, gap), side.point(b, y0 + i, 16 - gap), "wall", faces,
                                    cull=faces if a >= 32 else ()))
             start = i
     for i in range(len(WALL) - 1):
         t = pieces(WALL, i, y0, y1, 3)
         if t:
-            out.append(side.sloped(WALL[i], WALL[i + 1], *t, 0, 3, (0, 16), "wall", [inner, near, far]))
+            out.append(side.sloped(WALL[i], WALL[i + 1], *t, 0, 3, (0, 16), "wall", [inner] if gap else [inner, near, far]))
+            if gap:  # the skin itself runs edge to edge, so no seam shows; only its ends stop short
+                out.append(side.sloped(WALL[i], WALL[i + 1], *t, 0, 3, (gap, 16 - gap), "wall", [near, far]))
     return out
 
 
-def lamp(side, segment, t0, t1, width):
+def lamp(side, segment, t0, t1, width, centre=8):
     p, q = WALL[segment], WALL[segment + 1]
     faces = [side.face(False), *side.ends(), "up", "down"]
-    return [side.sloped(p, q, t0 - 1, t1 + 1, -.8, .5, (7 - width / 2, 9 + width / 2), "lamp_surround", faces),
-            side.sloped(p, q, t0, t1, -1.2, .5, (8 - width / 2, 8 + width / 2), "lamp", faces, light=15)]
+    return [side.sloped(p, q, t0 - 1, t1 + 1, -.8, .5, (centre - 1 - width / 2, centre + 1 + width / 2), "lamp_surround", faces),
+            side.sloped(p, q, t0, t1, -1.2, .5, (centre - width / 2, centre + width / 2), "lamp", faces, light=15)]
 
 
 def pipe(side, segment, t, radius, start=0, end=16):
@@ -266,7 +269,8 @@ def frame_part(side, y0, y1, hw0, hw1, front, holes):
     solid = [(x, y) for y in range(y0, min(y1, CEILING_Y)) for x in range(hw0, hw1)
              if min(outside(FRAME, abs(cx), cy) for cx in (x, x + 1) for cy in (y, y + 1)) >= 3
              and x < width_at(WALL, y) + 1]
-    out = [element(side.point(a, b, 15), side.point(c, d, 16), "frame", ["south"]) for a, b, c, d in rectangles(solid)]
+    back = 16 - LIGHT_GAP
+    out = [element(side.point(a, b, 15), side.point(c, d, back), "frame", ["south"]) for a, b, c, d in rectangles(solid)]
     plate = [c for c in solid if not (holes and in_hole(*c))]
     face = front + .06  # just behind the skins, which overlap the plate's edge
     for a, b, c, d in rectangles(plate):
@@ -287,21 +291,23 @@ def frame_part(side, y0, y1, hw0, hw1, front, holes):
             a, b = max(-p[0], hw0), min(p[0], hw1)
             if y1 > HEADER_Y and b > a:
                 for near, far, z, tex in ((2, 3, front, "frame"), (0, 2.2, front + LIP_INSET, "frame_lip")):
-                    out.append(element(side.point(a, p[1] + near, z), side.point(b, p[1] + far, 16), tex, ["down", "north", "south"]))
+                    for end, faces in ((16, ["down", "north"]), (back, ["south"])):
+                        out.append(element(side.point(a, p[1] + near, z), side.point(b, p[1] + far, end), tex, faces))
             continue
         if not hw0 <= p[0] < hw1:
             continue
         for near, far, z, tex in ((2, 5.2, front + .015 * (i % 2), "frame"), (0, 2.2, front + LIP_INSET + .015 * (i % 2), "frame_lip")):
             t = pieces(FRAME, i, y0, y1, far)
             if t:
-                out.append(side.sloped(p, q, *t, near, far, (z, 16), tex, [inner, "north", "south"]))
+                for end, faces in ((16, [inner, "north"]), (back, ["south"])):
+                    out.append(side.sloped(p, q, *t, near, far, (z, end), tex, faces))
     return out
 
 
-def ceiling():
+def ceiling(front=0):
     sides = ["north", "south", "west", "east"]
     return [element((0, 0, 0), (16, 16, 16), "ceiling", ["up", *sides], cull=["up", *sides]),
-            element((0, CEILING_Y - 64, 0), (16, 0, 16), "ceiling", ["down", *sides])]
+            element((0, CEILING_Y - 64, front), (16, 0, 16), "ceiling", ["down", *sides])]
 
 
 # ---- blocks ----
@@ -335,10 +341,65 @@ def frame_model(part, front, holes):
     if where == "header":  # header_0 is the viewer's left; positive half-widths are on the left
         left = 32 - 16 * index
         if left > 0:
-            return ceiling() + frame_part(Side(0, 1, 16 - left, 64), HEADER_Y, 64, left - 16, left, front, holes)
-        return ceiling() + frame_part(Side(0, -1, 16 - left, 64), HEADER_Y, 64, -left, 16 - left, front, holes)
+            return ceiling(LIGHT_GAP) + frame_part(Side(0, 1, 16 - left, 64), HEADER_Y, 64, left - 16, left, front, holes)
+        return ceiling(LIGHT_GAP) + frame_part(Side(0, -1, 16 - left, 64), HEADER_Y, 64, -left, 16 - left, front, holes)
     side = Side(0, 1, -32, index * 16) if where == "left" else Side(0, -1, 48, index * 16)
-    return wall_row(side, index) + (frame_part(side, index * 16, index * 16 + 16, 16, 48, front, holes) if index < 3 else [])
+    return wall_row(side, index, LIGHT_GAP) + (frame_part(side, index * 16, index * 16 + 16, 16, 48, front, holes) if index < 3 else [])
+
+
+def turned(e):
+    """An element mirrored in the diagonal plane x = z, which takes one hallway of a corner to the other."""
+    e = json.loads(json.dumps(e))
+    swap = {"west": "north", "north": "west", "east": "south", "south": "east"}
+    for v in [e["from"], e["to"]] + ([e["rotation"]["origin"]] if "rotation" in e else []):
+        v[0], v[2] = v[2], v[0]
+    if "rotation" in e:
+        e["rotation"]["axis"] = {"x": "z", "z": "x"}[e["rotation"]["axis"]]
+        e["rotation"]["angle"] = r(-e["rotation"]["angle"])
+    faces = {}
+    for name, f in e["faces"].items():
+        if name in ("up", "down"):
+            u0, v0, u1, v1 = f["uv"]
+            f["uv"] = [v0, u0, v1, u1]
+        if "cullface" in f:
+            f["cullface"] = swap.get(name, name)
+        faces[swap.get(name, name)] = f
+    e["faces"] = faces
+    return e
+
+
+def corner_model(row):
+    """The post between two hallways, for facing=south: the right-hand jamb of a rib, and the same turned for the other hallway."""
+    front = FRAMES["rib"][0]
+    side = Side(0, -1, 48, row * 16)
+    y0, y1 = row * 16, row * 16 + 16
+    # The core is square in plan, so neither wall's waist is filled in by the end of the other wall.
+    core = []
+    depth = [48 - math.ceil(max(width_at(WALL, y), width_at(WALL, y + 1)) + 1) for y in range(y0, y1)]
+    start = 0
+    for i in range(1, 17):
+        if i == 16 or depth[i] != depth[start]:
+            faces = ["north", "south", "west", "east"] + (["down"] if start == 0 else []) + (["up"] if i == 16 else [])
+            size = min(16, depth[start])
+            core.append(element((0, start, 0), (size, i, size), "wall", faces, cull=("north", "west", "up", "down")))
+            start = i
+    out = []
+    if max(depth) > 16:  # the top of the slope leans out of the block
+        for y in range(16):
+            if depth[y] > 16:
+                out.append(element((16, y, 0), (depth[y], y + 1, 16), "wall", ["north", "south", "east"]))
+    end = 16 if row == 3 else front + .5  # below the shoulder the rib covers the rest
+    for i in range(len(WALL) - 1):
+        t = pieces(WALL, i, y0, y1, 3)
+        if t:
+            out.append(side.sloped(WALL[i], WALL[i + 1], *t, 0, 3, (0, end), "wall", ["east", "north", "south"]))
+    if row == 1:
+        out += lamp(side, 1, .8, 10.8, 6, 5)
+    if row == 3:
+        out += lamp(side, 2, 2.2, 9.4, 7, 5)  # narrower than on a wall: only 10 px show beside the rib
+    if row < 3:
+        out += frame_part(side, y0, y1, 16, 48, front, False)
+    return core + out + [turned(e) for e in out]
 
 
 PARTS = [f"{where}_{i}" for where in ("left", "right", "header") for i in range(4)]
@@ -433,6 +494,10 @@ def main():
             rows |= {f"_{row}_{reach}": pipes(row, *span) for row in PIPE_ROWS for reach, span in PIPE_REACH.items()}
             states = pipe_states()
         block(kind, rows, states, model(mini, display(.75)))
+
+    rows = {f"_{row}": corner_model(row) for row in range(4)}
+    mini = [e for row in range(4) for e in moved(rows[f"_{row}"], (18, row * 16, 18), .25)]
+    block("corner", rows, variants("corner", "row", range(4)), model(mini, display(.75, (30, 45, 0))))
 
     for kind, (front, holes) in FRAMES.items():
         parts = {f"_{part}": frame_model(part, front, holes) for part in PARTS}

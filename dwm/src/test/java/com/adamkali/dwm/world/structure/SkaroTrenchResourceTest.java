@@ -75,7 +75,8 @@ class SkaroTrenchResourceTest {
             assertEquals(-SINK, json.getJSONObject("start_height").getInt("absolute"),
                     structure + " starts the rigid checkpoint as deep as the terrain-matched pieces sink");
             assertEquals("WORLD_SURFACE_WG", json.getString("project_start_to_heightmap"), structure);
-            assertEquals(96, json.getInt("max_distance_from_center"), structure);
+            // Five 18-long zigzags and an end cap reach 98 blocks out; a lower limit leaves that arm open.
+            assertEquals(112, json.getInt("max_distance_from_center"), structure);
             assertFalse(json.getBoolean("use_expansion_hack"), structure);
             assertTrue(json.getJSONObject("spawn_overrides").isEmpty(), structure + " must not override spawns");
             assertExists(resource("worldgen/template_pool", json.getString("start_pool")));

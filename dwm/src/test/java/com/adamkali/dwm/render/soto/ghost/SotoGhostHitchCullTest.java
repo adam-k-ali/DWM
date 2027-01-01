@@ -59,6 +59,23 @@ class SotoGhostHitchCullTest {
     }
 
     @Test
+    void viewFrustum_keepsChunkUnderTheViewAxisWithEveryCornerOutsideTheWedge() {
+        // Camera 1.5 blocks before the far edge of its own chunk: the corners in front of it are 8 blocks to
+        // each side at that depth, so none is inside the wedge, but the floor between them is in plain sight.
+        Vec3 eye = new Vec3(8.0, 64.0, 14.5);
+        Matrix4f view = new Matrix4f().lookAt(8.0f, 64.0f, 14.5f, 8.0f, 64.0f, 15.5f, 0.0f, 1.0f, 0.0f);
+        assertTrue(SotoGhostHitchCull.isChunkVisibleToHitch(
+                0, 0, BlockPos.ZERO, eye, new Vec3(0.0, 0.0, 1.0), view));
+    }
+
+    @Test
+    void viewFrustum_cullsChunkFarToTheSide() {
+        Matrix4f view = new Matrix4f().lookAt(8.0f, 64.0f, 8.0f, 8.0f, 64.0f, 9.0f, 0.0f, 1.0f, 0.0f);
+        assertFalse(SotoGhostHitchCull.isChunkVisibleInView(8, 1, view));
+        assertFalse(SotoGhostHitchCull.isChunkVisibleInView(-8, 1, view));
+    }
+
+    @Test
     void nullHitchInputs_underCullKeepChunk() {
         assertTrue(SotoGhostHitchCull.isChunkVisibleToHitch(1, 1, BlockPos.ZERO, null, null, null));
         assertTrue(SotoGhostHitchCull.isChunkVisibleToHitch(

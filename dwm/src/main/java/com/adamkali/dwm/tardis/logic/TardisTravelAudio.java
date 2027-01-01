@@ -1,7 +1,7 @@
 package com.adamkali.dwm.tardis.logic;
 
 import com.adamkali.dwm.network.TravelAudioS2CPayload;
-import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -130,7 +130,7 @@ public final class TardisTravelAudio {
     }
 
     static BlockPos consolePos(UUID tardisId) {
-        return TardisPlotAllocator.plotOrigin(tardisId).offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE);
+        return TardisPlotAllocator.plotOrigin(tardisId).offset(ConsoleRoomType.of(tardisId).console());
     }
 
     /** Interior listeners: anyone in the TARDIS's plot window, including ARS rooms beyond the console room. */

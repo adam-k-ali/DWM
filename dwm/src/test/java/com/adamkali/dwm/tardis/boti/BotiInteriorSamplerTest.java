@@ -3,6 +3,7 @@ package com.adamkali.dwm.tardis.boti;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.entity.ConsoleControlInteractionEntity;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
 import com.adamkali.dwm.tardis.portal.PortalSampler;
@@ -144,16 +145,16 @@ class BotiInteriorSamplerTest {
         BlockPos sourcePos = origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE.above(3));
         Mockito.when(world.getBlockState(sourcePos)).thenReturn(Blocks.AIR.defaultBlockState());
 
-        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, origin));
+        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, origin, ConsoleRoomType.FIRST_DOCTOR));
 
         Mockito.when(world.getBlockState(sourcePos)).thenReturn(Blocks.LIGHT.defaultBlockState());
         Mockito.when(world.getBrightness(LightLayer.BLOCK, sourcePos)).thenReturn(0);
-        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, origin));
+        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, origin, ConsoleRoomType.FIRST_DOCTOR));
 
         Mockito.when(world.getBrightness(LightLayer.BLOCK, sourcePos)).thenReturn(15);
-        assertTrue(BotiInteriorSampler.isFootprintLightReady(world, origin));
-        assertFalse(BotiInteriorSampler.isFootprintLightReady(null, origin));
-        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, null));
+        assertTrue(BotiInteriorSampler.isFootprintLightReady(world, origin, ConsoleRoomType.FIRST_DOCTOR));
+        assertFalse(BotiInteriorSampler.isFootprintLightReady(null, origin, ConsoleRoomType.FIRST_DOCTOR));
+        assertFalse(BotiInteriorSampler.isFootprintLightReady(world, null, ConsoleRoomType.FIRST_DOCTOR));
     }
 
     @Test

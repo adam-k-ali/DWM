@@ -14,6 +14,7 @@ import com.adamkali.dwm.tardis.data.model.TardisExteriorLocation;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
 import com.adamkali.dwm.tardis.data.model.TardisWaypoint;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
+import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.soto.SotoExteriorIndex;
 import com.adamkali.dwm.tardis.portal.PortalStreamSyncService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -961,6 +962,63 @@ public final class TardisTravelService {
         ACTIVE.remove(tardisId);
     }
 
+    /** Whether this server session is running travel for {@code tardisId}; false after a restart. */
+    static boolean isActive(UUID tardisId) {
+        return ACTIVE.contains(tardisId);
+    }
+
+    /**
+     * Places a replacement shell for a lost exterior and returns the TARDIS to idle.
+     * The caller has already checked that {@code landing} is valid and no shell exists.
+     */
+    static void restoreShell(
+            MinecraftServer server,
+            TardisDataModel model,
+            ServerLevel world,
+            BlockPos landing,
+            int facingRotation
+    ) {
+        UUID tardisId = model.uuid;
+        // Marked generated so the existing interior is kept; ensureInterior only rebuilds a missing floor.
+        BlockPos entrance = TardisInteriorService.entrance(tardisId);
+        TardisLogic.slamDoorsClosed(tardisId, server);
+        model.cloaked = false;
+        placeShell(world, landing, new ShellSnapshot(tardisId, entrance, true, facingRotation));
+        model.setExteriorLocation(
+                world.dimension().identifier().toString(),
+                landing.getX(),
+                landing.getY(),
+                landing.getZ(),
+                facingRotation
+        );
+        resetStaleTravel(server, model);
+    }
+
+    /**
+     * Returns a TARDIS whose shell is in the world to idle, discarding travel state left over from
+     * before a restart.
+     */
+    static void resetStaleTravel(MinecraftServer server, TardisDataModel model) {
+        UUID tardisId = model.uuid;
+        LandingResolveService.cancel(tardisId);
+        FLIGHT_SHELLS.remove(tardisId);
+        SHELL_REMOVED.remove(tardisId);
+        SUMMON_PENDING.remove(tardisId);
+        ACTIVE.remove(tardisId);
+        model.clearTravelDestinationSnapshot();
+        model.travelPhaseTicks = 0;
+        model.setTravelPhase(TardisTravelPhase.IDLE);
+        ServerLevel exteriorWorld = getExteriorWorld(server, model);
+        BlockPos pos = new BlockPos(model.exteriorX, model.exteriorY, model.exteriorZ);
+        if (exteriorWorld != null && exteriorWorld.getBlockEntity(pos) instanceof TardisBlockEntity be) {
+            be.setSyncedTravelPhase(TardisTravelPhase.IDLE, exteriorWorld.getGameTime());
+        }
+        SotoExteriorIndex.register(tardisId, model);
+        PortalStreamSyncService.setMetaChanged(tardisId);
+        FirstDoctorConsoleSync.syncFromModel(server, tardisId);
+        TardisDataLoader.persist(model);
+    }
+
     private static void placeShell(ServerLevel world, BlockPos pos, ShellSnapshot snapshot) {
         placeShell(world, pos, snapshot, snapshot.facingRotation());
     }
@@ -978,6 +1036,7 @@ public final class TardisTravelService {
         if (world.getBlockEntity(pos) instanceof TardisBlockEntity be) {
             be.restoreTravelIdentity(snapshot.tardisId(), snapshot.interiorEntrance(), snapshot.interiorGenerated());
         }
+        TardisInteriorService.moveOutOfShell(world, pos, facingRotation);
     }
 
     private static @Nullable ServerLevel getExteriorWorld(MinecraftServer server, TardisDataModel model) {

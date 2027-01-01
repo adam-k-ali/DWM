@@ -65,7 +65,7 @@ class TardisModelDoorPartsTest {
     }
 
     @Test
-    void everyVariantSwingsItsDoorLikeTheOldJavaAnimation() {
+    void everyVariantSwingsItsDoorToItsFullAngle() {
         for (TardisChameleonVariant variant : TardisChameleonVariant.values()) {
             ModelLayerLocation layer = TardisModels.layer(variant);
             ModelPart root = bake(layer);
@@ -73,8 +73,9 @@ class TardisModelDoorPartsTest {
             ModelPart swinging = variant == TardisChameleonVariant.TT_CAPSULE
                     ? root.getChild("bone").getChild("door")
                     : (root.hasChild("LeftDoor") ? root.getChild("LeftDoor") : root.getChild("Main").getChild("LeftDoor"));
-            // Old Java: LeftDoor yaw = progress * PI / 3, TT Capsule door yaw = progress * PI / 2.
-            float maxYaw = variant == TardisChameleonVariant.TT_CAPSULE ? (float) Math.PI / 2 : (float) Math.PI / 3;
+            // Police box leaves stop at 85 degrees: at 90 some sink into the side walls. The TT Capsule opens 90.
+            float maxYaw = variant == TardisChameleonVariant.TT_CAPSULE
+                    ? (float) Math.PI / 2 : (float) Math.toRadians(85);
             for (float progress : new float[]{0.0F, 0.25F, 0.5F, 1.0F}) {
                 TardisRenderState state = new TardisRenderState();
                 state.setDoorSwingProgress(progress);
@@ -97,7 +98,7 @@ class TardisModelDoorPartsTest {
             TardisRenderState state = new TardisRenderState();
             state.setRightDoorSwingProgress(1.0F);
             new TardisModel(root, layer).setupAnim(state);
-            assertEquals((float) -Math.PI / 3, right.yRot, 1.0e-5F, variant.toString());
+            assertEquals((float) -Math.toRadians(85), right.yRot, 1.0e-5F, variant.toString());
         }
     }
 

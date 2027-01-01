@@ -8,7 +8,6 @@ import com.adamkali.dwm.block.Series7ConsoleControls;
 import com.adamkali.dwm.block.entities.Series7ConsoleBlockEntity;
 import com.adamkali.dwm.model.json.EntityModelEmissive;
 import com.adamkali.dwm.model.json.EntityModelTextures;
-import com.adamkali.dwm.model.tileentity.FirstDoctorConsoleModel;
 import com.adamkali.dwm.model.tileentity.Series7ConsoleGlassModel;
 import com.adamkali.dwm.model.tileentity.Series7ConsoleModel;
 import com.adamkali.dwm.model.tileentity.Series7ControlModel;
@@ -44,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Draws the Series 7 console: the body (cutout), the six rotor beams again at full brightness, the shared
  * control widgets on the desks, then the glass last (translucent). The {@link RotorColour} in the synced display
- * picks the texture set. Unlike the First Doctor console it is not squashed in Y.
+ * picks the texture set. The beams stay still in flight; the time rotor crown above turns instead. Unlike the First Doctor console it is not squashed in Y.
  */
 public class Series7ConsoleBlockEntityRenderer
         implements BlockEntityRenderer<Series7ConsoleBlockEntity, Series7ConsoleRenderState> {
@@ -85,9 +84,6 @@ public class Series7ConsoleBlockEntityRenderer
         TardisTravelPhase phase = TardisLogic.getTravelPhase(entity.getTardisId());
         Level world = entity.getLevel();
         float timeTicks = world == null ? partialTicks : world.getGameTime() + partialTicks;
-        boolean stabilised = state.display.stabilisersEnabled();
-        state.rotorBobOffset = FirstDoctorConsoleModel.rotorBobOffset(timeTicks, phase.isTraveling(), stabilised);
-        state.rotorSpinRadians = FirstDoctorConsoleModel.rotorSpinRadians(timeTicks, phase.isTraveling(), stabilised);
         state.travelPhase = phase;
         state.timeTicks = timeTicks;
         state.animator = animators.computeIfAbsent(entity, e -> new Series7ControlAnimator());
@@ -100,17 +96,15 @@ public class Series7ConsoleBlockEntityRenderer
             SubmitNodeCollector collector,
             CameraRenderState camera
     ) {
-        // Submission is deferred, so the animation state must not be shared between consoles.
-        TardisRenderState anim = new TardisRenderState();
-        anim.setRotorBobOffset(state.rotorBobOffset);
-        anim.setRotorSpinRadians(state.rotorSpinRadians);
+        // The body, beams and glass never move, so one resting pose serves all three.
+        TardisRenderState rest = new TardisRenderState();
         RotorColour colour = state.display == null ? RotorColour.DEFAULT : state.display.rotorColour();
 
         poseStack.pushPose();
         applyTransforms(poseStack, state.facing);
 
         collector.submitModel(
-                body, anim, poseStack,
+                body, rest, poseStack,
                 RenderTypes.entityCutout(Series7ConsoleModel.texture(colour)),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, state.breakProgress);
 
@@ -119,11 +113,11 @@ public class Series7ConsoleBlockEntityRenderer
         }
 
         collector.order(1).submitModel(
-                beams, anim, poseStack,
+                beams, rest, poseStack,
                 RenderTypes.eyes(Series7ConsoleModel.texture(colour)),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
         collector.order(2).submitModel(
-                glass, new TardisRenderState(), poseStack,
+                glass, rest, poseStack,
                 RenderTypes.entityTranslucent(Series7ConsoleGlassModel.texture(colour)),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
         poseStack.popPose();

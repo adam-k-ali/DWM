@@ -1,5 +1,6 @@
 {
   "page": { "id": "dwm:late_circuits" },
+  "icon": "dwm:circuit_telepathic",
   "content": [
     {
       "type": "text",

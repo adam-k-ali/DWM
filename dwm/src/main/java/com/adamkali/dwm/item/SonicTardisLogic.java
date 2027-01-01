@@ -3,6 +3,7 @@ package com.adamkali.dwm.item;
 import com.adamkali.dwm.block.AbstractConsoleBlock;
 import com.adamkali.dwm.block.TardisBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import com.adamkali.dwm.block.TardisShellPartBlock;
 import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
@@ -100,6 +101,7 @@ public final class SonicTardisLogic {
 
     public static boolean isTardisTarget(Block block) {
         return block instanceof TardisBlock
+                || block instanceof TardisShellPartBlock
                 || block instanceof TardisInteriorDoorBlock
                 || block instanceof AbstractConsoleBlock;
     }
@@ -120,7 +122,7 @@ public final class SonicTardisLogic {
      */
     public static boolean useOn(UseOnContext context) {
         Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
+        BlockPos pos = TardisShellPartBlock.basePos(context.getClickedPos(), level.getBlockState(context.getClickedPos()));
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         if (!isTardisTarget(block)) {

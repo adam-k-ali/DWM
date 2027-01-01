@@ -3,6 +3,7 @@ package com.adamkali.dwm.network;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArsPayloadsTest {
@@ -32,7 +34,7 @@ class ArsPayloadsTest {
         OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(
                 new OpenArsScreen.PlacedPiece(STRAIGHT, 2, 1, 1),
                 new OpenArsScreen.PlacedPiece(LIBRARY, 4, 0, 3)
-        ), 375, false);
+        ), 375, false, ConsoleRoomType.TOYOTA);
 
         OpenArsScreen decoded = roundTrip(OpenArsScreen.CODEC, payload);
 
@@ -42,7 +44,7 @@ class ArsPayloadsTest {
 
     @Test
     void openArsScreen_roundTripsEmptyLayout() {
-        OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(), 0, true);
+        OpenArsScreen payload = new OpenArsScreen(UUID.randomUUID(), List.of(), 0, true, ConsoleRoomType.FIRST_DOCTOR);
 
         OpenArsScreen decoded = roundTrip(OpenArsScreen.CODEC, payload);
         assertEquals(payload, decoded);
@@ -53,6 +55,7 @@ class ArsPayloadsTest {
     void openArsScreen_ofSkipsUnparseableSavedIdsAndCarriesArtron() {
         TardisDataModel model = new TardisDataModel();
         model.artron = 120;
+        model.setConsoleRoom(ConsoleRoomType.TOYOTA);
         model.getArsPieces().add(new ArsPlacedPiece(STRAIGHT.toString(), 2, 1, 1));
         model.getArsPieces().add(new ArsPlacedPiece("Not An Id!", 3, 1, 0));
         model.getArsPieces().add(new ArsPlacedPiece(null, 3, 2, 0));
@@ -64,6 +67,7 @@ class ArsPayloadsTest {
         assertEquals(id, payload.tardisId());
         assertEquals(List.of(new OpenArsScreen.PlacedPiece(STRAIGHT, 2, 1, 1)), payload.layout());
         assertEquals(120, payload.artron());
+        assertEquals(ConsoleRoomType.TOYOTA, payload.consoleRoom());
         assertTrue(payload.refresh());
         assertEquals(List.of(new ArsPlacedPiece(STRAIGHT.toString(), 2, 1, 1)), payload.placedPieces());
     }
@@ -74,6 +78,7 @@ class ArsPayloadsTest {
 
         assertTrue(payload.layout().isEmpty());
         assertEquals(0, payload.artron());
+        assertEquals(ConsoleRoomType.FIRST_DOCTOR, payload.consoleRoom());
         assertFalse(payload.refresh());
     }
 
@@ -99,6 +104,19 @@ class ArsPayloadsTest {
             assertEquals(payload, decoded);
             assertEquals(ArsJettisonC2SPayload.ID, decoded.type());
         }
+    }
+
+    @Test
+    void changeConsoleRoomPayload_roundTripsAnyShortIdAndRefusesALongOne() {
+        UUID id = UUID.randomUUID();
+        for (String room : List.of(ConsoleRoomType.TOYOTA.id(), "no such room")) {
+            ChangeConsoleRoomC2SPayload payload = new ChangeConsoleRoomC2SPayload(id, room);
+            ChangeConsoleRoomC2SPayload decoded = roundTrip(ChangeConsoleRoomC2SPayload.CODEC, payload);
+            assertEquals(payload, decoded);
+            assertEquals(ChangeConsoleRoomC2SPayload.ID, decoded.type());
+        }
+        assertThrows(RuntimeException.class, () -> roundTrip(ChangeConsoleRoomC2SPayload.CODEC,
+                new ChangeConsoleRoomC2SPayload(id, "x".repeat(65))));
     }
 
     private static <T> T roundTrip(StreamCodec<RegistryFriendlyByteBuf, T> codec, T value) {

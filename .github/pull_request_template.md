@@ -8,12 +8,22 @@
 
 ## Proposed Implementation
 
-<!-- Brief summary: behavior, key files/areas, tests or manual checks. -->
+<!-- Brief summary: behavior, key files/areas, automated tests added. -->
 
 - …
 
-## Problems Encountered / Decisions Made
+## Review Notes
 
-<!-- Deviations from the plan, issues discovered during implementation, tradeoffs. Use “None” if nothing applies. -->
+<!-- Required: tell the reviewer how to test this change (never “None”). Then add anything else worth knowing: deviations from the plan, issues found, tradeoffs. -->
+
+### How to test
+
+<!-- Commands to run, in-game steps, and the expected result. For docs-only changes, say what to read or preview. -->
+
+1. …
+
+### Other notes
+
+<!-- Optional. Delete this subsection if nothing applies. -->
 
 - …

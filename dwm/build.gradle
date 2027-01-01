@@ -276,6 +276,13 @@ fabricApi {
     }
 }
 
+// Fixed name => fixed offline UUID, so TARDIS ownership survives runClient restarts.
+// Override with -Pdev.username=Name or dev.username in ~/.gradle/gradle.properties.
+// Set on the task, not the loom "client" run: client GameTest inherits that run and passes its own --username.
+tasks.matching { it.name == "runClient" }.configureEach {
+    args "--username", providers.gradleProperty("dev.username").getOrElse("Dev")
+}
+
 // Client GameTest selection (see DwmClientGameTests):
 //   ./gradlew runClientGameTest -Pgametest.tests=TardisVariants,FieldGuide   (individual tests)
 //   ./gradlew runClientGameTest -Pgametest.categories=portal,items-ui        (categories; default: all)

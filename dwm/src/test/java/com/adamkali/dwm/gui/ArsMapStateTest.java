@@ -2,12 +2,14 @@ package com.adamkali.dwm.gui;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomLayout;
 import com.adamkali.dwm.tardis.interior.ars.ArsCell;
 import com.adamkali.dwm.tardis.interior.ars.ArsConnector;
 import com.adamkali.dwm.tardis.interior.ars.ArsGrid;
 import com.adamkali.dwm.tardis.interior.ars.ArsPieceDefinition;
 import com.adamkali.dwm.tardis.interior.ars.ArsPieceKind;
+import com.adamkali.dwm.tardis.logic.ArsLayoutLogic;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.PlaceResult;
 import com.adamkali.dwm.tardis.logic.ArsLayoutLogic.RemoveResult;
 import net.minecraft.core.Direction;
@@ -53,7 +55,7 @@ class ArsMapStateTest {
 
     @Test
     void entranceRect_marksTheMainDoorsOnTheConsoleRoomsNorthWall() {
-        ArsMapState.Rect door = GEO.entranceRect();
+        ArsMapState.Rect door = GEO.entranceRect(ConsoleRoomType.FIRST_DOCTOR);
         // Door bank: anchor-local x 4..6, z 1, so grid-local x 31..33, z 28, at 2.5 px per block from (21, 29).
         assertEquals(new ArsMapState.Rect(99, 99, 106, 102), door);
         // Inside the console room's top cells, nearer the north wall than the console.
@@ -79,6 +81,86 @@ class ArsMapStateTest {
                 2.5);
         assertEquals(GEO.blockX(ArsGrid.CONSOLE_ORIGIN.getX()), GEO.anchorBlockX(0), 1e-9);
         assertEquals(GEO.blockZ(ArsGrid.CONSOLE_ORIGIN.getZ() + 7), GEO.anchorBlockZ(7), 1e-9);
+    }
+
+    @Test
+    void toyotaRoom_isDrawnOverItsNineCellsWithItsOwnDoorsAndConsole() {
+        ConsoleRoomType toyota = ConsoleRoomType.TOYOTA;
+        ArsMapState.Rect room = GEO.roomRect(toyota);
+        assertEquals(new ArsMapState.Rect(GEO.cellLeft(3), GEO.cellTop(3), GEO.cellLeft(6), GEO.cellTop(6)), room);
+        assertEquals(new ArsMapState.Rect(GEO.cellLeft(3), GEO.cellTop(3), GEO.cellLeft(5), GEO.cellTop(6)),
+                GEO.roomRect(ConsoleRoomType.FIRST_DOCTOR));
+        ArsMapState.Rect door = GEO.entranceRect(toyota);
+        // Door bank: anchor-local x 7..9, z -2, so grid-local x 34..36, z 25.
+        assertEquals(Math.round(GEO.blockX(34)), door.left());
+        assertEquals(Math.round(GEO.blockZ(25)), door.top());
+        assertTrue(door.left() > room.left() && door.right() < room.right() && door.top() >= room.top());
+        // The console is in the middle of the room's middle cell.
+        assertEquals(new ArsCell(4, 4), GEO.cellAt(
+                GEO.anchorBlockX(toyota.console().getX() + 0.5), GEO.anchorBlockZ(toyota.console().getZ() + 0.5)));
+    }
+
+    @Test
+    void toyotaRoom_growsFromItsOwnDoorways() {
+        ArsMapState state = new ArsMapState();
+        state.update(List.of(), 100, ConsoleRoomType.TOYOTA, DEFS);
+        state.togglePalette(CROSS);
+
+        // (5, 4) is the First Doctor room's east cell, but the Toyota room covers it.
+        assertEquals(PlaceResult.RESERVED, state.click(new ArsCell(5, 4), false, DEFS, false).refusal());
+        assertEquals(ArsMapState.ClickKind.GROW, state.click(new ArsCell(6, 4), false, DEFS, false).kind());
+        assertEquals(ArsMapState.ClickKind.GROW, state.click(new ArsCell(2, 4), false, DEFS, false).kind());
+        assertEquals(PlaceResult.NOT_CONNECTED, state.click(new ArsCell(6, 3), false, DEFS, false).refusal());
+        assertEquals(List.of(new ArsCell(6, 4), new ArsCell(3, 4)),
+                state.rootLinks().stream().map(ArsLayoutLogic.Link::cell).toList());
+    }
+
+    @Test
+    void choosingRoom_picksAnotherRoomAndChecksTheLayoutAgainstIt() {
+        ArsMapState state = new ArsMapState();
+        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
+        state.togglePalette(CROSS);
+        state.toggleChoosingRoom();
+        assertTrue(state.choosingRoom());
+        assertNull(state.selectedPiece());
+
+        state.toggleRoom(ConsoleRoomType.FIRST_DOCTOR);
+        assertNull(state.selectedRoom(), "the current room cannot be picked");
+        assertNull(state.roomChangeCheck(DEFS));
+        state.toggleRoom(ConsoleRoomType.TOYOTA);
+        assertEquals(ArsLayoutLogic.RoomChangeResult.PIECE_IN_THE_WAY, state.roomChangeCheck(DEFS));
+
+        // Clicking the piece in the way selects it for jettisoning, back among the pieces.
+        assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(5, 4), false, DEFS, false).kind());
+        assertFalse(state.choosingRoom());
+        assertNull(state.selectedRoom());
+
+        state.toggleChoosingRoom();
+        state.toggleRoom(ConsoleRoomType.TOYOTA);
+        state.update(List.of(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
+        assertEquals(ArsLayoutLogic.RoomChangeResult.OK, state.roomChangeCheck(DEFS));
+        state.update(List.of(), 100, ConsoleRoomType.TOYOTA, DEFS);
+        assertNull(state.selectedRoom(), "the pick is done once the TARDIS has the room");
+        assertTrue(state.choosingRoom());
+    }
+
+    @Test
+    void toyotaRoom_linksAndJettisonChecksUseItsDoorways() {
+        ArsMapState state = new ArsMapState();
+        List<ArsPlacedPiece> layout = List.of(
+                new ArsPlacedPiece(CROSS.toString(), 6, 4, 0),
+                new ArsPlacedPiece(CROSS.toString(), 7, 4, 0));
+        state.update(layout, 100, ConsoleRoomType.TOYOTA, DEFS);
+        assertTrue(state.openLinks(DEFS).contains(state.rootLinks().getFirst()));
+
+        state.click(new ArsCell(6, 4), false, DEFS, false);
+        assertEquals(ArsLayoutLogic.RemoveResult.WOULD_DISCONNECT, state.removeCheck(DEFS));
+        state.click(new ArsCell(7, 4), false, DEFS, false);
+        assertEquals(ArsLayoutLogic.RemoveResult.OK, state.removeCheck(DEFS));
+
+        // A room change while the screen is open switches the rules with the next snapshot.
+        state.update(List.of(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
+        assertEquals(ArsLayoutLogic.ROOT_LINKS, state.rootLinks());
     }
 
     @Test
@@ -194,7 +276,7 @@ class ArsMapStateTest {
     void update_keepsTheView() {
         ArsMapState state = new ArsMapState();
         state.panCells(-5, 9, 20);
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         assertEquals(-100, state.scrollX(), 1e-9);
         assertEquals(180, state.scrollY(), 1e-9);
     }
@@ -220,7 +302,7 @@ class ArsMapStateTest {
     @Test
     void click_withPaletteGrowsOnlyWhereTheRulesAllow() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(), 100, DEFS);
+        state.update(List.of(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         state.togglePalette(STRAIGHT);
 
         // Rotation 0 runs north-south and does not meet the east root link.
@@ -242,7 +324,7 @@ class ArsMapStateTest {
     @Test
     void click_reportsMissingArtronUnlessInstabuild() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 10, DEFS);
+        state.update(List.of(new ArsPlacedPiece(CROSS.toString(), 5, 4, 0)), 10, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         state.togglePalette(LIBRARY);
 
         assertEquals(PlaceResult.NOT_ENOUGH_ARTRON, state.click(new ArsCell(5, 5), false, DEFS, false).refusal());
@@ -252,7 +334,7 @@ class ArsMapStateTest {
     @Test
     void click_withoutPaletteSelectsAndClearsPlacedPiece() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
 
         assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(6, 4), false, DEFS, false).kind());
         assertEquals(new ArsPlacedPiece(CROSS.toString(), 6, 4, 0), state.selectedPlaced(DEFS).orElseThrow());
@@ -270,7 +352,7 @@ class ArsMapStateTest {
     @Test
     void rightClick_selectsPlacedPieceAndDropsPaletteSelection() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         state.togglePalette(BEDROOM);
 
         assertEquals(ArsMapState.ClickKind.SELECTED, state.click(new ArsCell(5, 4), true, DEFS, false).kind());
@@ -281,7 +363,7 @@ class ArsMapStateTest {
     @Test
     void togglePalette_switchesBetweenPlacingAndJettisoning() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         state.click(new ArsCell(6, 4), false, DEFS, false);
 
         state.togglePalette(BEDROOM);
@@ -295,7 +377,7 @@ class ArsMapStateTest {
     @Test
     void update_keepsPaletteAndRotationButDropsVanishedSelections() {
         ArsMapState state = new ArsMapState();
-        state.update(layout(), 100, DEFS);
+        state.update(layout(), 100, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         state.click(new ArsCell(7, 5), false, DEFS, false);
         state.togglePalette(LIBRARY);
         state.rotateClockwise();
@@ -304,19 +386,19 @@ class ArsMapStateTest {
         state.togglePalette(LIBRARY);
         assertEquals(LIBRARY, state.selectedPiece());
 
-        state.update(layout(), 60, DEFS);
+        state.update(layout(), 60, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         assertEquals(LIBRARY, state.selectedPiece());
         assertEquals(2, state.rotation());
         assertEquals(60, state.artron());
 
         // Palette entry whose definition disappeared (datapack reload) is dropped.
-        state.update(layout(), 60, id -> LIBRARY.equals(id) ? null : DEFS.apply(id));
+        state.update(layout(), 60, ConsoleRoomType.FIRST_DOCTOR, id -> LIBRARY.equals(id) ? null : DEFS.apply(id));
         assertNull(state.selectedPiece());
 
         // A jettison selection survives only while a piece still covers that cell.
         state.click(new ArsCell(7, 5), false, DEFS, false);
         assertEquals(new ArsCell(7, 5), state.selectedCell());
-        state.update(layout().subList(0, 2), 60, DEFS);
+        state.update(layout().subList(0, 2), 60, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         assertNull(state.selectedCell());
     }
 
@@ -347,7 +429,7 @@ class ArsMapStateTest {
     @Test
     void ghostAt_needsAPaletteSelectionAndAKnownDefinition() {
         ArsMapState state = new ArsMapState();
-        state.update(List.of(), 0, DEFS);
+        state.update(List.of(), 0, ConsoleRoomType.FIRST_DOCTOR, DEFS);
         assertTrue(state.ghostAt(new ArsCell(2, 1), DEFS).isEmpty());
         state.togglePalette(STRAIGHT);
         assertTrue(state.ghostAt(null, DEFS).isEmpty());

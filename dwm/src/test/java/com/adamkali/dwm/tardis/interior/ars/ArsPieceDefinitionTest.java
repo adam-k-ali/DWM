@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -62,7 +63,8 @@ class ArsPieceDefinitionTest {
                         new ArsConnector(new ArsCell(1, 0), Direction.NORTH)
                 ),
                 0,
-                0x0A0B0C
+                0x0A0B0C,
+                Map.of("toyota", Identifier.fromNamespaceAndPath("dwm", "tardis/ars/toyota/corridor"))
         );
 
         JsonElement json = ArsPieceDefinition.CODEC.encodeStart(JsonOps.INSTANCE, def).getOrThrow();
@@ -70,6 +72,19 @@ class ArsPieceDefinitionTest {
         assertEquals("#0A0B0C", json.getAsJsonObject().get("map_color").getAsString());
         assertEquals("corridor", json.getAsJsonObject().get("kind").getAsString());
         assertEquals(def, ArsPieceDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+    }
+
+    @Test
+    void stylesAreOptionalAndFallBackToTheNormalStructure() {
+        ArsPieceDefinition plain = parse(VALID).getOrThrow();
+        assertEquals(Map.of(), plain.styles());
+        assertEquals(plain.structure(), plain.structureFor("toyota"));
+
+        Identifier toyota = Identifier.fromNamespaceAndPath("dwm", "tardis/ars/toyota/library");
+        ArsPieceDefinition styled = parse(VALID.replace("\"cells\"", "\"styles\": { \"toyota\": \"" + toyota + "\" }, \"cells\"")).getOrThrow();
+        assertEquals(toyota, styled.structureFor("toyota"));
+        assertEquals(plain.structure(), styled.structureFor(null));
+        assertEquals(plain.structure(), styled.structureFor("first_doctor"));
     }
 
     @Test

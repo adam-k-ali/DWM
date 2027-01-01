@@ -4,13 +4,20 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One Field Guide page: localized title/body plus optional recipe ids per station,
  * derived from datapack {@link FieldGuideContent} blocks.
  */
-public record FieldGuidePage(Identifier id, List<FieldGuideContent> content) {
+public record FieldGuidePage(
+        Identifier id,
+        Optional<Identifier> icon,
+        List<Identifier> seeAlso,
+        List<FieldGuideContent> content
+) {
     public FieldGuidePage {
+        seeAlso = List.copyOf(seeAlso);
         content = List.copyOf(content);
     }
 

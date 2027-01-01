@@ -4,6 +4,7 @@ import com.adamkali.dwm.render.portal.PortalApertureComposite;
 import com.adamkali.dwm.render.portal.PortalCameraTransform;
 import com.adamkali.dwm.tardis.data.model.PortalAperture;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
+import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -37,13 +38,15 @@ class TardisBotiRendererAlignmentTest {
 
     @Test
     void interiorHitch_looksIntoRoomAlongPositiveZ() {
-        Vec3 eye = new Vec3(
-                TardisBotiRenderer.INTERIOR_DOOR_CENTER_X,
-                TardisBotiRenderer.INTERIOR_DOOR_CENTER_Y,
-                TardisBotiRenderer.INTERIOR_DOOR_PLANE_Z
-        );
-        PortalCameraTransform.Result hitch =
-                PortalCameraTransform.fromLookDirection(eye, Direction.SOUTH, 0.0f);
+        for (ConsoleRoomType room : ConsoleRoomType.values()) {
+            assertInteriorHitch_looksIntoRoomAlongPositiveZ(room);
+        }
+    }
+
+    private static void assertInteriorHitch_looksIntoRoomAlongPositiveZ(ConsoleRoomType room) {
+        // Three-wide door banks: First Doctor at (4, 1, 1), two high; Toyota at (7, 5, -2), three high.
+        Vec3 eye = room == ConsoleRoomType.TOYOTA ? new Vec3(8.5, 6.5, -2.0) : new Vec3(5.5, 2.0, 1.0);
+        PortalCameraTransform.Result hitch = BotiPortalContent.fixedHitch(room);
 
         assertEquals(0.0, hitch.lookDirection().x, EPSILON);
         assertEquals(0.0, hitch.lookDirection().y, EPSILON);
@@ -55,6 +58,8 @@ class TardisBotiRendererAlignmentTest {
                 (float) (eye.z + 3.0),
                 new Vector3f()
         );
+        Vector3f atEye = hitch.viewMatrix().transformPosition((float) eye.x, (float) eye.y, (float) eye.z, new Vector3f());
+        assertEquals(0.0f, atEye.length(), EPSILON, "the camera stands in the middle of the doorway");
         // Looking along +Z: a point further into the room should be in front of the camera (-Z in view space).
         assertTrue(deeper.z < 0.0f, "Room depth should project in front of hitch camera");
     }

@@ -5,6 +5,7 @@ import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisCircuit;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.data.model.TardisTravelPhase;
+import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,8 @@ public final class TardisSummonLogic {
         INVALID_LANDING,
         UNAVAILABLE,
         CIRCUIT_BROKEN,
-        EMPTY_TANK
+        EMPTY_TANK,
+        RESTORED
     }
 
     public static String overlayKey(Result result) {
@@ -44,6 +46,7 @@ public final class TardisSummonLogic {
             case UNAVAILABLE -> "dwm.stattenheim.unavailable";
             case CIRCUIT_BROKEN -> CircuitFittedLogic.CIRCUIT_BROKEN_KEY;
             case EMPTY_TANK -> ArtronLogic.spendRefuseKey(model);
+            case RESTORED -> "dwm.stattenheim.restored";
         };
     }
 
@@ -109,6 +112,16 @@ public final class TardisSummonLogic {
         }
         Optional<TardisDataModel> owned = TardisDataLoader.findOwnedBy(player.getUUID());
         TardisDataModel model = owned.orElse(null);
+        // A lost shell (or travel state stranded by a restart) would otherwise fail the checks below.
+        if (model != null && !CircuitFittedLogic.isBroken(model, TardisCircuit.REMOTE_SUMMON)) {
+            TardisRestoreLogic.Outcome outcome = TardisRestoreLogic.inspect(world.getServer(), model);
+            if (outcome == TardisRestoreLogic.Outcome.RESTORE) {
+                return restore(player, world, model, landingOrigin(clickedPos, clickedFace));
+            }
+            if (outcome == TardisRestoreLogic.Outcome.RESET_STALE) {
+                TardisTravelService.resetStaleTravel(world.getServer(), model);
+            }
+        }
         Result preview = preview(model);
         if (preview != Result.SUMMONED) {
             return preview;
@@ -169,5 +182,15 @@ public final class TardisSummonLogic {
             return Result.EMPTY_TANK;
         }
         return Result.UNAVAILABLE;
+    }
+
+    private static Result restore(Player player, ServerLevel world, TardisDataModel model, BlockPos origin) {
+        if (TardisDimensions.isTardisWorld(world)) {
+            return Result.INVALID_LANDING;
+        }
+        Direction doorFacing = doorFacingToward(origin, player.getX(), player.getZ(), player.getDirection());
+        TardisRestoreLogic.Result restored =
+                TardisRestoreLogic.restore(world.getServer(), model, world, origin, doorFacing);
+        return restored == TardisRestoreLogic.Result.RESTORED ? Result.RESTORED : Result.INVALID_LANDING;
     }
 }
