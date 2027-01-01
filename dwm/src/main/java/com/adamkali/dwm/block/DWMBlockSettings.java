@@ -1,6 +1,8 @@
 package com.adamkali.dwm.block;
 
+import com.adamkali.dwm.block.plant.VentcapBlock;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -14,11 +16,43 @@ public class DWMBlockSettings {
             .strength(-1.0F, 3600000.8F)
             .noOcclusion()
             .lightLevel(state -> 15);
+    /** Fresh properties for the Series 7 console (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties series7Console() {
+        return BlockBehaviour.Properties.of()
+                .strength(-1.0F, 3600000.8F)
+                .noOcclusion()
+                .lightLevel(state -> Series7ConsoleBlock.LIGHT_LEVEL);
+    }
     public static final BlockBehaviour.Properties BUTTON_SETTINGS = BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.STONE).noCollision();
 
     /** Breakable interior decor props (chairs, column, globe, scanners). */
     public static final BlockBehaviour.Properties TARDIS_DECOR_SETTINGS =
             BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.METAL).noOcclusion();
+
+    /** Fresh properties for the chalkboard and easel (wood and slate, no occlusion). */
+    public static BlockBehaviour.Properties chalkboard() {
+        return BlockBehaviour.Properties.of()
+                .strength(1.0F, 2.0F)
+                .sound(SoundType.WOOD)
+                .noOcclusion();
+    }
+
+    /** Fresh properties for the Toyota railing: thin silver bars (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaRailing() {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
+    /** Fresh properties for a Toyota interior decor block (a shared instance would be mutated by {@code setId}). */
+    public static BlockBehaviour.Properties toyotaDecor(int lightLevel) {
+        return BlockBehaviour.Properties.of()
+                .strength(2.0F, 3.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .lightLevel(state -> lightLevel);
+    }
 
     /** Fresh properties for ceiling vent (avoids shared setId mutation; emits light). */
     public static BlockBehaviour.Properties tardisCeilingVent() {
@@ -121,6 +155,37 @@ public class DWMBlockSettings {
                 .pushReaction(PushReaction.DESTROY);
     }
 
+    /** Fresh properties for Mondas surface plants (rimebloom, frost lichen). */
+    public static BlockBehaviour.Properties mondasPlant() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.ICE)
+                .noCollision()
+                .instabreak()
+                .sound(SoundType.GRASS)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    public static BlockBehaviour.Properties ventcap() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_ORANGE)
+                .noCollision()
+                .instabreak()
+                .sound(SoundType.FUNGUS)
+                .lightLevel(state -> VentcapBlock.LIGHT_LEVEL)
+                .offsetType(BlockBehaviour.OffsetType.XZ)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    public static BlockBehaviour.Properties heatroot() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_ORANGE)
+                .noCollision()
+                .randomTicks()
+                .instabreak()
+                .sound(SoundType.CROP)
+                .pushReaction(PushReaction.DESTROY);
+    }
+
     /** Fresh properties for azbantium ore/block (harder than obsidian; avoids shared setId mutation). */
     public static BlockBehaviour.Properties azbantium() {
         return BlockBehaviour.Properties.of()
@@ -159,6 +224,33 @@ public class DWMBlockSettings {
                 .requiresCorrectToolForDrops()
                 .strength(4.0F, 10.0F)
                 .sound(SoundType.METAL);
+    }
+
+    /** See-through steel floor: water, light and sight pass like a copper grate, and mobs cannot spawn on it. */
+    public static BlockBehaviour.Properties steelGrating(Block plating) {
+        return BlockBehaviour.Properties.ofLegacyCopy(plating)
+                .noOcclusion()
+                .isValidSpawn((state, world, pos, type) -> false)
+                .isRedstoneConductor((state, world, pos) -> false)
+                .isSuffocating((state, world, pos) -> false)
+                .isViewBlocking((state, world, pos) -> false);
+    }
+
+    /** Same as the vanilla iron door, which drops without the right tool. */
+    public static BlockBehaviour.Properties steelDoor() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(5.0F)
+                .noOcclusion()
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    /** Steel cabinet lit from its ceiling, so only the upper half gives light. */
+    public static BlockBehaviour.Properties conversionChamber(Block plating) {
+        return BlockBehaviour.Properties.ofLegacyCopy(plating)
+                .noOcclusion()
+                .lightLevel(ConversionChamberBlock::lightLevel)
+                .pushReaction(PushReaction.DESTROY);
     }
 
     public static BlockBehaviour.Properties ashLog(MapColor topMapColor, MapColor sideMapColor) {

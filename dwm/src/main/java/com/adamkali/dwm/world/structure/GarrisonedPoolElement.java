@@ -1,7 +1,5 @@
 package com.adamkali.dwm.world.structure;
 
-import com.adamkali.dwm.entity.DalekEntity;
-import com.adamkali.dwm.entity.DalekVariant;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -17,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
@@ -37,9 +36,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * A {@link SinglePoolElement} that also mans its piece with garrison Daleks. Templates stay entity-free: the same
+ * A {@link SinglePoolElement} that also mans its piece with garrison mobs. Templates stay entity-free: the same
  * {@code .nbt} can be garrisoned heavily in an intact pool and lightly (or not at all) in its ruined twin.
  *
  * <p>Each post is spawned by the chunk that contains it, so a piece spanning chunks never spawns a post twice.
@@ -109,28 +109,29 @@ public class GarrisonedPoolElement extends SinglePoolElement {
         // stream seeded by the piece position: every chunk draws the same results for the same post.
         RandomSource garrisonRandom = RandomSource.create(Mth.getSeed(position));
         List<PlannedPost> planned = new ArrayList<>();
-        for (GarrisonPost post : garrison) {
-            plan(level, post, position, rotation, chunkBB, garrisonRandom).ifPresent(planned::add);
+        for (int index = 0; index < garrison.size(); index++) {
+            plan(level, index, position, rotation, chunkBB, garrisonRandom).ifPresent(planned::add);
         }
         if (!super.place(structureTemplateManager, level, structureManager, generator, position, referencePos,
                 rotation, chunkBB, random, liquidSettings, keepJigsaws)) {
             return false;
         }
-        planned.forEach(post -> spawn(level, post, rotation));
+        planned.forEach(post -> spawn(level, post, position, rotation));
         return true;
     }
 
     /** A garrison post resolved to world coordinates, ready to spawn once its piece is placed. */
-    private record PlannedPost(GarrisonPost post, BlockPos world, List<BlockPos> workSpots, long variantSeed) {
+    private record PlannedPost(GarrisonPost post, int index, BlockPos world, List<BlockPos> workSpots, long seed) {
     }
 
     private Optional<PlannedPost> plan(
-            WorldGenLevel level, GarrisonPost post, BlockPos position, Rotation rotation, BoundingBox chunkBB,
+            WorldGenLevel level, int index, BlockPos position, Rotation rotation, BoundingBox chunkBB,
             RandomSource random
     ) {
+        GarrisonPost post = garrison.get(index);
         // Rolls are drawn for every post, in order, whichever chunk owns it, so results do not depend on chunk order.
         boolean manned = random.nextFloat() < post.chance();
-        long variantSeed = random.nextLong();
+        long seed = random.nextLong();
         BlockPos world = toWorld(post.pos(), position, rotation);
         if (!manned || !chunkBB.isInside(world)) {
             return Optional.empty();
@@ -147,10 +148,10 @@ public class GarrisonedPoolElement extends SinglePoolElement {
                     ? snapToTerrain(level, spotWorld, spot.getY())
                     : new BlockPos(spotWorld.getX(), snapped.getY() + spot.getY() - post.pos().getY(), spotWorld.getZ());
         }).toList();
-        return Optional.of(new PlannedPost(post, snapped, workSpots, variantSeed));
+        return Optional.of(new PlannedPost(post, index, snapped, workSpots, seed));
     }
 
-    private void spawn(WorldGenLevel level, PlannedPost planned, Rotation rotation) {
+    private static void spawn(WorldGenLevel level, PlannedPost planned, BlockPos position, Rotation rotation) {
         GarrisonPost post = planned.post();
         BlockPos world = planned.world();
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(post.entity()).orElse(null);
@@ -158,18 +159,20 @@ public class GarrisonedPoolElement extends SinglePoolElement {
             return;
         }
         Entity entity = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
-        if (!(entity instanceof DalekEntity dalek)) {
+        if (!(entity instanceof Mob mob)) {
             return;
         }
-        Direction facing = rotation.rotate(post.facing());
-        dalek.setPersistenceRequired();
-        dalek.snapTo(world.getX() + 0.5, world.getY(), world.getZ() + 0.5, facing.toYRot(), 0.0F);
-        dalek.finalizeSpawn(level, level.getCurrentDifficultyAt(world), EntitySpawnReason.STRUCTURE, null);
-        dalek.setVariant(post.variant()
-                .map(id -> DalekVariant.byId(id, dalek.family()))
-                .orElseGet(() -> DalekVariant.pick(RandomSource.create(planned.variantSeed()), dalek.family())));
-        dalek.assignJob(post.job(), world, facing.toYRot(), post.radius(), planned.workSpots());
-        level.addFreshEntityWithPassengers(dalek);
+        float yaw = rotation.rotate(post.facing()).toYRot();
+        mob.setPersistenceRequired();
+        mob.snapTo(world.getX() + 0.5, world.getY(), world.getZ() + 0.5, yaw, 0.0F);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(world), EntitySpawnReason.STRUCTURE, null);
+        if (mob instanceof GarrisonMob guard) {
+            // From the position alone, so guards placed by different chunks still belong together.
+            UUID garrisonId = new UUID(Mth.getSeed(position), position.asLong());
+            guard.takePost(post, new GarrisonMob.Station(
+                    world, yaw, planned.workSpots(), planned.seed(), garrisonId, planned.index()));
+        }
+        level.addFreshEntityWithPassengers(mob);
     }
 
     /** Terrain-matching pieces follow the surface, so posts and work spots ride it too. */

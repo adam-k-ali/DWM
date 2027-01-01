@@ -1,9 +1,9 @@
 package com.adamkali.dwm.item;
 
-import com.adamkali.dwm.block.FirstDoctorConsoleBlock;
+import com.adamkali.dwm.block.AbstractConsoleBlock;
 import com.adamkali.dwm.block.TardisBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
-import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.network.SonicScanS2CPayload;
@@ -101,7 +101,7 @@ public final class SonicTardisLogic {
     public static boolean isTardisTarget(Block block) {
         return block instanceof TardisBlock
                 || block instanceof TardisInteriorDoorBlock
-                || block instanceof FirstDoctorConsoleBlock;
+                || block instanceof AbstractConsoleBlock;
     }
 
     /**
@@ -208,7 +208,7 @@ public final class SonicTardisLogic {
         if (block instanceof TardisInteriorDoorBlock) {
             return Target.INTERIOR_DOOR;
         }
-        if (block instanceof FirstDoctorConsoleBlock) {
+        if (block instanceof AbstractConsoleBlock) {
             return Target.CONSOLE;
         }
         return Target.EXTERIOR;
@@ -227,7 +227,7 @@ public final class SonicTardisLogic {
             TardisInteriorDoorBlockEntity interior = TardisInteriorDoorBlock.getOriginEntity(level, pos, state);
             return interior == null ? null : interior.getTardisId();
         }
-        if (level.getBlockEntity(pos) instanceof FirstDoctorConsoleBlockEntity console) {
+        if (level.getBlockEntity(pos) instanceof AbstractConsoleBlockEntity console) {
             return console.getTardisId();
         }
         return null;

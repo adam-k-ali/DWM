@@ -1,0 +1,11 @@
+{
+  "block": "dwm:frozen_permafrost",
+  "properties": {
+    "map_color": "snow",
+    "strength": {
+      "destroy_time": 0.7,
+      "explosion_resistance": 0.7
+    },
+    "sound": "snow"
+  }
+}

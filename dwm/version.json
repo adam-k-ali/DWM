@@ -1,5 +1,37 @@
 {
   "26.2": {
+    "1.9.0": {
+      "summary": "Grow your TARDIS with the Architectural Reconfiguration System — new rooms and corridors on a pannable map — see sun, moon, stars and clouds through the doorway, switch to the 2005, 2010, 2014 and 2018 exteriors, and explore Skaro's new flora, garrisoned Dalek outposts and battlefield trenches.",
+      "added": [
+        "Block: Ashwheat",
+        "Block: Gravelight",
+        "Block: Scorchbriar",
+        "Block: Varga Plant",
+        "Block: Wraithreed",
+        "Misc: Architectural Reconfiguration System (ARS) console control: owners open a floor-plan map to grow rooms and corridors with artron and jettison them for a refund",
+        "Misc: ARS rooms and corridors: ARS Chamber, Bedroom, Library, and straight, corner, T-junction, crossroads and dead-end corridors",
+        "Misc: 2005, 2010, 2014 and 2018 TARDIS exteriors, available through the chameleon circuit",
+        "Misc: TARDIS scanners show live ship status across Location, Destination, Systems and Atmosphere pages",
+        "Misc: TARDIS Monitors Field Guide page",
+        "Misc: Sun, moon, stars, sunrise glow and clouds render in the sky seen through the doorway",
+        "Misc: Water, lava and other liquids render in doorway portals",
+        "Misc: Doorway portals shift with your viewpoint as you move, at true 1:1 scale",
+        "Misc: Smooth fade when entering and leaving the TARDIS, replacing the loading-screen flicker",
+        "Misc: Garrisoned Dalek outposts with sentries, patrols, lookouts and technicians",
+        "Misc: Dalek battlefield trenches on Skaro, in intact and ruined forms, manned by gunners and couriers",
+        "Misc: Restrained flora across Skaro's wastes, jungle, mire and mountains"
+      ],
+      "changed": [
+        "Block: TARDIS Globe rebuilt as an animated armillary sphere that turns on its own and spins up when right-clicked",
+        "Block: Compact and Full TARDIS Scanners remodelled and retextured",
+        "Misc: Each TARDIS now has a 10000×10000 interior plot; existing interiors are copied across the first time a world loads",
+        "Misc: Entering and leaving the TARDIS keeps your facing and orients you relative to the door",
+        "Misc: Doorway portals are lit like the world they show and no longer change shape with your field of view",
+        "Misc: Doorway portals render faster, with distant terrain loading in gradually",
+        "Misc: Fixed black terrain faces and a missing surface skin in doorway portals, and the portal resetting when the TARDIS relocates"
+      ],
+      "removed": []
+    },
     "1.8.0": {
       "summary": "Face the Daleks in new forms \u2014 towering Paradigm Daleks, bronze Time War casings, and the mutants inside, now shouting \"Exterminate!\" \u2014 meet the peaceful Thals, and find Dalek outposts and Thal settlements on Skaro.",
       "added": [
@@ -25,7 +57,9 @@
         "Misc: Daleks now target Thals",
         "Misc: Dalek Laser Gun bolts fired by players hurt Daleks and Dalek mutants"
       ],
-      "removed": []
+      "removed": [
+        
+      ]
     },
     "1.7.0": {
       "summary": "Land on Skaro \u2014 five hostile biomes, Dalek patrols, and ambient radiation \u2014 plus petrified wood, Dalekanium, steel tools, and an EVA suit.",
@@ -88,7 +122,9 @@
         "Misc: Planet locator discovers Skaro; biome dial cycles the five Skaro regions",
         "Misc: Skaro has no vanilla hostiles, cave fauna, or farm animals"
       ],
-      "removed": []
+      "removed": [
+        
+      ]
     },
     "1.6.0": {
       "summary": "Repair a found Type 40 \u2014 craftable console circuits, a live artron tank, and Zeiton fuel \u2014 plus a Field Guide and a setting-based sonic.",
@@ -510,7 +546,7 @@
     }
   },
   "promos": {
-    "latest": "26.2-1.8.0",
-    "recommended": "26.2-1.8.0"
+    "latest": "26.2-1.9.0",
+    "recommended": "26.2-1.9.0"
   }
 }

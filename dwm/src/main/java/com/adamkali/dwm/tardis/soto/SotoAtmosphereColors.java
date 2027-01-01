@@ -1,5 +1,6 @@
 package com.adamkali.dwm.tardis.soto;
 
+import com.adamkali.dwm.world.MondasDimensions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -14,7 +15,9 @@ public final class SotoAtmosphereColors {
     public enum EffectsKind {
         OVERWORLD,
         NETHER,
-        END
+        END,
+        /** Mondas: always night under full stars, whatever the Overworld clock and weather say. */
+        STARLIT
     }
 
     private SotoAtmosphereColors() {
@@ -26,6 +29,9 @@ public final class SotoAtmosphereColors {
         }
         if (BuiltinDimensionTypes.END.identifier().equals(dimensionEffectsId)) {
             return EffectsKind.END;
+        }
+        if (MondasDimensions.DIMENSION_ID.equals(dimensionEffectsId)) {
+            return EffectsKind.STARLIT;
         }
         return EffectsKind.OVERWORLD;
     }
@@ -84,6 +90,9 @@ public final class SotoAtmosphereColors {
     ) {
         var rgb = ARGB.vector3fFromRGB24(biomeFogColor);
         Vec3 color = new Vec3(rgb.x, rgb.y, rgb.z);
+        if (kind == EffectsKind.STARLIT) {
+            return color;
+        }
         float height = sunHeight(skyAngle);
         color = adjustFogColor(color, kind, height);
 
@@ -102,7 +111,7 @@ public final class SotoAtmosphereColors {
     public static Vec3 adjustFogColor(Vec3 color, EffectsKind kind, float sunHeight) {
         return switch (kind) {
             case END -> color.scale(0.15F);
-            case NETHER -> color;
+            case NETHER, STARLIT -> color;
             case OVERWORLD -> color.multiply(
                     sunHeight * 0.94F + 0.06F,
                     sunHeight * 0.94F + 0.06F,
@@ -139,12 +148,19 @@ public final class SotoAtmosphereColors {
     public static final int OVERWORLD_AMBIENT_LIGHT_COLOR = 0x0A0A0A;
     public static final int NETHER_AMBIENT_LIGHT_COLOR = 0x302821;
     public static final int END_AMBIENT_LIGHT_COLOR = 0x3F473F;
+    /** The {@code visual/*} light values of {@code dimension_type/mondas.json}. */
+    public static final float STARLIT_SKY_LIGHT_FACTOR = 0.45F;
+    public static final int STARLIT_SKY_LIGHT_COLOR = 0x8FB4FF;
+    public static final int STARLIT_AMBIENT_LIGHT_COLOR = 0x1A2438;
 
     /**
      * Lightmap {@code skyFactor}: overworld follows sun height with a 0.24 night floor,
      * weather-blended toward that floor. Nether/End stay unlit by sky.
      */
     public static float skyLightFactor(EffectsKind kind, float skyAngle, float rainGradient, float thunderGradient) {
+        if (kind == EffectsKind.STARLIT) {
+            return STARLIT_SKY_LIGHT_FACTOR;
+        }
         if (kind != EffectsKind.OVERWORLD) {
             return 0.0F;
         }
@@ -157,6 +173,7 @@ public final class SotoAtmosphereColors {
         return switch (kind) {
             case NETHER -> NETHER_AMBIENT_LIGHT_COLOR;
             case END -> END_AMBIENT_LIGHT_COLOR;
+            case STARLIT -> STARLIT_AMBIENT_LIGHT_COLOR;
             case OVERWORLD -> OVERWORLD_AMBIENT_LIGHT_COLOR;
         };
     }
@@ -165,6 +182,7 @@ public final class SotoAtmosphereColors {
         return switch (kind) {
             case NETHER -> 0x7A7AFF;
             case END -> 0xAC60CD;
+            case STARLIT -> STARLIT_SKY_LIGHT_COLOR;
             case OVERWORLD -> 0xFFFFFF;
         };
     }

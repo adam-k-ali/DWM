@@ -1,6 +1,8 @@
 package com.adamkali.dwm.tardis.interior;
 
+import com.adamkali.dwm.block.Series7InteriorDoorBlock;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
@@ -9,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Outline/collision shapes for the classic interior double-door mesh.
@@ -40,24 +43,66 @@ public final class TardisInteriorDoorShapes {
     public static final float MODEL_MIN_Z_PX = -8.0F;
     public static final float MODEL_MAX_Z_PX = 1.2F;
 
+    /** The Series 7 bank is a separate, taller block: 3 blocks high, same width and depth. */
+    public static final float SERIES_7_MODEL_HEIGHT_BLOCKS = 3.0F;
+    public static final float SERIES_7_MODEL_MAX_Y_PX = 48.0F;
+
     private TardisInteriorDoorShapes() {
     }
 
     public static VoxelShape outline(BlockState state) {
         Direction facing = state.getValue(TardisInteriorDoorBlock.FACING);
-        DoubleBlockHalf half = state.getValue(TardisInteriorDoorBlock.HALF);
         int slot = state.getValue(TardisInteriorDoorBlock.SLOT);
-        return forCell(facing, half, slot);
+        if (state.getBlock() instanceof Series7InteriorDoorBlock) {
+            return forCell(facing, state.getValue(Series7InteriorDoorBlock.ROW), slot,
+                    SERIES_7_MODEL_HEIGHT_BLOCKS, SERIES_7_MODEL_MAX_Y_PX);
+        }
+        return forCell(facing, state.getValue(TardisInteriorDoorBlock.HALF), slot);
+    }
+
+    /**
+     * Collision left in this cell when only the left leaf is open: the half of the bank behind the right leaf.
+     */
+    public static VoxelShape rightLeafCollision(BlockState state) {
+        return Shapes.join(outline(state),
+                rightHalf(state.getValue(TardisInteriorDoorBlock.FACING), state.getValue(TardisInteriorDoorBlock.SLOT)),
+                BooleanOp.AND);
+    }
+
+    /** The part of a bank cell that lies right of the bank's centre line, in cell-local space. */
+    static VoxelShape rightHalf(Direction facing, int slot) {
+        if (slot == 0) {
+            return Shapes.empty();
+        }
+        if (slot > 1) {
+            return Shapes.block();
+        }
+        Direction alongBank = facing.getCounterClockWise();
+        double minX = alongBank.getStepX() > 0 ? 0.5 : 0.0;
+        double maxX = alongBank.getStepX() < 0 ? 0.5 : 1.0;
+        double minZ = alongBank.getStepZ() > 0 ? 0.5 : 0.0;
+        double maxZ = alongBank.getStepZ() < 0 ? 0.5 : 1.0;
+        return Shapes.box(minX, 0.0, minZ, maxX, 1.0, maxZ);
+    }
+
+    /** True when {@code position} is on the left leaf's side of the bank whose origin cell is {@code origin}. */
+    public static boolean isOnLeftHalf(Vec3 position, BlockPos origin, Direction facing) {
+        Vec3 alongBank = facing.getCounterClockWise().getUnitVec3();
+        return position.subtract(Vec3.atCenterOf(origin)).dot(alongBank) < 1.0;
     }
 
     /**
      * Portion of the door mesh inside this bank cell, in cell-local space (clipped to 0..1).
      */
     public static VoxelShape forCell(Direction facing, DoubleBlockHalf half, int slot) {
-        float[] model = modelAabbRelativeToPrimary(facing);
+        return forCell(facing, half == DoubleBlockHalf.UPPER ? 1 : 0, slot, MODEL_HEIGHT_BLOCKS, MODEL_MAX_Y_PX);
+    }
+
+    public static VoxelShape forCell(Direction facing, int row, int slot, float heightBlocks, float maxYPx) {
+        float[] model = modelAabbRelativeToPrimary(facing, heightBlocks, maxYPx);
         Direction alongBank = facing.getCounterClockWise();
         int dx = alongBank.getStepX() * slot;
-        int dy = half == DoubleBlockHalf.UPPER ? 1 : 0;
+        int dy = row;
         int dz = alongBank.getStepZ() * slot;
 
         VoxelShape fullInCell = Block.box(
@@ -76,6 +121,10 @@ public final class TardisInteriorDoorShapes {
      * Returns {@code {minX, minY, minZ, maxX, maxY, maxZ}}.
      */
     public static float[] modelAabbRelativeToPrimary(Direction facing) {
+        return modelAabbRelativeToPrimary(facing, MODEL_HEIGHT_BLOCKS, MODEL_MAX_Y_PX);
+    }
+
+    public static float[] modelAabbRelativeToPrimary(Direction facing, float heightBlocks, float maxYPx) {
         float minX = Float.POSITIVE_INFINITY;
         float minY = Float.POSITIVE_INFINITY;
         float minZ = Float.POSITIVE_INFINITY;
@@ -88,7 +137,7 @@ public final class TardisInteriorDoorShapes {
         float sin = Mth.sin(yawRad);
 
         for (float px : new float[]{MODEL_MIN_X_PX, MODEL_MAX_X_PX}) {
-            for (float py : new float[]{MODEL_MIN_Y_PX, MODEL_MAX_Y_PX}) {
+            for (float py : new float[]{MODEL_MIN_Y_PX, maxYPx}) {
                 for (float pz : new float[]{MODEL_MIN_Z_PX, MODEL_MAX_Z_PX}) {
                     float x = px / 16.0F - MODEL_CENTER_X_PX / 16.0F;
                     float y = py / 16.0F;
@@ -102,7 +151,7 @@ public final class TardisInteriorDoorShapes {
                     float rx = x * cos + z * sin;
                     float rz = -x * sin + z * cos;
                     rx += 0.5F;
-                    float ry = y + MODEL_HEIGHT_BLOCKS;
+                    float ry = y + heightBlocks;
                     rz += 0.5F;
 
                     minX = Math.min(minX, rx);

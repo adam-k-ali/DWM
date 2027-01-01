@@ -1,0 +1,367 @@
+{
+  "credit": "DWM stone mourner (original design): hooded, veiled statue with a long cloak and no legs. Rest pose = hands clasped; 'reach' 0-1 blends to arms out.",
+  "texture_width": 64,
+  "texture_height": 64,
+  "texture": "dwm:textures/entity/weeping_angel/limestone.png",
+  "parts": [
+    {
+      "name": "head",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            0
+          ],
+          "origin": [
+            -4.0,
+            -8.0,
+            -4.0
+          ],
+          "size": [
+            8.0,
+            8.0,
+            8.0
+          ]
+        },
+        {
+          "uv": [
+            32,
+            0
+          ],
+          "origin": [
+            -4.0,
+            -8.0,
+            -4.0
+          ],
+          "size": [
+            8.0,
+            8.0,
+            8.0
+          ],
+          "inflate": 0.5
+        }
+      ],
+      "children": [
+        {
+          "name": "peak",
+          "pivot": [
+            0.0,
+            -8.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "uv": [
+                40,
+                48
+              ],
+              "origin": [
+                -2.0,
+                -4.0,
+                -2.0
+              ],
+              "size": [
+                4.0,
+                5.0,
+                4.0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "body",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            16
+          ],
+          "origin": [
+            -4.0,
+            0.0,
+            -2.0
+          ],
+          "size": [
+            8.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mantle",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            24,
+            16
+          ],
+          "origin": [
+            -6.0,
+            -1.0,
+            -3.0
+          ],
+          "size": [
+            12.0,
+            3.0,
+            6.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cloak",
+      "pivot": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            32,
+            32
+          ],
+          "origin": [
+            -5.0,
+            0.0,
+            -3.0
+          ],
+          "size": [
+            10.0,
+            10.0,
+            6.0
+          ]
+        },
+        {
+          "uv": [
+            0,
+            48
+          ],
+          "origin": [
+            -6.0,
+            10.0,
+            -4.0
+          ],
+          "size": [
+            12.0,
+            2.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right_arm",
+      "pivot": [
+        -6.0,
+        2.0,
+        0.0
+      ],
+      "rotation": [
+        -38,
+        0,
+        10
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            32
+          ],
+          "origin": [
+            -2.0,
+            -2.0,
+            -2.0
+          ],
+          "size": [
+            4.0,
+            7.0,
+            4.0
+          ]
+        }
+      ],
+      "children": [
+        {
+          "name": "forearm",
+          "pivot": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "rotation": [
+            -88,
+            30,
+            0
+          ],
+          "cubes": [
+            {
+              "uv": [
+                16,
+                32
+              ],
+              "origin": [
+                -2.0,
+                -1.0,
+                -2.0
+              ],
+              "size": [
+                4.0,
+                7.0,
+                4.0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "left_arm",
+      "pivot": [
+        6.0,
+        2.0,
+        0.0
+      ],
+      "rotation": [
+        -38,
+        0,
+        -10
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            32
+          ],
+          "origin": [
+            -2.0,
+            -2.0,
+            -2.0
+          ],
+          "size": [
+            4.0,
+            7.0,
+            4.0
+          ],
+          "mirror": true
+        }
+      ],
+      "children": [
+        {
+          "name": "forearm",
+          "pivot": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "rotation": [
+            -88,
+            -30,
+            0
+          ],
+          "cubes": [
+            {
+              "uv": [
+                16,
+                32
+              ],
+              "origin": [
+                -2.0,
+                -1.0,
+                -2.0
+              ],
+              "size": [
+                4.0,
+                7.0,
+                4.0
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "animation": {
+    "bindings": [
+      {
+        "part": "head",
+        "channel": "rot_x",
+        "value": "reach * -16"
+      },
+      {
+        "part": "right_arm",
+        "channel": "rot_x",
+        "value": "reach * -48"
+      },
+      {
+        "part": "right_arm",
+        "channel": "rot_y",
+        "value": "reach * 6"
+      },
+      {
+        "part": "right_arm",
+        "channel": "rot_z",
+        "value": "reach * -6"
+      },
+      {
+        "part": "right_arm/forearm",
+        "channel": "rot_x",
+        "value": "reach * 80"
+      },
+      {
+        "part": "right_arm/forearm",
+        "channel": "rot_y",
+        "value": "reach * -30"
+      },
+      {
+        "part": "left_arm",
+        "channel": "rot_x",
+        "value": "reach * -48"
+      },
+      {
+        "part": "left_arm",
+        "channel": "rot_y",
+        "value": "reach * -6"
+      },
+      {
+        "part": "left_arm",
+        "channel": "rot_z",
+        "value": "reach * 6"
+      },
+      {
+        "part": "left_arm/forearm",
+        "channel": "rot_x",
+        "value": "reach * 80"
+      },
+      {
+        "part": "left_arm/forearm",
+        "channel": "rot_y",
+        "value": "reach * 30"
+      }
+    ]
+  }
+}

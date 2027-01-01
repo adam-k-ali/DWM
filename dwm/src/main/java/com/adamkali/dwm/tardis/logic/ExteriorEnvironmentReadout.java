@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.logic;
 
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.world.MondasDimensions;
 import com.adamkali.dwm.world.SkaroDimensions;
 import com.adamkali.dwm.world.radiation.RadiationExposureLogic;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ public final class ExteriorEnvironmentReadout {
         NETHER,
         END,
         SKARO,
+        MONDAS,
         OTHER
     }
 
@@ -96,7 +98,7 @@ public final class ExteriorEnvironmentReadout {
         return switch (sample.dimension()) {
             case NETHER -> 0.35F;
             case END -> 0.45F;
-            case OVERWORLD, SKARO, OTHER -> 1.0F;
+            case OVERWORLD, SKARO, MONDAS, OTHER -> 1.0F;
         };
     }
 
@@ -106,7 +108,7 @@ public final class ExteriorEnvironmentReadout {
         float baseline = switch (sample.dimension()) {
             case NETHER -> 0.7F;
             case END -> 0.35F;
-            case OVERWORLD, SKARO, OTHER -> 0.5F;
+            case OVERWORLD, SKARO, MONDAS, OTHER -> 0.5F;
         };
         return clamp01(baseline + relative * 0.4F);
     }
@@ -121,6 +123,8 @@ public final class ExteriorEnvironmentReadout {
             case NETHER -> 0.9F;
             case END -> 0.55F;
             case SKARO -> RadiationExposureLogic.ambientForBiomeId(sample.biomeId());
+            // No weather reaches Mondas, so a storm elsewhere never moves the needle.
+            case MONDAS -> 0.12F;
             case OVERWORLD, OTHER -> sample.thundering() ? 0.35F : 0.12F;
         };
     }
@@ -192,6 +196,9 @@ public final class ExteriorEnvironmentReadout {
         if (SkaroDimensions.isSkaroWorld(world)) {
             return DimensionKind.SKARO;
         }
+        if (MondasDimensions.isMondasWorld(world)) {
+            return DimensionKind.MONDAS;
+        }
         if (world.dimension() == Level.NETHER) {
             return DimensionKind.NETHER;
         }
@@ -229,6 +236,9 @@ public final class ExteriorEnvironmentReadout {
         }
         if (dimensionId.equals(SkaroDimensions.DIMENSION_ID.toString()) || dimensionId.endsWith(":skaro")) {
             return DimensionKind.SKARO;
+        }
+        if (dimensionId.equals(MondasDimensions.DIMENSION_ID.toString())) {
+            return DimensionKind.MONDAS;
         }
         return DimensionKind.OTHER;
     }

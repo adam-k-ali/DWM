@@ -8,7 +8,7 @@ Author living-mob combat stats and AI goal lists as JSON instead of Java `create
 
 ## Player Outcomes
 
-Unchanged from the current Broakir, Flutterwing, Mewing Dog, Time Lord, Thal, and Dalek behaviour. This is an authoring API, not a new in-game screen.
+Unchanged from the current Broakir, Flutterwing, Mewing Dog, Frostback, Lanternmoth, Time Lord, Thal, Mondasian, Dalek, and Cyberman behaviour. This is an authoring API, not a new in-game screen.
 
 ## Layout
 
@@ -63,14 +63,17 @@ Inheritance is resolved on the raw JSON before decoding, so the codec never sees
 
 `minecraft:` here means “vanilla `Goal` class”, not a vanilla registry.
 
-**Goals:** `minecraft:float`, `panic`, `water_avoiding_random_stroll`, `water_avoiding_random_flying`, `look_at`, `random_look_around`, `open_door`, `ranged_attack`, `melee_attack`, `leap_at_target`, `breed`, `follow_owner`, `sit_when_ordered`, `dwm:dalek_flight`, `dwm:dalek_hold_post`, `dwm:dalek_patrol`, `dwm:dalek_tend_station`, `dwm:tamable_panic`, `dwm:avoid_entity`.
+**Goals:** `minecraft:float`, `panic`, `water_avoiding_random_stroll`, `water_avoiding_random_flying`, `look_at`, `random_look_around`, `open_door`, `ranged_attack`, `melee_attack`, `leap_at_target`, `breed`, `follow_owner`, `sit_when_ordered`, `dwm:dalek_flight`, `dwm:dalek_hold_post`, `dwm:dalek_patrol`, `dwm:dalek_tend_station`, `dwm:tamable_panic`, `dwm:avoid_entity`, `dwm:guard_post`, `dwm:squad_march`, `dwm:squad_follow`.
 
-**Targets:** `minecraft:hurt_by_target`, `nearest_attackable_target`, `owner_hurt_by_target`, `owner_hurt_target`, `reset_universal_anger`, `dwm:dalek_share_target`, `dwm:dalek_raise_alarm`.
+**Targets:** `minecraft:hurt_by_target`, `nearest_attackable_target`, `owner_hurt_by_target`, `owner_hurt_target`, `reset_universal_anger`, `dwm:dalek_share_target`, `dwm:dalek_raise_alarm`, `dwm:squad_alert`.
+
+`dwm:guard_post` and the three `dwm:squad_*` types require a `CyberMondanEntity`.
 
 **Conditions / filters**
 
 - `can_use`: `{ "type": "dwm:not_flying" }` — Dalek ground stroll while not airborne
 - `can_use`: `{ "type": "dwm:armed" }` / `{ "type": "dwm:not_armed" }` — Thal goals that apply only while the Thal wields a Dalek Laser Gun (or only while it does not)
+- `can_use`: `{ "type": "dwm:unobserved" }` — Weeping Angel goals that run only while nothing is looking at the statue (see [Weeping Angels](./feature-weeping-angels.md))
 - `filter` on nearest-attackable: `{ "type": "dwm:is_angry_at" }` — Mewing Dog persistent anger
 
 `look_at` and `nearest_attackable_target` resolve any registered entity-type id (e.g. `minecraft:player`, `dwm:dalek`).

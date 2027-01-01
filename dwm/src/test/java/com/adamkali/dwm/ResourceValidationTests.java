@@ -1,6 +1,8 @@
 package com.adamkali.dwm;
 
+import com.adamkali.dwm.entity.CyberPatrolLogic;
 import com.adamkali.dwm.entity.DalekPatrolLogic;
+import com.adamkali.dwm.entity.DalekChassis;
 import com.adamkali.dwm.entity.DalekVariant;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -15,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +28,13 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class ResourceValidationTests {
     /** Wood type path ids registered in {@link com.adamkali.dwm.block.DWMWoodTypes}. */
-    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+    private static final String[] WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal", "frostwood"};
+
+    /** Families whose door is hand-authored block geometry; Frostwood uses the vanilla door model and a flat icon. */
+    private static final String[] CUSTOM_DOOR_WOOD_TYPE_IDS = {"ash", "dark_ash", "cardinal"};
+
+    /** Families with bare trees and so no leaves block. */
+    private static final Set<String> LEAFLESS_WOOD_TYPE_IDS = Set.of("frostwood");
 
     /** Suffixes for datagen-owned wood family item defs under {@code assets/dwm/items/}. */
     private static final String[] WOOD_ITEM_SUFFIXES = {
@@ -332,6 +341,9 @@ public class ResourceValidationTests {
         assertTrue(Files.isDirectory(itemsDir), "Expected generated items dir at " + itemsDir);
         for (String woodTypeId : WOOD_TYPE_IDS) {
             for (String suffix : WOOD_ITEM_SUFFIXES) {
+                if ("leaves".equals(suffix) && LEAFLESS_WOOD_TYPE_IDS.contains(woodTypeId)) {
+                    continue;
+                }
                 Path item = itemsDir.resolve(woodTypeId + "_" + suffix + ".json");
                 assertTrue(
                         Files.isRegularFile(item) && Files.size(item) > 0,
@@ -356,7 +368,7 @@ public class ResourceValidationTests {
     public void customDoorItemModelsAre3dBlockTextured() throws Exception {
         Path itemsDir = Path.of("src/main/generated/assets/dwm/items");
         Path modelsDir = Path.of("src/main/generated/assets/dwm/models");
-        for (String woodTypeId : WOOD_TYPE_IDS) {
+        for (String woodTypeId : CUSTOM_DOOR_WOOD_TYPE_IDS) {
             Path itemDef = itemsDir.resolve(woodTypeId + "_door.json");
             assertTrue(Files.isRegularFile(itemDef), "Missing generated door item def: " + itemDef);
             JSONObject def = readJson(itemDef);
@@ -745,6 +757,18 @@ public class ResourceValidationTests {
         assertAtlasSize(Path.of(root + "block/gravelight_fungus.png"), 16, 16);
     }
 
+    /** Mondas plants: 16×16 with hard edges. The lichen and the root crop are drawn out to their corners. */
+    @Test
+    public void mondasFloraSpritesMatchContract() throws Exception {
+        String root = "src/client/resources/assets/dwm/textures/";
+        assertPlantSprite(Path.of(root + "block/rimebloom.png"));
+        assertPlantSprite(Path.of(root + "block/ventcap.png"));
+        for (String sprite : List.of("block/frost_lichen", "block/frost_lichen_tufts", "item/heatroot",
+                "block/heatroot_stage0", "block/heatroot_stage1", "block/heatroot_stage2", "block/heatroot_stage3")) {
+            assertAtlasSize(Path.of(root + sprite + ".png"), 16, 16);
+        }
+    }
+
     private static void assertPlantSprite(Path png) throws Exception {
         assertAtlasSize(png, 16, 16);
         BufferedImage image = ImageIO.read(png.toFile());
@@ -792,6 +816,18 @@ public class ResourceValidationTests {
                 "steel_pickaxe",
                 "steel_axe",
                 "steel_hoe",
+                "steel_scrap",
+                "cyber_component",
+                "steel_plating",
+                "steel_plating_stairs",
+                "steel_plating_slab",
+                "steel_plating_wall",
+                "steel_control_panel",
+                "steel_grating",
+                "steel_pillar",
+                "steel_lamp",
+                "steel_door",
+                "conversion_chamber",
         };
         for (String id : ids) {
             Path item = itemsDir.resolve(id + ".json");
@@ -1179,6 +1215,37 @@ public class ResourceValidationTests {
     }
 
     @Test
+    public void weepingAngelEntityTexturesExist() throws Exception {
+        for (String variant : new String[] {"limestone", "mossy", "slate"}) {
+            Path texture = Path.of(
+                    "src/client/resources/assets/dwm/textures/entity/weeping_angel/" + variant + ".png");
+            assertTrue(
+                    Files.isRegularFile(texture) && Files.size(texture) > 0,
+                    "WeepingAngelRenderer expects assets/dwm/textures/entity/weeping_angel/" + variant + ".png"
+            );
+        }
+    }
+
+    @Test
+    public void weepingAngelSpawnEggTextureExists() throws Exception {
+        Path texture = Path.of("src/client/resources/assets/dwm/textures/item/weeping_angel_spawn_egg.png");
+        assertTrue(
+                Files.isRegularFile(texture) && Files.size(texture) > 0,
+                "Spawn egg item model expects assets/dwm/textures/item/weeping_angel_spawn_egg.png"
+        );
+    }
+
+    /** Guards against {@code pruneDatagenItemModels} dropping the egg (allowlist needs {@code weeping_angel}). */
+    @Test
+    public void generatedWeepingAngelSpawnEggItemModelExists() throws Exception {
+        Path item = Path.of("src/main/generated/assets/dwm/items/weeping_angel_spawn_egg.json");
+        assertTrue(
+                Files.isRegularFile(item) && Files.size(item) > 0,
+                "Missing generated Weeping Angel spawn egg item model: " + item
+        );
+    }
+
+    @Test
     public void thalEntityTexturesExist() throws Exception {
         for (int i = 1; i <= 4; i++) {
             Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/thal/thal_" + i + ".png");
@@ -1236,6 +1303,112 @@ public class ResourceValidationTests {
         }
     }
 
+    private static final List<String> CYBERMEN = List.of(
+            "cybermondan", "cybus_cyberman", "cybermaster", "weapons_grade_cyberman");
+
+    @Test
+    public void cybermanSkinsAndSpawnEggTexturesExist() throws Exception {
+        for (String id : CYBERMEN) {
+            Path skin = Path.of("src/client/resources/assets/dwm/textures/entity/cyberman/" + id + ".png");
+            assertTrue(Files.isRegularFile(skin) && Files.size(skin) > 0, "Missing Cyberman skin: " + skin);
+            Path egg = Path.of("src/client/resources/assets/dwm/textures/item/" + id + "_spawn_egg.png");
+            assertTrue(Files.isRegularFile(egg) && Files.size(egg) > 0, "Missing Cyberman spawn egg texture: " + egg);
+        }
+    }
+
+    /**
+     * Each Cyberman skin has the atlas size its model declares: {@code texture_width} / {@code texture_height}
+     * from the child model, falling back to the parent {@code cyberman.json}. A mismatch stretches every UV island.
+     */
+    @Test
+    public void cybermanSkinsMatchTheirModelAtlas() throws Exception {
+        Path models = Path.of("src/client/resources/assets/dwm/models/entity");
+        JSONObject parent = new JSONObject(new JSONTokener(Files.newBufferedReader(models.resolve("cyberman.json"))));
+        for (String id : CYBERMEN) {
+            JSONObject model = new JSONObject(new JSONTokener(Files.newBufferedReader(models.resolve(id + ".json"))));
+            assertEquals("dwm:cyberman", model.getString("parent"), id + " should inherit the Cyberman base model");
+            int width = model.optInt("texture_width", parent.getInt("texture_width"));
+            int height = model.optInt("texture_height", parent.getInt("texture_height"));
+            String texture = model.getString("texture");
+            assertEquals("dwm:textures/entity/cyberman/" + id + ".png", texture, id + " texture");
+            BufferedImage skin = ImageIO.read(
+                    Path.of("src/client/resources/assets/dwm/textures/entity/cyberman/" + id + ".png").toFile());
+            assertEquals(width, skin.getWidth(), id + " skin width");
+            assertEquals(height, skin.getHeight(), id + " skin height");
+        }
+    }
+
+    /** Guards against {@code pruneDatagenItemModels} dropping the Cyberman spawn egg item defs ({@code cyber}). */
+    @Test
+    public void generatedCybermanSpawnEggItemModelsExist() throws Exception {
+        for (String id : CYBERMEN) {
+            Path item = Path.of("src/main/generated/assets/dwm/items/" + id + "_spawn_egg.json");
+            assertTrue(Files.isRegularFile(item) && Files.size(item) > 0, "Missing generated spawn egg item model: " + item);
+        }
+    }
+
+    @Test
+    public void cybermenTagListsEveryCybermanType() throws Exception {
+        Path path = Path.of("src/main/generated/data/dwm/tags/entity_type/cybermen.json");
+        assertTrue(Files.isRegularFile(path), "Missing generated cybermen entity tag: " + path);
+        JSONObject tag = new JSONObject(new JSONTokener(Files.newBufferedReader(path)));
+        assertEquals(
+                new HashSet<>(CYBERMEN.stream().map(id -> "dwm:" + id).toList()),
+                new HashSet<>(tag.getJSONArray("values").toList().stream().map(Object::toString).toList())
+        );
+    }
+
+    /** Cybermen live on Mondas only, and none of them reach the caverns. */
+    @Test
+    public void noBiomeOutsideTheMondasSurfaceSpawnsCybermen() throws Exception {
+        Path biomeDir = Path.of("src/main/generated/data/dwm/worldgen/biome");
+        try (var biomes = Files.list(biomeDir)) {
+            for (Path biome : biomes.filter(f -> f.toString().endsWith(".json")).toList()) {
+                String json = Files.readString(biome);
+                for (String id : CYBERMEN) {
+                    if (id.equals("cybermondan") && MONDAS_PATROLS.containsKey(biome.getFileName().toString())) {
+                        continue;
+                    }
+                    assertFalse(json.contains("dwm:" + id), biome.getFileName() + " must not list dwm:" + id + " spawners");
+                }
+            }
+        }
+    }
+
+    private static final Map<String, CyberPatrolLogic.SpawnRate> MONDAS_PATROLS = Map.of(
+            "mondas_machine_fields.json", CyberPatrolLogic.MACHINE_FIELDS,
+            "mondas_frost_plains.json", CyberPatrolLogic.FROST_PLAINS,
+            "mondas_frostwood.json", CyberPatrolLogic.FROSTWOOD);
+
+    /** The spawner places one CyberMondan, which brings its squad, so a pack here would multiply the squads. */
+    @Test
+    public void mondasSurfaceBiomesSpawnCyberPatrolsWithinTheirBudget() throws Exception {
+        for (var entry : MONDAS_PATROLS.entrySet()) {
+            JSONObject biome = readJson("src/main/generated/data/dwm/worldgen/biome/" + entry.getKey());
+            var monsters = biome.getJSONObject("spawners").getJSONArray("monster");
+            assertEquals(1, monsters.length(), entry.getKey() + " spawns CyberMondans as its only monster");
+            JSONObject spawn = monsters.getJSONObject(0);
+            assertEquals("dwm:cybermondan", spawn.getString("type"), entry.getKey());
+            assertEquals(1, spawn.getInt("minCount"), entry.getKey());
+            assertEquals(1, spawn.getInt("maxCount"), entry.getKey());
+            JSONObject cost = biome.getJSONObject("spawn_costs").getJSONObject("dwm:cybermondan");
+            assertEquals(CyberPatrolLogic.SPAWN_CHARGE, cost.getDouble("charge"), 1e-9, entry.getKey());
+            assertEquals(entry.getValue().energyBudget(), cost.getDouble("energy_budget"), 1e-9, entry.getKey());
+        }
+    }
+
+    @Test
+    public void cyberMondanDropsScrapAndSometimesAComponent() throws Exception {
+        var pools = readJson("src/main/generated/data/dwm/loot_table/entities/cybermondan.json").getJSONArray("pools");
+        assertEquals(2, pools.length());
+        assertTrue(pools.getJSONObject(0).toString().contains("dwm:steel_scrap"));
+        assertFalse(pools.getJSONObject(0).has("conditions"), "scrap needs no luck");
+        String component = pools.getJSONObject(1).toString();
+        assertTrue(component.contains("dwm:cyber_component"));
+        assertTrue(component.contains("minecraft:killed_by_player")
+                && component.contains("minecraft:random_chance_with_enchanted_bonus"), "a component is an occasional drop");
+    }
+
     @Test
     public void gallifreyForestAndPlainsSpawnTimeLord() throws Exception {
         assertTrue(biomeHasCreatureSpawn("gallifrey_forest.json", "dwm:time_lord"));
@@ -1245,81 +1418,90 @@ public class ResourceValidationTests {
     }
 
     /**
-     * The Paradigm glow overlay renders full-bright, so it may only light the eye and dome-light
-     * cubes (UV swatches {@code [104, 8]} and {@code [112, 8]} in {@code paradigm_dalek.json}).
+     * Glow is declared per cube with {@code "emissive": true} and drawn full-bright with the variant's
+     * own skin, so the emissive cubes' UV swatches must be painted in every skin of the chassis and
+     * shared with no non-emissive cube. Paradigm: eye {@code [104, 8]} and dome lights {@code [112, 8]}.
      */
     @Test
-    public void paradigmGlowTextureCoversOnlyEyeAndLights() throws Exception {
-        assertGlowCoversOnly("paradigm_dalek", "paradigm_glow", List.of(List.of(104, 8), List.of(112, 8)));
+    public void paradigmEmissiveCubesAreEyeAndLights() throws Exception {
+        assertEmissiveCubes("paradigm_dalek", DalekChassis.PARADIGM, List.of(List.of(104, 8), List.of(112, 8)));
     }
 
-    /**
-     * Same rule for the Time War casing: only the lens ({@code [58, 55]}) and the dome lights
-     * ({@code [64, 55]}) of {@code time_war_dalek.json} may glow.
-     */
+    /** Time War: the lens ({@code [58, 55]}) and the dome lights ({@code [64, 55]}). */
     @Test
-    public void timeWarGlowTextureCoversOnlyLensAndLights() throws Exception {
-        assertGlowCoversOnly("time_war_dalek", "time_war_glow", List.of(List.of(58, 55), List.of(64, 55)));
+    public void timeWarEmissiveCubesAreLensAndLights() throws Exception {
+        assertEmissiveCubes("time_war_dalek", DalekChassis.TIME_WAR, List.of(List.of(58, 55), List.of(64, 55)));
     }
 
-    private static void assertGlowCoversOnly(String modelName, String textureName, List<List<Integer>> glowUvs)
-            throws Exception {
-        Path model = Path.of("src/client/resources/assets/dwm/models/entity/" + modelName + ".json");
-        List<int[]> glowRects = new java.util.ArrayList<>();
+    /** The 1963 casing declares no emissive cube, so it stays unlit. */
+    @Test
+    public void classicDalekHasNoEmissiveCubes() throws Exception {
+        List<int[]> rects = new java.util.ArrayList<>();
+        List<List<Integer>> others = new java.util.ArrayList<>();
+        Path model = Path.of("src/client/resources/assets/dwm/models/entity/dalek.json");
         var parts = new JSONObject(new JSONTokener(Files.newBufferedReader(model))).getJSONArray("parts");
         for (int i = 0; i < parts.length(); i++) {
-            collectGlowRects(parts.getJSONObject(i), glowUvs, glowRects);
+            collectCubes(parts.getJSONObject(i), rects, others);
         }
-        assertEquals(3, glowRects.size(), "expected one eye cube and two dome-light cubes in " + model);
+        assertTrue(rects.isEmpty(), "dalek.json should have no emissive cubes");
+    }
 
-        Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/dalek/" + textureName + ".png");
-        assertTrue(Files.isRegularFile(texture), "Missing " + texture);
-        BufferedImage image = ImageIO.read(texture.toFile());
-        assertEquals(128, image.getWidth(), texture + " width");
-        assertEquals(64, image.getHeight(), texture + " height");
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                if ((image.getRGB(x, y) >>> 24) == 0) {
-                    continue;
-                }
-                int px = x;
-                int py = y;
-                assertTrue(
-                        glowRects.stream().anyMatch(r -> px >= r[0] && px < r[2] && py >= r[1] && py < r[3]),
-                        "Glow texel outside the eye/light UVs at " + x + "," + y + " in " + texture
-                );
-            }
+    private static void assertEmissiveCubes(String modelName, DalekChassis chassis, List<List<Integer>> emissiveUvs)
+            throws Exception {
+        Path model = Path.of("src/client/resources/assets/dwm/models/entity/" + modelName + ".json");
+        List<int[]> rects = new java.util.ArrayList<>();
+        List<List<Integer>> others = new java.util.ArrayList<>();
+        var parts = new JSONObject(new JSONTokener(Files.newBufferedReader(model))).getJSONArray("parts");
+        for (int i = 0; i < parts.length(); i++) {
+            collectCubes(parts.getJSONObject(i), rects, others);
         }
-        for (int[] rect : glowRects) {
-            boolean lit = false;
-            for (int y = rect[1]; y < rect[3] && !lit; y++) {
-                for (int x = rect[0]; x < rect[2] && !lit; x++) {
-                    lit = (image.getRGB(x, y) >>> 24) != 0;
-                }
+        assertEquals(3, rects.size(), "expected one eye/lens cube and two dome-light cubes in " + model);
+        for (int[] rect : rects) {
+            assertTrue(emissiveUvs.contains(List.of(rect[0], rect[1])),
+                    "Unexpected emissive cube at uv " + rect[0] + "," + rect[1] + " in " + model);
+            assertFalse(others.contains(List.of(rect[0], rect[1])),
+                    "A non-emissive cube shares the emissive uv " + rect[0] + "," + rect[1] + " in " + model);
+        }
+        for (DalekVariant variant : DalekVariant.values()) {
+            if (variant.chassis() != chassis) {
+                continue;
             }
-            assertTrue(lit, "Glow texture leaves the cube at uv " + rect[0] + "," + rect[1] + " dark");
+            Path texture = Path.of("src/client/resources/assets/dwm/textures/entity/dalek/"
+                    + variant.getSerializedName() + ".png");
+            BufferedImage image = ImageIO.read(texture.toFile());
+            for (int[] rect : rects) {
+                boolean painted = false;
+                for (int y = rect[1]; y < rect[3] && !painted; y++) {
+                    for (int x = rect[0]; x < rect[2] && !painted; x++) {
+                        painted = (image.getRGB(x, y) >>> 24) != 0;
+                    }
+                }
+                assertTrue(painted, texture + " leaves the emissive cube at uv " + rect[0] + "," + rect[1] + " blank");
+            }
         }
     }
 
-    private static void collectGlowRects(JSONObject part, List<List<Integer>> glowUvs, List<int[]> out) {
+    /** Collects the UV rect of every emissive cube into {@code emissive}, and the uv of the rest into {@code others}. */
+    private static void collectCubes(JSONObject part, List<int[]> emissive, List<List<Integer>> others) {
         var cubes = part.optJSONArray("cubes");
         for (int i = 0; cubes != null && i < cubes.length(); i++) {
             JSONObject cube = cubes.getJSONObject(i);
             var uv = cube.getJSONArray("uv");
             int u = uv.getInt(0);
             int v = uv.getInt(1);
-            if (!glowUvs.contains(List.of(u, v))) {
+            if (!cube.optBoolean("emissive", false)) {
+                others.add(List.of(u, v));
                 continue;
             }
             var size = cube.getJSONArray("size");
             int w = (int) Math.ceil(size.getDouble(0));
             int h = (int) Math.ceil(size.getDouble(1));
             int d = (int) Math.ceil(size.getDouble(2));
-            out.add(new int[]{u, v, u + 2 * (d + w), v + d + h});
+            emissive.add(new int[]{u, v, u + 2 * (d + w), v + d + h});
         }
         var children = part.optJSONArray("children");
         for (int i = 0; children != null && i < children.length(); i++) {
-            collectGlowRects(children.getJSONObject(i), glowUvs, out);
+            collectCubes(children.getJSONObject(i), emissive, others);
         }
     }
 
@@ -1635,6 +1817,33 @@ public class ResourceValidationTests {
                 Files.isRegularFile(Path.of("src/main/resources/data/dwm/dimension_type/skaro.json")),
                 "Missing hand-maintained dimension_type/skaro.json"
         );
+    }
+
+    @Test
+    public void mondasBiomesFollowContract() throws Exception {
+        Path tags = Path.of("src/main/resources/data/dwm/tags/worldgen/biome");
+        assertEquals(
+                List.of("#dwm:is_mondas_surface", "dwm:mondas_thermal_caverns"),
+                readJson(tags.resolve("is_mondas.json").toString()).getJSONArray("values").toList()
+        );
+        assertEquals(
+                List.of("dwm:mondas_frost_plains", "dwm:mondas_frostwood", "dwm:mondas_machine_fields"),
+                readJson(tags.resolve("is_mondas_surface.json").toString()).getJSONArray("values").toList()
+        );
+        for (String biome : List.of(
+                "mondas_frost_plains", "mondas_frostwood", "mondas_machine_fields", "mondas_thermal_caverns")) {
+            String path = "src/main/generated/data/dwm/worldgen/biome/" + biome + ".json";
+            JSONObject json = readJson(path);
+            // Rain or snow would mean clouds over a world that must always show its stars.
+            assertFalse(json.getBoolean("has_precipitation"), biome + " must not have weather");
+            String text = Files.readString(Path.of(path));
+            for (String foreign : List.of(
+                    "monster_room", "dwm:gallifrey", "dwm:dalek", "dwm:petrified", "dwm:azbantium", "dwm:zeiton", "dwm:ash")) {
+                assertFalse(text.contains(foreign), biome + " must not include " + foreign);
+            }
+            assertEquals(biome.equals("mondas_machine_fields"), text.contains("dwm:mondas_steel_debris"), biome + " steel debris");
+            assertEquals(biome.equals("mondas_thermal_caverns"), text.contains("dwm:mondas_thermal_pool"), biome + " warm pools");
+        }
     }
 
     private static JSONObject readJson(String path) throws Exception {

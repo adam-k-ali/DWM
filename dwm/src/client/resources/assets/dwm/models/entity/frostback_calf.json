@@ -1,0 +1,354 @@
+{
+  "credit": "DWM Frostback calf: pale wool, horn buds, no ice yet",
+  "texture_width": 64,
+  "texture_height": 64,
+  "texture": "dwm:textures/entity/frostback/frostback_calf.png",
+  "parts": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        15,
+        0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            0,
+            0
+          ],
+          "origin": [
+            -4,
+            -5,
+            -6
+          ],
+          "size": [
+            8,
+            7,
+            12
+          ]
+        },
+        {
+          "uv": [
+            0,
+            19
+          ],
+          "origin": [
+            -4,
+            2,
+            -6
+          ],
+          "size": [
+            8,
+            3,
+            12
+          ],
+          "inflate": 0.25
+        },
+        {
+          "uv": [
+            40,
+            21
+          ],
+          "origin": [
+            -3,
+            -7,
+            -6
+          ],
+          "size": [
+            6,
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        12,
+        -5
+      ],
+      "cubes": [
+        {
+          "uv": [
+            40,
+            0
+          ],
+          "origin": [
+            -3,
+            -4,
+            -5
+          ],
+          "size": [
+            6,
+            6,
+            5
+          ]
+        },
+        {
+          "uv": [
+            52,
+            11
+          ],
+          "origin": [
+            -2,
+            0,
+            -7
+          ],
+          "size": [
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "uv": [
+            40,
+            29
+          ],
+          "origin": [
+            -3,
+            -5,
+            -5
+          ],
+          "size": [
+            6,
+            2,
+            4
+          ],
+          "inflate": 0.2
+        }
+      ],
+      "children": [
+        {
+          "name": "right_horn",
+          "pivot": [
+            -3,
+            -2,
+            -2
+          ],
+          "cubes": [
+            {
+              "uv": [
+                0,
+                34
+              ],
+              "origin": [
+                -2,
+                -1,
+                -1
+              ],
+              "size": [
+                2,
+                2,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_horn",
+          "pivot": [
+            3,
+            -2,
+            -2
+          ],
+          "cubes": [
+            {
+              "uv": [
+                0,
+                34
+              ],
+              "origin": [
+                0,
+                -1,
+                -1
+              ],
+              "size": [
+                2,
+                2,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tail",
+      "pivot": [
+        0,
+        12,
+        6
+      ],
+      "rotation": [
+        14,
+        0,
+        0
+      ],
+      "cubes": [
+        {
+          "uv": [
+            52,
+            16
+          ],
+          "origin": [
+            -1,
+            0,
+            0
+          ],
+          "size": [
+            2,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "leg1",
+      "pivot": [
+        -2.4,
+        17,
+        4
+      ],
+      "cubes": [
+        {
+          "uv": [
+            40,
+            11
+          ],
+          "origin": [
+            -1.5,
+            0,
+            -1.5
+          ],
+          "size": [
+            3,
+            7,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "leg2",
+      "pivot": [
+        2.4,
+        17,
+        4
+      ],
+      "cubes": [
+        {
+          "uv": [
+            40,
+            11
+          ],
+          "origin": [
+            -1.5,
+            0,
+            -1.5
+          ],
+          "size": [
+            3,
+            7,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "leg3",
+      "pivot": [
+        -2.4,
+        17,
+        -4
+      ],
+      "cubes": [
+        {
+          "uv": [
+            40,
+            11
+          ],
+          "origin": [
+            -1.5,
+            0,
+            -1.5
+          ],
+          "size": [
+            3,
+            7,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "leg4",
+      "pivot": [
+        2.4,
+        17,
+        -4
+      ],
+      "cubes": [
+        {
+          "uv": [
+            40,
+            11
+          ],
+          "origin": [
+            -1.5,
+            0,
+            -1.5
+          ],
+          "size": [
+            3,
+            7,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "animation": {
+    "bindings": [
+      {
+        "part": "head",
+        "channel": "rot_x",
+        "value": "head_pitch"
+      },
+      {
+        "part": "head",
+        "channel": "rot_y",
+        "value": "head_yaw"
+      },
+      {
+        "part": "leg1",
+        "channel": "rot_x",
+        "value": "cos(walk_pos * 0.6662) * 1.1 * walk_speed * deg"
+      },
+      {
+        "part": "leg2",
+        "channel": "rot_x",
+        "value": "cos(walk_pos * 0.6662 + pi) * 1.1 * walk_speed * deg"
+      },
+      {
+        "part": "leg3",
+        "channel": "rot_x",
+        "value": "cos(walk_pos * 0.6662 + pi) * 1.1 * walk_speed * deg"
+      },
+      {
+        "part": "leg4",
+        "channel": "rot_x",
+        "value": "cos(walk_pos * 0.6662) * 1.1 * walk_speed * deg"
+      },
+      {
+        "part": "tail",
+        "channel": "rot_z",
+        "value": "cos(age * 0.08) * 6"
+      }
+    ]
+  }
+}

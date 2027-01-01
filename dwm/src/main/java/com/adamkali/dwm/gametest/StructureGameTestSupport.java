@@ -17,11 +17,17 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import com.adamkali.dwm.world.structure.ThalSettlementLayout;
 import com.adamkali.dwm.world.structure.ThalSettlementStructure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Places real jigsaw worldgen structures at a chosen spot, for server GameTests and client screenshots. */
 public final class StructureGameTestSupport {
@@ -75,6 +81,28 @@ public final class StructureGameTestSupport {
         throw new AssertionError(structureId + " never produced " + minPieces + " pieces in " + MAX_SEEDS + " seeds");
     }
 
+    /**
+     * Assembles a jigsaw from {@code startPool} round {@code centre} without placing it, and without the site checks of
+     * any structure.
+     *
+     * @return the pieces, start piece first
+     */
+    public static List<PoolElementStructurePiece> assembleJigsaw(
+            ServerLevel level, Identifier startPool, BlockPos centre, int depth, int maxDistance, long seed
+    ) {
+        Holder<StructureTemplatePool> pool = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL)
+                .getOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL, startPool));
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        Structure.GenerationContext context = new Structure.GenerationContext(
+                level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
+                level.getStructureManager(), seed, ChunkPos.containing(centre), level, biome -> true);
+        return JigsawPlacement.addPieces(context, pool, Optional.empty(), depth, centre, false, Optional.empty(),
+                        new JigsawStructure.MaxDistance(maxDistance), PoolAliasLookup.EMPTY,
+                        JigsawStructure.DEFAULT_DIMENSION_PADDING, LiquidSettings.IGNORE_WATERLOGGING)
+                .orElseThrow(() -> new AssertionError(startPool + " gave no start piece"))
+                .getPiecesBuilder().build().pieces().stream().map(PoolElementStructurePiece.class::cast).toList();
+    }
+
     /** The box enclosing every placed piece. */
     public static BoundingBox bounds(List<PoolElementStructurePiece> pieces) {
         return BoundingBox.encapsulatingBoxes(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
@@ -111,7 +139,15 @@ public final class StructureGameTestSupport {
     public static void placeThalPieces(ServerLevel level, PiecesContainer pieces, int centreX, int centreZ, int floorY) {
         Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
                 .getValueOrThrow(ThalSettlementStructure.KEY);
-        ChunkPos startChunk = ChunkPos.containing(new BlockPos(centreX, floorY, centreZ));
+        placePieces(level, structure, pieces, new BlockPos(centreX, floorY, centreZ));
+    }
+
+    /**
+     * Registers a start of {@code structure} in the chunk of {@code origin}, then places {@code pieces} chunk by
+     * chunk as world generation does.
+     */
+    public static void placePieces(ServerLevel level, Structure structure, PiecesContainer pieces, BlockPos origin) {
+        ChunkPos startChunk = ChunkPos.containing(origin);
         BoundingBox box = pieces.calculateBoundingBox();
         List<ChunkPos> chunks = new ArrayList<>();
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {

@@ -1,15 +1,35 @@
 package com.adamkali.dwm.datagen;
 
+import com.adamkali.dwm.block.ConversionChamberBlock;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.block.plant.HeatrootBlock;
 import com.adamkali.dwm.item.DWMItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import java.util.concurrent.CompletableFuture;
 
 public class DWMLootTableProvider extends FabricBlockLootSubProvider {
+    /**
+     * By Fortune level. A bare tree is about 27 logs, so felling one gives two or three saplings and only about
+     * one tree in seventeen gives none.
+     */
+    private static final float[] LEAFLESS_LOG_SAPLING_CHANCES = {0.1F, 0.125F, 0.15F, 0.2F};
+
     public DWMLootTableProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
     }
@@ -30,6 +50,13 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 DWMBlocks.GALLIFREY_GRASS_BLOCK,
                 DWMBlocks.GALLIFREY_DIRT
         ));
+
+        dropSelf(DWMBlocks.PERMAFROST);
+        add(DWMBlocks.FROZEN_PERMAFROST, createSingleItemTableWithSilkTouch(
+                DWMBlocks.FROZEN_PERMAFROST,
+                DWMBlocks.PERMAFROST
+        ));
+        dropSelf(DWMBlocks.THERMAL_MOSS);
 
         for (Block block : DWMBlocks.ORANGE_SAND_FAMILY) {
             if (block == DWMBlocks.ORANGE_SANDSTONE_SLAB
@@ -68,6 +95,11 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                         .hasBlockStateProperties(DWMBlocks.ASHWHEAT)
                         .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder.properties()
                                 .hasProperty(com.adamkali.dwm.block.plant.AshwheatBlock.AGE, 7))));
+        for (Block plant : DWMBlocks.MONDAS_PLANTS) {
+            dropSelf(plant);
+        }
+        dropPottedContents(DWMBlocks.POTTED_RIMEBLOOM);
+        add(DWMBlocks.HEATROOT, createHeatrootDrops());
         for (Block potted : DWMBlocks.GALLIFREY_POTTED_PLANTS) {
             dropPottedContents(potted);
         }
@@ -79,6 +111,20 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         for (Block block : DWMBlocks.DALEKANIUM_ARCHITECTURE) {
             dropSelf(block);
         }
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            if (block == DWMBlocks.STEEL_PLATING_SLAB) {
+                add(block, createSlabItemTable(block));
+            } else if (block == DWMBlocks.STEEL_DOOR) {
+                add(block, createDoorTable(block));
+            } else {
+                dropSelf(block);
+            }
+        }
+        add(DWMBlocks.CONVERSION_CHAMBER, createSinglePropConditionTable(
+                DWMBlocks.CONVERSION_CHAMBER,
+                ConversionChamberBlock.HALF,
+                DoubleBlockHalf.LOWER
+        ));
 
         add(DWMBlocks.GALLIFREY_COAL_ORE, createOreDrop(DWMBlocks.GALLIFREY_COAL_ORE, Items.COAL));
         add(DWMBlocks.GALLIFREY_IRON_ORE, createOreDrop(DWMBlocks.GALLIFREY_IRON_ORE, Items.RAW_IRON));
@@ -110,6 +156,16 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
                 @Override
                 public net.minecraft.world.level.storage.loot.LootTable.Builder leavesDrops(Block leaves, Block sapling, float... chances) {
                     return DWMLootTableProvider.this.createLeavesDrops(leaves, sapling, chances);
+                }
+
+                @Override
+                public net.minecraft.world.level.storage.loot.LootTable.Builder leaflessLogDrops(Block log, Block sapling) {
+                    return DWMLootTableProvider.this.createLeaflessLogDrops(log, sapling);
+                }
+
+                @Override
+                public net.minecraft.world.level.storage.loot.LootTable.Builder doorDrops(Block door) {
+                    return DWMLootTableProvider.this.createDoorTable(door);
                 }
 
                 @Override
@@ -201,6 +257,31 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.PURPLE_BIG_ROUNDEL_B);
         dropSelf(DWMBlocks.TEAL_BIG_ROUNDEL_B);
 
+        dropSelf(DWMBlocks.TOYOTA_RAILING);
+        dropSelf(DWMBlocks.TOYOTA_ARCH_RIB);
+        dropSelf(DWMBlocks.TOYOTA_ARCH_RIB_TOP);
+        dropSelf(DWMBlocks.TOYOTA_DOOR_FRAME);
+        dropSelf(DWMBlocks.TOYOTA_BENCH);
+        dropSelf(DWMBlocks.TOYOTA_HALL_DOOR_FRAME);
+        dropSelf(DWMBlocks.TOYOTA_HALL_RIB);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL_LAMP);
+        dropSelf(DWMBlocks.TOYOTA_HALL_WALL_PIPES);
+        dropSelf(DWMBlocks.TOYOTA_HALL_BULKHEAD);
+        dropSelf(DWMBlocks.TOYOTA_HALL_CEILING);
+        dropSelf(DWMBlocks.TOYOTA_WALL_PANEL);
+        dropSelf(DWMBlocks.TOYOTA_COPPER_TRIM);
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE);
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS);
+        add(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB, createSlabItemTable(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB));
+        dropSelf(DWMBlocks.TOYOTA_FLOOR_GRILLE);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_CORNER);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_TEE);
+        dropSelf(DWMBlocks.TOYOTA_CIRCUIT_PANEL_END);
+        dropSelf(DWMBlocks.TOYOTA_ROUNDEL);
+        dropSelf(DWMBlocks.TOYOTA_RING_LIGHT);
+        dropSelf(DWMBlocks.TOYOTA_LED_STRIP);
         dropSelf(DWMBlocks.BLACK_TARDIS_WALL);
         dropSelf(DWMBlocks.BLUE_TARDIS_WALL);
         dropSelf(DWMBlocks.BROWN_TARDIS_WALL);
@@ -244,12 +325,40 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
         dropSelf(DWMBlocks.DECORATIONAL_COLUMN);
         dropSelf(DWMBlocks.TARDIS_CEILING_VENT);
         dropSelf(DWMBlocks.TARDIS_GLOBE);
+        dropSelf(DWMBlocks.TOYOTA_CHALKBOARD);
+        add(DWMBlocks.TOYOTA_CHALKBOARD_EASEL, createDoorTable(DWMBlocks.TOYOTA_CHALKBOARD_EASEL));
         dropSelf(DWMBlocks.TARDIS_COMPACT_SCANNER);
         dropSelf(DWMBlocks.TARDIS_FULL_SCANNER);
+        dropSelf(DWMBlocks.TIME_ROTOR_COLUMN);
+        dropSelf(DWMBlocks.TIME_ROTOR_CROWN);
 
         // Unbreakable / special blocks: empty drops, excluded from strict validation if needed.
         excludeFromStrictValidation(DWMBlocks.TARDIS_BLOCK);
         excludeFromStrictValidation(DWMBlocks.TARDIS_INTERIOR_DOOR);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_INTERIOR_DOOR);
         excludeFromStrictValidation(DWMBlocks.FIRST_DOCTOR_CONSOLE);
+        excludeFromStrictValidation(DWMBlocks.SERIES_7_CONSOLE);
+    }
+
+    /** The root itself, plus carrot-like extra roots once ripe. */
+    private LootTable.Builder createHeatrootDrops() {
+        return applyExplosionDecay(DWMBlocks.HEATROOT, LootTable.lootTable()
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(DWMItems.HEATROOT)))
+                .withPool(LootPool.lootPool()
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(DWMBlocks.HEATROOT)
+                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(HeatrootBlock.AGE, HeatrootBlock.MAX_AGE)))
+                        .add(LootItem.lootTableItem(DWMItems.HEATROOT).apply(
+                                ApplyBonusCount.addBonusBinomialDistributionCount(fortune(), 0.5714286F, 3)))));
+    }
+
+    private LootTable.Builder createLeaflessLogDrops(Block log, Block sapling) {
+        return createSingleItemTable(log).withPool(applyExplosionCondition(sapling, LootPool.lootPool()
+                .add(LootItem.lootTableItem(sapling))
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune(), LEAFLESS_LOG_SAPLING_CHANCES))));
+    }
+
+    private Holder<Enchantment> fortune() {
+        return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
     }
 }

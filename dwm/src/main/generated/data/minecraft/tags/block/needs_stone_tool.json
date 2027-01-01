@@ -1,5 +1,14 @@
 {
   "values": [
-    "dwm:gallifrey_iron_ore"
+    "dwm:gallifrey_iron_ore",
+    "dwm:steel_plating",
+    "dwm:steel_plating_stairs",
+    "dwm:steel_plating_slab",
+    "dwm:steel_plating_wall",
+    "dwm:steel_control_panel",
+    "dwm:steel_grating",
+    "dwm:steel_pillar",
+    "dwm:steel_lamp",
+    "dwm:conversion_chamber"
   ]
 }

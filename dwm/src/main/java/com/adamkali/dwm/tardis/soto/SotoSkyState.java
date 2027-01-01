@@ -1,6 +1,7 @@
 package com.adamkali.dwm.tardis.soto;
 
 import com.adamkali.dwm.tardis.soto.SotoAtmosphereColors.EffectsKind;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.MoonPhase;
 
 /**
@@ -20,14 +21,17 @@ public record SotoSkyState(
         float starBrightness,
         int sunriseSunsetColor
 ) {
-    /** Only the overworld has a sun, moon, stars and a sunrise glow. */
+    /** Only the overworld has a sun, moon and sunrise glow; Mondas shows stars alone. */
     public boolean hasCelestials() {
-        return kind == EffectsKind.OVERWORLD;
+        return kind == EffectsKind.OVERWORLD || kind == EffectsKind.STARLIT;
     }
 
     public static SotoSkyState from(SotoAtmosphere atmosphere) {
         SotoAtmosphere resolved = atmosphere == null ? SotoAtmosphere.DEFAULT : atmosphere;
         EffectsKind kind = SotoAtmosphereColors.effectsKind(resolved.dimensionEffectsId());
+        if (kind == EffectsKind.STARLIT) {
+            return starlit(resolved.biomeSkyColor());
+        }
         long time = resolved.timeOfDay();
         float skyAngle = SotoAtmosphereColors.skyAngle(time);
         float sunAngle = SotoAtmosphereColors.skyAngleRadians(time);
@@ -47,5 +51,12 @@ public record SotoSkyState(
                         ? SotoAtmosphereColors.sunriseSunsetColor(skyAngle)
                         : 0
         );
+    }
+
+    /** Sun and moon straight below the ground, as in {@code dimension_type/mondas.json}. */
+    private static SotoSkyState starlit(int skyColor) {
+        float below = (float) Math.PI;
+        return new SotoSkyState(
+                EffectsKind.STARLIT, ARGB.opaque(skyColor), below, below, 0.0F, MoonPhase.FULL_MOON, 1.0F, 1.0F, 0);
     }
 }

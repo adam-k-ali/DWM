@@ -119,7 +119,9 @@ public final class RegisteredWoodFamily {
         list.add(blocks.wood());
         list.add(blocks.strippedLog());
         list.add(blocks.strippedWood());
-        list.add(blocks.leaves());
+        if (blocks.leaves() != null) {
+            list.add(blocks.leaves());
+        }
         list.add(blocks.sapling());
         list.add(blocks.pottedSapling());
         list.add(blocks.stairs());

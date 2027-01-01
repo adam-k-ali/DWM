@@ -311,6 +311,7 @@ public final class PortalRenderTarget implements AutoCloseable {
         renderedFrameByKey.clear();
         clearOutputOverrides();
         com.adamkali.dwm.render.soto.SotoSkyFogRenderer.closePortalSky();
+        com.adamkali.dwm.render.vortex.VortexRenderer.close();
         if (framebuffer != null) {
             framebuffer.destroyBuffers();
             framebuffer = null;

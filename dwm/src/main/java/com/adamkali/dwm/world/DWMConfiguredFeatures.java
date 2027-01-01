@@ -36,6 +36,14 @@ public final class DWMConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> PETRIFIED_SNAG = key("petrified_snag");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_PETRIFIED_TREE = key("fallen_petrified_tree");
 
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MONDAS_STEEL_DEBRIS = key("mondas_steel_debris");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MONDAS_THERMAL_MOSS_PATCH = key("mondas_thermal_moss_patch");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MONDAS_THERMAL_POOL = key("mondas_thermal_pool");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FROSTWOOD = key("frostwood");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> RIMEBLOOM = key("rimebloom");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FROST_LICHEN = key("frost_lichen");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> VENTCAP = key("ventcap");
+
     private static ResourceKey<ConfiguredFeature<?, ?>> key(String path) {
         return ResourceKey.create(
                 Registries.CONFIGURED_FEATURE,

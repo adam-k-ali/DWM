@@ -1,0 +1,59 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dwm:block/frozen_permafrost",
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_1",
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_1",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_1",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_1",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_2"
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_2",
+        "y": 90
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_2",
+        "y": 180
+      },
+      {
+        "model": "dwm:block/frozen_permafrost_2",
+        "y": 270
+      }
+    ]
+  }
+}

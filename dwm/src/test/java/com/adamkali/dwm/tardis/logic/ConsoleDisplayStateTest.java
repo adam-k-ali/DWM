@@ -3,6 +3,11 @@ package com.adamkali.dwm.tardis.logic;
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -81,5 +86,63 @@ class ConsoleDisplayStateTest {
         assertFalse(defaults.cloaked());
         assertTrue(defaults.reading().noSignal());
         assertEquals(ArtronLogic.CAPACITY, defaults.artron());
+    }
+
+    @Test
+    void rotorColour_defaultsToOrangeEverywhere() {
+        assertEquals(RotorColour.ORANGE, ConsoleDisplayState.defaults().rotorColour());
+        assertEquals(RotorColour.ORANGE,
+                ConsoleDisplayState.from(null, ExteriorEnvironmentReadout.Reading.none()).rotorColour());
+        assertEquals(RotorColour.ORANGE,
+                ConsoleDisplayState.from(new TardisDataModel(), ExteriorEnvironmentReadout.Reading.none()).rotorColour());
+    }
+
+    @Test
+    void rotorColour_nullFallsBackToDefault() {
+        ConsoleDisplayState state = ConsoleDisplayState.defaults().withRotorColour(null);
+        assertEquals(RotorColour.DEFAULT, state.rotorColour());
+    }
+
+    @Test
+    void withRotorColour_changesOnlyTheColour() {
+        ConsoleDisplayState base = ConsoleDisplayState.defaults();
+        ConsoleDisplayState turquoise = base.withRotorColour(RotorColour.TURQUOISE);
+        assertEquals(RotorColour.TURQUOISE, turquoise.rotorColour());
+        assertNotEquals(base, turquoise);
+        assertEquals(base, turquoise.withRotorColour(RotorColour.ORANGE));
+        assertEquals(turquoise.rotorColour(), turquoise.withReading(ExteriorEnvironmentReadout.Reading.none()).rotorColour());
+    }
+
+    @Test
+    void rotorColour_survivesNbtUnderRotorColour() {
+        ConsoleDisplayState turquoise = ConsoleDisplayState.defaults().withRotorColour(RotorColour.TURQUOISE);
+        TagValueOutput output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        turquoise.write(output);
+        CompoundTag tag = output.buildResult();
+        assertEquals("turquoise", tag.getStringOr("rotor_colour", ""));
+        ConsoleDisplayState read = ConsoleDisplayState.read(
+                TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, tag));
+        assertEquals(RotorColour.TURQUOISE, read.rotorColour());
+    }
+
+    @Test
+    void rotorColour_missingFromAnOldSaveReadsAsOrange() {
+        ConsoleDisplayState read = ConsoleDisplayState.read(
+                TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, new CompoundTag()));
+        assertEquals(RotorColour.ORANGE, read.rotorColour());
+    }
+
+    @Test
+    void refreshedFrom_keepsTheRotorColourWhileTakingTheModel() {
+        TardisDataModel model = new TardisDataModel();
+        model.cloaked = true;
+        ConsoleDisplayState turquoise = ConsoleDisplayState.defaults().withRotorColour(RotorColour.TURQUOISE);
+
+        ConsoleDisplayState refreshed = turquoise.refreshedFrom(model, ExteriorEnvironmentReadout.Reading.none());
+
+        assertTrue(refreshed.cloaked(), "the model is taken");
+        assertEquals(RotorColour.TURQUOISE, refreshed.rotorColour(), "the colour is kept");
+        assertEquals(RotorColour.TURQUOISE,
+                turquoise.refreshedFrom(null, ExteriorEnvironmentReadout.Reading.none()).rotorColour());
     }
 }

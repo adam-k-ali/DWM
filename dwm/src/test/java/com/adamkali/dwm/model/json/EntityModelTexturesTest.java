@@ -2,13 +2,21 @@ package com.adamkali.dwm.model.json;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.model.entity.BroakirModel;
+import com.adamkali.dwm.model.entity.CyberMondanModel;
+import com.adamkali.dwm.model.entity.CybermasterModel;
+import com.adamkali.dwm.model.entity.CybusCybermanModel;
+import com.adamkali.dwm.model.entity.WeaponsGradeCybermanModel;
 import com.adamkali.dwm.model.entity.DalekLaserModel;
 import com.adamkali.dwm.model.entity.DalekModel;
 import com.adamkali.dwm.model.entity.DalekMutantModel;
 import com.adamkali.dwm.model.entity.ParadigmDalekModel;
 import com.adamkali.dwm.model.entity.TimeWarDalekModel;
 import com.adamkali.dwm.model.entity.FlutterwingModel;
+import com.adamkali.dwm.model.entity.FrostbackModel;
+import com.adamkali.dwm.model.entity.LanternmothModel;
+import com.adamkali.dwm.model.entity.MondasianModel;
 import com.adamkali.dwm.model.entity.ThalModel;
+import com.adamkali.dwm.model.entity.WeepingAngelModel;
 import com.adamkali.dwm.model.entity.TimeLordModel;
 import com.adamkali.dwm.model.tileentity.FirstDoctorConsoleModel;
 import com.adamkali.dwm.model.tileentity.BiomeSelectorModel;
@@ -21,6 +29,7 @@ import com.adamkali.dwm.model.tileentity.FastReturnModel;
 import com.adamkali.dwm.model.tileentity.ReaderModel;
 import com.adamkali.dwm.model.tileentity.RadiationReaderModel;
 import com.adamkali.dwm.model.tileentity.CloakLeverModel;
+import com.adamkali.dwm.model.tileentity.ArsControlModel;
 import com.adamkali.dwm.model.tileentity.DoorLockModel;
 import com.adamkali.dwm.model.tileentity.TelepathicCircuitModel;
 import com.adamkali.dwm.model.tileentity.CoordinateLockModel;
@@ -30,7 +39,13 @@ import com.adamkali.dwm.model.item.RadiationMeterModel;
 import com.adamkali.dwm.model.tileentity.StabilisersModel;
 import com.adamkali.dwm.model.tileentity.TardisClassicInteriorDoorModel;
 import com.adamkali.dwm.model.tileentity.TardisGlobeModel;
+import com.adamkali.dwm.model.tileentity.ToyotaChalkboardEaselModel;
+import com.adamkali.dwm.model.tileentity.ToyotaChalkboardModel;
 import com.adamkali.dwm.model.tileentity.TardisModels;
+import com.adamkali.dwm.model.tileentity.Series7ConsoleGlassModel;
+import com.adamkali.dwm.model.tileentity.Series7ConsoleModel;
+import com.adamkali.dwm.model.tileentity.TimeRotorColumnGlassModel;
+import com.adamkali.dwm.model.tileentity.TimeRotorColumnModel;
 import com.adamkali.dwm.tardis.data.model.TardisChameleonVariant;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
@@ -72,11 +87,25 @@ class EntityModelTexturesTest {
             Map.entry("TimeWarDalekModel", TimeWarDalekModel.LAYER_LOCATION),
             Map.entry("DalekMutantModel", DalekMutantModel.LAYER_LOCATION),
             Map.entry("FlutterwingModel", FlutterwingModel.LAYER_LOCATION),
+            Map.entry("FrostbackModel", FrostbackModel.LAYER_LOCATION),
+            Map.entry("LanternmothModel", LanternmothModel.LAYER_LOCATION),
             Map.entry("TimeLordModel", TimeLordModel.LAYER_LOCATION),
             Map.entry("ThalModel", ThalModel.LAYER_LOCATION),
+            Map.entry("MondasianModel", MondasianModel.LAYER_LOCATION),
+            Map.entry("WeepingAngelModel", WeepingAngelModel.LAYER_LOCATION),
             Map.entry("DalekLaserModel", DalekLaserModel.LAYER_LOCATION),
+            Map.entry("CyberMondanModel", CyberMondanModel.LAYER_LOCATION),
+            Map.entry("CybusCybermanModel", CybusCybermanModel.LAYER_LOCATION),
+            Map.entry("CybermasterModel", CybermasterModel.LAYER_LOCATION),
+            Map.entry("WeaponsGradeCybermanModel", WeaponsGradeCybermanModel.LAYER_LOCATION),
             Map.entry("TardisGlobeModel", TardisGlobeModel.LAYER_LOCATION),
+            Map.entry("ToyotaChalkboardModel", ToyotaChalkboardModel.LAYER_LOCATION),
+            Map.entry("ToyotaChalkboardEaselModel", ToyotaChalkboardEaselModel.LAYER_LOCATION),
+            Map.entry("TimeRotorColumnModel", TimeRotorColumnModel.LAYER_LOCATION),
+            Map.entry("TimeRotorColumnGlassModel", TimeRotorColumnGlassModel.LAYER_LOCATION),
             Map.entry("FirstDoctorConsoleModel", FirstDoctorConsoleModel.LAYER_LOCATION),
+            Map.entry("Series7ConsoleModel", Series7ConsoleModel.LAYER_LOCATION),
+            Map.entry("Series7ConsoleGlassModel", Series7ConsoleGlassModel.LAYER_LOCATION),
             Map.entry("BiomeSelectorModel", BiomeSelectorModel.LAYER_LOCATION),
             Map.entry("PlanetLocatorModel", PlanetLocatorModel.LAYER_LOCATION),
             Map.entry("WaypointSelectorModel", WaypointSelectorModel.LAYER_LOCATION),
@@ -94,13 +123,17 @@ class EntityModelTexturesTest {
             Map.entry("TardisFullScannerModel", TardisFullScannerModel.LAYER_LOCATION),
             Map.entry("RadiationMeterModel", RadiationMeterModel.LAYER_LOCATION),
             Map.entry("StabilisersModel", StabilisersModel.LAYER_LOCATION),
-            Map.entry("TardisClassicInteriorDoorModel", TardisClassicInteriorDoorModel.LAYER_LOCATION)
+            Map.entry("ArsControlModel", ArsControlModel.LAYER_LOCATION),
+            Map.entry("TardisClassicInteriorDoorModel", TardisClassicInteriorDoorModel.LAYER_LOCATION),
+            Map.entry("TimeRotorCrownModel", com.adamkali.dwm.model.tileentity.TimeRotorCrownModel.LAYER_LOCATION),
+            Map.entry("Series7InteriorDoorModel", com.adamkali.dwm.model.tileentity.Series7InteriorDoorModel.LAYER_LOCATION)
     );
     private static final List<ModelLayerLocation> JSON_LAYERS = jsonLayers();
 
-    /** Per-class layers plus the per-variant TARDIS layers registered in a loop via {@link TardisModels}. */
+    /** Per-class layers, the Frostback calf and the per-variant TARDIS layers registered in a loop via {@link TardisModels}. */
     private static List<ModelLayerLocation> jsonLayers() {
         List<ModelLayerLocation> layers = new ArrayList<>(JSON_LAYERS_BY_CLASS.values());
+        layers.add(FrostbackModel.CALF_LAYER_LOCATION);
         for (TardisChameleonVariant variant : TardisChameleonVariant.values()) {
             layers.add(TardisModels.layer(variant));
         }
@@ -119,7 +152,7 @@ class EntityModelTexturesTest {
 
     @Test
     void jsonLayersMatchClientRegistrations() throws IOException {
-        Pattern register = Pattern.compile("JsonEntityModelLayers\\.register\\((\\w+)\\.LAYER_LOCATION\\)");
+        Pattern register = Pattern.compile("JsonEntityModelLayers\\.register(?:WithEmissive)?\\((\\w+)\\.LAYER_LOCATION\\)");
         Set<String> registered = new HashSet<>();
         try (Stream<Path> files = Files.walk(Path.of("src/client/java"))) {
             for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {

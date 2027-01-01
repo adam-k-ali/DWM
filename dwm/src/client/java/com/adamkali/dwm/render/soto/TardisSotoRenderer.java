@@ -4,17 +4,24 @@ import com.adamkali.dwm.render.portal.PortalDoorFrame;
 import com.adamkali.dwm.render.portal.PortalDoorRenderer;
 import com.adamkali.dwm.render.portal.PortalKey;
 import com.adamkali.dwm.render.portal.PortalScene;
+import com.adamkali.dwm.render.portal.PortalSceneStore;
+import com.adamkali.dwm.render.vortex.VortexPortalContent;
+import com.adamkali.dwm.render.vortex.VortexPortalGate;
 import com.adamkali.dwm.tardis.data.model.PortalAperture;
+import com.adamkali.dwm.tardis.portal.PortalShellState;
+import com.adamkali.dwm.tardis.portal.PortalStreamKind;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.UUID;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Interior SOTO: thin facade that builds an exterior look-out {@link PortalScene} and
+ * Interior SOTO: thin facade that builds an exterior look-out {@link PortalScene} (or the time vortex
+ * while the shell is out of the world) and
  * delegates schedule/composite to {@link PortalDoorRenderer}.
  */
 public final class TardisSotoRenderer {
@@ -105,17 +112,38 @@ public final class TardisSotoRenderer {
             boolean schedulePortal,
             PortalDoorFrame interiorDoor
     ) {
+        render(matrices, submitNodeCollector, tickDelta, tardisId, interiorDoorPos, interiorDoorFacing,
+                schedulePortal, interiorDoor, PortalAperture.CLASSIC_INTERIOR_DOORS);
+    }
+
+    public void render(
+            PoseStack matrices,
+            SubmitNodeCollector submitNodeCollector,
+            float tickDelta,
+            UUID tardisId,
+            BlockPos interiorDoorPos,
+            Direction interiorDoorFacing,
+            boolean schedulePortal,
+            PortalDoorFrame interiorDoor,
+            PortalAperture aperture
+    ) {
         if (tardisId == null || interiorDoorPos == null || interiorDoorFacing == null) {
             return;
         }
         SotoPortalContent content = new SotoPortalContent(tardisId, interiorDoor);
         content.requestSync();
-        PortalScene scene = new PortalScene(PortalKey.soto(tardisId), tickDelta, content);
+        // Same key for both: the doorway switches content without dropping its last rendered texture.
+        PortalKey key = PortalKey.soto(tardisId);
+        PortalShellState shell = PortalSceneStore.getShell(PortalStreamKind.SOTO, tardisId);
+        boolean vortex = VortexPortalGate.showVortex(
+                tardisId, shell != null && shell.inVortex(), () -> content.isReady(Minecraft.getInstance()));
+        PortalScene scene = new PortalScene(
+                key, tickDelta, vortex ? new VortexPortalContent(key, interiorDoor) : content);
         PortalDoorRenderer.render(
                 matrices,
                 submitNodeCollector,
                 scene,
-                PortalAperture.CLASSIC_INTERIOR_DOORS,
+                aperture,
                 0.0f,
                 0.0f,
                 schedulePortal,

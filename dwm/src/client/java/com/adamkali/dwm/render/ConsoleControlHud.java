@@ -2,7 +2,7 @@ package com.adamkali.dwm.render;
 
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
-import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.entity.ConsoleControlInteractionEntity;
 import com.adamkali.dwm.tardis.logic.ArtronLogic;
 import com.adamkali.dwm.tardis.logic.ConsoleDisplayState;
@@ -50,10 +50,10 @@ public final class ConsoleControlHud {
 
         LookTarget target = control.getLookTarget();
         BlockPos consolePos = control.getConsolePos();
-        FirstDoctorConsoleBlockEntity console = null;
+        AbstractConsoleBlockEntity console = null;
         if (consolePos != null) {
             BlockEntity be = client.level.getBlockEntity(consolePos);
-            if (be instanceof FirstDoctorConsoleBlockEntity found) {
+            if (be instanceof AbstractConsoleBlockEntity found) {
                 console = found;
             }
         }
@@ -109,6 +109,7 @@ public final class ConsoleControlHud {
                     display != null && display.lockZ()
                             ? "dwm.console.lock_z_on"
                             : "dwm.console.lock_z_off");
+            case ARS -> Component.translatable("dwm.console.ars");
             case NONE -> null;
         };
     }

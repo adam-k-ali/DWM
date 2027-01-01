@@ -18,10 +18,14 @@ public class DWMBlockEntities {
             register("tardis", TardisBlockEntity::new, DWMBlocks.TARDIS_BLOCK);
 
     public static final BlockEntityType<TardisInteriorDoorBlockEntity> TARDIS_INTERIOR_DOOR_BLOCK_ENTITY =
-            register("tardis_interior_door", TardisInteriorDoorBlockEntity::new, DWMBlocks.TARDIS_INTERIOR_DOOR);
+            register("tardis_interior_door", TardisInteriorDoorBlockEntity::new,
+                    DWMBlocks.TARDIS_INTERIOR_DOOR, DWMBlocks.SERIES_7_INTERIOR_DOOR);
 
     public static final BlockEntityType<FirstDoctorConsoleBlockEntity> FIRST_DOCTOR_CONSOLE_BLOCK_ENTITY =
             register("first_doctor_console", FirstDoctorConsoleBlockEntity::new, DWMBlocks.FIRST_DOCTOR_CONSOLE);
+
+    public static final BlockEntityType<Series7ConsoleBlockEntity> SERIES_7_CONSOLE_BLOCK_ENTITY =
+            register("series_7_console", Series7ConsoleBlockEntity::new, DWMBlocks.SERIES_7_CONSOLE);
 
     public static final BlockEntityType<TardisDecorBlockEntity> TARDIS_DECOR_BLOCK_ENTITY = register(
             "tardis_decor",
@@ -29,6 +33,18 @@ public class DWMBlockEntities {
             DWMBlocks.TARDIS_GLOBE,
             DWMBlocks.TARDIS_COMPACT_SCANNER,
             DWMBlocks.TARDIS_FULL_SCANNER);
+
+    public static final BlockEntityType<ChalkboardBlockEntity> CHALKBOARD_BLOCK_ENTITY = register(
+            "toyota_chalkboard",
+            ChalkboardBlockEntity::new,
+            DWMBlocks.TOYOTA_CHALKBOARD,
+            DWMBlocks.TOYOTA_CHALKBOARD_EASEL);
+
+    public static final BlockEntityType<TimeRotorCrownBlockEntity> TIME_ROTOR_CROWN_BLOCK_ENTITY =
+            register("time_rotor_crown", TimeRotorCrownBlockEntity::new, DWMBlocks.TIME_ROTOR_CROWN);
+
+    public static final BlockEntityType<TimeRotorColumnBlockEntity> TIME_ROTOR_COLUMN_BLOCK_ENTITY =
+            register("time_rotor_column", TimeRotorColumnBlockEntity::new, DWMBlocks.TIME_ROTOR_COLUMN);
 
     public static void initialize() {
     }

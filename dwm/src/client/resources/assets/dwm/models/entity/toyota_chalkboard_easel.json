@@ -1,0 +1,443 @@
+{
+ "texture_width": 64,
+ "texture_height": 64,
+ "texture": "dwm:textures/entity/toyota_chalkboard.png",
+ "parts": [
+  {
+   "name": "lean",
+   "pivot": [
+    0,
+    0,
+    -6
+   ],
+   "children": [
+    {
+     "name": "leg_left",
+     "cubes": [
+      {
+       "uv": [
+        0,
+        23
+       ],
+       "origin": [
+        6.5,
+        0,
+        -0.5
+       ],
+       "size": [
+        1,
+        32,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "name": "leg_right",
+     "cubes": [
+      {
+       "uv": [
+        0,
+        23
+       ],
+       "origin": [
+        -7.5,
+        0,
+        -0.5
+       ],
+       "size": [
+        1,
+        32,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "name": "crossbar",
+     "cubes": [
+      {
+       "uv": [
+        0,
+        17
+       ],
+       "origin": [
+        -7,
+        5,
+        -0.5
+       ],
+       "size": [
+        14,
+        1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "name": "top_cap",
+     "cubes": [
+      {
+       "uv": [
+        6,
+        23
+       ],
+       "origin": [
+        -8,
+        30,
+        -1
+       ],
+       "size": [
+        16,
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "slate",
+     "pivot": [
+      0,
+      12,
+      -8.5
+     ],
+     "cubes": [
+      {
+       "uv": [
+        0,
+        0
+       ],
+       "origin": [
+        -8,
+        0,
+        7
+       ],
+       "size": [
+        16,
+        16,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "name": "board",
+     "pivot": [
+      0,
+      12,
+      -8.5
+     ],
+     "children": [
+      {
+       "name": "frame_top",
+       "cubes": [
+        {
+         "uv": [
+          0,
+          17
+         ],
+         "origin": [
+          -7,
+          15,
+          6
+         ],
+         "size": [
+          14,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "frame_bottom",
+       "cubes": [
+        {
+         "uv": [
+          0,
+          17
+         ],
+         "origin": [
+          -7,
+          0,
+          6
+         ],
+         "size": [
+          14,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "frame_left",
+       "cubes": [
+        {
+         "uv": [
+          34,
+          0
+         ],
+         "origin": [
+          7,
+          1,
+          6
+         ],
+         "size": [
+          1,
+          14,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "frame_right",
+       "cubes": [
+        {
+         "uv": [
+          34,
+          0
+         ],
+         "origin": [
+          -8,
+          1,
+          6
+         ],
+         "size": [
+          1,
+          14,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "corner_tl",
+       "cubes": [
+        {
+         "uv": [
+          38,
+          0
+         ],
+         "origin": [
+          7,
+          15,
+          6
+         ],
+         "size": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "corner_tr",
+       "cubes": [
+        {
+         "uv": [
+          38,
+          0
+         ],
+         "origin": [
+          -8,
+          15,
+          6
+         ],
+         "size": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "corner_bl",
+       "cubes": [
+        {
+         "uv": [
+          38,
+          0
+         ],
+         "origin": [
+          7,
+          0,
+          6
+         ],
+         "size": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "corner_br",
+       "cubes": [
+        {
+         "uv": [
+          38,
+          0
+         ],
+         "origin": [
+          -8,
+          0,
+          6
+         ],
+         "size": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "name": "tray",
+       "cubes": [
+        {
+         "uv": [
+          0,
+          19
+         ],
+         "origin": [
+          -8,
+          0,
+          4
+         ],
+         "size": [
+          16,
+          1,
+          2
+         ]
+        }
+       ],
+       "children": [
+        {
+         "name": "chalk_white",
+         "cubes": [
+          {
+           "uv": [
+            42,
+            0
+           ],
+           "origin": [
+            -6,
+            1,
+            4.5
+           ],
+           "size": [
+            3,
+            1,
+            1
+           ]
+          }
+         ]
+        },
+        {
+         "name": "chalk_yellow",
+         "cubes": [
+          {
+           "uv": [
+            50,
+            0
+           ],
+           "origin": [
+            -2,
+            1,
+            4.5
+           ],
+           "size": [
+            2,
+            1,
+            1
+           ]
+          }
+         ]
+        },
+        {
+         "name": "duster",
+         "cubes": [
+          {
+           "uv": [
+            38,
+            15
+           ],
+           "origin": [
+            2,
+            1,
+            4
+           ],
+           "size": [
+            4,
+            1,
+            2
+           ]
+          },
+          {
+           "uv": [
+            50,
+            15
+           ],
+           "origin": [
+            2,
+            2,
+            4
+           ],
+           "size": [
+            4,
+            1,
+            2
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "rotation": [
+    12,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "back_leg",
+   "pivot": [
+    0,
+    0,
+    7
+   ],
+   "cubes": [
+    {
+     "uv": [
+      0,
+      23
+     ],
+     "origin": [
+      -0.5,
+      0,
+      -0.5
+     ],
+     "size": [
+      1,
+      32,
+      1
+     ]
+    }
+   ],
+   "rotation": [
+    -11.462,
+    0,
+    0
+   ]
+  }
+ ]
+}

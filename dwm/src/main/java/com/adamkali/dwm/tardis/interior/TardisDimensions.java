@@ -11,6 +11,12 @@ public final class TardisDimensions {
     public static final ResourceKey<Level> TARDIS_WORLD_KEY = ResourceKey.create(Registries.DIMENSION, DIMENSION_ID);
     public static final Identifier CONSOLE_ROOM_STRUCTURE_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "first_doctor_console_room");
 
+    /**
+     * The Toyota (Series 7) console room template, 23 x 12 x 23. Shipped as a structure template only: nothing
+     * selects it yet (see docs/feature-series-7-console.md).
+     */
+    public static final Identifier TOYOTA_CONSOLE_ROOM_STRUCTURE_ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "toyota_console_room");
+
     /** Minimum doorSwing (0–1) required before exterior collision teleports the player. */
     public static final float ENTRY_DOOR_SWING_THRESHOLD = 0.9f;
 

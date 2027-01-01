@@ -26,6 +26,13 @@ public final class DWMSaplingGenerators {
             Optional.empty()
     );
 
+    public static final TreeGrower FROSTWOOD = new TreeGrower(
+            "frostwood",
+            Optional.empty(),
+            Optional.of(DWMConfiguredFeatures.FROSTWOOD),
+            Optional.empty()
+    );
+
     private DWMSaplingGenerators() {
     }
 }

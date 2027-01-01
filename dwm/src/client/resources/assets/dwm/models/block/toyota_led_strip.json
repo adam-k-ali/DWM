@@ -1,0 +1,245 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "toyota_led_strip": "dwm:block/toyota_led_strip",
+    "toyota_wall_panel": "dwm:block/toyota_wall_panel",
+    "particle": "dwm:block/toyota_wall_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip"
+        },
+        "south": {
+          "texture": "#toyota_wall_panel"
+        },
+        "east": {
+          "texture": "#toyota_wall_panel"
+        },
+        "west": {
+          "texture": "#toyota_wall_panel"
+        },
+        "up": {
+          "texture": "#toyota_wall_panel"
+        },
+        "down": {
+          "texture": "#toyota_wall_panel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        -2
+      ],
+      "to": [
+        16,
+        10,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip"
+        },
+        "south": {
+          "texture": "#toyota_led_strip"
+        },
+        "east": {
+          "texture": "#toyota_led_strip"
+        },
+        "west": {
+          "texture": "#toyota_led_strip"
+        },
+        "up": {
+          "texture": "#toyota_led_strip"
+        },
+        "down": {
+          "texture": "#toyota_led_strip"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7,
+        -2.5
+      ],
+      "to": [
+        3,
+        9,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        7,
+        -2.5
+      ],
+      "to": [
+        7,
+        9,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        7,
+        -2.5
+      ],
+      "to": [
+        11,
+        9,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        7,
+        -2.5
+      ],
+      "to": [
+        15,
+        9,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "south": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "east": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "west": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "up": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        },
+        "down": {
+          "texture": "#toyota_led_strip",
+          "light_emission": 15
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

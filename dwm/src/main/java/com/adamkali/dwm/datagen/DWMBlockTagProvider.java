@@ -90,22 +90,58 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         for (Block flower : DWMBlocks.GALLIFREY_CROSS_PLANTS) {
             smallFlowers.add(key(flower));
         }
+        smallFlowers.add(key(DWMBlocks.RIMEBLOOM));
 
         var flowers = builder(BlockTags.FLOWERS);
         for (Block flower : DWMBlocks.GALLIFREY_CROSS_PLANTS) {
             flowers.add(key(flower));
         }
+        flowers.add(key(DWMBlocks.RIMEBLOOM));
 
         var flowerPots = builder(BlockTags.FLOWER_POTS);
         for (Block potted : DWMBlocks.GALLIFREY_POTTED_PLANTS) {
             flowerPots.add(key(potted));
         }
+        flowerPots.add(key(DWMBlocks.POTTED_RIMEBLOOM));
+
+        builder(BlockTags.CROPS).add(key(DWMBlocks.HEATROOT));
+
+        builder(BlockTags.MINEABLE_WITH_AXE)
+                .add(key(DWMBlocks.TOYOTA_CHALKBOARD))
+                .add(key(DWMBlocks.TOYOTA_CHALKBOARD_EASEL));
 
         var pickaxe = builder(BlockTags.MINEABLE_WITH_PICKAXE);
         for (Block block : DWMBlocks.GALLIFREY_STONE_BUILDING_BLOCKS) {
             pickaxe.add(key(block));
         }
         pickaxe
+                .add(key(DWMBlocks.TOYOTA_RAILING))
+                .add(key(DWMBlocks.TOYOTA_ARCH_RIB))
+                .add(key(DWMBlocks.TOYOTA_ARCH_RIB_TOP))
+                .add(key(DWMBlocks.TOYOTA_DOOR_FRAME))
+                .add(key(DWMBlocks.TOYOTA_BENCH))
+                .add(key(DWMBlocks.TOYOTA_HALL_DOOR_FRAME))
+                .add(key(DWMBlocks.TOYOTA_HALL_RIB))
+                .add(key(DWMBlocks.TOYOTA_HALL_WALL))
+                .add(key(DWMBlocks.TOYOTA_HALL_WALL_LAMP))
+                .add(key(DWMBlocks.TOYOTA_HALL_WALL_PIPES))
+                .add(key(DWMBlocks.TOYOTA_HALL_BULKHEAD))
+                .add(key(DWMBlocks.TOYOTA_HALL_CEILING))
+                .add(key(DWMBlocks.TOYOTA_WALL_PANEL))
+                .add(key(DWMBlocks.TOYOTA_COPPER_TRIM))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_GRILLE))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_STRAIGHT))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_CORNER))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_TEE))
+                .add(key(DWMBlocks.TOYOTA_CIRCUIT_PANEL_END))
+                .add(key(DWMBlocks.TOYOTA_ROUNDEL))
+                .add(key(DWMBlocks.TOYOTA_RING_LIGHT))
+                .add(key(DWMBlocks.TOYOTA_LED_STRIP))
+                .add(key(DWMBlocks.TIME_ROTOR_COLUMN))
+                .add(key(DWMBlocks.TIME_ROTOR_CROWN))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_STAIRS))
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
@@ -133,9 +169,23 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         for (Block block : DWMBlocks.PETRIFIED_FAMILY) {
             pickaxe.add(key(block));
         }
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            pickaxe.add(key(block));
+        }
+        pickaxe.add(key(DWMBlocks.CONVERSION_CHAMBER));
 
-        builder(BlockTags.NEEDS_STONE_TOOL)
+        var needsStone = builder(BlockTags.NEEDS_STONE_TOOL)
                 .add(key(DWMBlocks.GALLIFREY_IRON_ORE));
+        for (Block block : DWMBlocks.STEEL_BUILDING_BLOCKS) {
+            // The door drops with any tool, like the iron door.
+            if (block != DWMBlocks.STEEL_DOOR) {
+                needsStone.add(key(block));
+            }
+        }
+        needsStone.add(key(DWMBlocks.CONVERSION_CHAMBER));
+
+        builder(BlockTags.DOORS)
+                .add(key(DWMBlocks.STEEL_DOOR));
 
         var needsIron = builder(BlockTags.NEEDS_IRON_TOOL)
                 .add(key(DWMBlocks.GALLIFREY_GOLD_ORE))
@@ -167,7 +217,12 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.ORANGE_SAND))
                 .add(key(DWMBlocks.GALLIFREY_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_COARSE_DIRT))
-                .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK));
+                .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK))
+                .add(key(DWMBlocks.PERMAFROST))
+                .add(key(DWMBlocks.FROZEN_PERMAFROST));
+
+        builder(BlockTags.MINEABLE_WITH_HOE)
+                .add(key(DWMBlocks.THERMAL_MOSS));
 
         builder(BlockTags.SAND)
                 .add(key(DWMBlocks.GALLIFREY_SAND))
@@ -181,12 +236,16 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         stairs.add(key(DWMBlocks.GALLIFREY_MOSSY_COBBLESTONE_STAIRS));
         stairs.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_STAIRS));
         stairs.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_STAIRS));
+        stairs.add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_STAIRS));
+        stairs.add(key(DWMBlocks.STEEL_PLATING_STAIRS));
 
         var slabs = builder(BlockTags.SLABS)
                 .add(key(DWMBlocks.ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.CUT_ORANGE_SANDSTONE_SLAB))
                 .add(key(DWMBlocks.SMOOTH_ORANGE_SANDSTONE_SLAB))
-                .add(key(DWMBlocks.PETRIFIED_SLAB));
+                .add(key(DWMBlocks.PETRIFIED_SLAB))
+                .add(key(DWMBlocks.TOYOTA_FLOOR_PLATE_SLAB))
+                .add(key(DWMBlocks.STEEL_PLATING_SLAB));
         for (Block slab : DWMBlocks.GALLIFREY_STONE_SLABS) {
             slabs.add(key(slab));
         }
@@ -198,6 +257,7 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         walls.add(key(DWMBlocks.GALLIFREY_MOSSY_COBBLESTONE_WALL));
         walls.add(key(DWMBlocks.GALLIFREY_STONE_BRICK_WALL));
         walls.add(key(DWMBlocks.MOSSY_GALLIFREY_STONE_BRICK_WALL));
+        walls.add(key(DWMBlocks.STEEL_PLATING_WALL));
 
         builder(BlockTags.PLANKS)
                 .add(key(DWMBlocks.PETRIFIED_PLANKS));
@@ -206,6 +266,10 @@ public class DWMBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(key(DWMBlocks.GALLIFREY_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_COARSE_DIRT))
                 .add(key(DWMBlocks.GALLIFREY_GRASS_BLOCK));
+        var dirt = builder(BlockTags.DIRT);
+        for (Block block : DWMBlocks.MONDAS_GROUND) {
+            dirt.add(key(block));
+        }
 
         for (RegisteredWoodFamily family : DWMBlocks.WOOD_FAMILIES) {
             WoodFamilyDatagen.generateBlockTags(new WoodFamilyDatagen.BlockTagSink() {

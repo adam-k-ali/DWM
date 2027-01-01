@@ -153,6 +153,30 @@ class TardisTravelServiceTest {
     }
 
     @Test
+    void isInVortex_onlyWhileTheShellIsOutOfTheWorld() {
+        model.setTravelPhase(TardisTravelPhase.IDLE);
+        assertFalse(TardisTravelService.isInVortex(tardisId, model));
+
+        // Travel requested but not ticked yet: the ticks are 0 and the shell still stands.
+        model.setTravelPhase(TardisTravelPhase.DEMATERIALISING);
+        model.travelPhaseTicks = 0;
+        assertFalse(TardisTravelService.isInVortex(tardisId, model));
+
+        TardisTravelService.markShellRemovedForTests(tardisId);
+        assertTrue(TardisTravelService.isInVortex(tardisId, model));
+
+        model.setTravelPhase(TardisTravelPhase.IN_FLIGHT);
+        TardisTravelService.clearActiveForTests();
+        assertTrue(TardisTravelService.isInVortex(tardisId, model));
+
+        model.setTravelPhase(TardisTravelPhase.MATERIALISING);
+        assertFalse(TardisTravelService.isInVortex(tardisId, model));
+
+        assertFalse(TardisTravelService.isInVortex(null, model));
+        assertFalse(TardisTravelService.isInVortex(tardisId, null));
+    }
+
+    @Test
     void advanceMaterialisingHold_countsDownThenEntersIdle() {
         model.setTravelPhase(TardisTravelPhase.MATERIALISING);
         model.travelPhaseTicks = 2;

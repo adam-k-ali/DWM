@@ -26,8 +26,10 @@ public final class WoodFamilyClientDatagen {
         WoodFamilyBlocks blocks = family.blocks();
         generator.woodProvider(blocks.log()).log(blocks.log()).wood(blocks.wood());
         generator.woodProvider(blocks.strippedLog()).log(blocks.strippedLog()).wood(blocks.strippedWood());
-        generator.createTrivialBlock(blocks.leaves(), TexturedModel.LEAVES);
-        generator.registerSimpleItemModel(blocks.leaves(), ModelLocationUtils.getModelLocation(blocks.leaves()));
+        if (blocks.leaves() != null) {
+            generator.createTrivialBlock(blocks.leaves(), TexturedModel.LEAVES);
+            generator.registerSimpleItemModel(blocks.leaves(), ModelLocationUtils.getModelLocation(blocks.leaves()));
+        }
         generator.createPlantWithDefaultItem(
                 blocks.sapling(),
                 blocks.pottedSapling(),

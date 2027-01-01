@@ -16,6 +16,17 @@ public final class DWMBiomeTags {
             Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "is_skaro")
     );
 
+    /** All four Mondas biomes, including the underground Thermal Caverns. */
+    public static final TagKey<Biome> IS_MONDAS = TagKey.create(
+            Registries.BIOME,
+            Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "is_mondas")
+    );
+    /** The three Mondas biomes a TARDIS can land in; feeds the biome dial. */
+    public static final TagKey<Biome> IS_MONDAS_SURFACE = TagKey.create(
+            Registries.BIOME,
+            Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "is_mondas_surface")
+    );
+
     private DWMBiomeTags() {
     }
 }

@@ -1,0 +1,11 @@
+{
+  "block": "dwm:thermal_moss",
+  "properties": {
+    "map_color": "terracotta_green",
+    "strength": {
+      "destroy_time": 0.1,
+      "explosion_resistance": 0.1
+    },
+    "sound": "moss"
+  }
+}

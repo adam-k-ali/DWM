@@ -1,0 +1,192 @@
+{
+  "type": "dwm:mondas",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "dwm:mondas",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "dwm:mondas_frost_plains",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              -0.11
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.0,
+              0.35
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "dwm:mondas_frost_plains",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -0.11,
+              0.03
+            ],
+            "erosion": [
+              -2.0,
+              -0.2225
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.0,
+              0.35
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "dwm:mondas_frost_plains",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.1
+            ],
+            "continentalness": [
+              -0.11,
+              2.0
+            ],
+            "erosion": [
+              -0.2225,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.0,
+              0.35
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "dwm:mondas_frostwood",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.1,
+              2.0
+            ],
+            "continentalness": [
+              -0.11,
+              2.0
+            ],
+            "erosion": [
+              -0.2225,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.0,
+              0.35
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "dwm:mondas_machine_fields",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              0.03,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              -0.2225
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.0,
+              0.35
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "dwm:mondas_thermal_caverns",
+          "parameters": {
+            "temperature": [
+              0.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -2.0,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              0.35,
+              1.1
+            ],
+            "offset": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "dwm:block/toyota_bench"
+    },
+    "facing=west": {
+      "model": "dwm:block/toyota_bench",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "dwm:block/toyota_bench",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "dwm:block/toyota_bench",
+      "y": 270
+    }
+  }
+}

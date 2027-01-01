@@ -1,6 +1,7 @@
 package com.adamkali.dwm.mixin.client;
 
 import com.adamkali.dwm.render.portal.PortalDoorRenderer;
+import com.adamkali.dwm.render.vortex.VortexRenderer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +13,8 @@ import java.util.List;
 import net.minecraft.client.renderer.RenderPipelines;
 
 /**
- * Registers the opaque no-depth-write portal composite pipelines (UV-cropped and parallax) before vanilla
+ * Registers the opaque no-depth-write portal composite pipelines (UV-cropped and parallax) and
+ * the time vortex pipeline before vanilla
  * compiles {@link RenderPipelines#getStaticPipelines()}.
  */
 @Mixin(RenderPipelines.class)
@@ -25,7 +27,8 @@ public class RenderPipelinesMixin {
         boolean changed = false;
         for (RenderPipeline pipeline : List.of(
                 PortalDoorRenderer.PORTAL_COMPOSITE_PIPELINE,
-                PortalDoorRenderer.PORTAL_SCREEN_COMPOSITE_PIPELINE)) {
+                PortalDoorRenderer.PORTAL_SCREEN_COMPOSITE_PIPELINE,
+                VortexRenderer.VORTEX_PIPELINE)) {
             if (!copy.contains(pipeline)) {
                 copy.add(pipeline);
                 changed = true;

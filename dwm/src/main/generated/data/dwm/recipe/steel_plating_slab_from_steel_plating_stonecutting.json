@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "dwm:steel_plating",
+  "result": {
+    "count": 2,
+    "id": "dwm:steel_plating_slab"
+  }
+}

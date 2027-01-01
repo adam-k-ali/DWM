@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dwm:block/frost_lichen"
+      },
+      {
+        "model": "dwm:block/frost_lichen",
+        "y": 90
+      },
+      {
+        "model": "dwm:block/frost_lichen",
+        "y": 180
+      },
+      {
+        "model": "dwm:block/frost_lichen",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "dwm:mondasian_refuge",
+  "biomes": "#dwm:has_structure/mondasian_refuge",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

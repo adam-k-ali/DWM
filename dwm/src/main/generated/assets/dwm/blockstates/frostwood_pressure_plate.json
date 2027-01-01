@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "dwm:block/frostwood_pressure_plate"
+    },
+    "powered=true": {
+      "model": "dwm:block/frostwood_pressure_plate_down"
+    }
+  }
+}

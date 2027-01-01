@@ -2,6 +2,7 @@ package com.adamkali.dwm.tardis.soto;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.tardis.portal.PortalAtmosphere;
+import com.adamkali.dwm.world.MondasDimensions;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -61,6 +62,21 @@ class SotoSkyStateTest {
         int dawn = SotoSkyState.from(overworldAt(23000L, 0.0f)).sunriseSunsetColor();
         assertEquals(0, ARGB.alpha(noon));
         assertTrue(ARGB.alpha(dawn) > 0);
+    }
+
+    /** Noon and a thunderstorm in the Overworld must not reach Mondas. */
+    @Test
+    void mondas_showsStarsAndNoSunAtOverworldNoonInAStorm() {
+        SotoAtmosphere mondas = new SotoAtmosphere(
+                MondasDimensions.DIMENSION_ID, 6000L, 1.0f, 1.0f, 0x04070F, 0x0C1524);
+        SotoSkyState state = SotoSkyState.from(mondas);
+        assertTrue(state.hasCelestials());
+        assertEquals(1.0f, state.starBrightness());
+        assertEquals((float) Math.PI, state.sunAngle(), 1e-6f);
+        assertEquals((float) Math.PI, state.moonAngle(), 1e-6f);
+        assertEquals(0, ARGB.alpha(state.sunriseSunsetColor()));
+        assertEquals(0xFF04070F, state.skyColor());
+        assertFalse(SotoCloudState.from(mondas).hasClouds());
     }
 
     @Test

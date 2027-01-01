@@ -77,6 +77,8 @@ public class DWMItems {
     public static final Item AZBANTIUM = ItemDefinitions.register("azbantium");
 
     public static final Item STEEL_INGOT = ItemDefinitions.register("steel_ingot");
+    public static final Item STEEL_SCRAP = ItemDefinitions.register("steel_scrap");
+    public static final Item CYBER_COMPONENT = ItemDefinitions.register("cyber_component");
 
     public static final Item SILVER_DALEKANIUM_INGOT = ItemDefinitions.register("silver_dalekanium_ingot");
     public static final Item BRONZE_DALEKANIUM_INGOT = ItemDefinitions.register("bronze_dalekanium_ingot");
@@ -150,14 +152,25 @@ public class DWMItems {
     public static Item CARDINAL_SIGN;
     public static Item CARDINAL_HANGING_SIGN;
     public static Item CARDINAL_BOAT;
+    public static Item FROSTWOOD_SIGN;
+    public static Item FROSTWOOD_HANGING_SIGN;
+    public static Item FROSTWOOD_BOAT;
     public static Item BROAKIR_SPAWN_EGG;
     public static Item FLUTTERWING_SPAWN_EGG;
     public static Item MEWING_DOG_SPAWN_EGG;
+    public static Item FROSTBACK_SPAWN_EGG;
+    public static Item LANTERNMOTH_SPAWN_EGG;
     public static Item TIME_LORD_SPAWN_EGG;
     public static Item THAL_SPAWN_EGG;
+    public static Item MONDASIAN_SPAWN_EGG;
+    public static Item WEEPING_ANGEL_SPAWN_EGG;
     public static Item DALEK_SPAWN_EGG;
     public static Item PARADIGM_DALEK_SPAWN_EGG;
     public static Item DALEK_MUTANT_SPAWN_EGG;
+    public static Item CYBERMONDAN_SPAWN_EGG;
+    public static Item CYBUS_CYBERMAN_SPAWN_EGG;
+    public static Item CYBERMASTER_SPAWN_EGG;
+    public static Item WEAPONS_GRADE_CYBERMAN_SPAWN_EGG;
 
     public static void initialize() {
         ItemDefinitions.registerUnclaimed();
@@ -174,6 +187,9 @@ public class DWMItems {
         CARDINAL_SIGN = DWMBlocks.CARDINAL.signItem();
         CARDINAL_HANGING_SIGN = DWMBlocks.CARDINAL.hangingSignItem();
         CARDINAL_BOAT = DWMBlocks.CARDINAL.boatItem();
+        FROSTWOOD_SIGN = DWMBlocks.FROSTWOOD.signItem();
+        FROSTWOOD_HANGING_SIGN = DWMBlocks.FROSTWOOD.hangingSignItem();
+        FROSTWOOD_BOAT = DWMBlocks.FROSTWOOD.boatItem();
 
         BROAKIR_SPAWN_EGG = register(
                 SpawnEggItem::new,
@@ -190,6 +206,16 @@ public class DWMItems {
                 new Item.Properties().spawnEgg(DWMEntityTypes.MEWING_DOG),
                 "mewing_dog_spawn_egg"
         );
+        FROSTBACK_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.FROSTBACK),
+                "frostback_spawn_egg"
+        );
+        LANTERNMOTH_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.LANTERNMOTH),
+                "lanternmoth_spawn_egg"
+        );
         TIME_LORD_SPAWN_EGG = register(
                 SpawnEggItem::new,
                 new Item.Properties().spawnEgg(DWMEntityTypes.TIME_LORD),
@@ -199,6 +225,16 @@ public class DWMItems {
                 SpawnEggItem::new,
                 new Item.Properties().spawnEgg(DWMEntityTypes.THAL),
                 "thal_spawn_egg"
+        );
+        MONDASIAN_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.MONDASIAN),
+                "mondasian_spawn_egg"
+        );
+        WEEPING_ANGEL_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.WEEPING_ANGEL),
+                "weeping_angel_spawn_egg"
         );
         DALEK_SPAWN_EGG = register(
                 SpawnEggItem::new,
@@ -215,10 +251,32 @@ public class DWMItems {
                 new Item.Properties().spawnEgg(DWMEntityTypes.DALEK_MUTANT),
                 "dalek_mutant_spawn_egg"
         );
+        CYBERMONDAN_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.CYBERMONDAN),
+                "cybermondan_spawn_egg"
+        );
+        CYBUS_CYBERMAN_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.CYBUS_CYBERMAN),
+                "cybus_cyberman_spawn_egg"
+        );
+        CYBERMASTER_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.CYBERMASTER),
+                "cybermaster_spawn_egg"
+        );
+        WEAPONS_GRADE_CYBERMAN_SPAWN_EGG = register(
+                SpawnEggItem::new,
+                new Item.Properties().spawnEgg(DWMEntityTypes.WEAPONS_GRADE_CYBERMAN),
+                "weapons_grade_cyberman_spawn_egg"
+        );
 
         CreativeModeTabEvents.modifyOutputEvent(DWMCreativeTabs.INGREDIENTS).register(content -> {
             content.accept(AZBANTIUM);
             content.accept(STEEL_INGOT);
+            content.accept(STEEL_SCRAP);
+            content.accept(CYBER_COMPONENT);
             content.accept(SILVER_DALEKANIUM_INGOT);
             content.accept(BRONZE_DALEKANIUM_INGOT);
             content.accept(ZEITON_CRYSTALS);
@@ -296,11 +354,19 @@ public class DWMItems {
             content.accept(BROAKIR_SPAWN_EGG);
             content.accept(FLUTTERWING_SPAWN_EGG);
             content.accept(MEWING_DOG_SPAWN_EGG);
+            content.accept(FROSTBACK_SPAWN_EGG);
+            content.accept(LANTERNMOTH_SPAWN_EGG);
             content.accept(TIME_LORD_SPAWN_EGG);
             content.accept(THAL_SPAWN_EGG);
+            content.accept(MONDASIAN_SPAWN_EGG);
+            content.accept(WEEPING_ANGEL_SPAWN_EGG);
             content.accept(DALEK_SPAWN_EGG);
             content.accept(PARADIGM_DALEK_SPAWN_EGG);
             content.accept(DALEK_MUTANT_SPAWN_EGG);
+            content.accept(CYBERMONDAN_SPAWN_EGG);
+            content.accept(CYBUS_CYBERMAN_SPAWN_EGG);
+            content.accept(CYBERMASTER_SPAWN_EGG);
+            content.accept(WEAPONS_GRADE_CYBERMAN_SPAWN_EGG);
         });
     }
 
@@ -316,6 +382,12 @@ public class DWMItems {
             props -> new net.minecraft.world.item.BlockItem(DWMBlocks.ASHWHEAT, props),
             new Item.Properties().useItemDescriptionPrefix(),
             "ashwheat_seeds");
+
+    /** Eaten or replanted, like a carrot. */
+    public static final Item HEATROOT = register(
+            props -> new net.minecraft.world.item.BlockItem(DWMBlocks.HEATROOT, props),
+            new Item.Properties().food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix(),
+            "heatroot");
 
     public static Item register(Function<Item.Properties, Item> item, String id) {
         return register(item, new Item.Properties(), id);

@@ -1,6 +1,6 @@
 package com.adamkali.dwm.tardis.logic;
 
-import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisBlockEntity;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Syncs console-facing state onto the First Doctor console block entity for client rendering.
+ * Syncs console-facing state onto the console block entity for client rendering.
  * Call {@link #syncFromModel} after model changes initiated outside the console tick refresh.
  */
 public final class FirstDoctorConsoleSync {
@@ -40,10 +40,10 @@ public final class FirstDoctorConsoleSync {
         if (model == null) {
             return;
         }
-        FirstDoctorConsoleBlockEntity console = findConsole(server, tardisId);
+        AbstractConsoleBlockEntity console = findConsole(server, tardisId);
         if (console != null) {
             ExteriorEnvironmentReadout.Reading reading = console.syncedDisplay().reading();
-            console.setSyncedDisplay(ConsoleDisplayState.from(model, reading));
+            console.setSyncedDisplay(console.syncedDisplay().refreshedFrom(model, reading));
         }
         TardisBlockEntity exterior = findExterior(server, tardisId);
         if (exterior != null) {
@@ -51,7 +51,7 @@ public final class FirstDoctorConsoleSync {
         }
     }
 
-    private static @Nullable FirstDoctorConsoleBlockEntity findConsole(
+    private static @Nullable AbstractConsoleBlockEntity findConsole(
             @Nullable MinecraftServer server,
             @Nullable UUID tardisId
     ) {
@@ -62,9 +62,17 @@ public final class FirstDoctorConsoleSync {
         if (interior == null) {
             return null;
         }
+        return consoleAt(interior, tardisId);
+    }
+
+    /**
+     * The console block entity, of whichever console type, standing at the console position of
+     * {@code tardisId}'s interior plot in {@code interior}; {@code null} when there is none.
+     */
+    public static @Nullable AbstractConsoleBlockEntity consoleAt(ServerLevel interior, UUID tardisId) {
         BlockPos consolePos = TardisPlotAllocator.plotOrigin(tardisId)
                 .offset(FirstDoctorConsoleRoomLayout.LOCAL_CONSOLE);
-        if (interior.getBlockEntity(consolePos) instanceof FirstDoctorConsoleBlockEntity console) {
+        if (interior.getBlockEntity(consolePos) instanceof AbstractConsoleBlockEntity console) {
             return console;
         }
         return null;

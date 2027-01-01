@@ -3,6 +3,8 @@ package com.adamkali.dwm.entity;
 import com.adamkali.dwm.DWMReference;
 import com.adamkali.dwm.entity.definition.EntityDefinitions;
 import com.adamkali.dwm.sound.DWMSounds;
+import com.adamkali.dwm.world.structure.GarrisonMob;
+import com.adamkali.dwm.world.structure.GarrisonPost;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -14,6 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -43,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * Ground-glides by default, shoots a laser bolt at nearby players, and switches to
  * flying navigation when the target is above or otherwise unreachable on the ground.
  */
-public class DalekEntity extends Monster implements RangedAttackMob {
+public class DalekEntity extends Monster implements RangedAttackMob, GarrisonMob {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "dalek");
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
@@ -157,6 +160,14 @@ public class DalekEntity extends Monster implements RangedAttackMob {
 
     public List<BlockPos> getWorkSpots() {
         return workSpots;
+    }
+
+    @Override
+    public void takePost(GarrisonPost post, Station station) {
+        setVariant(post.variant()
+                .map(id -> DalekVariant.byId(id, family()))
+                .orElseGet(() -> DalekVariant.pick(RandomSource.create(station.seed()), family())));
+        assignJob(post.job(), station.pos(), station.yaw(), post.radius(), station.workSpots());
     }
 
     /** Binds this Dalek to a post and job; used by garrison placement, commands and tests. */

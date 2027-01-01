@@ -7,6 +7,8 @@ import com.adamkali.dwm.sound.DWMSounds;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
 import com.adamkali.dwm.tardis.interior.TardisInteriorDoorShapes;
+import com.adamkali.dwm.tardis.logic.DoorAimLogic;
+import com.adamkali.dwm.tardis.logic.DoorLeafLogic;
 import com.adamkali.dwm.tardis.interior.TardisInteriorService;
 import com.adamkali.dwm.tardis.logic.TardisLogic;
 import com.mojang.serialization.MapCodec;
@@ -77,8 +79,21 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
 
     public static boolean isOrigin(BlockState state) {
         return state.hasProperty(HALF) && state.hasProperty(SLOT)
-                && state.getValue(HALF) == DoubleBlockHalf.LOWER
+                && rowOf(state) == 0
                 && state.getValue(SLOT) == 0;
+    }
+
+    /** Row of this cell in its bank, counted up from the origin: classic 0..1 ({@link #HALF}), Series 7 0..2. */
+    public static int rowOf(BlockState state) {
+        if (state.getBlock() instanceof Series7InteriorDoorBlock) {
+            return state.getValue(Series7InteriorDoorBlock.ROW);
+        }
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? 1 : 0;
+    }
+
+    /** Number of rows in this block's bank: 2 for the classic door, 3 for the taller Series 7 door. */
+    public static int bankHeightOf(BlockState state) {
+        return state.getBlock() instanceof Series7InteriorDoorBlock ? Series7InteriorDoorBlock.BANK_HEIGHT : BANK_HEIGHT;
     }
 
     /**
@@ -94,15 +109,28 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         return cell;
     }
 
+    public static BlockPos cellPos(BlockPos origin, Direction facing, int row, int slot) {
+        return origin.relative(facing.getCounterClockWise(), slot).above(row);
+    }
+
     public static BlockPos originPos(BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         int slot = state.getValue(SLOT);
-        BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        BlockPos lower = pos.below(rowOf(state));
         return lower.relative(facing.getClockWise(), slot);
     }
 
+    /** True for any interior door bank block (classic or Series 7). */
+    public static boolean isDoor(BlockState state) {
+        return state.getBlock() instanceof TardisInteriorDoorBlock;
+    }
+
     public static BlockState bankCellState(Direction facing, DoubleBlockHalf half, int slot, boolean open) {
-        return DWMBlocks.TARDIS_INTERIOR_DOOR.defaultBlockState()
+        return bankCellState(DWMBlocks.TARDIS_INTERIOR_DOOR, facing, half, slot, open);
+    }
+
+    public static BlockState bankCellState(Block block, Direction facing, DoubleBlockHalf half, int slot, boolean open) {
+        return block.defaultBlockState()
                 .setValue(FACING, facing)
                 .setValue(HALF, half)
                 .setValue(SLOT, slot)
@@ -136,11 +164,11 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
             }
         }
 
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+        for (int row = 0; row < bankHeightOf(state); row++) {
             for (int slot = 0; slot < BANK_WIDTH; slot++) {
-                BlockPos cell = cellPos(origin, facing, half, slot);
+                BlockPos cell = cellPos(origin, facing, row, slot);
                 BlockState cellState = world.getBlockState(cell);
-                if (!cellState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)
+                if (!isDoor(cellState)
                         || cellState.getValue(FACING) != facing) {
                     continue;
                 }
@@ -204,7 +232,14 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         UUID tardisId = origin == null ? null : origin.getTardisId();
         TardisDataModel model = tardisId == null ? null : TardisDataLoader.get(tardisId);
         if (model != null) {
-            InteractionResult result = TardisLogic.toggleDoor(tardisId);
+            DoorLeafLogic.Aim aim = DoorAimLogic.interior(
+                    player.getEyePosition(),
+                    hit.getLocation(),
+                    originPos(pos, state),
+                    state.getValue(FACING),
+                    state.getBlock() instanceof Series7InteriorDoorBlock);
+            int openBefore = new DoorLeafLogic.Leaves(model.doorState.isOpen, model.doorState.rightOpen).openCount();
+            InteractionResult result = TardisLogic.toggleDoor(tardisId, aim);
             if (result == InteractionResult.FAIL && TardisLogic.areDoorsLocked(tardisId)) {
                 player.sendOverlayMessage(Component.translatable("dwm.console.doors_are_locked"));
                 return InteractionResult.CONSUME;
@@ -212,9 +247,16 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
             if (result != InteractionResult.SUCCESS) {
                 return InteractionResult.CONSUME;
             }
-            boolean open = model.doorState.isOpen;
-            setOpen(world, pos, state, open, true);
-            SoundEvent sound = open ? DWMSounds.TARDIS_DOOR_OPEN : DWMSounds.TARDIS_DOOR_CLOSE;
+            DoorLeafLogic.Leaves leaves =
+                    new DoorLeafLogic.Leaves(model.doorState.isOpen, model.doorState.rightOpen);
+            // setOpen moves both leaves, so the right one is set afterwards.
+            if (state.getValue(OPEN) != leaves.left()) {
+                setOpen(world, pos, state, leaves.left(), true);
+            }
+            origin.setRightOpen(leaves.right(), false);
+            SoundEvent sound = leaves.openCount() > openBefore
+                    ? DWMSounds.TARDIS_DOOR_OPEN
+                    : DWMSounds.TARDIS_DOOR_CLOSE;
             world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
@@ -238,6 +280,11 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
         if (doorEntity == null || !doorEntity.isOpenEnoughForExit()) {
             return;
         }
+        if (!doorEntity.isRightOpenEnoughForExit()
+                && !TardisInteriorDoorShapes.isOnLeftHalf(
+                        player.position(), originPos(pos, state), state.getValue(FACING))) {
+            return;
+        }
         TardisInteriorService.tryExitToExterior(player, doorEntity);
     }
 
@@ -249,7 +296,9 @@ public class TardisInteriorDoorBlock extends Block implements EntityBlock {
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         TardisInteriorDoorBlockEntity doorEntity = getOriginEntity(world, pos, state);
         if (doorEntity != null && doorEntity.isOpenEnoughForExit()) {
-            return Shapes.empty();
+            return doorEntity.isRightOpenEnoughForExit()
+                    ? Shapes.empty()
+                    : TardisInteriorDoorShapes.rightLeafCollision(state);
         }
         return TardisInteriorDoorShapes.outline(state);
     }

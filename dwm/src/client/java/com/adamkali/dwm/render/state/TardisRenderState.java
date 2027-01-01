@@ -5,6 +5,7 @@ import net.minecraft.util.Mth;
 
 public class TardisRenderState extends EntityRenderState {
     private float doorSwingProgress;
+    private float rightDoorSwingProgress;
     /** Vertical time-rotor bob offset in model units (0 when landed). */
     private float rotorBobOffset;
     /** {@code Time_middle} Y-spin in radians (0 when landed). */
@@ -18,6 +19,8 @@ public class TardisRenderState extends EntityRenderState {
     private boolean lockX;
     private boolean lockY;
     private boolean lockZ;
+    /** Eased 0-1 control channels (Series 7 console), by variable name; absent means 0. */
+    private final java.util.Map<String, Float> channels = new java.util.HashMap<>();
 
     public TardisRenderState() {
         this.doorSwingProgress = 0.0f;
@@ -32,6 +35,14 @@ public class TardisRenderState extends EntityRenderState {
 
     public float getDoorSwingProgress() {
         return this.doorSwingProgress;
+    }
+
+    public void setRightDoorSwingProgress(float rightDoorSwingProgress) {
+        this.rightDoorSwingProgress = Mth.clamp(rightDoorSwingProgress, 0.0f, 1.0f);
+    }
+
+    public float getRightDoorSwingProgress() {
+        return this.rightDoorSwingProgress;
     }
 
     public void setRotorBobOffset(float rotorBobOffset) {
@@ -104,5 +115,13 @@ public class TardisRenderState extends EntityRenderState {
 
     public boolean isLockZ() {
         return this.lockZ;
+    }
+
+    public void setChannel(String name, float value) {
+        this.channels.put(name, value);
+    }
+
+    public float getChannel(String name) {
+        return this.channels.getOrDefault(name, 0.0f);
     }
 }

@@ -71,6 +71,31 @@ class PortalSamplerTest {
     }
 
     @Test
+    void capSotoRadiusChunks_capsHighRenderDistance() {
+        assertEquals(8, PortalSampler.capSotoRadiusChunks(32, 8));
+    }
+
+    @Test
+    void capSotoRadiusChunks_leavesLowRenderDistanceUnchanged() {
+        assertEquals(4, PortalSampler.capSotoRadiusChunks(4, 8));
+        assertEquals(8, PortalSampler.capSotoRadiusChunks(8, 8));
+    }
+
+    @Test
+    void capSotoRadiusChunks_respectsConfiguredMax() {
+        assertEquals(6, PortalSampler.capSotoRadiusChunks(32, 6));
+        assertEquals(12, PortalSampler.capSotoRadiusChunks(32, 12));
+    }
+
+    @Test
+    void capSotoRadiusChunks_neverBelowOne() {
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(0, 8));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(-3, 8));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(32, 0));
+        assertEquals(1, PortalSampler.capSotoRadiusChunks(32, -5));
+    }
+
+    @Test
     void streamYRadiusBlocks_matchesChunkWidth() {
         assertEquals(0, PortalSampler.streamYRadiusBlocks(0));
         assertEquals(32, PortalSampler.streamYRadiusBlocks(2));
@@ -179,6 +204,15 @@ class PortalSamplerTest {
         LevelChunkSection air = Mockito.mock(LevelChunkSection.class);
         Mockito.when(air.hasOnlyAir()).thenReturn(true);
         assertFalse(PortalSampler.isSolidFilledSection(air));
+    }
+
+    @Test
+    void skinGroundHeight_reachesLakeFloorUnderWater() {
+        // Water surface counts as motion-blocking ground; the ocean floor is 12 blocks lower.
+        assertEquals(52, PortalSampler.skinGroundHeight(64, 52));
+        // No fluid: both heightmaps agree, or leaves lift the ocean floor above leaf-free ground.
+        assertEquals(64, PortalSampler.skinGroundHeight(64, 64));
+        assertEquals(64, PortalSampler.skinGroundHeight(64, 70));
     }
 
     @Test

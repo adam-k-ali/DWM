@@ -117,6 +117,11 @@ public final class DWMBlockTags {
             Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "cardinal_logs")
     );
 
+    public static final TagKey<Block> FROSTWOOD_LOGS = TagKey.create(
+            Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(DWMReference.MOD_ID, "frostwood_logs")
+    );
+
     /** Full Skaro petrified family (logs, wood, planks, stairs, slab, wall). */
     public static final TagKey<Block> PETRIFIED_BLOCKS = TagKey.create(
             Registries.BLOCK,

@@ -55,6 +55,11 @@ public final class SotoSkyFogRenderer {
         return renderDistance > 0 ? renderDistance : PortalSampler.DEFAULT_STREAM_RADIUS_CHUNKS;
     }
 
+    /** SOTO ghost radius on the client: render distance capped by the configured SOTO maximum. */
+    public static int clientSotoStreamRadiusChunks() {
+        return PortalSampler.sotoRadiusChunks(clientStreamRadiusChunks());
+    }
+
     /**
      * Draws the overworld sun, moon, stars and sunrise/sunset glow into the portal target using a
      * portal-owned vanilla {@link SkyRenderer}, then clouds via {@link SotoCloudRenderer} (vanilla's
@@ -201,6 +206,7 @@ public final class SotoSkyFogRenderer {
                     atmosphere.rainGradient(),
                     atmosphere.thunderGradient()
             );
+            case STARLIT -> ARGB.opaque(atmosphere.biomeSkyColor());
             case NETHER, END -> {
                 FogColor fog = buildFogColor(atmosphere, kind);
                 yield ARGB.colorFromFloat(1.0F, fog.red(), fog.green(), fog.blue());
@@ -209,7 +215,7 @@ public final class SotoSkyFogRenderer {
     }
 
     public static GpuBufferSlice applyPortalTerrainFog(SotoAtmosphere atmosphere) {
-        int radius = clientStreamRadiusChunks();
+        int radius = clientSotoStreamRadiusChunks();
         return applyPortalTerrainFog(
                 atmosphere, PortalSampler.fogStartBlocks(radius), PortalSampler.fogEndBlocks(radius));
     }
@@ -226,7 +232,7 @@ public final class SotoSkyFogRenderer {
     }
 
     static FogColor buildFogColor(SotoAtmosphere atmosphere, EffectsKind kind) {
-        int radius = clientStreamRadiusChunks();
+        int radius = clientSotoStreamRadiusChunks();
         return buildFogColor(
                 atmosphere, kind, PortalSampler.fogStartBlocks(radius), PortalSampler.fogEndBlocks(radius));
     }

@@ -2,12 +2,13 @@ package com.adamkali.dwm.tardis.interior;
 
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.TardisInteriorDoorBlock;
-import com.adamkali.dwm.block.entities.FirstDoctorConsoleBlockEntity;
+import com.adamkali.dwm.block.entities.AbstractConsoleBlockEntity;
 import com.adamkali.dwm.block.entities.TardisInteriorDoorBlockEntity;
 import com.adamkali.dwm.block.entities.TardisMonitorBlockEntity;
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
 import com.adamkali.dwm.tardis.data.TardisDataLoader;
 import com.adamkali.dwm.tardis.data.model.TardisDataModel;
+import com.adamkali.dwm.tardis.interior.ars.ArsService;
 import com.adamkali.dwm.tardis.logic.FirstDoctorConsoleSync;
 import com.mojang.logging.LogUtils;
 import java.util.Optional;
@@ -105,8 +106,23 @@ public final class FirstDoctorConsoleRoomPlacer {
         if (world == null || origin == null) {
             return;
         }
-        addRoomTickets(world, origin);
-        int[] bounds = roomChunkBounds(origin);
+        forceLoadChunks(world, roomChunkBounds(origin));
+    }
+
+    /**
+     * Synchronously force-loads every chunk in the inclusive bounds
+     * {@code [minChunkX, maxChunkX, minChunkZ, maxChunkZ]}, with the same short-lived room ticket.
+     */
+    public static void forceLoadChunks(ServerLevel world, int[] bounds) {
+        if (world == null || bounds == null) {
+            return;
+        }
+        var chunkManager = world.getChunkSource();
+        for (int cx = bounds[0]; cx <= bounds[1]; cx++) {
+            for (int cz = bounds[2]; cz <= bounds[3]; cz++) {
+                chunkManager.addTicketWithRadius(ROOM_LOAD_TICKET, new ChunkPos(cx, cz), 0);
+            }
+        }
         for (int cx = bounds[0]; cx <= bounds[1]; cx++) {
             for (int cz = bounds[2]; cz <= bounds[3]; cz++) {
                 world.getChunk(cx, cz);
@@ -140,6 +156,8 @@ public final class FirstDoctorConsoleRoomPlacer {
         placeInteriorLight(world, origin);
         stampInteriorEntities(world, origin, tardisId);
         applyDoorOpenFromModel(world, origin, tardisId);
+        // The template's east wall is solid; keep the way into the ARS rooms open.
+        ArsService.restoreConsoleDoorway(world, origin, tardisId);
         BotiInteriorSampler.enableFootprintLighting(world, origin);
         FirstDoctorConsoleSync.syncFromModel(world.getServer(), tardisId);
 
@@ -176,11 +194,11 @@ public final class FirstDoctorConsoleRoomPlacer {
     static void completeInteriorDoorBank(ServerLevel world, BlockPos origin) {
         BlockPos doorOrigin = origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
         BlockState originState = world.getBlockState(doorOrigin);
-        if (!originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)
+        if (!TardisInteriorDoorBlock.isDoor(originState)
                 || !TardisInteriorDoorBlock.isOrigin(originState)) {
             Direction facing = Direction.SOUTH;
             boolean open = false;
-            if (originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)) {
+            if (TardisInteriorDoorBlock.isDoor(originState)) {
                 facing = originState.getValue(TardisInteriorDoorBlock.FACING);
                 open = originState.getValue(TardisInteriorDoorBlock.OPEN);
             }
@@ -194,12 +212,13 @@ public final class FirstDoctorConsoleRoomPlacer {
 
         Direction facing = originState.getValue(TardisInteriorDoorBlock.FACING);
         boolean open = originState.getValue(TardisInteriorDoorBlock.OPEN);
+        Block doorBlock = originState.getBlock();
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             for (int slot = 0; slot < TardisInteriorDoorBlock.BANK_WIDTH; slot++) {
                 BlockPos cell = TardisInteriorDoorBlock.cellPos(doorOrigin, facing, half, slot);
                 world.setBlock(
                         cell,
-                        TardisInteriorDoorBlock.bankCellState(facing, half, slot, open),
+                        TardisInteriorDoorBlock.bankCellState(doorBlock, facing, half, slot, open),
                         Block.UPDATE_CLIENTS
                 );
             }
@@ -211,7 +230,7 @@ public final class FirstDoctorConsoleRoomPlacer {
         boolean open = model != null && model.doorState.isOpen;
         BlockPos doorOrigin = origin.offset(FirstDoctorConsoleRoomLayout.LOCAL_DOOR_ORIGIN);
         BlockState originState = world.getBlockState(doorOrigin);
-        if (!originState.is(DWMBlocks.TARDIS_INTERIOR_DOOR)) {
+        if (!TardisInteriorDoorBlock.isDoor(originState)) {
             return;
         }
         TardisInteriorDoorBlock.setOpen(world, doorOrigin, originState, open, true);
@@ -227,7 +246,7 @@ public final class FirstDoctorConsoleRoomPlacer {
                     BlockPos pos = origin.offset(x, y, z);
                     if (world.getBlockEntity(pos) instanceof TardisInteriorDoorBlockEntity doorEntity) {
                         doorEntity.setTardisId(tardisId);
-                    } else if (world.getBlockEntity(pos) instanceof FirstDoctorConsoleBlockEntity consoleEntity) {
+                    } else if (world.getBlockEntity(pos) instanceof AbstractConsoleBlockEntity consoleEntity) {
                         consoleEntity.setTardisId(tardisId);
                     } else if (world.getBlockEntity(pos) instanceof TardisMonitorBlockEntity monitorEntity) {
                         monitorEntity.setTardisId(tardisId);

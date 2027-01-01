@@ -1,0 +1,11 @@
+{
+  "block": "dwm:permafrost",
+  "properties": {
+    "map_color": "color_gray",
+    "strength": {
+      "destroy_time": 0.6,
+      "explosion_resistance": 0.6
+    },
+    "sound": "gravel"
+  }
+}
