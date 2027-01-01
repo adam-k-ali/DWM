@@ -205,7 +205,7 @@ CREATURES = [
          "Light your way so you see it in time. Light alone does not stop it.",
          "Carry a compass, in case it sends you somewhere new."],
         ["time_lord", "dalek"], [("Limestone", "weeping_angel_limestone"), ("Mossy", "weeping_angel_mossy"), ("Slate", "weeping_angel_slate")],
-        "Each angel is one of three stones, chosen at random. They behave the same way. This creature is still experimental, so expect its numbers to change.",
+        "Each angel is one of three stones, chosen at random. They behave the same way.",
         after=MONDAS, extra=ANGEL_TOUCH, keywords="statue blink stone",
     ),
     Creature(

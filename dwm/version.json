@@ -1,7 +1,47 @@
 {
   "26.2": {
+    "1.10.0": {
+      "summary": "Land on Mondas, a frozen sunless world where Cyberman patrols march; watch out for Weeping Angels in the caves, move into the Series 7 console room, draw on chalkboards, and look things up in a rebuilt Field Guide.",
+      "added": [
+        "Dimension: Mondas, a frozen, sunless planet reached by TARDIS",
+        "Biome: Mondas Frost Plains, Frostwood, Machine Fields and underground Thermal Caverns",
+        "Block: Permafrost, Frozen Permafrost and Thermal Moss",
+        "Block: Frostwood wood family, with trees, saplings and a boat",
+        "Block: Rimebloom, Frost Lichen, Ventcap and the Heatroot crop",
+        "Block: Steel Plating (with stairs, slab and wall), Steel Control Panel, Grating, Pillar, Lamp and Door",
+        "Block: Conversion Chamber (decorative)",
+        "Block: Series 7 Console, Time Rotor Column and Time Rotor Crown (creative)",
+        "Block: Series 7 console room decor, railing, floor plates and hallway pieces (creative)",
+        "Block: Chalkboard and Chalkboard Easel (creative), with a drawing screen and joined multi-board walls",
+        "Item: Steel Scrap and Cyber Component",
+        "Entity: CyberMondan, Cybus Cyberman, Cybermaster and Weapons-Grade Cyberman",
+        "Entity: Weeping Angel, which only moves when unobserved and can strike or displace you; found in Overworld caves",
+        "Entity: Frostback and Lanternmoth",
+        "Entity: Mondasian, peaceful survivors who flee the Cybermen",
+        "Misc: CyberMondan patrols that march in squads and share alerts",
+        "Misc: Mondasian cavern refuges, abandoned homesteads, guarded Cyberman posts and the underground Conversion Facility dungeon",
+        "Misc: Series 7 (Toyota) console room, chosen on the ARS screen or with /tardis room",
+        "Misc: ARS rooms and corridors grown from the Series 7 console room are built in matching Series 7 style",
+        "Misc: The time vortex shows through the interior doors while the TARDIS is in flight",
+        "Misc: Moderation console for server operators (/tardis admin)",
+        "Misc: /tardis restore and the Stattenheim Remote bring back a lost TARDIS exterior",
+        "Misc: Creatures chapter in the Field Guide"
+      ],
+      "changed": [
+        "Misc: Field Guide rebuilt with search, read ticks, ingredient tracking and recipes you can pin to the HUD",
+        "Misc: TT Capsule exterior redesigned",
+        "Misc: Police box doors open one leaf at a time, and open to 85 degrees",
+        "Misc: TARDIS exterior hitboxes and collision now match the whole visible shell",
+        "Misc: Doorway portals now draw nearby chunks and off-screen block entities that could go missing",
+        "Misc: Fixed laser bolts passing through their target",
+        "Misc: Fixed Ash and Dark Ash doors dropping two items",
+        "Misc: Fixed both arms of the Dalek trench not closing",
+        "Misc: Fixed cached TARDIS data and client state carrying over after leaving a world"
+      ],
+      "removed": []
+    },
     "1.9.0": {
-      "summary": "Grow your TARDIS with the Architectural Reconfiguration System — new rooms and corridors on a pannable map — see sun, moon, stars and clouds through the doorway, switch to the 2005, 2010, 2014 and 2018 exteriors, and explore Skaro's new flora, garrisoned Dalek outposts and battlefield trenches.",
+      "summary": "Grow your TARDIS with the Architectural Reconfiguration System \u2014 new rooms and corridors on a pannable map \u2014 see sun, moon, stars and clouds through the doorway, switch to the 2005, 2010, 2014 and 2018 exteriors, and explore Skaro's new flora, garrisoned Dalek outposts and battlefield trenches.",
       "added": [
         "Block: Ashwheat",
         "Block: Gravelight",
@@ -24,7 +64,7 @@
       "changed": [
         "Block: TARDIS Globe rebuilt as an animated armillary sphere that turns on its own and spins up when right-clicked",
         "Block: Compact and Full TARDIS Scanners remodelled and retextured",
-        "Misc: Each TARDIS now has a 10000×10000 interior plot; existing interiors are copied across the first time a world loads",
+        "Misc: Each TARDIS now has a 10000\u00d710000 interior plot; existing interiors are copied across the first time a world loads",
         "Misc: Entering and leaving the TARDIS keeps your facing and orients you relative to the door",
         "Misc: Doorway portals are lit like the world they show and no longer change shape with your field of view",
         "Misc: Doorway portals render faster, with distant terrain loading in gradually",
@@ -57,9 +97,7 @@
         "Misc: Daleks now target Thals",
         "Misc: Dalek Laser Gun bolts fired by players hurt Daleks and Dalek mutants"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.7.0": {
       "summary": "Land on Skaro \u2014 five hostile biomes, Dalek patrols, and ambient radiation \u2014 plus petrified wood, Dalekanium, steel tools, and an EVA suit.",
@@ -122,9 +160,7 @@
         "Misc: Planet locator discovers Skaro; biome dial cycles the five Skaro regions",
         "Misc: Skaro has no vanilla hostiles, cave fauna, or farm animals"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.6.0": {
       "summary": "Repair a found Type 40 \u2014 craftable console circuits, a live artron tank, and Zeiton fuel \u2014 plus a Field Guide and a setting-based sonic.",
@@ -176,9 +212,7 @@
         "Misc: Using a sonic on TARDIS doors no longer opens them",
         "Misc: Automatic surface landings stay below a dimensional bedrock ceiling"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.5.0": {
       "summary": "Gallifrey comes alive \u2014 Time Lord wanderers, Broakir, Flutterwings, and tameable Mewing Dogs, plus smoother TARDIS doorway previews.",
@@ -200,9 +234,7 @@
         "Misc: Bigger-on-the-inside doorway preview restored after a rendering regression",
         "Misc: Console room preloads near the exterior so the doorway look-in is ready when doors open"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.4.0": {
       "summary": "Claim and summon your TARDIS \u2014 key, Stattenheim remote, and a fuller First Doctor console, plus interior decor, lighting, and shell fade.",
@@ -242,9 +274,7 @@
         "Misc: Door leaves draw over bigger-on-the-inside / smaller-on-the-outside previews; BOTI stays aligned while strafing",
         "Misc: Portal aperture depth aligned for later Doctor chameleon boxes"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.3.0": {
       "summary": "Gallifrey survival depth \u2014 Azbantium gear, Gallifrey ores and plants, orange sand and badlands, plus console waypoints, player locator, and chameleon hologram.",
@@ -295,22 +325,16 @@
         "Misc: Avoid crash when remote clients lack a local TARDIS save directory",
         "Misc: Massive performance improvements to Bigger-on-the-Inside / Smaller-on-the-Outside door portal previews"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.2.0": {
       "summary": "Port to Minecraft 26.2 (Java 25) \u2014 Fabric Loader 0.19 / Loom 1.17, with BOTI/SOTO rendering re-hooked for the new client APIs.",
-      "added": [
-        
-      ],
+      "added": [],
       "changed": [
         "Misc: Minecraft 26.2 / Java 25 runtime baseline",
         "Misc: Updated Fabric Loader, Loom, Fabric API, Cloth Config, and Mod Menu for 26.2"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     }
   },
   "1.21.4": {
@@ -410,9 +434,7 @@
       "changed": [
         "Misc: Existing decorative blocks now drop themselves when broken"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.1.0": {
       "summary": "Colored chronoplasm powder, TARDIS walls, and roundels \u2014 plus the sonic screwdriver advancement.",
@@ -524,9 +546,7 @@
       "changed": [
         "Misc: Updated Modmenu Description"
       ],
-      "removed": [
-        
-      ]
+      "removed": []
     },
     "1.0.0": {
       "summary": "Initial release with Doctor Who sonic screwdrivers.",
@@ -537,16 +557,12 @@
         "Item: Sonic Screwdriver (Fifth Doctor)",
         "Item: Sonic Screwdriver (Seventh Doctor)"
       ],
-      "changed": [
-        
-      ],
-      "removed": [
-        
-      ]
+      "changed": [],
+      "removed": []
     }
   },
   "promos": {
-    "latest": "26.2-1.9.0",
-    "recommended": "26.2-1.9.0"
+    "latest": "26.2-1.10.0",
+    "recommended": "26.2-1.10.0"
   }
 }
