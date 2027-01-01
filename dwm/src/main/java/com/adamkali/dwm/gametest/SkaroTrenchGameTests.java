@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest;
 
 import com.adamkali.dwm.DWMReference;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.entity.DalekEntity;
 import com.adamkali.dwm.entity.DalekJob;
@@ -128,7 +129,8 @@ public class SkaroTrenchGameTests {
                 ChunkPos chunk = new ChunkPos(sample * 37, sample * 91);
                 StructureStart start = structure.value().generate(
                         structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-                        level.getChunkSource().randomState(), level.getStructureTemplateManager(), 1L, chunk, 0, level,
+                        level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                level.getChunkSource().randomState(), level.getStructureTemplateManager(), 1L, chunk, 0, level,
                         biome -> true);
                 long endCaps = start.getPieces().stream()
                         .filter(piece -> isEndCap((PoolElementStructurePiece) piece))

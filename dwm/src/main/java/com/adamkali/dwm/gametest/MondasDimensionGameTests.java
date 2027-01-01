@@ -87,9 +87,9 @@ public class MondasDimensionGameTests {
         NoiseBasedChunkGenerator generator = (NoiseBasedChunkGenerator) stem(context).generator();
         check(generator.stable(DWMChunkGeneratorSettings.MONDAS), "dimension/mondas.json must use noise settings dwm:mondas");
         RandomState random = RandomState.create(
-                generator.generatorSettings().value(),
                 context.getLevel().registryAccess().lookupOrThrow(Registries.NOISE),
-                SEED
+                SEED,
+                generator.generatorSettings().value()
         );
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, 384);
 
@@ -121,8 +121,8 @@ public class MondasDimensionGameTests {
     }
 
     private static ResourceKey<Biome> biomeAt(NoiseBasedChunkGenerator generator, RandomState random, int x, int y, int z) {
-        return generator.getBiomeSource().getNoiseBiome(
-                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), random.sampler()
+        return generator.getBiomeSource().createUncachedResolver(random).getNoiseBiome(
+                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)
         ).unwrapKey().orElseThrow();
     }
 

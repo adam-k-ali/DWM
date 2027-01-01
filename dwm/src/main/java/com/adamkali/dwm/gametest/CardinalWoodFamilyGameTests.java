@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest;
 
 import com.adamkali.dwm.DWMReference;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import com.adamkali.dwm.block.DWMBlocks;
 import com.adamkali.dwm.block.wood.TallDoorBlock;
 import com.adamkali.dwm.block.wood.TallDoorSegment;
@@ -502,6 +503,9 @@ public class CardinalWoodFamilyGameTests {
         if (state.isAir()) {
             throw new AssertionError("Expected a block to break at " + relativePos);
         }
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            throw new AssertionError("Expected a server player to break " + relativePos);
+        }
         Block block = state.getBlock();
         BlockEntity blockEntity = world.getBlockEntity(abs);
         BlockState brokenState = block.playerWillDestroy(world, abs, state, player);
@@ -510,7 +514,7 @@ public class CardinalWoodFamilyGameTests {
             block.destroy(world, abs, brokenState);
         }
         if (!player.isCreative() && removed && player.hasCorrectToolForDrops(brokenState)) {
-            block.playerDestroy(world, player, abs, brokenState, blockEntity, player.getMainHandItem().copy());
+            block.playerDestroy(world, serverPlayer, abs, brokenState, blockEntity, player.getMainHandItem().copy());
         }
     }
 
@@ -578,11 +582,9 @@ public class CardinalWoodFamilyGameTests {
         if (!(context.getLevel().getBlockEntity(abs) instanceof SignBlockEntity sign)) {
             throw new AssertionError("Expected SignBlockEntity at " + relativePos);
         }
-        SignText text = new SignText().setMessage(0, Component.literal(message));
-        if (!sign.setText(text, true)) {
-            throw new AssertionError("Failed to set standing/wall sign text");
-        }
-        if (!message.equals(sign.getFrontText().getMessage(0, false).getString())) {
+        SignText text = SignText.EMPTY.asMutable().setLine(0, Component.literal(message)).asImmutable();
+        sign.setText(text, SignTextSlot.FRONT);
+        if (!message.equals(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString())) {
             throw new AssertionError("Sign text mismatch at " + relativePos);
         }
     }
@@ -592,11 +594,9 @@ public class CardinalWoodFamilyGameTests {
         if (!(context.getLevel().getBlockEntity(abs) instanceof HangingSignBlockEntity sign)) {
             throw new AssertionError("Expected HangingSignBlockEntity at " + relativePos);
         }
-        SignText text = new SignText().setMessage(0, Component.literal(message));
-        if (!sign.setText(text, true)) {
-            throw new AssertionError("Failed to set hanging sign text");
-        }
-        if (!message.equals(sign.getFrontText().getMessage(0, false).getString())) {
+        SignText text = SignText.EMPTY.asMutable().setLine(0, Component.literal(message)).asImmutable();
+        sign.setText(text, SignTextSlot.FRONT);
+        if (!message.equals(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString())) {
             throw new AssertionError("Hanging sign text mismatch at " + relativePos);
         }
     }

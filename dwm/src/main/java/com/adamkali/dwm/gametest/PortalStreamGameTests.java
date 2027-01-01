@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest;
 
 import com.adamkali.dwm.tardis.boti.BotiInteriorSampler;
+import net.minecraft.util.ARGB;
 import com.adamkali.dwm.tardis.interior.FirstDoctorConsoleRoomPlacer;
 import com.adamkali.dwm.tardis.interior.TardisDimensions;
 import com.adamkali.dwm.tardis.interior.TardisPlotAllocator;
@@ -115,7 +116,7 @@ public class PortalStreamGameTests {
         if (Math.abs(sampled.skyLightFactor() - skyFactor) > 1.0e-6f) {
             throw new AssertionError("Sampled sky light factor " + sampled.skyLightFactor() + " != " + skyFactor);
         }
-        int ambient = attrs.getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, pos);
+        int ambient = ARGB.colorFromVector3f(attrs.getValue(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, pos));
         if (sampled.ambientLightColor() != ambient) {
             throw new AssertionError("Sampled ambient light " + Integer.toHexString(sampled.ambientLightColor()));
         }

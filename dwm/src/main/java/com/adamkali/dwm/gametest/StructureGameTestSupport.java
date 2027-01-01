@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -55,7 +56,8 @@ public final class StructureGameTestSupport {
         for (long seed = 1; seed <= MAX_SEEDS; seed++) {
             StructureStart start = structure.value().generate(
                     structure, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-                    level.getChunkSource().randomState(), level.getStructureTemplateManager(), seed,
+                    level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                level.getChunkSource().randomState(), level.getStructureTemplateManager(), seed,
                     ChunkPos.ZERO, 0, level, biome -> true);
             if (!start.isValid() || start.getPieces().size() < minPieces) {
                 continue;
@@ -95,8 +97,9 @@ public final class StructureGameTestSupport {
                 .getOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL, startPool));
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         Structure.GenerationContext context = new Structure.GenerationContext(
-                level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
-                level.getStructureTemplateManager(), seed, ChunkPos.containing(centre), level, biome -> true);
+                level.registryAccess(), generator, generator.getBiomeSource(),
+                level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                level.getChunkSource().randomState(), level.getStructureTemplateManager(), seed, ChunkPos.containing(centre), level, biome -> true);
         return JigsawPlacement.addPieces(context, pool, Optional.empty(), depth, centre, false, Optional.empty(),
                         new JigsawStructure.MaxDistance(maxDistance), PoolAliasLookup.EMPTY,
                         JigsawStructure.DEFAULT_DIMENSION_PADDING, LiquidSettings.IGNORE_WATERLOGGING)
