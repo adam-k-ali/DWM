@@ -65,7 +65,7 @@ class PortalDoorRendererTest {
     void portalComposite_usesOverwriteBlendForLatePass() {
         var type = PortalDoorRenderer.portalCompositeRenderType();
         assertTrue(type.hasBlending(), "blending flag routes submitCustomGeometry after the shell");
-        var blend = type.pipeline().getColorTargetState().blendFunction().orElseThrow();
+        var blend = type.pipeline().getColorTargetStates().get(0).blendFunction().orElseThrow();
         assertEquals(BlendFactor.ONE, blend.color().sourceFactor());
         assertEquals(BlendFactor.ZERO, blend.color().destFactor());
     }

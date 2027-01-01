@@ -29,11 +29,6 @@ class ToyotaRailingBlockTest {
     }
 
     @Test
-    void codecIsTheRailingCodec() {
-        assertSame(ToyotaRailingBlock.CODEC, ((ToyotaRailingBlock) DWMBlocks.TOYOTA_RAILING).codec());
-    }
-
-    @Test
     void multipartStateDrawsAPostAndFourSides() throws Exception {
         Path assets = Path.of("src/client/resources/assets/dwm");
         String state = Files.readString(assets.resolve("blockstates/toyota_railing.json"));

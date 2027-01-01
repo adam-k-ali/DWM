@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -20,19 +21,22 @@ class DWMContentRegistriesTest {
     static void bootstrap() {
         MinecraftTestBootstrap.ensure();
         DWMBlocks.initialize();
+        // Touch the item class so its items are registered before components are bound.
+        assertNotNull(DWMItems.HEATROOT);
+        MinecraftTestBootstrap.bindComponents();
     }
 
     @Test
     void blockItemsCarryTheirCompostTier() {
-        assertEquals(ContextIntProviders.COMPOSTABLE_MEDIUM, layers(DWMBlocks.FLOWER_OF_REMEMBRANCE.asItem()));
-        assertEquals(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM, layers(DWMBlocks.SACCHARINE_CANE.asItem()));
-        assertEquals(ContextIntProviders.COMPOSTABLE_LOW, layers(DWMBlocks.SCORCHBRIAR.asItem()));
+        assertEquals(ResolvableInt.fromKey(ContextIntProviders.COMPOSTABLE_MEDIUM), layers(DWMBlocks.FLOWER_OF_REMEMBRANCE.asItem()));
+        assertEquals(ResolvableInt.fromKey(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), layers(DWMBlocks.SACCHARINE_CANE.asItem()));
+        assertEquals(ResolvableInt.fromKey(ContextIntProviders.COMPOSTABLE_LOW), layers(DWMBlocks.SCORCHBRIAR.asItem()));
     }
 
     @Test
     void seedAndFoodItemsCarryTheirCompostTier() {
-        assertEquals(ContextIntProviders.COMPOSTABLE_LOW, layers(DWMItems.ASHWHEAT_SEEDS));
-        assertEquals(ContextIntProviders.COMPOSTABLE_MEDIUM, layers(DWMItems.HEATROOT));
+        assertEquals(ResolvableInt.fromKey(ContextIntProviders.COMPOSTABLE_LOW), layers(DWMItems.ASHWHEAT_SEEDS));
+        assertEquals(ResolvableInt.fromKey(ContextIntProviders.COMPOSTABLE_MEDIUM), layers(DWMItems.HEATROOT));
     }
 
     @Test

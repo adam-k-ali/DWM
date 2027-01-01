@@ -26,7 +26,7 @@ import java.util.OptionalDouble;
 public final class VortexRenderer {
     /**
      * No depth state: the tunnel is seen from inside and never overlaps itself. Must be registered before
-     * {@link RenderPipelines#getStaticPipelines()} compiles GPU programs (see {@code RenderPipelinesMixin}).
+     * {@link RenderPipelines#requiredPipelines()} compiles GPU programs (see {@code RenderPipelinesMixin}).
      */
     public static final RenderPipeline VORTEX_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)

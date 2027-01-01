@@ -199,7 +199,7 @@ class SkaroTrenchResourceTest {
 
             ListTag palette = template.getListOrEmpty("palette");
             for (int i = 0; i < palette.size(); i++) {
-                String name = palette.getCompoundOrEmpty(i).getStringOr("Name", "");
+                String name = palette.getCompoundOrEmpty(i).getStringOr("id", "");
                 assertTrue(BuiltInRegistries.BLOCK.containsKey(Identifier.parse(name)), () -> cap.getKey() + " uses unregistered block " + name);
             }
             for (CompoundTag nbt : blockEntities(template)) {

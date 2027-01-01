@@ -166,8 +166,8 @@ class MondasSurfaceLandmarkResourceTest {
         TEMPLATES.values().stream().flatMap(List::stream).forEach(layout -> {
             for (Tag tag : layout.toNbt().getListOrEmpty("palette")) {
                 CompoundTag state = (CompoundTag) tag;
-                String name = state.getStringOr("Name", "");
-                CompoundTag sides = state.getCompoundOrEmpty("Properties");
+                String name = state.getStringOr("id", "");
+                CompoundTag sides = state.getCompoundOrEmpty("properties");
                 if (name.matches(".*_(fence|pane|bars|wall)")) {
                     assertTrue(Stream.of("north", "east", "south", "west")
                                     .anyMatch(side -> !Set.of("false", "none").contains(sides.getStringOr(side, "none"))),

@@ -7,6 +7,7 @@ import com.adamkali.dwm.item.DWMToolMaterials;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -66,9 +67,13 @@ class ItemDefinitionTest {
     @Test
     void typesInstantiateTheRightClasses() {
         // 26.3 dropped ShovelItem/AxeItem/HoeItem: tools are plain Items carrying tool components.
-        assertTrue(DWMItems.STEEL_SHOVEL.components().has(DataComponents.TOOL));
-        assertTrue(DWMItems.STEEL_AXE.components().has(DataComponents.TOOL));
-        assertTrue(DWMItems.STEEL_HOE.components().has(DataComponents.TOOL));
+        var shovel = DWMItems.STEEL_SHOVEL;
+        var axe = DWMItems.STEEL_AXE;
+        var hoe = DWMItems.STEEL_HOE;
+        MinecraftTestBootstrap.bindComponents();
+        assertTrue(shovel.components().has(DataComponents.TOOL));
+        assertTrue(axe.components().has(DataComponents.TOOL));
+        assertTrue(hoe.components().has(DataComponents.TOOL));
     }
 
     @Test

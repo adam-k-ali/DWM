@@ -398,7 +398,7 @@ class ArsPieceResourceTest {
             List<BlockState> palette = new ArrayList<>();
             for (int i = 0; i < paletteTag.size(); i++) {
                 CompoundTag entry = paletteTag.getCompoundOrEmpty(i);
-                Identifier id = Identifier.parse(entry.getStringOr("Name", ""));
+                Identifier id = Identifier.parse(entry.getStringOr("id", ""));
                 assertTrue(BuiltInRegistries.BLOCK.containsKey(id), structure + ": unknown block " + id);
                 palette.add(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, entry));
             }

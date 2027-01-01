@@ -15,11 +15,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 /**
  * Registers the opaque no-depth-write portal composite pipelines (UV-cropped and parallax) and
  * the time vortex pipeline before vanilla
- * compiles {@link RenderPipelines#getStaticPipelines()}.
+ * compiles {@link RenderPipelines#requiredPipelines()}.
  */
 @Mixin(RenderPipelines.class)
 public class RenderPipelinesMixin {
-    @Inject(method = "getStaticPipelines", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "requiredPipelines", at = @At("RETURN"), cancellable = true)
     private static void dwm$ensurePortalCompositePipeline(CallbackInfoReturnable<List<RenderPipeline>> cir) {
         PortalDoorRenderer.ensurePipelineRegistered();
         List<RenderPipeline> list = cir.getReturnValue();
