@@ -18,7 +18,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:gravel"
+            "id": "minecraft:gravel"
           }
         }
       ]

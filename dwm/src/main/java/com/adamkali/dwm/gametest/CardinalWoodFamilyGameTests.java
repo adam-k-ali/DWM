@@ -106,7 +106,7 @@ public class CardinalWoodFamilyGameTests {
 
     @GameTest(structure = "fabric-gametest-api-v1:empty")
     public void blockLootDropsExpectedItems(GameTestHelper context) {
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
 
         assertSelfDrop(context, player, DWMBlocks.CARDINAL_PLANKS, DWMBlocks.CARDINAL_PLANKS.asItem());
         assertSelfDrop(context, player, DWMBlocks.CARDINAL_LOG, DWMBlocks.CARDINAL_LOG.asItem());
@@ -268,7 +268,7 @@ public class CardinalWoodFamilyGameTests {
             context.assertBlockProperty(origin.above(segment.index()), TallDoorBlock.POWERED, false);
         }
 
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
         List<ItemStack> bottomDrops = getDrops(context, player, origin, ItemStack.EMPTY);
         assertHasItem(bottomDrops, DWMBlocks.CARDINAL_DOOR.asItem(), 1, "tall door bottom");
         List<ItemStack> middleDrops = getDrops(context, player, origin.above(), ItemStack.EMPTY);
@@ -285,19 +285,19 @@ public class CardinalWoodFamilyGameTests {
 
         for (TallDoorSegment breakSegment : TallDoorSegment.values()) {
             BlockPos origin = placeTallDoorColumn(context, 1 + breakSegment.index() * 3, 1, 1);
-            Player creative = context.makeMockPlayer(GameType.CREATIVE);
+            Player creative = context.makeMockServerPlayer(GameType.CREATIVE);
             breakAsPlayer(context, creative, origin.above(breakSegment.index()));
             expectTallDoorColumnGone(context, origin);
             context.assertItemEntityCountIs(doorItem, origin, 1.5, 0);
         }
 
         BlockPos survivalBottomOrigin = placeTallDoorColumn(context, 1, 1, 5);
-        breakAsPlayer(context, context.makeMockPlayer(GameType.SURVIVAL), survivalBottomOrigin);
+        breakAsPlayer(context, context.makeMockServerPlayer(GameType.SURVIVAL), survivalBottomOrigin);
         expectTallDoorColumnGone(context, survivalBottomOrigin);
         context.assertItemEntityCountIs(doorItem, survivalBottomOrigin, 1.5, 1);
 
         BlockPos survivalTopOrigin = placeTallDoorColumn(context, 5, 1, 5);
-        breakAsPlayer(context, context.makeMockPlayer(GameType.SURVIVAL), survivalTopOrigin.above(2));
+        breakAsPlayer(context, context.makeMockServerPlayer(GameType.SURVIVAL), survivalTopOrigin.above(2));
         expectTallDoorColumnGone(context, survivalTopOrigin);
         context.assertItemEntityCountIs(doorItem, survivalTopOrigin, 1.5, 1);
 
@@ -315,7 +315,7 @@ public class CardinalWoodFamilyGameTests {
 
         BlockPos playerRel = new BlockPos(3, 3, 3);
         BlockPos playerAbs = context.absolutePos(playerRel);
-        Player player = context.makeMockPlayer(GameType.SURVIVAL);
+        Player player = context.makeMockServerPlayer(GameType.SURVIVAL);
         player.snapTo(playerAbs.getX() + 0.5, playerAbs.getY(), playerAbs.getZ() + 0.5, 0.0F, 90.0F);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DWMItems.CARDINAL_BOAT));
 

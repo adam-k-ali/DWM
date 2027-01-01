@@ -128,7 +128,7 @@ public class CybermanGameTests {
         }
 
         master.removeAllEffects();
-        master.invulnerableTime = 0;
+        master.damageCooldownTime = 0;
         master.hurtServer(context.getLevel(), hit, LETHAL);
         if (master.isAlive()) {
             throw new AssertionError("A Cybermaster regenerates only once");
@@ -180,7 +180,7 @@ public class CybermanGameTests {
         cyberman.hurtServer(context.getLevel(), hit, 6.0F);
         float firstLoss = before - cyberman.getHealth();
 
-        cyberman.invulnerableTime = 0;
+        cyberman.damageCooldownTime = 0;
         before = cyberman.getHealth();
         cyberman.hurtServer(context.getLevel(), hit, 6.0F);
         float secondLoss = before - cyberman.getHealth();
