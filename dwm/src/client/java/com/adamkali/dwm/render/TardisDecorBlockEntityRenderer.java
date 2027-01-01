@@ -152,15 +152,13 @@ public class TardisDecorBlockEntityRenderer
         TardisRenderState animState = new TardisRenderState();
         poseStack.pushPose();
         applyTransforms(poseStack, state.facing);
-        submitNodeCollector.submitModel(
-                model,
+ModelSubmits.submitModel(submitNodeCollector, model,
                 animState,
                 poseStack,
                 RenderTypes.entityCutout(texture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
         if (state.monitor) {
             submitMonitorScreens(state, poseStack, submitNodeCollector);
         }
@@ -175,15 +173,13 @@ public class TardisDecorBlockEntityRenderer
         globeState.spinEnergy = state.globeEnergy;
         poseStack.pushPose();
         applyTransforms(poseStack, state.facing);
-        submitNodeCollector.submitModel(
-                globeModel,
+ModelSubmits.submitModel(submitNodeCollector, globeModel,
                 globeState,
                 poseStack,
                 RenderTypes.entityCutout(globeTexture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
         submitNodeCollector.order(1).submitModel(
                 globeModel,
                 globeState,
@@ -191,8 +187,7 @@ public class TardisDecorBlockEntityRenderer
                 globeGlow,
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                null);
+                0);
         poseStack.popPose();
     }
 
@@ -250,7 +245,7 @@ public class TardisDecorBlockEntityRenderer
 
         poseStack.pushPose();
         poseStack.translate(rect.maxX() / 16.0F, rect.maxY() / 16.0F, (rect.frontZ() - TEXT_OFFSET) / 16.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
         float width = textSpace(rect.width());
         float height = textSpace(rect.height());
@@ -414,7 +409,7 @@ public class TardisDecorBlockEntityRenderer
      */
     public static void applyTransforms(PoseStack matrices, Direction facing) {
         matrices.translate(0.5, 0.0, 0.5);
-        matrices.mulPose(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
+        matrices.rotate(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
     }
 
     @Override

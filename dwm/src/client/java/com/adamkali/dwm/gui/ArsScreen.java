@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gui;
 
 import com.adamkali.dwm.ClientTardis;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.adamkali.dwm.network.OpenArsScreen;
 import com.adamkali.dwm.tardis.data.model.ArsPlacedPiece;
 import com.adamkali.dwm.tardis.interior.ConsoleRoomType;
@@ -32,7 +33,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -307,12 +307,12 @@ public class ArsScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         switch (event.key()) {
-            case GLFW.GLFW_KEY_R -> rotate();
-            case GLFW.GLFW_KEY_C -> centre();
-            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> pan(-1, 0);
-            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> pan(1, 0);
-            case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> pan(0, -1);
-            case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> pan(0, 1);
+            case InputConstants.KEY_R -> rotate();
+            case InputConstants.KEY_C -> centre();
+            case InputConstants.KEY_LEFT, InputConstants.KEY_A -> pan(-1, 0);
+            case InputConstants.KEY_RIGHT, InputConstants.KEY_D -> pan(1, 0);
+            case InputConstants.KEY_UP, InputConstants.KEY_W -> pan(0, -1);
+            case InputConstants.KEY_DOWN, InputConstants.KEY_S -> pan(0, 1);
             default -> {
                 return super.keyPressed(event);
             }
@@ -326,7 +326,7 @@ public class ArsScreen extends Screen {
             return true;
         }
         int button = event.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             ConsoleRoomType room = roomRowAt(event.x(), event.y());
             if (room != null) {
                 state.toggleRoom(room);
@@ -386,14 +386,14 @@ public class ArsScreen extends Screen {
 
     /** A click (press and release without dragging) on the map: grow, select or deselect. */
     private void clickMap(int button, double x, double y) {
-        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) {
             return;
         }
         ArsCell cell = geometry().cellAt(x, y);
         if (cell == null) {
             return;
         }
-        ArsMapState.Click click = state.click(cell, button == GLFW.GLFW_MOUSE_BUTTON_RIGHT, lookup, instabuild());
+        ArsMapState.Click click = state.click(cell, button == InputConstants.MOUSE_BUTTON_RIGHT, lookup, instabuild());
         switch (click.kind()) {
             case GROW -> {
                 ArsPlacedPiece grow = click.grow();

@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest.client;
 
 import com.adamkali.dwm.block.FirstDoctorConsoleBlock;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
 import com.adamkali.dwm.gui.ArsScreen;
@@ -26,7 +27,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -96,8 +96,8 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.screenshot(context, "ars_screen_empty");
 
             // 3. Pick the straight corridor, rotate it east-west (R) and hover the east root cell.
-            clickAt(context, context.computeOnClient(client -> screen.paletteRowCenter(STRAIGHT)), GLFW.GLFW_MOUSE_BUTTON_LEFT);
-            context.getInput().pressKey(GLFW.GLFW_KEY_R);
+            clickAt(context, context.computeOnClient(client -> screen.paletteRowCenter(STRAIGHT)), InputConstants.MOUSE_BUTTON_LEFT);
+            context.getInput().pressKey(InputConstants.KEY_R);
             moveCursor(context, context.computeOnClient(client -> screen.cellCenter(new ArsCell(5, 4))));
             context.waitTicks(5);
             boolean ghostOk = context.computeOnClient(client -> STRAIGHT.equals(screen.state().selectedPiece())
@@ -111,7 +111,7 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
 
             // 4. Grow it by clicking (C2S), then the rest through the server handler on both sides of the
             // console room; select the library.
-            context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             waitForLayout(context, screen, 1);
             grow(server, new ArsGrowC2SPayload(id, CROSS, 6, 4, 0));
             grow(server, new ArsGrowC2SPayload(id, BEDROOM, 6, 5, 0));
@@ -122,7 +122,7 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
             if (context.computeOnClient(client -> client.gui.screen()) != screen) {
                 throw new AssertionError("The ARS screen should update in place, not be replaced");
             }
-            clickAt(context, context.computeOnClient(client -> screen.cellCenter(new ArsCell(2, 6))), GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+            clickAt(context, context.computeOnClient(client -> screen.cellCenter(new ArsCell(2, 6))), InputConstants.MOUSE_BUTTON_RIGHT);
             moveCursor(context, -1000, -1000);
             context.waitTicks(5);
             if (context.computeOnClient(client -> screen.state().selectedCell()) == null) {
@@ -132,7 +132,7 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
 
             // Pan: D moves the view one cell east, so every cell shows one cell further west on screen.
             int[] home = context.computeOnClient(client -> screen.cellCenter(new ArsCell(5, 4)));
-            context.getInput().pressKey(GLFW.GLFW_KEY_D);
+            context.getInput().pressKey(InputConstants.KEY_D);
             context.waitTicks(2);
             int[] panned = context.computeOnClient(client -> screen.cellCenter(new ArsCell(5, 4)));
             if (panned[0] != home[0] - CELL_PIXELS || panned[1] != home[1]) {
@@ -145,12 +145,12 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
             int[] start = context.computeOnClient(client -> screen.cellCenter(new ArsCell(4, 2)));
             moveCursor(context, start);
             context.waitTicks(1);
-            context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
             for (int step = 1; step <= 5; step++) {
                 moveCursor(context, start[0] + 12 * step, start[1] + 8 * step);
                 context.waitTicks(1);
             }
-            context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(2);
             double[] scroll = context.computeOnClient(client -> new double[]{screen.state().scrollX(), screen.state().scrollY()});
             if (scroll[0] != CELL_PIXELS - 60 || scroll[1] != -40) {
@@ -165,7 +165,7 @@ public class TardisArsConsoleClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             ClientGameTestSupport.screenshot(context, "ars_screen_panned");
             // C (or Centre) returns to the home view.
-            context.getInput().pressKey(GLFW.GLFW_KEY_C);
+            context.getInput().pressKey(InputConstants.KEY_C);
             context.waitTicks(2);
             if (!context.computeOnClient(client -> screen.state().isHome())) {
                 throw new AssertionError("C should return the map to the home view");

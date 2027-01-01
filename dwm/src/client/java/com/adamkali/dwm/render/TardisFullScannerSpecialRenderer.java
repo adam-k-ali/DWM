@@ -43,8 +43,7 @@ public class TardisFullScannerSpecialRenderer implements NoDataSpecialModelRende
                 EntityModelTextures.get(TardisFullScannerModel.LAYER_LOCATION),
                 lightCoords,
                 overlayCoords,
-                outlineColor,
-                null);
+                outlineColor);
         if (hasFoil) {
             submitNodeCollector.order(1).submitModel(
                     this.model,
@@ -53,8 +52,7 @@ public class TardisFullScannerSpecialRenderer implements NoDataSpecialModelRende
                     RenderTypes.entityGlint(),
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    null);
+                    outlineColor);
         }
     }
 

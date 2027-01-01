@@ -152,15 +152,13 @@ public class FirstDoctorConsoleBlockEntityRenderer
         poseStack.pushPose();
         applyTransforms(poseStack, state.facing);
 
-        submitNodeCollector.submitModel(
-                model,
+ModelSubmits.submitModel(submitNodeCollector, model,
                 animState,
                 poseStack,
                 RenderTypes.entityTranslucent(EntityModelTextures.get(FirstDoctorConsoleModel.LAYER_LOCATION)),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
 
         for (ConsoleWidgets.Mounted widget : widgets) {
             submitMounted(poseStack, submitNodeCollector, state, animState, widget);
@@ -188,15 +186,13 @@ public class FirstDoctorConsoleBlockEntityRenderer
         }
         poseStack.pushPose();
         applyPanelControlTransforms(poseStack, layout);
-        submitNodeCollector.submitModel(
-                widget.model(),
+ModelSubmits.submitModel(submitNodeCollector, widget.model(),
                 animState,
                 poseStack,
                 RenderTypes.entityCutout(widget.texture()),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
         poseStack.popPose();
     }
 
@@ -239,7 +235,7 @@ public class FirstDoctorConsoleBlockEntityRenderer
     static void applyTransforms(PoseStack matrices, Direction facing) {
         matrices.translate(0.5, 0.0, 0.5);
         matrices.scale(1.0f, 0.8f, 1.0f);
-        matrices.mulPose(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
+        matrices.rotate(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
     }
 
     /**
@@ -265,11 +261,11 @@ public class FirstDoctorConsoleBlockEntityRenderer
                 chameleon.mountZ()
         );
         matrices.translate(0.0, HOLOGRAM_Y_OFFSET_PX * PX + bobOffset, 0.0);
-        matrices.mulPose(Axis.XP.rotation(-FirstDoctorConsoleControls.DECK_PITCH_RAD));
+        matrices.rotate(Axis.XP.rotation(-FirstDoctorConsoleControls.DECK_PITCH_RAD));
         matrices.scale(HOLOGRAM_SCALE, HOLOGRAM_SCALE, HOLOGRAM_SCALE);
-        matrices.mulPose(Axis.XP.rotationDegrees(180.0f));
+        matrices.rotate(Axis.XP.rotationDegrees(180.0f));
         matrices.translate(0.0, -1.5, 0.0);
-        matrices.mulPose(Axis.YP.rotationDegrees(yawDegrees));
+        matrices.rotate(Axis.YP.rotationDegrees(yawDegrees));
     }
 
     private static void applyPanelControlTransforms(PoseStack matrices, ConsoleControlSpec layout) {
@@ -292,14 +288,14 @@ public class FirstDoctorConsoleBlockEntityRenderer
             float mountZPx
     ) {
         matrices.translate(0.0, FirstDoctorConsoleControls.PANEL_PIVOT_Y_PX * PX, 0.0);
-        matrices.mulPose(Axis.YP.rotation(panelYawRad));
+        matrices.rotate(Axis.YP.rotation(panelYawRad));
 
         matrices.translate(
                 0.0,
                 FirstDoctorConsoleControls.DECK_PIVOT_Y_PX * PX,
                 FirstDoctorConsoleControls.DECK_PIVOT_Z_PX * PX
         );
-        matrices.mulPose(Axis.XP.rotation(FirstDoctorConsoleControls.DECK_PITCH_RAD));
+        matrices.rotate(Axis.XP.rotation(FirstDoctorConsoleControls.DECK_PITCH_RAD));
 
         matrices.translate(
                 mountXPx * PX,

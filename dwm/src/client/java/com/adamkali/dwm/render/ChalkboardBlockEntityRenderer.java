@@ -108,15 +108,13 @@ public class ChalkboardBlockEntityRenderer implements BlockEntityRenderer<Chalkb
     ) {
         poseStack.pushPose();
         TardisDecorBlockEntityRenderer.applyTransforms(poseStack, state.facing);
-        collector.submitModel(
-                state.easel ? easel : boards[state.neighbourMask],
+ModelSubmits.submitModel(collector, state.easel ? easel : boards[state.neighbourMask],
                 new TardisRenderState(),
                 poseStack,
                 RenderTypes.entityCutout(state.easel ? easelTexture : boardTexture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
         if (state.canvasTexture != null) {
             submitCanvas(state, poseStack, collector);
         }
@@ -130,7 +128,7 @@ public class ChalkboardBlockEntityRenderer implements BlockEntityRenderer<Chalkb
         if (state.easel) {
             // lean pivot (0, 0, -6), board offset (0, 12, -8.5), slate front at z 7
             poseStack.translate(0.0F, 0.0F, -6.0F / 16.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(EASEL_LEAN));
+            poseStack.rotate(Axis.XP.rotationDegrees(EASEL_LEAN));
             frontZ = -8.5F + 7.0F - CANVAS_OFFSET;
             bottomY = 12.0F;
         } else {

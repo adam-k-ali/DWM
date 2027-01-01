@@ -51,7 +51,7 @@ public class FirstDoctorConsoleSpecialRenderer implements NoDataSpecialModelRend
         // Match BER placement for a north-facing console, then 180° Y so the hex
         // presents to vanilla GUI [30, 225, 0] like the compact scanner.
         FirstDoctorConsoleBlockEntityRenderer.applyTransforms(poseStack, Direction.NORTH);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
         submitNodeCollector.order(0).submitModel(
                 this.model,
                 this.animState,
@@ -59,8 +59,7 @@ public class FirstDoctorConsoleSpecialRenderer implements NoDataSpecialModelRend
                 EntityModelTextures.get(FirstDoctorConsoleModel.LAYER_LOCATION),
                 lightCoords,
                 overlayCoords,
-                outlineColor,
-                null);
+                outlineColor);
         if (hasFoil) {
             submitNodeCollector.order(1).submitModel(
                     this.model,
@@ -69,8 +68,7 @@ public class FirstDoctorConsoleSpecialRenderer implements NoDataSpecialModelRend
                     RenderTypes.entityGlint(),
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    null);
+                    outlineColor);
         }
         poseStack.popPose();
     }

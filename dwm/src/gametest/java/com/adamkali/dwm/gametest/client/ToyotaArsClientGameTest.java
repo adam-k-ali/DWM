@@ -1,6 +1,7 @@
 package com.adamkali.dwm.gametest.client;
 
 import com.adamkali.dwm.block.AbstractConsoleBlock;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.adamkali.dwm.block.FirstDoctorConsoleControls.LookTarget;
 import com.adamkali.dwm.gui.ArsScreen;
 import com.adamkali.dwm.network.ArsGrowC2SPayload;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The owner changes to the Toyota room on the ARS screen: blocked by a corridor, then confirmed once that is jettisoned.
@@ -105,7 +105,7 @@ public class ToyotaArsClientGameTest implements FabricClientGameTest {
             ClientGameTestSupport.screenshot(context, "toyota_ars_map");
 
             click(context, context.computeOnClient(client -> screen.paletteRowCenter(STRAIGHT)));
-            context.getInput().pressKey(GLFW.GLFW_KEY_R);
+            context.getInput().pressKey(InputConstants.KEY_R);
             moveCursor(context, context.computeOnClient(client -> screen.cellCenter(new ArsCell(5, 4))));
             context.waitTicks(5);
             check(context.computeOnClient(client -> screen.placementAt(new ArsCell(5, 4))) == ArsLayoutLogic.PlaceResult.RESERVED,
@@ -169,7 +169,7 @@ public class ToyotaArsClientGameTest implements FabricClientGameTest {
     private static void click(ClientGameTestContext context, int[] guiPoint) {
         moveCursor(context, guiPoint);
         context.waitTicks(1);
-        context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(2);
     }
 

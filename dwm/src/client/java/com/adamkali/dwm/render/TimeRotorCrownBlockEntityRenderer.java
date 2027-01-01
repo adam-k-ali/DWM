@@ -67,12 +67,11 @@ public class TimeRotorCrownBlockEntityRenderer
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        collector.submitModel(
-                body, anim, poseStack, RenderTypes.entityCutout(texture),
+ModelSubmits.submitModel(collector, body, anim, poseStack, RenderTypes.entityCutout(texture),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, 0, state.breakProgress);
         collector.order(1).submitModel(
                 studs, anim, poseStack, RenderTypes.eyes(texture),
-                state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+                state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 

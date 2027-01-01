@@ -132,7 +132,7 @@ public class TardisInteriorDoorBlockEntityRenderer
             // The sign is part of the fixed shell, so one glow pass serves both the closed and the SOTO path.
             submitNodeCollector.order(1).submitModel(
                     series7Glow, animState, poseStack, RenderTypes.eyes(series7Texture),
-                    state.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         }
 
         poseStack.popPose();
@@ -150,8 +150,7 @@ public class TardisInteriorDoorBlockEntityRenderer
             SubmitNodeCollector submitNodeCollector,
             TardisInteriorDoorBlockEntityRenderState state
     ) {
-        submitNodeCollector.submitModel(
-                state.series7 ? series7Model : classicModel,
+ModelSubmits.submitModel(submitNodeCollector, state.series7 ? series7Model : classicModel,
                 animState,
                 poseStack,
                 state.series7
@@ -159,8 +158,7 @@ public class TardisInteriorDoorBlockEntityRenderer
                         : RenderTypes.entityCutout(classicTexture),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                state.breakProgress);
+                0, state.breakProgress);
     }
 
     /**
@@ -219,10 +217,10 @@ public class TardisInteriorDoorBlockEntityRenderer
     /** {@code heightBlocks}: 2 for the classic bank, 3 for the taller Series 7 bank. */
     public static void applyTransforms(PoseStack matrices, Direction facing, float heightBlocks) {
         matrices.translate(0.5, heightBlocks, 0.5);
-        matrices.mulPose(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
+        matrices.rotate(Axis.YP.rotationDegrees(-Direction.getYRot(facing)));
         // Center the ~3-block-wide mesh on the 3-wide bank (origin is bank start cell).
         matrices.translate(TardisInteriorDoorShapes.BANK_CENTER_OFFSET_BLOCKS, 0.0, 0.0);
-        matrices.mulPose(Axis.XP.rotationDegrees(180.0f));
+        matrices.rotate(Axis.XP.rotationDegrees(180.0f));
         matrices.translate(-TardisInteriorDoorShapes.MODEL_CENTER_X_PX / 16.0F, 0.0F, 0.0F);
     }
 }

@@ -73,7 +73,7 @@ public class RadiationMeterSpecialRenderer
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
 
         submitNodeCollector.order(0).submitModel(
                 this.model,
@@ -82,8 +82,7 @@ public class RadiationMeterSpecialRenderer
                 EntityModelTextures.get(RadiationMeterModel.LAYER_LOCATION),
                 lightCoords,
                 overlayCoords,
-                outlineColor,
-                null);
+                outlineColor);
 
         Display resolved = display == null ? new Display(UNKNOWN) : display;
         submitDisplay(poseStack, submitNodeCollector, screenText(resolved.percent()), colorForPercent(resolved.percent()));
@@ -96,8 +95,7 @@ public class RadiationMeterSpecialRenderer
                     RenderTypes.entityGlint(),
                     lightCoords,
                     overlayCoords,
-                    outlineColor,
-                    null);
+                    outlineColor);
         }
         poseStack.popPose();
     }
