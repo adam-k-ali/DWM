@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -69,7 +70,8 @@ public final class WoodFamilyRegistrar {
         Block leaves = null;
         if (!definition.has(WoodFamilyFeature.LEAFLESS)) {
             leaves = DWMBlocks.registerBlock(
-                    props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES, props),
+                    props -> new UntintedParticleLeavesBlock(0.01F, ParticleTypes.CHERRY_LEAVES,
+                            AmbientLeavesBlockSoundPlayer.noAmbientSound(), props),
                     settings.leaves(),
                     id + "_leaves"
             );

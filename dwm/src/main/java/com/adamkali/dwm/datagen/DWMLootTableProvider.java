@@ -357,6 +357,6 @@ public class DWMLootTableProvider extends FabricBlockLootSubProvider {
     }
 
     private Holder<Enchantment> fortune() {
-        return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        return enchantments.getOrThrow(Enchantments.FORTUNE);
     }
 }

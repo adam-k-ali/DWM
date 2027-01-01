@@ -1,36 +1,40 @@
 package com.adamkali.dwm.block;
 
 import com.adamkali.dwm.world.DWMConfiguredFeatures;
-import java.util.Optional;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.grower.TreeGrower;
 
 public final class DWMSaplingGenerators {
     public static final TreeGrower ASH = new TreeGrower(
             "ash",
-            Optional.empty(),
-            Optional.of(DWMConfiguredFeatures.ASH),
-            Optional.empty()
+            WeightedList.of(DWMConfiguredFeatures.ASH),
+            WeightedList.of(),
+            WeightedList.of(),
+            DWMConfiguredFeatures.ASH
     );
 
     public static final TreeGrower DARK_ASH = new TreeGrower(
             "dark_ash",
-            Optional.empty(),
-            Optional.of(DWMConfiguredFeatures.DARK_ASH),
-            Optional.empty()
+            WeightedList.of(DWMConfiguredFeatures.DARK_ASH),
+            WeightedList.of(),
+            WeightedList.of(),
+            DWMConfiguredFeatures.DARK_ASH
     );
 
     public static final TreeGrower CARDINAL = new TreeGrower(
             "cardinal",
-            Optional.empty(),
-            Optional.of(DWMConfiguredFeatures.CARDINAL),
-            Optional.empty()
+            WeightedList.of(DWMConfiguredFeatures.CARDINAL),
+            WeightedList.of(),
+            WeightedList.of(),
+            DWMConfiguredFeatures.CARDINAL
     );
 
     public static final TreeGrower FROSTWOOD = new TreeGrower(
             "frostwood",
-            Optional.empty(),
-            Optional.of(DWMConfiguredFeatures.FROSTWOOD),
-            Optional.empty()
+            WeightedList.of(DWMConfiguredFeatures.FROSTWOOD),
+            WeightedList.of(),
+            WeightedList.of(),
+            DWMConfiguredFeatures.FROSTWOOD
     );
 
     private DWMSaplingGenerators() {

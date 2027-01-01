@@ -35,7 +35,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                 .add(LootItem.lootTableItem(Items.LEATHER)
                                         .apply(SetItemCountFunction.setCount(Holder.direct(new UniformGenerator(ContextIntProviders.exactly(0), ContextIntProviders.exactly(2)))))
                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
-                                                this.registries,
+                                                this.enchantments,
                                                 Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(ContextFloatProviders.exactly(0.0F), ContextFloatProviders.exactly(1.0F)))
                                         )))
                 )
@@ -50,7 +50,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                         .apply(SetItemCountFunction.setCount(Holder.direct(new UniformGenerator(ContextIntProviders.exactly(1), ContextIntProviders.exactly(3)))))
                                         .apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot()))
                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
-                                                this.registries,
+                                                this.enchantments,
                                                 Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(ContextFloatProviders.exactly(0.0F), ContextFloatProviders.exactly(1.0F)))
                                         ))))
                         .withPool(LootPool.lootPool()
@@ -58,7 +58,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                 .add(LootItem.lootTableItem(Items.LEATHER)
                                         .apply(SetItemCountFunction.setCount(Holder.direct(new UniformGenerator(ContextIntProviders.exactly(0), ContextIntProviders.exactly(2)))))
                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
-                                                this.registries,
+                                                this.enchantments,
                                                 Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(ContextFloatProviders.exactly(0.0F), ContextFloatProviders.exactly(1.0F)))
                                         ))))
         );
@@ -78,7 +78,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                 .add(LootItem.lootTableItem(DWMItems.STEEL_SCRAP)
                                         .apply(SetItemCountFunction.setCount(Holder.direct(new UniformGenerator(ContextIntProviders.exactly(0), ContextIntProviders.exactly(2)))))
                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
-                                                this.registries,
+                                                this.enchantments,
                                                 Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(ContextFloatProviders.exactly(0.0F), ContextFloatProviders.exactly(1.0F)))
                                         ))))
                         .withPool(LootPool.lootPool()
@@ -86,7 +86,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                 .add(LootItem.lootTableItem(DWMItems.CYBER_COMPONENT))
                                 .when(LootItemKilledByPlayerCondition.killedByPlayer())
                                 .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
-                                        this.registries, 0.15F, 0.05F)))
+                                        this.enchantments, 0.15F, 0.05F)))
         );
         add(DWMEntityTypes.CYBUS_CYBERMAN, LootTable.lootTable());
         add(DWMEntityTypes.CYBERMASTER, LootTable.lootTable());
@@ -99,7 +99,7 @@ public class DWMEntityLootTableProvider extends FabricEntityLootSubProvider {
                                 .add(LootItem.lootTableItem(Items.LEATHER)
                                         .apply(SetItemCountFunction.setCount(Holder.direct(new UniformGenerator(ContextIntProviders.exactly(0), ContextIntProviders.exactly(2)))))
                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
-                                                this.registries,
+                                                this.enchantments,
                                                 Holder.direct(new net.minecraft.world.level.storage.loot.providers.number.floats.UniformGenerator(ContextFloatProviders.exactly(0.0F), ContextFloatProviders.exactly(1.0F)))
                                         )))
                 )

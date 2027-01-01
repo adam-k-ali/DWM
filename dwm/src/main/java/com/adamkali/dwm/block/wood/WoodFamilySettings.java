@@ -40,7 +40,7 @@ public record WoodFamilySettings(
                         .noOcclusion()
                         .isValidSpawn(WoodFamilySettings::canSpawnOnLeaves)
                         .isSuffocating(WoodFamilySettings::never)
-                        .isViewBlocking(WoodFamilySettings::never)
+                        .isViewBlocking((state, level, pos, nearPlane) -> false)
                         .ignitedByLava()
                         .pushReaction(PushReaction.POPPED)
                         .isRedstoneConductor(WoodFamilySettings::never),

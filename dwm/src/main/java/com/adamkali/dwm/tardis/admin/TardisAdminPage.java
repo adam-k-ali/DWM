@@ -34,7 +34,7 @@ public record TardisAdminPage(
 
     public static TardisAdminPage read(FriendlyByteBuf buf) {
         return new TardisAdminPage(
-                buf.readList(b -> TardisAdminEntry.read(b)),
+                AdminBuffers.readList(buf, b -> TardisAdminEntry.read(b)),
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),

@@ -55,7 +55,7 @@ public final class DWMConfiguredFeatureBootstrap {
                 DWMConfiguredFeatures.SACCHARINE_CANE,
                 BlockColumnFeature.simple(
                         BiasedToBottomInt.of(2, 4),
-                        BlockStateProvider.simple(DWMBlocks.SACCHARINE_CANE)
+                        BlockStateProvider.of(DWMBlocks.SACCHARINE_CANE)
                 )
         );
 
@@ -66,7 +66,7 @@ public final class DWMConfiguredFeatureBootstrap {
                 DWMConfiguredFeatures.WRAITHREED,
                 BlockColumnFeature.simple(
                         BiasedToBottomInt.of(1, 3),
-                        BlockStateProvider.simple(DWMBlocks.WRAITHREED)
+                        BlockStateProvider.of(DWMBlocks.WRAITHREED)
                 )
         );
 
@@ -128,7 +128,7 @@ public final class DWMConfiguredFeatureBootstrap {
         registerable.register(
                 DWMConfiguredFeatures.FALLEN_PETRIFIED_TREE,
                 FallenTreeFeature.builder(
-                        BlockStateProvider.simple(DWMBlocks.PETRIFIED_LOG),
+                        BlockStateProvider.of(DWMBlocks.PETRIFIED_LOG),
                         UniformInt.of(4, 11)
                 ).build()
         );
@@ -141,7 +141,7 @@ public final class DWMConfiguredFeatureBootstrap {
     ) {
         registerable.register(
                 key,
-                new SimpleBlockFeature(BlockStateProvider.simple(plant))
+                new SimpleBlockFeature(BlockStateProvider.of(plant))
         );
     }
 
@@ -184,9 +184,9 @@ public final class DWMConfiguredFeatureBootstrap {
         registerable.register(
                 key,
                 new TreeFeature.Builder(
-                                BlockStateProvider.simple(log),
+                                BlockStateProvider.of(log),
                                 new StraightTrunkPlacer(4, 2, 0),
-                                BlockStateProvider.simple(leaves),
+                                BlockStateProvider.of(leaves),
                                 new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3),
                                 new TwoLayersFeatureSize(1, 0, 1),
                                 registerable.lookup(Registries.BLOCK_STATE_PROVIDER)
@@ -209,9 +209,9 @@ public final class DWMConfiguredFeatureBootstrap {
         registerable.register(
                 key,
                 new TreeFeature.Builder(
-                                BlockStateProvider.simple(log),
+                                BlockStateProvider.of(log),
                                 trunkPlacer,
-                                BlockStateProvider.simple(log),
+                                BlockStateProvider.of(log),
                                 foliagePlacer,
                                 minimumSize,
                                 registerable.lookup(Registries.BLOCK_STATE_PROVIDER)

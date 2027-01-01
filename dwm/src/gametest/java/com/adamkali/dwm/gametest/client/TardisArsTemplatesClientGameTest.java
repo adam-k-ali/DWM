@@ -128,7 +128,7 @@ public class TardisArsTemplatesClientGameTest implements FabricClientGameTest {
         // Nothing the previous template held may linger as a dropped item in the next shot.
         level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(ORIGIN.offset(-4, -4, -4), ORIGIN.offset(CLEAR + 4, 24, CLEAR + 4)))
                 .forEach(Entity::discard);
-        StructureTemplate template = level.getStructureManager().get(id)
+        StructureTemplate template = level.getStructureTemplateManager().get(id)
                 .orElseThrow(() -> new AssertionError("Missing structure template " + id));
         Vec3i size = template.getSize();
         if (lobby) {

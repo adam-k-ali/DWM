@@ -64,8 +64,8 @@ public class LevelSiteStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         for (ChunkPos chunk : searchOrder(context.chunkPos(), searchRadius)) {
             Optional<GenerationStub> stub = findGenerationPointIn(new GenerationContext(
-                    context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.randomState(),
-                    context.structureTemplateManager(), context.random(), context.seed(), chunk,
+                    context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(), context.randomState(),
+                    context.structureTemplateManager(), context.seed(), chunk,
                     context.heightAccessor(), context.validBiome()));
             if (stub.isPresent()) {
                 return stub;
@@ -104,9 +104,8 @@ public class LevelSiteStructure extends Structure {
     }
 
     private static boolean isValidBiome(GenerationContext context, BlockPos pos) {
-        return context.validBiome().test(context.biomeSource().getNoiseBiome(
-                QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()),
-                context.randomState().sampler()));
+        return context.validBiome().test(context.biomeResolver().getNoiseBiome(
+                QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())));
     }
 
     /** Whether the ground at the corners and centre of every piece is within {@code maxDifference} of the same height. */

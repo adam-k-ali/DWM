@@ -59,8 +59,8 @@ public class DalekTrenchStructure extends Structure {
                         x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()),
                 (x, z) -> context.chunkGenerator().getBaseHeight(
                         x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()),
-                (x, y, z) -> context.validBiome().test(context.biomeSource().getNoiseBiome(
-                        QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler())));
+                (x, y, z) -> context.validBiome().test(context.biomeResolver().getNoiseBiome(
+                        QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z))));
         if (!fits) {
             return Optional.empty();
         }

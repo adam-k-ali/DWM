@@ -120,8 +120,8 @@ public class MondasianRefugeStructure extends Structure {
     }
 
     private static boolean isAllowedBiome(GenerationContext context, int x, int y, int z) {
-        return context.validBiome().test(context.biomeSource().getNoiseBiome(
-                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler()));
+        return context.validBiome().test(context.biomeResolver().getNoiseBiome(
+                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)));
     }
 
     /** Needs dry ground at the shaft, not down a pit or cave mouth, and, on at least one side of it, ground within a step of the same height. */

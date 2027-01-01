@@ -16,7 +16,7 @@ public class DWMBlockSettings {
             .noOcclusion().dynamicShape().forceSolidOn().noTerrainParticles();
     public static final BlockBehaviour.Properties TARDIS_SHELL_PART = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F)
             .noOcclusion().dynamicShape().forceSolidOn().noLootTable().pushReaction(PushReaction.IMMOVEABLE).noTerrainParticles()
-            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, nearPlane) -> false);
     public static final BlockBehaviour.Properties TARDIS_INTERIOR_DOOR = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.8F).noOcclusion();
     public static final BlockBehaviour.Properties FIRST_DOCTOR_CONSOLE = BlockBehaviour.Properties.of()
             .strength(-1.0F, 3600000.8F)
@@ -85,7 +85,7 @@ public class DWMBlockSettings {
             .isValidSpawn((state, world, pos, type) -> false)
             .isRedstoneConductor((state, world, pos) -> false)
             .isSuffocating((state, world, pos) -> false)
-            .isViewBlocking((state, world, pos) -> false);
+            .isViewBlocking((state, world, pos, nearPlane) -> false);
 
     public static final MapColor ASH_PLANKS_COLOR = MapColor.TERRACOTTA_WHITE;
     public static final MapColor ASH_BARK_COLOR = MapColor.TERRACOTTA_GRAY;
@@ -239,7 +239,7 @@ public class DWMBlockSettings {
                 .isValidSpawn((state, world, pos, type) -> false)
                 .isRedstoneConductor((state, world, pos) -> false)
                 .isSuffocating((state, world, pos) -> false)
-                .isViewBlocking((state, world, pos) -> false);
+                .isViewBlocking((state, world, pos, nearPlane) -> false);
     }
 
     /** Same as the vanilla iron door, which drops without the right tool. */

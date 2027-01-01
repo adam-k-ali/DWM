@@ -216,7 +216,7 @@ public class MondasSurfaceLandmarkGameTests {
     }
 
     private static BoundingBox place(GameTestHelper context, StructurePoolElement element, BlockPos centre, Rotation rotation) {
-        BoundingBox box = element.getBoundingBox(context.getLevel().getStructureManager(), position(centre), rotation);
+        BoundingBox box = element.getBoundingBox(context.getLevel().getStructureTemplateManager(), position(centre), rotation);
         place(context, element, centre, rotation, box);
         return box;
     }

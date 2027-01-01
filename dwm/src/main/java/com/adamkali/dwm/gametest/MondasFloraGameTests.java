@@ -199,7 +199,8 @@ public class MondasFloraGameTests {
 
     private static boolean canBonemeal(GameTestHelper context) {
         return ((BonemealableBlock) DWMBlocks.HEATROOT).isValidBonemealTarget(
-                context.getLevel(), context.absolutePos(PLANT), context.getBlockState(PLANT));
+                context.getLevel(), context.absolutePos(PLANT), context.getBlockState(PLANT),
+                net.minecraft.world.level.block.BonemealSource.INTERACTION);
     }
 
     private static void placeTree(GameTestHelper context, long seed) {

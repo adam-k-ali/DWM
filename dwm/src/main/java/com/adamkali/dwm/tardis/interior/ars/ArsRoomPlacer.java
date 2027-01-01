@@ -42,7 +42,7 @@ public final class ArsRoomPlacer {
     }
 
     public static Optional<StructureTemplate> template(ServerLevel world, Identifier id) {
-        return world.getStructureManager().get(id);
+        return world.getStructureTemplateManager().get(id);
     }
 
     /**

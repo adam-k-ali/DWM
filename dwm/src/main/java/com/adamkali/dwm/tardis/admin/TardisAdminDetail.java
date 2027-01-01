@@ -55,8 +55,8 @@ public record TardisAdminDetail(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarInt(),
-                buf.readList(b -> readLocation(b)),
-                buf.readList(b -> {
+                AdminBuffers.readList(buf, b -> readLocation(b)),
+                AdminBuffers.readList(buf, b -> {
                     var id = b.readUUID();
                     String name = b.readUtf();
                     TardisExteriorLocation at = readLocation(b);

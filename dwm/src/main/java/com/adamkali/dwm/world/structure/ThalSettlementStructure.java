@@ -136,8 +136,8 @@ public class ThalSettlementStructure extends Structure {
     }
 
     private static Holder<Biome> biomeAt(GenerationContext context, int x, int y, int z) {
-        return context.biomeSource().getNoiseBiome(
-                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler());
+        return context.biomeResolver().getNoiseBiome(
+                QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
     }
 
     /**

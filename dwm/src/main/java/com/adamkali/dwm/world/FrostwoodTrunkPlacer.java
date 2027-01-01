@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
@@ -43,7 +43,7 @@ public class FrostwoodTrunkPlacer extends TrunkPlacer {
             RandomSource random,
             int treeHeight,
             BlockPos origin,
-            TreeConfiguration config
+            TreeFeature config
     ) {
         placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), config);
         for (int y = 0; y < treeHeight; y++) {
@@ -66,7 +66,7 @@ public class FrostwoodTrunkPlacer extends TrunkPlacer {
             BlockPos start,
             Direction side,
             boolean isLong,
-            TreeConfiguration config
+            TreeFeature config
     ) {
         int reach = isLong ? 2 : 1;
         for (int out = 1; out <= reach; out++) {

@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 public final class DWMPlacedFeatureBootstrap {
@@ -291,7 +291,7 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(64),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
     }
@@ -311,7 +311,7 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(20),
-                RandomOffsetPlacement.ofTriangle(4, 0),
+                OffsetPlacement.ofTriangle(4, 0),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
@@ -341,11 +341,11 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(attempts),
-                RandomOffsetPlacement.ofTriangle(5, 2),
+                OffsetPlacement.ofTriangle(5, 2),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                                BlockPredicate.wouldSurvive(DWMBlocks.SCORCHBRIAR.defaultBlockState(), net.minecraft.core.BlockPos.ZERO)
+                                BlockPredicate.wouldSurvive(DWMBlocks.SCORCHBRIAR)
                         )
                 )
         );
@@ -367,11 +367,11 @@ public final class DWMPlacedFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome(),
                 CountPlacement.of(24),
-                RandomOffsetPlacement.ofTriangle(6, 0),
+                OffsetPlacement.ofTriangle(6, 0),
                 BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                                BlockPredicate.wouldSurvive(DWMBlocks.WRAITHREED.defaultBlockState(), net.minecraft.core.BlockPos.ZERO)
+                                BlockPredicate.wouldSurvive(DWMBlocks.WRAITHREED)
                         )
                 )
         );

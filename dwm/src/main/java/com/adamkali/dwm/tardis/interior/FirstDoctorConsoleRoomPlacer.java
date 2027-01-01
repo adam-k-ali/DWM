@@ -154,7 +154,7 @@ public final class FirstDoctorConsoleRoomPlacer {
 
     private static boolean tryPlaceFromTemplate(ServerLevel world, BlockPos origin, ConsoleRoomType room) {
         Optional<StructureTemplate> structure = world.getServer()
-                .getStructureManager()
+                .getStructureTemplateManager()
                 .get(room.structure());
         if (structure.isEmpty()) {
             return false;

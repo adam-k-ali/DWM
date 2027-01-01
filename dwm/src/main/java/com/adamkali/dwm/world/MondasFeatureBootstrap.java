@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BlockStateProviders;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
@@ -18,10 +19,11 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.NoOpFeature;
+import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
+import net.minecraft.world.level.levelgen.feature.VegetationPatchFeature;
+import net.minecraft.world.level.levelgen.feature.WaterloggedVegetationPatchFeature;
 import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
@@ -33,7 +35,7 @@ import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 /**
@@ -53,37 +55,35 @@ final class MondasFeatureBootstrap {
         }
         registerable.register(
                 DWMConfiguredFeatures.MONDAS_STEEL_DEBRIS,
-                new ConfiguredFeature<>(
-                        Feature.SIMPLE_BLOCK,
-                        new SimpleBlockConfiguration(new WeightedStateProvider(debris))
-                )
+                new SimpleBlockFeature(new WeightedStateProvider(debris))
         );
 
         registerable.register(
                 DWMConfiguredFeatures.MONDAS_THERMAL_MOSS_PATCH,
-                new ConfiguredFeature<>(Feature.VEGETATION_PATCH, mossPatch(registerable, 1))
+                mossPatch(registerable, 1, false)
         );
         // Three deep, so the water that replaces the top layer still sits on moss.
         registerable.register(
                 DWMConfiguredFeatures.MONDAS_THERMAL_POOL,
-                new ConfiguredFeature<>(Feature.WATERLOGGED_VEGETATION_PATCH, mossPatch(registerable, 3))
+                mossPatch(registerable, 3, true)
         );
 
         registerPlant(registerable, DWMConfiguredFeatures.RIMEBLOOM, DWMBlocks.RIMEBLOOM);
         registerPlant(registerable, DWMConfiguredFeatures.FROST_LICHEN, DWMBlocks.FROST_LICHEN);
         registerPlant(registerable, DWMConfiguredFeatures.VENTCAP, DWMBlocks.VENTCAP);
-        BlockStateProvider log = BlockStateProvider.simple(DWMBlocks.FROSTWOOD_LOG);
+        BlockStateProvider log = BlockStateProvider.of(DWMBlocks.FROSTWOOD_LOG);
         registerable.register(
                 DWMConfiguredFeatures.FROSTWOOD,
-                new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
+                new TreeFeature.Builder(
                         log,
                         new FrostwoodTrunkPlacer(8, 2, 0),
                         // Required by the format, but the trunk placer never asks for foliage.
                         log,
                         new BlobFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), 0),
                         new TwoLayersFeatureSize(1, 0, 1),
-                        TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(registerable.lookup(Registries.BIOME))
-                ).ignoreVines().build())
+                        registerable.lookup(Registries.BLOCK_STATE_PROVIDER)
+                                .getOrThrow(BlockStateProviders.SOIL_BENEATH_TREE)
+                ).ignoreVines().build()
         );
     }
 
@@ -92,24 +92,19 @@ final class MondasFeatureBootstrap {
             ResourceKey<Feature> key,
             Block plant
     ) {
-        registerable.register(key, new ConfiguredFeature<>(
-                Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(plant))));
+        registerable.register(key, new SimpleBlockFeature(BlockStateProvider.of(plant)));
     }
 
     /** Bare moss: ventcaps have their own feature, because they also grow on the stone between patches. */
-    private static VegetationPatchConfiguration mossPatch(BootstrapContext<Feature> registerable, int depth) {
-        return new VegetationPatchConfiguration(
-                registerable.lookup(Registries.BLOCK).getOrThrow(BlockTags.BASE_STONE_OVERWORLD),
-                BlockStateProvider.simple(DWMBlocks.THERMAL_MOSS),
-                PlacementUtils.inlinePlaced(Feature.NO_OP, FeatureConfiguration.NONE),
-                CaveSurface.FLOOR,
-                ConstantInt.of(depth),
-                0.0F,
-                5,
-                0.0F,
-                UniformInt.of(4, 7),
-                0.3F
-        );
+    private static Feature mossPatch(BootstrapContext<Feature> registerable, int depth, boolean waterlogged) {
+        var replaceable = registerable.lookup(Registries.BLOCK).getOrThrow(BlockTags.BASE_STONE_OVERWORLD);
+        var ground = BlockStateProvider.holderOf(DWMBlocks.THERMAL_MOSS);
+        var noVegetation = PlacementUtils.inlinePlaced(new NoOpFeature());
+        return waterlogged
+                ? new WaterloggedVegetationPatchFeature(replaceable, ground, noVegetation, CaveSurface.FLOOR,
+                        ConstantInt.of(depth), 0.0F, 5, 0.0F, UniformInt.of(4, 7), 0.3F)
+                : new VegetationPatchFeature(replaceable, ground, noVegetation, CaveSurface.FLOOR,
+                        ConstantInt.of(depth), 0.0F, 5, 0.0F, UniformInt.of(4, 7), 0.3F);
     }
 
     static void bootstrapPlaced(
@@ -125,10 +120,10 @@ final class MondasFeatureBootstrap {
                 PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
                 BiomeFilter.biome(),
                 CountPlacement.of(10),
-                RandomOffsetPlacement.ofTriangle(4, 2),
+                OffsetPlacement.ofTriangle(4, 2),
                 BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                         BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                        BlockPredicate.solid(Direction.DOWN.getUnitVec3i())
+                        BlockPredicate.solid(Direction.DOWN)
                 ))
         );
         registerCavernFloor(registerable, configured, DWMPlacedFeatures.MONDAS_THERMAL_MOSS_PATCH,
@@ -155,9 +150,9 @@ final class MondasFeatureBootstrap {
                 PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
                 EnvironmentScanPlacement.scanningFor(
                         Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-                RandomOffsetPlacement.vertical(ConstantInt.of(1)),
+                OffsetPlacement.vertical(ConstantInt.of(1)),
                 CountPlacement.of(6),
-                RandomOffsetPlacement.ofTriangle(3, 1),
+                OffsetPlacement.ofTriangle(3, 1),
                 BlockPredicateFilter.forPredicate(survivesInAir(DWMBlocks.VENTCAP)),
                 BiomeFilter.biome()
         );
@@ -182,7 +177,7 @@ final class MondasFeatureBootstrap {
                 InSquarePlacement.spread(),
                 PlacementUtils.HEIGHTMAP,
                 CountPlacement.of(tries),
-                RandomOffsetPlacement.ofTriangle(spread, 3),
+                OffsetPlacement.ofTriangle(spread, 3),
                 BlockPredicateFilter.forPredicate(survivesInAir(plant)),
                 BiomeFilter.biome()
         );
@@ -191,7 +186,7 @@ final class MondasFeatureBootstrap {
     private static BlockPredicate survivesInAir(Block plant) {
         return BlockPredicate.allOf(
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                BlockPredicate.wouldSurvive(plant.defaultBlockState(), BlockPos.ZERO)
+                BlockPredicate.wouldSurvive(plant)
         );
     }
 
@@ -211,7 +206,7 @@ final class MondasFeatureBootstrap {
                 PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
                 EnvironmentScanPlacement.scanningFor(
                         Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-                RandomOffsetPlacement.vertical(ConstantInt.of(1)),
+                OffsetPlacement.vertical(ConstantInt.of(1)),
                 BiomeFilter.biome()
         );
     }
