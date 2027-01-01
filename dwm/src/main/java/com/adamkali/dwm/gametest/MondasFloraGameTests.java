@@ -204,7 +204,7 @@ public class MondasFloraGameTests {
 
     private static void placeTree(GameTestHelper context, long seed) {
         ServerLevel level = context.getLevel();
-        boolean placed = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
+        boolean placed = level.registryAccess().lookupOrThrow(Registries.FEATURE)
                 .getOrThrow(DWMConfiguredFeatures.FROSTWOOD).value()
                 .place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), context.absolutePos(PLANT));
         check(placed, "tree " + seed + " was not placed");

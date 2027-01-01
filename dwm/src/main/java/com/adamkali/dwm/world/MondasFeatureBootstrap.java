@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
@@ -45,7 +44,7 @@ final class MondasFeatureBootstrap {
     private MondasFeatureBootstrap() {
     }
 
-    static void bootstrapConfigured(BootstrapContext<ConfiguredFeature<?, ?>> registerable) {
+    static void bootstrapConfigured(BootstrapContext<Feature> registerable) {
         WeightedList.Builder<BlockState> debris = WeightedList.builder();
         debris.add(DWMBlocks.STEEL_PLATING.defaultBlockState(), 2);
         debris.add(DWMBlocks.STEEL_PLATING_SLAB.defaultBlockState(), 8);
@@ -89,8 +88,8 @@ final class MondasFeatureBootstrap {
     }
 
     private static void registerPlant(
-            BootstrapContext<ConfiguredFeature<?, ?>> registerable,
-            ResourceKey<ConfiguredFeature<?, ?>> key,
+            BootstrapContext<Feature> registerable,
+            ResourceKey<Feature> key,
             Block plant
     ) {
         registerable.register(key, new ConfiguredFeature<>(
@@ -98,7 +97,7 @@ final class MondasFeatureBootstrap {
     }
 
     /** Bare moss: ventcaps have their own feature, because they also grow on the stone between patches. */
-    private static VegetationPatchConfiguration mossPatch(BootstrapContext<ConfiguredFeature<?, ?>> registerable, int depth) {
+    private static VegetationPatchConfiguration mossPatch(BootstrapContext<Feature> registerable, int depth) {
         return new VegetationPatchConfiguration(
                 registerable.lookup(Registries.BLOCK).getOrThrow(BlockTags.BASE_STONE_OVERWORLD),
                 BlockStateProvider.simple(DWMBlocks.THERMAL_MOSS),
@@ -115,7 +114,7 @@ final class MondasFeatureBootstrap {
 
     static void bootstrapPlaced(
             BootstrapContext<PlacedFeature> registerable,
-            HolderGetter<ConfiguredFeature<?, ?>> configured
+            HolderGetter<Feature> configured
     ) {
         PlacementUtils.register(
                 registerable,
@@ -167,9 +166,9 @@ final class MondasFeatureBootstrap {
     /** The biome check comes last, so a patch on a border does not spill into a biome without the plant. */
     private static void registerSurfacePatch(
             BootstrapContext<PlacedFeature> registerable,
-            HolderGetter<ConfiguredFeature<?, ?>> configured,
+            HolderGetter<Feature> configured,
             ResourceKey<PlacedFeature> key,
-            ResourceKey<ConfiguredFeature<?, ?>> feature,
+            ResourceKey<Feature> feature,
             Block plant,
             int rarity,
             int tries,
@@ -198,9 +197,9 @@ final class MondasFeatureBootstrap {
 
     private static void registerCavernFloor(
             BootstrapContext<PlacedFeature> registerable,
-            HolderGetter<ConfiguredFeature<?, ?>> configured,
+            HolderGetter<Feature> configured,
             ResourceKey<PlacedFeature> key,
-            ResourceKey<ConfiguredFeature<?, ?>> feature,
+            ResourceKey<Feature> feature,
             int attempts
     ) {
         PlacementUtils.register(

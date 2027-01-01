@@ -56,7 +56,7 @@ public class MondasFloraClientGameTest implements FabricClientGameTest {
     }
 
     private static void growTrees(ServerLevel level) {
-        var tree = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
+        var tree = level.registryAccess().lookupOrThrow(Registries.FEATURE)
                 .getOrThrow(DWMConfiguredFeatures.FROSTWOOD).value();
         for (int i = 0; i < 3; i++) {
             BlockPos trunk = new BlockPos(-9 + i * 9, PLANT_Y, 24);
