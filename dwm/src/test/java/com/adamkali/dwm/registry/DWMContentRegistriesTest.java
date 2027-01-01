@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.block.DWMBlocks;
+import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
@@ -21,8 +22,12 @@ class DWMContentRegistriesTest {
     static void bootstrap() {
         MinecraftTestBootstrap.ensure();
         DWMBlocks.initialize();
-        // Touch the item class so its items are registered before components are bound.
-        assertNotNull(DWMItems.HEATROOT);
+        if (DWMEntityTypes.THAL == null) {
+            DWMEntityTypes.initialize();
+        }
+        if (DWMItems.THAL_SPAWN_EGG == null) {
+            DWMItems.initialize();
+        }
         MinecraftTestBootstrap.bindComponents();
     }
 

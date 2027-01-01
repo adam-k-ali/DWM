@@ -2,6 +2,7 @@ package com.adamkali.dwm.item.definition;
 
 import com.adamkali.dwm.MinecraftTestBootstrap;
 import com.adamkali.dwm.item.DWMArmorMaterials;
+import com.adamkali.dwm.entity.DWMEntityTypes;
 import com.adamkali.dwm.item.DWMItems;
 import com.adamkali.dwm.item.DWMToolMaterials;
 import com.google.gson.JsonObject;
@@ -67,6 +68,12 @@ class ItemDefinitionTest {
     @Test
     void typesInstantiateTheRightClasses() {
         // 26.3 dropped ShovelItem/AxeItem/HoeItem: tools are plain Items carrying tool components.
+        if (DWMEntityTypes.THAL == null) {
+            DWMEntityTypes.initialize();
+        }
+        if (DWMItems.THAL_SPAWN_EGG == null) {
+            DWMItems.initialize();
+        }
         var shovel = DWMItems.STEEL_SHOVEL;
         var axe = DWMItems.STEEL_AXE;
         var hoe = DWMItems.STEEL_HOE;
