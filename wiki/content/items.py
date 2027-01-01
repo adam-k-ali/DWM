@@ -108,7 +108,7 @@ def tardis_gear():
     body += c.band(
         c.heading("Carry these"),
         item("tardis_key", "Use it on your ship to bind it, then give it to a friend. Anyone holding a bound key can lock and unlock the doors."),
-        item("stattenheim_remote", "Sneak and use it on the ground to call your own TARDIS to that spot. It costs 10 artron in the same world and 30 from another, and needs the remote summon circuit. The doors slam shut before it leaves."))
+        item("stattenheim_remote", "Sneak and use it on the ground to call your own TARDIS to that spot. It costs 10 artron in the same world and 30 from another, and needs the remote summon circuit. The doors slam shut before it leaves. If your box has been destroyed or stranded, it brings it back at once for free."))
     body += c.band(
         c.heading("Ferrite powder and circuits", "Every circuit starts with ferrite powder. Five also have a cheaper recipe with Zeiton. " + c.link("~/tardis/index.html#circuits", "See what each circuit does"), id="circuits"),
         '<div class="recipes">' + c.recipes_for("ferrite_powder") + "".join(c.recipes_for(f"circuit_{n}") for n in circuits) + "</div>", theme="pale")
@@ -253,6 +253,11 @@ def pages():
     )
     body = head("Items and recipes", "What to make, what it does and where the parts come from. In the game, press G for the Field Guide.")
     body += c.band(f'<div class="doors">{tiles}</div>')
+    body += c.band(
+        c.heading("The Field Guide", "Press G in the game to open a book of recipes and how-tos. You are also given a copy when you first join a world.", id="field-guide")
+        + c.bullets(["Search for a topic, and see a tick on each one you have read.",
+                     "Missing ingredients show in red. Pin a recipe to the screen while you gather them.",
+                     "The Creatures chapter explains how to deal with Weeping Angels."]), theme="pale")
     index = Page("items/index.html", "Items and recipes", "Sonic screwdrivers, tools, TARDIS gear, materials, plants, building blocks and every recipe.",
-                 body, "Section", "crafting craft", [("Field Guide", "In-game book, press G", None)], "places/console")
+                 body, "Section", "crafting craft", [("Field Guide", "In-game book, press G", "field-guide")], "places/console")
     return [index, *parts]

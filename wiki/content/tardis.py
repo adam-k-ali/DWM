@@ -105,6 +105,21 @@ def pages():
         c.heading("Who can do what", id="crew") + who,
         c.heading("Scanners", "Place a compact or full scanner inside your ship and it shows live status. Use it with an empty hand to change page, and sneak to go back.", id="scanners")
         + c.bullets(["Location: the world, region and position outside", "Destination: where you are heading", "Systems: artron and the state of the ship", "Atmosphere: the readings outside"])))
+    body += c.band(c.split(
+        c.heading("The doors", "Police box doors have two leaves, and a click moves the one you are looking at.", id="doors")
+        + c.bullets(["The left leaf opens first, and that is enough to walk through. Left and right are as seen from inside, so swap them outside.",
+                     "From closed, click the right leaf or the seam between them to open both.",
+                     "With both open, the left leaf or the seam closes both, and the right leaf closes on its own.",
+                     "The TT Capsule has a single door outside, which moves both leaves inside.",
+                     "In flight, open the inside doors to see the time vortex."]),
+        c.heading("Lost your TARDIS?", "If the box is destroyed, or a server restart strands it in flight, you can get it back for no artron.", id="restore")
+        + c.bullets(["Type /tardis restore and it appears just in front of you. From inside, it returns to its last saved location.",
+                     "Or sneak and use a Stattenheim remote on the ground. This needs the remote summon circuit to be working.",
+                     "Your rooms and settings are kept."])), theme="pale")
+    body += c.band(
+        c.heading("For server operators", "Type /tardis admin to see and moderate every TARDIS on the server. It needs gamemaster permission.", id="admin")
+        + c.bullets(["Search by owner, TARDIS id or dimension, and see each ship's location, doors, artron, history and waypoints.",
+                     "Teleport to a ship, set or clear its owner, rebuild its console room or delete a waypoint."]))
     body += c.band(
         c.heading("Carry these"),
         c.grid(*(
@@ -118,6 +133,8 @@ def pages():
     entries += [(name + " panel", "TARDIS console", "console") for _, name, _, _ in PANELS]
     entries += [("Artron and refuelling", "TARDIS system", "artron"), ("Architectural Reconfiguration System (ARS)", "TARDIS system", "rooms"),
                 ("Exteriors", "TARDIS system", "exteriors"), ("Scanners", "TARDIS system", "scanners"), ("Door lock and crew", "TARDIS system", "crew"),
-                ("First flight", "TARDIS guide", "first-flight")]
+                ("First flight", "TARDIS guide", "first-flight"),
+                ("Doors", "TARDIS system", "doors"), ("Lost TARDIS (/tardis restore)", "TARDIS system", "restore"),
+                ("Moderation console (/tardis admin)", "Server operators", "admin")]
     return [Page("tardis/index.html", "The TARDIS", "How the TARDIS works in The Doctor Who Mod: console panels, circuits, artron, rooms and exteriors.",
                  body, "Section", "console circuits artron fuel ars rooms exterior police box", entries, "places/console")]
